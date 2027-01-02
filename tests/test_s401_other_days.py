@@ -16,25 +16,17 @@ from tests.test_s388_second_reader import PAGES, cut, said
 def test_the_first_january_is_told_with_its_year_when_another_has_come():
     """On 4 January 2027 the page asked "What has it made since 1 January?" over the months of 2026."""
     piece = cut("portfolio", "const aged=", "\n") + "\nconst out=[" + ",".join("`" + cut("portfolio", a, b) + "`" for a, b in (
-        ("What has it made since ", "</p>"), ("${MNY(M0[0][0])} counts", ", the day"))) + "," + cut("portfolio", "'0% is the highest close", "+' in the left") + "];"
+        ("What has it made since ", "</p>"), ("${MNY(M0[0][0])} counts", ", the day"))) + "," + cut("portfolio", "'orange, the portfolio; blue, the market. 0% is the highest close", "+' in the left") + "];"
     stub = "const YR4=s=>s.slice(0,4),MN=s=>MON[+s.slice(5,7)-1],MNY=s=>MN(s)+(YR4(s)===YR4(END)?'':' '+YR4(s)),M0=[['2026-01']],F={first:'2026-01-01'};"
     then, now = [[t.replace("\u00a0", " ") for t in g] for g in said(piece, [dict(END="2026-12-31"), dict(END="2027-01-04")], stub)]
-    assert then == ["What has it made since 1 January?", "January counts from the close of 1 January", "0% is the highest close so far, counted from 1 January"]
-    assert now == ["What has it made since 1 January 2026?", "January 2026 counts from the close of 1 January 2026", "0% is the highest close so far, counted from 1 January 2026"]
+    assert then == ["What has it made since 1 January?", "January counts from the close of 1 January", "orange, the portfolio; blue, the market. 0% is the highest close so far, counted from 1 January"]
+    assert now == ["What has it made since 1 January 2026?", "January 2026 counts from the close of 1 January 2026", "orange, the portfolio; blue, the market. 0% is the highest close so far, counted from 1 January 2026"]
 
 
 def test_whole_percent_are_rounded_not_cut_off():
     """The four years before made 27.7%: the first screen said 27%, the sentence further down 28%."""
     piece = cut("portfolio", "const two=", ",region=") + ";const B={four_years:[27.7,60.6]},IX='';const out=" + cut("portfolio", "two(B.four_years[0]", ":'<p class")
     assert [t in said(piece + ";", [{}], "const pc=(v,p=1)=>v==null?NA:sg(v,p),LI='',MKI='';")[0] for t in (">+28%<", ">+61%<")] == [True, True]
-
-
-def test_the_new_rules_have_decided_once_their_first_check_is_past():
-    piece = "const out=`" + cut("actions", "They ${NOW>=", " ${F.calendar.new_rules[0].slice") + "`;"
-    stub = "const F={calendar:{new_rules:['2026-12-30','2026-12-31']}};"
-    before, on, after = [t.replace("\u00a0", " ") for t in said(piece, [dict(NOW=d) for d in ("2026-12-29", "2026-12-30", "2027-01-04")], stub)]
-    assert before == "They decide for the first time at the check of 30 December"
-    assert on == after == "They decided for the first time at the check of 30 December"
 
 
 def test_a_month_of_loss_is_not_called_usual_by_the_months_of_gain():
@@ -107,10 +99,10 @@ def test_tonight_is_only_said_in_the_evening_of_those_closes():
 
 def test_the_random_lists_say_to_which_day_they_were_counted():
     """Counted once a month: on 4 January to 30 November, +3.9% for the list, beside +1.9% on the first screen."""
-    piece = cut("portfolio", "const read=i=>({h:NMS[i]", "\n") + "const out=read(5).h;"
-    stub = "const B={live_to:'2026-11-30'},NMS=['','','','','','Since 30 September 2026'],BT=Array(6).fill('beat about 7 in 10'),R=Array(6).fill([0,0,0,0,0,0,0,0]),K=[],KEY={},YO='';"
+    piece = cut("portfolio", "const read=i=>({h:short3(NMS[i])", "\n") + "const out=read(5).h;"
+    stub = "const B={live_to:'2026-11-30'},NMS=['','','','','','Since October 2026'],BT=Array(6).fill('beat about 7 in 10'),R=Array(6).fill([0,0,0,0,0,0,0,0]),YO='';" + "const " + cut("portfolio", "short3=", ";/*") + ";"
     assert said(piece, [dict(END="2027-01-04"), dict(END="2026-11-30")], stub) == [
-        "Since 30 Sep 2026, live, to 30\u00a0Nov: beat about 7 in 10 random portfolios", "Since 30 Sep 2026, live: beat about 7 in 10 random portfolios"]
+        "Since Oct 2026, to 30\u00a0Nov: beat about 7 in 10 random portfolios", "Since Oct 2026: beat about 7 in 10 random portfolios"]
 
 
 # ── the evening the pages go live: Saturday 2 January 2027 ────────────────────
@@ -153,13 +145,12 @@ def test_late_prices_are_counted_in_words_on_every_page():
 
 # ── the evening of a check, and the day of the trades ─────────────────────────
 
-def test_a_change_made_by_the_new_rules_is_not_set_against_them():
-    """28 January 2027: "Two of the 20 changed on 31 Dec. Under the rules from January 2027 usually about five would have": they were made by them."""
-    piece = "const out=`" + cut("dashboard", "${WAY?`${C.on>=N[1]", "`);").split(":`${LATER}", maxsplit=1)[0] + ":''}`;"
-    stub = "const N=['2026-12-30','2026-12-31'],WAY={change:{usual:5,half:[3,6]}},between=([a,b])=>`between ${num(a)} and ${num(b)}`;"
-    assert said(piece, [dict(C={"on": "2026-12-01"}, k="total_market"), dict(C={"on": "2026-12-31"}, k="total_market")], stub) == [
-        "Under the rules from January 2027 usually about five would have, between three and six in half of all checks, on past prices.",
-        "Usually it is about five, between three and six in half of all checks, on past prices."]
+def test_the_change_of_a_check_stands_beside_the_usual_one():
+    piece = "const out=`" + cut("dashboard", "${WAY?`Usually it is about", "`);").split(":`${LATER}", maxsplit=1)[0] + ":''}`;"
+    stub = "const WAY={change:{usual:5,half:[3,6]}},between=([a,b])=>`between ${num(a)} and ${num(b)}`;"
+    assert said(piece, [dict(k="total_market"), dict(k="nifty_1000")], stub) == [
+        "Usually it is about five, between three and six in half of all checks, on past prices.",
+        "Usually it is about five, between three and six in half of all checks, on past prices, in the Total Market portfolio; for this one it is not counted."]
 
 
 def test_a_list_that_did_not_move_did_not_rise():
@@ -245,7 +236,7 @@ def test_the_day_whose_index_close_is_missing_does_not_show_the_close_before_as_
     """Monday 4 January 2027 with the index files of Friday. Portfolio wrote "–" for the market in every table, and under its pictures "Mon 4 Jan 2027, live +6.6% Nifty Total Market"."""
     live = [["2027-01-01", 102, 106.6, 103], ["2027-01-04", 101.9, None, 102]]
     both = "const " + cut("portfolio", "carried=(L,o=", ";\n") + ";"
-    first = both + cut("portfolio", "const g0=(L,k)", ",A=g0(") + ";const out=g0(live,'L').map(r=>r.slice(1,4).map(v=>v==null?null:+v.toFixed(1)));"
+    first = both + cut("portfolio", "const g0=L=>", ",A=g0(") + ";const out=g0(live).map(r=>r.slice(1,4).map(v=>v==null?null:+v.toFixed(1)));"
     assert said(first, [dict(live=live)]) == [[[2, 6.6, 3], [1.9, None, 2]]]
     second = both + cut("portfolio", "const fillup=L=>", ",A=fillup(") + ";const out=fillup(deep).map(r=>r.slice(1,4));"
     assert said(second, [dict(deep=[["2027-01-01", -5, -2.9, -6], ["2027-01-04", -5.8, None, -6.5]])]) == [[[-5, -2.9, -6], [-5.8, None, -6.5]]]

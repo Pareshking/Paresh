@@ -191,9 +191,8 @@ i.li,i.ix,i.mom{display:inline-block}
 i.li{inline-size:.4rem;block-size:1.15rem;border-radius:var(--r-mark);background:var(--yours);box-shadow:0 0 0 2px var(--bg);z-index:2}
 i.ix{inline-size:.625rem;block-size:.625rem;rotate:45deg;background:var(--mkt);box-shadow:0 0 0 2px var(--bg);z-index:1}
 i.mom{inline-size:3px;block-size:1rem;background:var(--ink2)}
-/* how a result was made, named beside its sign: live, worked out afterwards, replay */
-.tag{display:inline-flex;align-items:center;gap:.45rem;font-weight:var(--w-strong);color:var(--ink);margin-inline-end:.35rem;white-space:nowrap}
-.replay-tag{line-height:1.4;color:var(--ink2);text-wrap:pretty}
+/* above a picture of the rule on past prices: where it comes from */
+.replay-tag{line-height:1.4;color:var(--ink2);text-wrap:pretty}.replay-tag b{color:var(--ink)}
 /* a made-up day */
 .ex{display:inline-block;font-size:var(--f-min);line-height:1.2;font-weight:var(--w-strong);font-stretch:100%;letter-spacing:0;border:1.5px dashed currentColor;border-radius:var(--r-small);padding:.1rem .35rem 0;vertical-align:middle;white-space:nowrap;color:var(--ink);background:var(--bg)}
 .q .ex{margin-inline-start:.3rem}
@@ -531,4 +530,4 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
 /* a phone with letters half as large again (260 px of them): what may not break on a usual phone may here */
 /* a reading longer than the screen breaks in two; a shorter one still moves to the next line whole (S422) */
 @media (max-width:47.99em){.rd span{white-space:normal}}
-@media (max-width:19.9em){.seg{flex-wrap:wrap}.seg label>span,.tag,.nb,.chips span,.btn{white-space:normal}}
+@media (max-width:19.9em){.seg{flex-wrap:wrap}.seg label>span,.nb,.chips span,.btn{white-space:normal}}

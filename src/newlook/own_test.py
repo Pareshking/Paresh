@@ -279,9 +279,10 @@ def _keep(lives: dict, key: tuple, what: Any) -> None:
 
 
 def _index(rules) -> tuple[Any, str | None]:
-    """(the closes of the index beside a test, its name when it is not the Nifty 500): for the 750 the Nifty Total Market, as on every page of the portfolio that picks from them."""
+    """(the closes of the index beside a test, its name when it is not the Nifty 500): for the 750 the Nifty Total Market, as on every page of the portfolio that picks from them;
+    for the Nifty 1000 too, whose own index is on file only from 16 November 2026, after its first purchases."""
     from src.engine.owntest import files
-    own = files.level(rules.list) if rules.list == "nifty_total_market" else None
+    own = files.level("nifty_total_market") if rules.list in ("nifty_total_market", "nifty_1000") else None
     return (files.level("nifty_500"), None) if own is None else (own, "Nifty Total Market")
 
 
@@ -299,6 +300,7 @@ def run_one(text: str, last: str, beat, held: dict[str, Any]) -> dict:
     that changes no trade stood ten lakh beside them for it. A run is kept with the prices, and one takes a second."""
     from src.engine.owntest import parts, settings
     t = settings.read(text)
+    settings.long_enough(t, pd.Timestamp(last))
     beat(0.0)
     dates = {k: v for k, v in t.changes.items() if k in ("from", "to")}
     end = None if "to" in dates else pd.Timestamp(last)

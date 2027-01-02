@@ -43,7 +43,7 @@ def test_a_word_every_object_knows_is_no_list_and_no_set():
     got = said("const location={search:''};" + line + "\nconst out=['constructor','toString','__proto__','small','TOTAL','nano'].map(x=>listAsked(x));", [{}])[0]
     assert got == [None, None, None, "small", "tm", "small"]
     unpack = cut("backtest", "function unpack(t)", "\nconst b64=")
-    got = said("const RB={old:{}},SB={},valid=()=>true;" + unpack + "\nconst out=['1~set_constructor','1~set_old'].map(t=>unpack(t).d.set);", [{}])[0]
+    got = said("const RB={old:{}},SB={},BIG=[],valid=()=>true;" + unpack + "\nconst out=['1~set_constructor','1~set_old'].map(t=>unpack(t).d.set);", [{}])[0]
     assert got == [None, "old"]
 
 

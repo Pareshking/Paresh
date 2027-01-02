@@ -1,29 +1,23 @@
 /* portfolio.css: only what the Portfolio page alone has. Colours, sizes, lines: theme.css */
-/* one set of signs for how a result was made. full or solid: live. hatched or dashed: worked out for January to September. open with a broken rim: the years before */
-.pf h1 em.live{text-decoration-color:var(--yours)}
-h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
-.sw{display:inline-block;flex:none;inline-size:1.35em;block-size:.8em;border-radius:var(--r-mark);border:1.5px solid var(--ink);vertical-align:-.04em;margin-inline-end:.45em}
-.sw.live{background:var(--ink)}.sw.after{background:repeating-linear-gradient(135deg,var(--ink) 0 2px,transparent 2px 5px)}.sw.before{border-style:dashed}
-.kinds .sw{margin-block-start:.35em;margin-inline-end:0}
 .kinds .hue .key{flex:none;inline-size:1.35em;block-size:.5em;margin:.5em 0 0}.kinds .hue span+.key{margin-inline-start:.8em}.key.avg{background:var(--ink2)}
 .about{color:var(--ink2)}.about b{color:var(--ink);font-weight:var(--w-name)}.pf .kick{align-items:baseline}
 .nb,.pf .kick>b{white-space:nowrap}
 @media (min-width:64em) and (max-width:79.99em){.card .now{gap:0 .5rem}.card .now dd{font-size:var(--f-small)}.card .now :is(dt,dd span){font-size:var(--f-min)}.pf .card{padding-inline:.7rem}}
-/* ---- the first screen: three results over the strip ---- */
+/* ---- the first screen: three results, and the strip under them ---- */
 .cards{display:grid;gap:var(--s2);margin-block-start:var(--s4)}
-.card{background:var(--bg);color:var(--ink);border-radius:var(--r-box) var(--r-box) 0 0;padding:.65rem 1rem .5rem;display:grid;align-content:start;min-inline-size:0;border:2px solid transparent;border-block-end:0}
-.card.live{border-color:var(--ink)}.card.work{border-color:var(--ink2);border-style:dashed}
+.card{background:var(--bg);color:var(--ink);border-radius:var(--r-box);padding:.65rem 1rem .5rem;display:grid;align-content:start;min-inline-size:0;border:2px solid transparent}
+.card:is(.first,.second){border-color:var(--ink)}
 .card .how{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .55rem;line-height:1.25}
 .card .how b{display:inline-flex;align-items:baseline}
-.card .how span{color:var(--ink2);font-size:var(--f-note)}
+.card .how>span{color:var(--ink2);font-size:var(--f-note)}
 .card dl.two{display:flex;flex-wrap:wrap;gap:0 1.6rem;align-items:flex-end;margin-block:.3rem .2rem}
 .card dl.two>div{display:grid}
 .card .two dt{order:2;color:var(--ink2);font-size:var(--f-note);line-height:1.2;white-space:nowrap}
 .card .two dd{font-size:var(--f-h2);font-weight:var(--w-text);line-height:1.05;font-stretch:88%;letter-spacing:-.012em}
 .card .two div:first-child dd{font-weight:var(--w-big)}
-.card.live .two dd{font-size:var(--f-hero)}
+.card.first .two dd{font-size:var(--f-hero)}
 .card .mo{line-height:1.32;font-size:var(--f-plain)}
-/* today, December so far, below its high: the live result of this evening */
+/* today, this month so far, below its high: the result of this evening */
 .now{display:flex;justify-content:space-between;gap:0 .75rem;border-block-start:1px solid var(--hair);margin-block-start:.4rem;padding-block-start:.35rem;line-height:1.25}
 .now>div{display:grid;align-content:start}.now dt{color:var(--ink2)}.now :is(dt,dd span){font-size:var(--f-note)}
 .now dd{white-space:nowrap;font-size:var(--f-body)}.now dd :is(b,span){display:block}.now dd span{color:var(--ink2)}.now dd .ix{color:var(--mkt-t)}
@@ -31,20 +25,16 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
 .line-now a,.inl{position:relative;font-weight:var(--w-name);text-underline-offset:.22em;text-decoration-thickness:1.5px;text-decoration-color:var(--ink2);white-space:nowrap}
 .line-now a::after,.inl::after{content:"";position:absolute;inset:-.75rem -.5rem}
 .empty{border-color:var(--ink2)!important;border-style:dashed!important;background:none}
-#c-strip{display:grid}#t-old{margin-block-start:var(--s3)}#t-old+.cards{margin-block-start:var(--s2)}
+#c-strip{display:grid}#t-begins{margin-block-start:var(--s3)}#t-begins+.cards{margin-block-start:var(--s2)}
 .under-strip{margin-block-start:var(--s3)}
 /* words of the pictures */
 .plot text.y{fill:var(--yours-t);font-weight:var(--w-strong)}.plot text.b{fill:var(--mkt-t);font-weight:var(--w-name)}
 .plot text.nm{font-size:var(--pic-name);fill:var(--ink)}.plot text.fb{font-size:var(--pic-fig)}.plot text.xl{font-size:var(--pic-big)}
-.plot .panel{fill:var(--bg)}.plot .softbox{fill:var(--soft)}
-.plot .rimline{fill:none;stroke:var(--ink);stroke-width:2}.plot .rimline.d{stroke:var(--ink2);stroke-dasharray:6 5}
-/* by night the dark card of the years before and its stretch of the strip lie on a ground that is almost theirs: a thin line goes round both */
-.plot .nightline{fill:none;stroke:none}@media (prefers-color-scheme:dark){.plot .nightline{stroke:var(--edge);stroke-width:1.25}.card.before.night{border:1.25px solid var(--edge)}}@media (prefers-color-scheme:dark) and (min-width:64em){.card.before.night{border-block-end:0}}
+.plot .softbox{fill:var(--soft)}
+/* by night the dark card of the years before lies on a ground that is almost its own: a thin line goes round it */
+@media (prefers-color-scheme:dark){.card.before.night{border:1.25px solid var(--edge)}}
 /* the keys of the reading line, drawn as the marks are drawn */
 .rd i.ful{border-radius:var(--r-mark);block-size:.7rem;inline-size:.7rem}
-.rd i.hat{border-radius:var(--r-mark);block-size:.7rem;background:repeating-linear-gradient(135deg,var(--yours) 0 2px,transparent 2px 4.5px)!important;box-shadow:inset 0 0 0 1px var(--yours)}
-.rd i.hat.m{background:repeating-linear-gradient(135deg,var(--mkt) 0 2px,transparent 2px 4.5px)!important;box-shadow:inset 0 0 0 1px var(--mkt)}
-.rd i.hol{border-radius:var(--r-mark);block-size:.7rem;background:none!important;border:1.5px dashed var(--yours)}.rd i.hol.m{border-color:var(--mkt)}
 .rd i.pal{border-radius:var(--r-mark);block-size:.7rem;inline-size:.7rem;opacity:var(--pale)}
 .pf .rd{align-content:flex-start}
 /* ---- parts ---- */
@@ -72,7 +62,7 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
 .withlink{display:grid;border-block-end:1px solid var(--hair);align-items:start}
 .withlink>.ask{border-block-end:0}
 .withlink>.out{margin-block-start:0}
-@media (min-width:75em){.withlink{position:relative}.withlink>.out{position:absolute;inset-inline-end:3rem;inset-block-start:.35rem}.withlink details>summary>span{padding-inline-end:24rem}}
+@media (min-width:75em){.withlink{position:relative}.withlink>.out{position:absolute;inset-inline-end:3rem;inset-block-start:.35rem}.withlink details>summary>span{padding-inline-end:26.5rem}}
 .csv{align-items:center;column-gap:1.3rem}.csv>span{color:var(--ink2);font-size:var(--f-note)}
 /* ---- a share past a selling limit: words in an outlined label, never a colour ---- */
 .lbl{display:inline-block;border:1.5px solid var(--ink);border-radius:var(--r-small);padding:.12rem .45rem 0;font-weight:var(--w-name);font-size:var(--f-small);line-height:1.35;white-space:nowrap}
@@ -93,7 +83,7 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
 .mini td.t,.mini th.t{padding-inline-start:1.25rem;text-align:start;font-weight:var(--w-text);white-space:normal}
 .mini small{display:block;white-space:normal;font-weight:var(--w-text);font-size:var(--f-small);color:var(--ink2);line-height:1.25}
 .mini .grp th{text-align:start;font-weight:var(--w-strong);padding-inline-start:0;padding-block-start:.9rem}
-/* the falls, and both rules over the same years */
+/* the deepest falls, and the portfolio and the market over the same years */
 .tt{display:grid;grid-template-columns:minmax(0,1fr);gap:.35rem;align-self:start}.tt td small{white-space:nowrap}.tt td{font-size:var(--f-body)}.tt thead th{font-size:var(--f-small)}#t-same th[scope=row]{min-inline-size:4.6rem}@media (max-width:24.3em){#t-same :is(td,thead th:not(.first)){padding-inline-start:.3rem}#t-same small{font-stretch:84%}}
 .mini td.l,.when td:last-child{font-weight:var(--w-text)}.mini thead th.first{text-align:start;padding-inline-start:0}
 .wide-t{overflow-x:auto;overscroll-behavior-x:contain;border-block:1px solid var(--hair)}
@@ -102,7 +92,7 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
 .wide-t th[scope=row],.wide-t thead th:first-child{text-align:start;position:sticky;inset-inline-start:0;background:var(--bg);z-index:1;padding-inline-start:0;font-weight:var(--w-name)}
 .wide-t thead th{font-size:var(--f-small);color:var(--ink2);vertical-align:bottom;white-space:normal;padding-block:0}
 @media (min-width:48em){:is(#t-quarters,#t-months) thead th+th{max-inline-size:5.4rem}}
-.wide-t td.t,.wide-t thead th.t{text-align:start}.wide-t :is(th.t,th:first-child)>.sort{grid-template-columns:minmax(0,max-content) .75rem}#t-quarters :is(th,td)+*,#t-months :is(th,td)+*,#t-made :is(th,td)+*{padding-inline:.4rem}.wide-t tfoot td,.wide-t tfoot th{font-weight:var(--w-strong)}
+.wide-t td.t,.wide-t thead th.t{text-align:start}.wide-t :is(th.t,th:first-child)>.sort{grid-template-columns:minmax(0,max-content) .75rem}#t-quarters :is(th,td)+*,#t-months :is(th,td)+*{padding-inline:.4rem}.wide-t tfoot td,.wide-t tfoot th{font-weight:var(--w-strong)}
 .wide-t.tall{max-block-size:26rem;overflow-y:auto}.wide-t.tall thead th{position:sticky;inset-block-start:0;background:var(--bg);z-index:2;padding-block:.5rem .3rem}.wide-t.tall thead th:first-child{z-index:3}
 .sort{border:0;background:none;cursor:pointer;min-block-size:2.75rem;inline-size:100%;text-align:inherit;line-height:1.2;color:inherit;display:inline-grid;grid-template-columns:minmax(0,1fr) .75rem;align-content:end;align-items:end;padding:.3rem 0;max-inline-size:7.5rem}
 /* the head keeps the room of its heavier letters from the start, so that nothing moves when it is the one that sorts */
@@ -117,9 +107,9 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
 @media (min-width:64em){.new{grid-template-columns:var(--split);padding:1.2rem 1.4rem 1rem}}
 .new+.real{margin-block:var(--s6) 0}
 /* ---- young lists ---- */
-.oldrule{font-size:var(--f-plain);line-height:1.3;color:var(--ink2)}.oldrule b{color:var(--ink);font-weight:var(--w-name)}
+/* since when the site keeps its record; under a younger list, which index stands beside it */
+.begins{font-size:var(--f-plain);line-height:1.3;color:var(--ink2)}
 .start{display:grid;gap:var(--s5) 0;margin-block-start:var(--s4)}.start>.left{display:grid;gap:var(--s3);align-content:start}
-.pf .start .card.live{border-radius:var(--r-box);border-block-end:2px solid var(--ink)}
 .card .none{margin:.35rem 0 .5rem}
 .none{border:2px dashed var(--ink2);border-radius:var(--r-box);padding:.4rem .8rem .3rem;font-size:var(--f-plain);line-height:1.3}
 .twenty{display:grid;gap:.3rem;align-content:start}.twenty .mini th,.twenty .mini td{padding-block:.5rem .45rem;line-height:1.2}.twenty thead th{padding-block:.28rem .18rem!important}.wide-t th[scope=row]:has(>.nl){padding-block:.5rem .45rem}.twenty thead th{white-space:normal!important;max-inline-size:7.5rem}
@@ -137,21 +127,21 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
 .waits li{padding-block:.45rem .35rem;border-block-end:1px solid var(--hair);line-height:1.35}.waits li b{font-weight:var(--w-name)}
 .waits li span{color:var(--ink2)}
 @media (min-width:64em){
-  .cards{grid-template-columns:minmax(0,1.1fr) minmax(0,.98fr) minmax(0,1.3fr);gap:var(--s4)}
-  .card.before{order:1}.card.work{order:2}.card.live{order:3}
+  /* the result since the record began at the left, the two spans before it at the right, one over the other */
+  .cards{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--s2) var(--s4)}.cards>.first{grid-row:1/3}
+  #months>h2{grid-column:1/-1}
   #c-strip{grid-template-columns:minmax(0,1fr) auto}#c-strip .plot{grid-column:1/-1}#c-strip .rd{order:2;margin-block:.4rem 0}#c-strip .under{order:3;grid-column:1/-1;margin-block-start:0}
-  .start{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);column-gap:var(--cgap)}.start .card.live{order:0}.beneath.pair>.both{grid-column:1/-1}
+  .start{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);column-gap:var(--cgap)}.beneath.pair>.both{grid-column:1/-1}
   .can{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media (max-width:63.99em){.card{border-radius:var(--r-box);border-block-end:2px solid transparent}.card.live{border-block-end-color:var(--ink)}.card.work{border-block-end:2px dashed var(--ink2)}.cards+.viz{margin-block-start:var(--s4)}}
 @media (max-width:47.99em){
   p.about{display:block;font-size:var(--f-note);line-height:1.3;margin-block-start:.4rem}
   .cards{gap:.6rem;margin-block-start:.65rem}
   .card{grid-template-columns:minmax(0,1fr) auto;gap:0 .6rem;padding:.5rem .65rem .4rem}
   .card>*{grid-column:1/-1}.card .how{grid-column:1;display:grid;align-content:start;line-height:1.2}
   .card dl.two{grid-column:2;grid-row:1;margin:0;gap:0 .8rem;align-items:start;flex-wrap:nowrap}
-  .card .two dd{font-size:var(--f-h3)}.card.live .two dd{font-size:var(--f-fig)}.card .two dd,.card .two dt{text-align:end}
-  .card .two dt{font-size:var(--f-min)}.card .mo,.card .how span{font-size:var(--f-small)}.card .mo{line-height:1.28;margin-block-start:.1rem}
+  .card .two dd{font-size:var(--f-h3)}.card.first .two dd{font-size:var(--f-fig)}.card .two dd,.card .two dt{text-align:end}
+  .card .two dt{font-size:var(--f-min)}.card .mo,.card .how>span{font-size:var(--f-small)}.card .mo{line-height:1.28;margin-block-start:.1rem}
   .now{margin-block-start:.3rem;padding-block-start:.25rem;line-height:1.2;gap:0 .4rem}.now :is(dt,dd span){font-size:var(--f-min)}.now dd{font-size:var(--f-plain)}
   .line-now{font-size:var(--f-small)}
   #c-strip{margin-block-start:.6rem}.cards+.viz{margin-block-start:.6rem}
@@ -160,7 +150,7 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
   .sr.hd{padding-block:0 .2rem;font-size:var(--f-min)}.sr .sn{grid-column:1/-1;grid-row:1}.sr .sn small{line-height:1.2}.sr:not(.hd) .sd{grid-column:3;grid-row:1;align-self:start;text-align:end;font-size:var(--f-small);white-space:nowrap}
   .sr .sw1{text-align:start;font-weight:var(--w-text);white-space:nowrap}.sr .sw1 b{font-weight:var(--w-strong)}.sr .sw1 span{color:var(--ink2)}.sr .sw2{display:none}
   .dv{block-size:1.35rem}
-  .wide-t th,.wide-t td{padding-inline:.4rem}.wide-t th[scope=row]{white-space:normal;min-inline-size:6.4rem;max-inline-size:8.2rem;line-height:1.2}.wide-t thead th{max-inline-size:5.6rem}.wide-t th[scope=row]>.sw{inline-size:1.1em;margin-inline-end:.35em}
+  .wide-t th,.wide-t td{padding-inline:.4rem}.wide-t th[scope=row]{white-space:normal;min-inline-size:6.4rem;max-inline-size:8.2rem;line-height:1.2}.wide-t thead th{max-inline-size:5.6rem}
   .mini th,.mini td{padding-inline-start:.4rem}.mini td.t,.mini th.t{padding-inline-start:.7rem}
   .withlink>.out{padding-block-end:.35rem}
 }
@@ -169,7 +159,6 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
 /* two losses of over ten per cent side by side stay inside the card */
 @media (min-width:22.41em) and (max-width:24.3em){.card .now{gap:0 .3rem}.card .now dd{font-size:var(--f-min)}}
 @media (max-width:22.4em){.sr:not(.hd) .sd{font-stretch:84%}.card dl.two{grid-column:1/-1;grid-row:auto;justify-content:space-between;margin-block:.15rem}.card .how{grid-column:1/-1}.pf .card{padding-inline:.5rem}.card .now{gap:0 .25rem}.card .now :is(dt,dd,dd span){font-size:var(--f-min)}.card .now dt{font-stretch:84%}.sr{gap:0 .4rem}.sr .sw1{font-size:var(--f-small)}.mini th,.mini td{padding-inline-start:.12rem}.mini thead th{font-size:var(--f-min)}}
-.rd i.hat.i{background:repeating-linear-gradient(135deg,var(--ink2) 0 2px,transparent 2px 4.5px)!important;box-shadow:inset 0 0 0 1px var(--ink2)}.rd i.hol.i{border-color:var(--ink2)}
 .wide-t .sum th,.wide-t .sum td{font-weight:var(--w-strong)}.wide-t .sum td{background:var(--soft)}
 @media (max-width:24.3em){.twenty .mini :is(td,thead th){font-stretch:84%;padding-inline-start:.25rem}} /* a phone of 360: five columns stood 13 px past the edge */
 @media (max-width:22.4em){.twenty .mini{font-size:var(--f-min)}.twenty .mini thead th{font-size:var(--f-min);max-inline-size:3.6rem}.twenty .mini th,.twenty .mini td{padding-inline-start:.2rem}}
@@ -177,23 +166,19 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
 #c-small .scroll :is(th,td),#c-n1000 .scroll :is(th,td){padding-inline:.35rem}
 /* A head stands over its numbers: the room for the sort arrow goes before the words of a number column, not after them. */
 .wide-t th:not(.t):not(:first-child)>.sort::after{order:-1;text-align:start}
-/* Where each row starts with a key's mark, the first head starts where the names do. */
-#t-made thead th:first-child,#t-lists thead th:first-child{padding-inline-start:1.55rem}
-@media (min-width:48em){#t-made thead th:first-child,#t-lists thead th:first-child,#t-months thead th:first-child,#t-quarters thead th:first-child{padding-inline-start:1.93rem}}
 /* On a phone the column of names is wide enough for a long name in two lines. */
 @media (max-width:47.99em){.wide-t th[scope=row]{min-inline-size:9.8rem;max-inline-size:10.4rem}
   .wide-t th[scope=row]>.nl{font-size:var(--f-small)}
   #t-practice th[scope=row]{inline-size:55%;font-size:var(--f-small)}
   /* months are short: a narrow first column leaves a piece of the next one in sight, the sign that the table goes on */
-  :is(#t-quarters,#t-months) th[scope=row]{min-inline-size:5.6rem;max-inline-size:7.2rem}#t-months{table-layout:fixed;min-inline-size:0;inline-size:100%}#t-months thead th:first-child{inline-size:6.7rem}#t-months th[scope=row]{padding-inline-end:0}#t-months :is(th,td)+*{padding-inline:.15rem;max-inline-size:none}
-  :is(#t-quarters,#t-months) th[scope=row]:has(>.sw){padding-inline-start:1.55em;text-indent:-1.55em}:is(#t-quarters,#t-months) th[scope=row]>*{text-indent:0}}
+  :is(#t-quarters,#t-months) th[scope=row]{min-inline-size:5.6rem;max-inline-size:7.2rem}#t-months{table-layout:fixed;min-inline-size:0;inline-size:100%}#t-months thead th:first-child{inline-size:6.7rem}#t-months th[scope=row]{padding-inline-end:0}#t-months :is(th,td)+*{padding-inline:.15rem;max-inline-size:none}}
 /* the number of months and the first month are two figures: closer they read as one date */
 #t-practice :is(th,td):nth-child(3){padding-inline-start:1.1rem}
 @media (min-width:48em){#t-practice th[scope=row]{white-space:nowrap}}
 @media (max-width:47.99em){#t-practice :is(td,thead th){font-stretch:84%}#t-practice :is(th,td):nth-child(3){padding-inline-start:.9rem}#t-practice thead th{font-stretch:75%}#t-periods thead th{font-stretch:84%}}
 /* the last column ends where the tables above it end */
 #t-lists :is(th,td):last-child{padding-inline-end:0}
-/* ---- every month in one table: the tint by size, hatched and framed as the marks of the page are. The figure with its sign says it all without them ---- */
+/* ---- every month in one table: the tint by size. The figure with its sign says it all without it ---- */
 .mpic{display:grid;gap:var(--s3);min-inline-size:0}.mpic>*{min-inline-size:0}
 .mtop{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5);align-items:center}.mtop .seg label>span{min-inline-size:6.5rem}
 .mkey{display:flex;flex-wrap:wrap;gap:.1rem 1.1rem;color:var(--ink2);font-size:var(--f-note);line-height:1.35}.mkey li{display:inline-flex;align-items:center;gap:.4rem}
@@ -203,20 +188,14 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
 .mg th{font-weight:var(--w-name);font-size:var(--f-note);color:var(--ink);padding:.2rem 0 .1rem;vertical-align:bottom}.mg thead th{text-align:center}
 .mg th small{display:block;font-weight:var(--w-text);font-size:var(--f-small);color:var(--ink2);line-height:1.15}
 .mg tbody th,.mg tfoot th{text-align:start;vertical-align:middle;white-space:nowrap}.mg tbody th small{white-space:normal}
-.mg :is(td,.sum){white-space:nowrap}.mg tbody td{position:relative;text-align:center;block-size:2.5rem;padding:.15rem 0 0;border-radius:var(--r-mark);font-size:var(--f-plain)}
+.mg :is(td,.sum){white-space:nowrap}.mg tbody td{text-align:center;block-size:2.5rem;padding:.15rem 0 0;border-radius:var(--r-mark);font-size:var(--f-plain)}
 .mg .sum{font-weight:var(--w-strong);text-align:end}
 .mg :is(.o,.b,.g),.mk{background:color-mix(in srgb,var(--c) var(--q),var(--bg))}
 :is(.mg,.mkey) .o{--c:var(--yours)}:is(.mg,.mkey) .b{--c:var(--mkt)}:is(.mg,.mkey) .g{--c:var(--ink2);--q2:calc(var(--q)*.76);background:color-mix(in srgb,var(--c) var(--q2),var(--bg))}
-.mk.A{--c:var(--ink2);--q:34%}.mk.L{--q:0%;--c:var(--ink2)}
-.mg .A{text-shadow:0 0 2px var(--bg),0 0 3px var(--bg)}.mpic .how{margin-block-start:var(--s3)}
-.mg .A:is(.o,.b,.g),.mk.A{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) calc(var(--q)*.8 + 9%),var(--bg)) 0 2.5px,color-mix(in srgb,var(--c) calc(var(--q)*.38),var(--bg)) 2.5px 7px)}
-.mg :is(.A,.L)::after,.mk.A,.mk.L{border:0 solid var(--ink);box-sizing:border-box}.mg .A::after,.mk.A{border-color:var(--ink2);border-style:dashed}
-.mg :is(.A,.L)::after{content:"";position:absolute;inset:-2.5px;pointer-events:none}
-.mg .e0::after{border-block-start-width:2px}.mg .e1::after{border-inline-end-width:2px}.mg .e2::after{border-block-end-width:2px}.mg .e3::after{border-inline-start-width:2px}
-.mk.A{border-width:1.5px}.mk.L{border-width:2px}
+.mpic .how{margin-block-start:var(--s3)}
 @media (min-width:48em){.mg tr>:first-child{inline-size:5.7rem}.mg .sum{inline-size:3.5rem;padding-inline-end:.1rem}.mg tbody td{font-size:var(--f-note)}}
 @media (min-width:64em){.mg tr>:first-child{inline-size:10rem}.mg tbody td{font-size:var(--f-plain)}.mg tr .sum{inline-size:5rem;padding-inline-end:.25rem;font-size:var(--f-body)}.mpic .how{max-inline-size:60rem}}
-@media (max-width:47.99em){.mg{border-spacing:2px}.mg tr>:first-child{inline-size:2.1rem}.mg tbody td{block-size:2.1rem;font-size:var(--f-min)}.mg th{font-size:var(--f-min)}.mg .sum{text-align:center;font-size:var(--f-min)}.mg tfoot :is(th,td){border-block-start:2px solid var(--ink);padding-block:.45rem .2rem}.mtop .seg{inline-size:100%}.mtop .seg label>span{min-inline-size:0}.mg :is(.A,.L)::after{inset:-2px}}
+@media (max-width:47.99em){.mg{border-spacing:2px}.mg tr>:first-child{inline-size:2.1rem}.mg tbody td{block-size:2.1rem;font-size:var(--f-min)}.mg th{font-size:var(--f-min)}.mg .sum{text-align:center;font-size:var(--f-min)}.mg tfoot :is(th,td){border-block-start:2px solid var(--ink);padding-block:.45rem .2rem}.mtop .seg{inline-size:100%}.mtop .seg label>span{min-inline-size:0}}
 @media (max-width:22.4em){.mg td{font-stretch:84%}.mtop .seg label>span{font-stretch:80%;padding-inline:.2rem}}/* 320 px: the three words of the switch stood 20 px past the edge */
 #t-all thead th:nth-child(5){max-inline-size:8rem;min-inline-size:7.4rem}@media (min-width:48em){#t-all thead th:nth-child(5){max-inline-size:none}#t-all th:nth-child(5) .sort{max-inline-size:none;inline-size:10rem}}/* says what a place is counted in, and is no taller than its neighbours */
 @media (forced-colors:active){.mg td,.mk{forced-color-adjust:none}}

@@ -22,7 +22,7 @@ def test_the_calm_shares_are_measured_over_the_days_the_sentence_names():
 
 def test_the_750_keep_the_shares_of_the_rule_and_do_not_call_them_4_per_cent():
     rule = settings.make({}, "live").rules
-    assert rule.shares == 20 and "AUTO=n=>n===500||n===750?U.shares" in SCRIPT
+    assert rule.shares == 20 and "AUTO=n=>[500,750,1000].includes(n)?U.shares" in SCRIPT
     assert "own=AUTO(L[1])===U.shares" in SCRIPT and "AUTO(listOf(d)[1])===U.shares?'':" in SCRIPT
 
 

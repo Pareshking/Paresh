@@ -25,7 +25,7 @@ T = pd.Timestamp
 
 def test_the_calendar_is_the_sites_own():
     got = dashboard.calendar(T("2026-12-24"))
-    assert got["dates"][:2] == [["2026-12-30", "2026-12-31"], ["2027-01-28", "2027-01-29"]] and got["new_rules"] == ["2026-12-30", "2026-12-31"]
+    assert got["dates"][:2] == [["2026-12-30", "2026-12-31"], ["2027-01-28", "2027-01-29"]]
     assert "2027-01-26" in dict(got["shut"]) and not any(T(d).weekday() > 4 for d, _ in got["shut"])
     assert dashboard.calendar(T("2026-12-30"))["dates"][0] == ["2026-12-30", "2026-12-31"]      # the evening of the check: its list is not bought yet
     assert dashboard.calendar(T("2026-12-31"))["dates"][0] == ["2027-01-28", "2027-01-29"]
@@ -80,7 +80,8 @@ def test_the_three_sectors_shown_are_three():
     assert dashboard.lead(list(d), count.iloc[:0]) is None
 
 
-def test_the_months_before_the_live_record_stand_apart():
+def test_the_months_before_the_record_stand_apart():
+    """Told in the Guide since S453; the Dashboard tells the time since October 2026 alone."""
     d = pd.bdate_range("2025-12-31", "2026-10-30")
     y = NS(series=NS(equity=pd.Series(1.0, index=d)), ledger={
         "months": {"2026-01": {"strategy": .1, "benchmark": .0}, "2026-02": {"strategy": .1, "benchmark": -.1}, "2026-03": {"origin": "recorded", "strategy": .5, "benchmark": .5}},

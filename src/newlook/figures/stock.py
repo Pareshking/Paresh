@@ -330,8 +330,6 @@ def place(g: Ground, s: str) -> dict:
                "among": r[4], "pass": int((y.ranking["Above 50 EMA"].astype(bool) & y.ranking["Near 52W High"].astype(bool)).sum()), "ranked": sum(v[4] is not None for v in g.order[SHORT[k]].values()), "held": r[5], "known": screener.book_of(y) is not None, "since": r[7], "score": r[6], "room": room, "line": line}
         if r[5]:
             b = y.series.table.set_index("Symbol").loc[s] if s in set(y.series.table["Symbol"]) else None
-            if (live := screener.live(y)) and r[7] and str(r[7]) < live:         # bought before the record was kept day by day
-                one["afterwards"] = True
             one["bought"] = None if b is None else [num(b["Entry Price"], 2), shown(b["Return since Entry %"])]
         out["lists"].append(one)
     ix = everybody.market_moved(g.all.index, g.all.day, MONTHS)

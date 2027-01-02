@@ -19,12 +19,11 @@ from src.core.logger import logger
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import market_figures as mf
 from src.newlook.lib import share_past as sp
-from src.newlook.lib import changes, fear, limit_trades, names, past_prices, price_to_profit, profits, record, rule_numbers, shares, slices, studies, systems, version, yardstick
+from src.newlook.lib import changes, fear, limit_trades, names, past_prices, price_to_profit, profits, record, shares, slices, studies, systems, version, yardstick
 from src.newlook.lib.kept import Kept
 
 ROOT = Path(__file__).resolve().parents[3]
 MARKET = yardstick.MARKET
-NEW_RULES = pd.Timestamp(rule_numbers.LATER_SIGNAL)      # the first check by the rules from January 2027
 # What a page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = ()              # S389: the fear index, days at a price limit and numbers of shares are written at night
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "benchmark_indices.csv", "breadth_history.csv",
@@ -64,8 +63,7 @@ def calendar(day: pd.Timestamp) -> dict:
     shut = [d for d in pd.date_range(day.replace(day=1), day + pd.Timedelta(days=130)) if d.weekday() < 5 and not_a_session(d.date())]
     held = price_to_profit._held(lambda: pd.read_csv(ROOT / "data" / "reference" / "nse" / "holidays.csv", parse_dates=["date"]).set_index("date")["description"],
                                  "holidays.csv", "only the holidays of a fixed date are known", {})
-    return {"dates": dates, "shut": [[bf.iso(d), str(held.get(d) or not_a_session(d.date()) or "Market closed")] for d in shut],
-            "new_rules": [bf.iso(NEW_RULES), bf.iso(next_rebalance(NEW_RULES)[1])]}
+    return {"dates": dates, "shut": [[bf.iso(d), str(held.get(d) or not_a_session(d.date()) or "Market closed")] for d in shut]}
 
 
 def results_ahead(day: pd.Timestamp, symbols: list[str]) -> list[list] | None:
@@ -336,7 +334,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
         "strong": mf.strong_lately(health) if health is not None else None, "weather": mf.strong_by_weather(health, broad) if health is not None and len(broad) else None,
         "weather_rule": past_prices.rule_by_weather(broad, "2021-12") if len(broad) else None, "tell": past_prices.years_to_tell(),
         "noguide": no_guide(nsdl, health) if len(broad) else None, "invest": mf.day_you_invest(broad) if len(broad) else None, "after": {str(p): mf.after_a_fall(broad, p) if len(broad) else None for p in (3, 5, 7)},
-        "early": early_plan(day), "rebuilt": rebuilt(tm, market) if "total_market" in lists else None, "rule": rule, "asked": asked,
+        "early": early_plan(day), "rule": rule, "asked": asked,
         "jolt": past_prices.results_day(),
         "deep": since_2021(tm, market, "total_market" in lists),
         "ages": {"quarter": bf.iso(quarter), "results_known": _announced_by(), **({"results_old": old} if (old := changes.old_calendar(day)) else {}), "strong_to": None if health is None else str(health["month"].iloc[-1])}}}
@@ -415,8 +413,8 @@ def lead(days: list[pd.Timestamp], count: pd.DataFrame, sizes: pd.DataFrame | No
 
 
 def rebuilt(y: systems.System, market: pd.Series) -> dict | None:
-    """The months before the live record, worked out afterwards: what the list and the two indices made in them, and what the first
-    count of those months said before they were counted again."""
+    """The months before the record of this site begins, calculated from past prices: what the list and the two indices made in them, and what the first
+    count of those months said before they were counted again. The Guide tells them (S453)."""
     kept = y.ledger.get("months") or {}
     old = [m for m in sorted(kept) if kept[m].get("origin") != "recorded"]
     if not old:

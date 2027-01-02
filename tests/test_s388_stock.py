@@ -127,24 +127,25 @@ def said(**k):
 def test_the_selling_rules_stand_nearest_first_and_the_buying_ones_as_the_rule_reads_them():
     w, r = said()
     assert [x[1] for x in r["sell"]] == ["\u20b91,800", "\u20b91,490", "90th"] and [x[0].split()[0] for x in r["buy"]] == ["Above", "Within"]
-    assert w["rule"].index("1,800") < w["rule"].index("1,490") < w["rule"].index("90th") < w["rule"].index("now 2nd") and "has held it since 2 November" in w["rule"] and "It stayed at the check of 30 December" in w["rule"]
+    assert w["rule"].index("1,800") < w["rule"].index("90th place") < w["rule"].index("it is 2nd now") and "1,490" not in w["rule"]           # the nearer price alone beside the bar (S453); both stand in the fold
+    assert "In the paper portfolio since 2 November:" in w["rule"] and "It stayed at the check of 30 December" in w["rule"]
     w, r = said(list__at={"high": 1800.48, "averages": 1900.0, "e50": 1950.0, "e200": 1900.0})
-    assert [x[1] for x in r["sell"]] == ["\u20b91,900", "\u20b91,800", "90th"]            # the nearer line comes first, whichever it is
+    assert [x[1] for x in r["sell"]] == ["\u20b91,900", "\u20b91,800", "90th"] and "below <b>\u20b91,900</b>" in w["rule"]           # the nearer line comes first, whichever it is
     ahead = [["2026-12-31", "dividend of \u20b92"], ["2027-01-08", "split"], ["2027-01-20", "results"]]
     assert said(ahead=ahead)[0]["when"][2:] == [["Dividend of \u20b92 a share", "31 December, for those who own it before"], ["Split", "8 January"]]
     assert [x[0] for x in w["when"]] == ["Reported", "Next result"] and w["when"][1][1] == "by 14 February; not announced"
 
 
 @pytest.mark.parametrize(("k", "has"), [
-    ({"list__plan": "sell"}, "did not pass: the rule sells it at the close of 31 December"),
-    ({"decided": False, "list__at": {"high": 2300.0, "averages": 1489.0, "e50": 1900.0, "e200": 1489.0}}, "is below <b>\u20b92,300.</b> If it still is at the check on 28 January, the rule sells it"),
-    ({"on": False, "list__held": False}, "<b>does not hold it.</b>"),
-    ({"on": False, "list__held": False, "list__plan": "buy"}, "the rule buys it at the close of 31 December"),
+    ({"list__plan": "sell"}, "It did not pass the check of 30 December and is sold at the close of 31 December."),
+    ({"decided": False, "list__at": {"high": 2300.0, "averages": 1489.0, "e50": 1900.0, "e200": 1489.0}}, "At \u20b92,230 it is below its selling limit of <b>\u20b92,300.</b> If it still is at the next check, on 28 January, it is sold."),
+    ({"on": False, "list__held": False}, "<b>Not in the paper portfolio.</b>"),
+    ({"on": False, "list__held": False, "list__plan": "buy"}, "it is bought at the close of 31 December"),
     ({"on": False, "list__held": False, "list__among": None, "fails": ["high"]}, "For Sai Life that high sets a line of <b>\u20b91,800</b>; it closed at \u20b92,230"),
     ({"on": False, "list__held": False, "list__among": None, "fails": ["average"]}, "For Sai Life the average is <b>\u20b91,899</b>"),
     ({"on": False, "list__held": False, "list__among": None, "fails": ["average", "high"]}, "fails both"),
-    ({"on": False, "list__held": False, "price__sessions": 101, "first_check": pd.Timestamp("2027-02-25")}, "<b>cannot buy it yet.</b> It buys only what has a one-year high of at least 126 trading days. This share has 101: the first check it can pass is at the end of February"),
-    ({"on": False, "lists": []}, "<b>does not hold it, and cannot buy it:</b>"),
+    ({"on": False, "list__held": False, "price__sessions": 101, "first_check": pd.Timestamp("2027-02-25")}, "it cannot be bought yet:</b> that takes a one-year high of at least 126 trading days, and this share has 101. The first check it can pass is at the end of February"),
+    ({"on": False, "lists": []}, "<b>Not in the paper portfolio, and it cannot be bought:</b>"),
 ])
 def test_the_rule_line_in_each_state(k, has):
     w, r = said(**k)
@@ -193,27 +194,27 @@ def test_a_share_that_outgrew_its_list_is_still_held_and_is_sold():
     """On 30 December 2026 eleven of the twenty smaller companies the test held had come into the Nifty 1000: ranked there, held by the other rule."""
     x = {"k": "small", "of": 464, "held": True, "since": "2026-11-02", "bought": [100.0, 12.0], "plan": "sell"}
     w, r = said(list__held=False, left=[x])
-    assert w["rule"] == "<b>The rule for the 464 smaller companies</b> (on paper, no real money) <b>has held it since 2 November</b>, from \u20b9100: +12%. It is no longer one of the smaller companies: the rule sells it at the close of 31 December. The rule for the Nifty Total Market does not hold it."
-    assert w["offlist"] and w["goes"].endswith("31 December") and r["sell"] == [["No longer one of the smaller companies", "\u2013", "the rule sells it at the close of 31 December"]] and "nobook" not in w
+    assert w["rule"] == "<b>In the paper portfolio of smaller companies since 2 November:</b> bought at \u20b9100, now <b>+12%.</b> It is no longer one of the smaller companies, so it is sold at the close of 31 December. The Total Market portfolio does not hold it."
+    assert w["offlist"] and w["goes"].endswith("31 December") and r["sell"] == [["No longer one of the smaller companies", "\u2013", "it is sold at the close of 31 December"]] and "nobook" not in w
     w, r = said(lists=[], left=[x | {"k": "tm", "plan": None}], decided=False)
-    assert r is None and "It is no longer in the Nifty Total Market: at its check on 28 January the rule sells it." in w["rule"] and w["goes"] == "the rule sells it at its next check"
+    assert r is None and "It is no longer in the Nifty Total Market, so it is sold at the next check, on 28 January." in w["rule"] and w["goes"] == "it is sold at the next check"
     w, _ = said(left=[x])
-    assert w["rule"].startswith("<b>The rule</b>") and not w["offlist"] and w["rule"].endswith("The rule for the 464 smaller companies holds it too; it is no longer one of the smaller companies, so the rule sells it at the close of 31 December.")
+    assert w["rule"].startswith("<b>In the paper portfolio since") and not w["offlist"] and w["rule"].endswith("The portfolio of smaller companies holds it too; it is no longer one of the smaller companies, so it is sold at the close of 31 December.")
 
 
 def test_what_could_not_be_read_is_never_said_to_be_so():
     """With no record to read the page said "does not hold it"; with a list missing, "it is on none of our lists"."""
     w, r = said(list__held=False, list__known=False, on=False)
-    assert "could not be read just now,</b> so whether it holds this share is not known" in w["rule"] and "does not hold" not in w["rule"] and "could not be read" in w["nobook"] and r["sell"] is None
+    assert "could not be read just now,</b> so whether it holds this share is not known" in w["rule"] and "Not in" not in w["rule"] and "does not hold" not in w["rule"] and "could not be read" in w["nobook"] and r["sell"] is None
     w, r = said(lists=[], unread=["small"], on=False)
-    assert r is None and w["rule"].startswith("<b>Whether the rule holds it is not known just now:</b> one of our three portfolios could not be read") and w["h5"] == "Its place is not known just now." and "none" not in w["rule"] + w["s5"] + w["norules"]
+    assert r is None and w["rule"].startswith("<b>Whether a paper portfolio holds it is not known just now:</b> one of our three could not be read") and w["h5"] == "Its place is not known just now." and "none" not in w["rule"] + w["s5"] + w["norules"]
 
 
 def test_a_share_two_rules_hold():
     n1000 = share().lists[0] | {"k": "n1000", "of": 1000, "since": "2026-12-01"}
     f = lambda a, b: share(lists=[share().lists[0] | {"plan": a}, n1000 | {"plan": b}])  # noqa: E731
-    end = lambda a, b: stock_words.words(f(a, b))[0]["rule"].split("The rule for the Nifty 1000 ")[1]  # noqa: E731
-    assert end(None, None) == "holds it too, since 1 December." and end("sell", "sell") == "holds it too, since 1 December, and sells it too." and end(None, "sell") == "holds it too, since 1 December, and sells it at the close of 31 December."
+    end = lambda a, b: stock_words.words(f(a, b))[0]["rule"].split("The Nifty 1000 portfolio ")[1]  # noqa: E731
+    assert end(None, None) == "holds it too." and end("sell", "sell") == "holds it too, and sells it too." and end(None, "sell") == "holds it too, and sells it at the close of 31 December."
 
 
 def test_the_evening_of_a_sale_says_which_rule_sold_it_and_on_which_list():
@@ -223,22 +224,22 @@ def test_the_evening_of_a_sale_says_which_rule_sold_it_and_on_which_list():
     off = {"day": "2026-12-31", "price__last": "2026-12-31", "decided": False, "fill": None, "on": False, "list__held": False, "list__among": None, "list__plan": None, "fails": ["high"]}
     line = lambda sold, **k: stock_words.words(share(**off | k, sold=sold))[0]["rule"]  # noqa: E731
     cupid = line([x("tm", high), x("n1000", high)])
-    assert cupid.startswith("<b>The rule for the Nifty Total Market</b> (on paper, no real money) <b>sold it at the close of 31 December:</b> at its check it was more than 20% below its one-year high. "
-                            "The rule for the Nifty 1000 sold it too, for the same reason. It fills free places with the best") and "does not hold" not in cupid and cupid.endswith("it closed at \u20b92,230.")
-    assert "sold it at the close of 31 December:</b> at its check it was below its 200-day average. The rule for the Nifty Total Market does not hold it. It fills" in line([x("small", both)])
-    assert "The rule for the 467 smaller companies</b> (on paper, no real money) <b>sold it at the close of 31 December:</b> it is no longer one of the smaller companies." in line([x("small", gone)])
-    assert ": at its check it was out of the best 90, place 112. It cannot buy it again: it buys only from three groups of companies" in line([x("tm", "out of the best 90, place 112")], lists=[]).replace("</b>", "")
+    assert cupid.startswith("<b>Sold from the paper portfolio at the close of 31 December:</b> at the check it was more than 20% below its one-year high. "
+                            "The Nifty 1000 portfolio sold it too, for the same reason. Free places go to the strongest shares") and "does not hold" not in cupid and cupid.endswith("it closed at \u20b92,230.")
+    assert "at the close of 31 December:</b> at the check it was below its 200-day average. The Total Market portfolio does not hold it. Free places" in line([x("small", both)])
+    assert "<b>Sold from the paper portfolio of smaller companies at the close of 31 December:</b> it is no longer one of the smaller companies." in line([x("small", gone)])
+    assert ": at the check it was out of the best 90, place 112. It cannot be bought again: Sai Life is in none of our three groups of companies." in line([x("tm", "out of the best 90, place 112")], lists=[]).replace("</b>", "")
     held = line([x("small", gone)], on=True, list__held=True)
-    assert "has held it since" in held and held.endswith("90th</b> of the 200 shares it counts; now not among them. The rule for the 467 smaller companies sold it at the close of 31 December: it is no longer one of the smaller companies.")
-    assert "sold at this close" in said(**off, sold=[x("tm", high)])[0]["nobook"] and "does not hold it.</b>" in line([])
+    assert "In the paper portfolio since" in held and held.endswith("or past 90th place; it is not among the shares counted now. The portfolio of smaller companies sold it at the close of 31 December: it is no longer one of the smaller companies.")
+    assert "sold at this close" in said(**off, sold=[x("tm", high)])[0]["nobook"] and "<b>Not in the paper portfolio.</b>" in line([])
 
 
 def test_the_evening_of_a_purchase_says_it_was_bought():
     now = {"day": "2026-12-31", "decided": False, "fill": None, "list__since": "2026-12-31", "list__bought": [2230.0, 0.0]}
     w, _ = said(**now)
-    assert w["rule"].startswith("<b>The rule</b> (on paper, no real money) <b>bought it at the close of 31 December</b>, at \u20b92,230. At its check on 28 January it sells below") and "level" not in w["rule"]
+    assert w["rule"].startswith("<b>Bought for the paper portfolio at the close of 31 December</b>, at \u20b92,230. It is sold if it is below <b>\u20b91,800</b> at the next check, on 28 January") and "level" not in w["rule"]
     n1000 = share().lists[0] | {"k": "n1000", "of": 1000}
-    both = lambda a, b: stock_words.words(share(day="2026-12-31", decided=False, lists=[share().lists[0] | {"since": a}, n1000 | {"since": b}]))[0]["rule"].split("The rule for the Nifty 1000 ")[1]  # noqa: E731
+    both = lambda a, b: stock_words.words(share(day="2026-12-31", decided=False, lists=[share().lists[0] | {"since": a}, n1000 | {"since": b}]))[0]["rule"].split("The Nifty 1000 portfolio ")[1]  # noqa: E731
     assert both("2026-12-31", "2026-12-31") == "bought it too, at the same close." and both("2026-11-02", "2026-12-31") == "bought it at the close of 31 December."
 
 

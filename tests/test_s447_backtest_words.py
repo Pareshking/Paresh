@@ -29,7 +29,7 @@ def test_no_word_of_before_stands_on_the_page():
 
 def test_the_portfolio_is_named_in_full_first():
     said = sentences(WHOLE)
-    assert "the paper portfolio picks from 750" in said["kick"] and "belongs to the portfolio" in said["guide37"]
+    assert "picks from 750" not in said["kick"] and "shares the paper portfolio picks from" in said["deep"] and "belongs to the portfolio" in said["guide37"]
 
 
 def test_the_rule_s_numbers_are_those_of_the_engine():
@@ -73,18 +73,17 @@ def test_the_answer_comes_first():
 def test_the_last_fall_names_the_other_two_figures_of_it():
     whole = json.loads(json.dumps(WHOLE))
     whole["R"]["old"]["wider"] = {"n": 750, "fall": -41.04, "year": [2025, -27.9], "luck": [61, "2021-11"], "four": {"from": 2022, "to": 2025, "rule": 27.8, "index": 60.6}}
-    # once, in the line under the first table, for both rules; the part on the falls does not tell it again
-    for old in (False, True):
-        said = sentences(whole, old)
-        assert said["deep"].count("Deepest fall there since 2021: 37% by today’s rule, 41.0% by the older.") == 2 and "750" not in said["often"]
-    whole["R"]["old"]["wider"]["fall"] = None
-    assert "Deepest fall there" not in sentences(whole)["deep"]
+    # once, in the line under the first table (in its long and its short form); the part on the falls does not tell it again
+    said = sentences(whole)
+    assert said["deep"].count("The rule’s deepest fall there since 2021: 37%") == 2 and "41" not in said["deep"] and "750" not in said["often"]
+    whole["on_past_prices"] = None
+    assert "deepest fall there" not in sentences(whole)["deep"]
 
 
 def test_one_count_of_what_is_open_and_the_gravest_first():
     assert "${cap(num(b+c))} of ${num(TEN.length)} points are open" in SCRIPT
     gaps = re.findall(r'data-ck="(.*?)"', HTML)
-    assert gaps[0] == "Rules chosen after looking" and len(gaps) == 3
+    assert gaps[0] == "Rule chosen after looking" and len(gaps) == 3
 
 
 def test_the_same_rule_since_2010_says_why_there_is_more_than_one_figure():

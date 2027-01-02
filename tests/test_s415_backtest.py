@@ -10,7 +10,7 @@ import pytest
 from src.engine.owntest import settings as st
 from src.newlook.figures import backtest
 from src.newlook.lib import names
-from tests.test_s388_backtest_page import HTML, SCRIPT, WHOLE, own_words, sentences
+from tests.test_s388_backtest_page import HTML, ROOT, SCRIPT, WHOLE, own_words, sentences
 
 WORDS = re.sub(r"/\*.*?\*/", "", SCRIPT, flags=re.S)        # the script without its remarks
 
@@ -25,14 +25,14 @@ def piece(first: str, last: str) -> str:
     return SCRIPT[at:SCRIPT.index(last, at)]
 
 
-# ── the rule of today worked out on old prices is never called live ───────────
+# ── the rule of today tested on old prices is never called live ───────────────
 
 def test_no_word_of_the_readers_own_test_calls_past_sums_live(whole):
     sheet = WORDS[WORDS.index("const TODAY="):]
     assert not re.search(r"[Tt]he live rules|Live rules</|Back to live", sheet)
     assert "Today’s rule<small>on past prices</small></th>" in sheet and "Back to today’s rule" in sheet
     title, why = own_words(whole, "headline({kind: 'live', full: true})")
-    assert title == "Today’s rule" and "worked out on past prices" in why
+    assert title == "Today’s rule" and "tested on past prices" in why
     assert own_words(whole, "nameOf({set: null, ch: {}})") == "Today’s rule"
 
 
@@ -41,9 +41,8 @@ def test_no_word_of_the_readers_own_test_calls_past_sums_live(whole):
 def test_the_last_months_end_is_told_as_not_traded(whole):
     """Cupid stood 38% under its high and "still held": the test makes no orders at its last month's end, and its list is the one before."""
     assert whole["ord"][-1][:2] == ["2026-12", 0] and sorted(x[0] for x in whole["lists"][-1][2]) == sorted(x[0] for x in whole["lists"][-2][2])
-    for old in (False, True):
-        said = sentences(whole, old)
-        assert "At the end of November 2026. The end of December 2026 is not traded in this test, so its shares are those of November 2026" in said["tail"]
+    said = sentences(whole)
+    assert "At the end of November 2026. The end of December 2026 is not traded in this test, so its shares are those of November 2026" in said["tail"]
     whole["ord"][-1][1:4] = [5, 2, 3]                        # a file whose last month's end is traded says nothing
     assert "tail" not in sentences(whole) or not sentences(whole)["tail"]
 
@@ -122,8 +121,7 @@ def test_the_falls_of_the_index_are_named_as_picked_with_their_size(whole):
 
 
 def test_no_reader_is_told_of_a_page_he_never_saw(whole):
-    for old in (False, True):
-        assert not [t for t in sentences(whole, old).values() if "Our page until" in t or "Until December it did not" in t]
+    assert not [t for t in sentences(whole).values() if "Our page until" in t or "Until December it did not" in t]
     assert "page until December" not in HTML
     assert "23.5% begun anew at the end of 2009" in sentences(whole)["fresh"] and "gave 24.4 and 24.6%" in sentences(whole)["fresh"]
 
@@ -156,10 +154,12 @@ def test_a_picture_is_read_by_keyboard_from_where_its_line_says():
         assert f"startAt($('#{figure}')," in SCRIPT, figure
 
 
-def test_what_was_worked_out_afterwards_is_striped_on_every_screen():
-    years, start, buys = piece("const yearsPic=", "const pm="), piece("function theStart()", "let goStart"), piece("function theBuys()", "$('#bch')")
-    assert "?OR:st" not in years and 'style="stroke:${st2}' in start and 'style="stroke:${st2}' in buys
-    assert "dashed(q):" in piece("function grow(", "const counts=")
+def test_the_rule_is_plain_orange_on_every_screen():
+    """No stripe and no dashes: they stood for "worked out", which no page says any more (S453)."""
+    css = (ROOT / "static/newlook/pages/backtest/page.css").read_text(encoding="utf-8")
+    for gone in ("stripe", "striped", "'str'", "'dash'", 'url(#dash)', "dashed:"):
+        assert gone not in SCRIPT and gone not in css and gone not in HTML, gone
+    assert "gold(q):" in piece("function grow(", "const counts=")
 
 
 def test_on_the_phone_no_word_of_an_axis_lies_on_the_marks():

@@ -243,10 +243,11 @@ def test_the_day_of_listing_is_the_exchanges_where_our_closes_begin_later(monkey
 
 # ── the rule (A001, A014), the owners (A016, B32), a young share (B31) ────────────────────────────
 
-def test_a_purchase_of_before_the_record_is_not_told_as_one_made_then():
-    """Laurus: "has held it since 1 June 2026, from 1,388: +95%", of a record that is live since October 2026."""
-    w, _ = said(list__since="2026-06-01", list__afterwards=True)
-    assert "</b>, from \u20b91,542: +45%, bought before the live record began: that month was worked out afterwards. " in w["rule"] and "afterwards" not in said()[0]["rule"]
+def test_a_purchase_is_told_by_its_date_price_and_gain():
+    """S453 (the user, 2 January 2027): a period is named by its date alone. That the months before October 2026 were calculated stands once, on Portfolio, and in the Guide."""
+    w, _ = said(list__since="2026-06-01")
+    assert w["rule"].startswith("<b>In the paper portfolio since 1 June:</b> bought at \u20b91,542, now <b>+45%.</b> ")
+    assert "since 1 June 2026:</b>" in said(list__since="2026-06-01", day="2027-01-04", decided=False)[0]["rule"]
 
 
 def test_the_room_to_the_line_is_not_told_as_the_most_that_can_be_lost():

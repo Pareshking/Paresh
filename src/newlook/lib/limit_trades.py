@@ -1,4 +1,4 @@
-"""The live trades of a list on a day its share closed at a price limit against us: bought at the highest price allowed that day, sold at the lowest
+"""The trades of a list since its record began, on a day its share closed at a price limit against us: bought at the highest price allowed that day, sold at the lowest
 (S389). There nobody can be sure to deal, and the record books the close all the same. What the same trades would have brought one session later is
 counted in points of the list's own result since it began to run.
 """
@@ -14,7 +14,7 @@ from src.newlook.lib.book_figures import iso, number, periods
 
 
 def count(y: Any, trades: list[list], start: pd.Timestamp, limits: Any, closes: pd.DataFrame) -> dict | None:
-    """{"trades": live purchases and sales, "at": [[share, day, "buy" or "sell", one price all day, price, the next day's, points]], "later": points
+    """{"since": the close they are counted from, "trades": purchases and sales since, "at": [[share, day, "buy" or "sell", one price all day, price, the next day's, points]], "later": points
     that all of them together would have brought one session later}. None when the evening's file of limits is not here, or the closes of a day on which
     it dealt are not."""
     if not limits.known:
@@ -52,7 +52,7 @@ def count(y: Any, trades: list[list], start: pd.Timestamp, limits: Any, closes: 
                     points = weight[a][s] * p / px.asof(a) * (n / p - 1) * worth.asof(a) * worth[end] / worth.asof(d) / base * 100
         whole += points or 0
         out.append([s, iso(d), side, int(at[1]), number(px.get(d), 2), number(px[after[0]], 2) if after else None, None if points is None else number(points, 4)])
-    return {"trades": len(deals), "at": out, "later": number(whole, 4)}
+    return {"since": iso(start), "trades": len(deals), "at": out, "later": number(whole, 4)}
 
 
 def limited(limits: Any, shares: list[str]) -> dict[str, str]:

@@ -208,8 +208,8 @@ def test_the_money_in_cash_is_counted_from_the_backtest_pages_month_ends(held, c
 def test_actions_and_portfolio_take_their_parts(held):
     day = T("2026-12-31")
     assert actions.past_checks(day) is None and portfolio.before(day) is None
-    put(held / "rule_on_past_prices.json", checks={"change": {"usual": 5}, "plans": []}, on_past_prices={"change_old": 9}, record_rule={"lists": 2000})
-    assert actions.past_checks(day) == {"plans": [], "usual": 5, "usual_old": 9} and portfolio.before(day) == {"lists": 2000}
+    put(held / "rule_on_past_prices.json", checks={"change": {"usual": 5}, "plans": []}, record_rule={"lists": 2000})
+    assert actions.past_checks(day) == {"plans": [], "usual": 5} and portfolio.before(day) == {"lists": 2000}
 
 
 def test_the_strongest_inside_each_size():
@@ -232,4 +232,4 @@ def test_every_page_names_the_file_it_reads_and_says_what_is_missing_without_it(
 
 def test_the_past_is_a_test_on_past_prices_and_never_the_record():
     text = "".join((PAGES / n / "page.js").read_text(encoding="utf-8") for n in ("dashboard", "guide", "portfolio", "actions"))
-    assert text.count("on past prices") >= 5 and "Every quarter is of one kind" in text
+    assert text.count("on past prices") >= 5 and "earlier months were calculated from past prices" in text
