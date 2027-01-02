@@ -39,6 +39,11 @@ class Yardstick:
         return {key: self.name, "joined": [f"{JOIN:%Y-%m-%d}", MARKET_NAME, f"To {JOIN.day}\u00a0{JOIN:%B}{year} against the {MARKET_NAME}, since then against the {self.name}."]}
 
 
+def there(name: str, closes: pd.DataFrame) -> bool:
+    """Whether the index the list `name` stands beside has a column of closes here; `of` needs it (S446)."""
+    return INDEX[name][0] in closes
+
+
 def of(name: str, closes: pd.DataFrame, day: pd.Timestamp) -> Yardstick:
     """The yardstick of the list `name` on `day`. Without the Nifty 1000's closes after JOIN, or without its close of JOIN to link at, the levels end
     at that close: a page then says that the index's figure has not come, it does not take another index instead."""

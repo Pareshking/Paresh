@@ -20,10 +20,10 @@ from src.ui.formats import ordinal as nth
 RS, CR = "\u20b9", "\u00a0Cr"
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
-PAPER = "(on paper, no real money)"
-LIST = {"tm": "", "n1000": " for the Nifty 1000", "small": " for the {n} smaller companies"}
-LEFT = {"tm": "in the Nifty Total Market", "n1000": "in the Nifty 1000", "small": "one of the smaller companies"}
-OF = {"tm": "of all {n}", "n1000": "of the Nifty 1000", "small": "of all {n} smaller companies"}
+IN = {"tm": "the paper portfolio", "n1000": "the Nifty 1000 paper portfolio", "small": "the paper portfolio of smaller companies", "n500": "the Nifty 500 paper portfolio"}        # the one a sentence begins with
+ITS = {"tm": "The Total Market portfolio", "n1000": "The Nifty 1000 portfolio", "small": "The portfolio of smaller companies", "n500": "The Nifty 500 portfolio"}      # another one beside it
+LEFT = {"tm": "in the Nifty Total Market", "n1000": "in the Nifty 1000", "small": "one of the smaller companies", "n500": "in the Nifty 500"}
+OF = {"tm": "of all {n}", "n1000": "of the Nifty 1000", "small": "of all {n} smaller companies", "n500": "of the Nifty 500"}
 # the exchange's own size indices in plain words, as on Actions
 SIZE = {"Midcap 150": "Middle-sized (Midcap 150)", "Smallcap 250": "Small (Smallcap 250)", "Microcap 250": "Micro (Microcap 250)"}
 # a sector's name before "company"; the others stand behind it: "the middle company of everyday goods"
@@ -209,8 +209,8 @@ def _price(w: dict, f: SimpleNamespace, n: str) -> None:       # noqa: C901, PLR
     if p is None:
         gone = kind == "gone"
         w["h1"] = f"{em}: <span>{'it is no longer listed on the NSE.' if gone else 'we have no price of it.'}</span>"
-        w["intro"] = (field + was + (" It is listed on the NSE, but in none of our three groups of companies, and we read the prices of those." if not gone else "")).strip()
-        w.update(k1="No price here", l1="We read the prices of our three groups of companies.", h1a="We have no price of it, so no picture stands here.", s1="", spanall="All", h3="")
+        w["intro"] = (field + was + (" It is listed on the NSE, but in none of our four groups of companies, and we read the prices of those." if not gone else "")).strip()
+        w.update(k1="No price here", l1="We read the prices of our four groups of companies.", h1a="We have no price of it, so no picture stands here.", s1="", spanall="All", h3="")
         return
     ordinary = f" In the last year half of its days moved less than {p['ordinary']:.1f}%." if p["ordinary"] else ""
     today = p["last"] == f.day
@@ -330,17 +330,20 @@ def short_day(d) -> str:
 
 # ── the rule ──────────────────────────────────────────────────────────────────
 
-def _t(one: dict) -> str:
-    return f"<b>The rule{LIST[one['k']].format(n=one['of'])}</b> {PAPER} "
+def _since(x: dict, day_: str) -> str:
+    return day(x["since"], pd.Timestamp(x["since"]).year != pd.Timestamp(day_).year)
 
 
 def _held(x: dict, day_: str) -> str:
-    """Which rule holds it, since when and what it has made of it; on the evening of its purchase, that it was bought."""
-    gain = x["bought"][1] if x.get("bought") else None
+    """Which portfolio it is in, since when, its price then and what has come of it; on the evening of its purchase, that it was bought. The period is named by
+    its date alone (S453: a share bought before October 2026 said too that the month "was worked out afterwards"; that stands once, on Portfolio and in the Guide)."""
+    price_, gain = x.get("bought") or (None, None)
     if x["since"] == day_:
-        return _t(x) + f"<b>bought it at the close of {day(day_)}</b>" + (f", at {entry(x['bought'][0])}. " if x.get("bought") else ". ")
-    return _t(x) + f"<b>has held it since {day(x['since'], pd.Timestamp(x['since']).year != pd.Timestamp(day_).year)}</b>" + \
-        (f", from {entry(x['bought'][0])}: {'level' if round(gain) == 0 else sg(gain)}" if gain is not None else "") + (", bought before the live record began: that month was worked out afterwards. " if x.get("afterwards") else ". ")
+        return f"<b>Bought for {IN[x['k']]} at the close of {day(day_)}</b>" + (f", at {entry(price_)}. " if price_ is not None else ". ")
+    if price_ is None:
+        return f"<b>In {IN[x['k']]} since {_since(x, day_)}.</b> "
+    return f"<b>In {IN[x['k']]} since {_since(x, day_)}:</b> bought at {entry(price_)}" + ("" if gain is None else ", now level" if round(gain) == 0 else f", now <b>{sg(gain)}.</b> ") + \
+        (". " if gain is None or round(gain) == 0 else "")
 
 
 def rule_of(f: SimpleNamespace) -> dict:
@@ -360,15 +363,19 @@ def average_line(r: dict, c: float, R: dict) -> tuple[int, str]:
 
 
 def _too(x: dict, day_: str, one: dict) -> str:
-    """What another portfolio's rule does with a share the first one holds."""
-    who = f" The rule{LIST[x['k']].format(n=x['of'])} "
+    """What another portfolio does with a share the first one holds."""
     if x["since"] != day_:
-        return f"{who}holds it too, since {day(x['since'], pd.Timestamp(x['since']).year != pd.Timestamp(day_).year)}"
-    return who + ("bought it too, at the same close" if one["since"] == day_ else f"bought it at the close of {day(day_)}")
+        return f" {ITS[x['k']]} holds it too"
+    return f" {ITS[x['k']]} " + ("bought it too, at the same close" if one["since"] == day_ else f"bought it at the close of {day(day_)}")
 
 
-def _name(x: dict) -> str:
-    return "The rule" + (" for the Nifty Total Market" if x["k"] == "tm" else LIST[x["k"]].format(n=x["of"]))
+def _unsure(f: SimpleNamespace, one: dict) -> list[str]:
+    """The portfolios whose shares are not known just now and which may hold this one: of a share of the Nifty Total Market, that of the Nifty 1000 and that of the
+    Nifty 500. The page said "Not in the paper portfolio" of a share the Nifty 500 held, when that list could not be read (S446)."""
+    if all(x["k"] != "tm" for x in f.lists):
+        return []
+    read = {x["k"]: x["known"] for x in f.lists}
+    return [k for k in ("n1000", "n500") if k != one["k"] and not read.get(k, k not in getattr(f, "amiss", ()))]
 
 
 def in_short(why: str) -> str:
@@ -377,20 +384,20 @@ def in_short(why: str) -> str:
 
 
 def _sold_now(sold: list[dict], day_: str, held: bool = False) -> str:
-    """That a list's rule sold it at this very close, and by which of its three rules, or because it had left the list. `why`: record.because's words;
-    `held`: another list's rule holds it, and that was said first."""
+    """That a portfolio sold it at this very close, and by which of its three rules, or because it had left the list. `why`: record.because's words;
+    `held`: another portfolio holds it, and that was said first."""
     out, before = "", None
     for x in sold:
-        why = f"it is no longer {LEFT[x['k']]}" if x["why"].startswith("left ") else f"at its check it was {in_short(x['why'])}"
-        out += f"<b>{_name(x)}</b> {PAPER} <b>sold it at the close of {day(day_)}:</b> {why}. " if not out and not held else \
-            f"{_name(x)} sold it{' too' if out else f' at the close of {day(day_)}'}{', for the same reason' if why == before else ': ' + why}. "
+        why = f"it is no longer {LEFT[x['k']]}" if x["why"].startswith("left ") else f"at the check it was {in_short(x['why'])}"
+        out += f"<b>Sold from {IN[x['k']]} at the close of {day(day_)}:</b> {why}. " if not out and not held else \
+            f"{ITS[x['k']]} sold it{' too' if out else f' at the close of {day(day_)}'}{', for the same reason' if why == before else ': ' + why}. "
         before = why
     return out
 
 
 def _goes(x: dict, f: SimpleNamespace) -> str:
-    """When the rule sells a share that is not on its list any more."""
-    return f"the rule sells it at the close of {day(f.fill)}" if x["plan"] == "sell" else f"at its check on {day(f.check)} the rule sells it"
+    """When a share is sold that is not on the list of its portfolio any more."""
+    return f"it is sold at the close of {day(f.fill)}" if x["plan"] == "sell" else f"it is sold at the next check, on {day(f.check)}"
 
 
 def _mute(f: SimpleNamespace) -> bool:
@@ -400,61 +407,64 @@ def _mute(f: SimpleNamespace) -> bool:
 
 def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C901, PLR0912, PLR0915 - one line on the page, each branch a state of the share
     p, check, sold = f.price, day(f.check), _sold_now(f.sold, f.day)
-    at_next = f"the rule sells it at the close of {day(f.fill)}" if any(x["plan"] == "sell" for x in [*f.lists, *f.left]) else "the rule sells it at its next check" if f.left else "if it still is at the next check, the rule sells it"
+    at_next = f"it is sold at the close of {day(f.fill)}" if any(x["plan"] == "sell" for x in [*f.lists, *f.left]) else "it is sold at the next check" if f.left else "if it still is at the next check, it is sold"
     w["goes"], w["offlist"] = at_next, bool(f.left) and not any(x["held"] for x in f.lists)
     if not f.lists and f.left:
         x = f.left[0]
-        w["rule"] = _held(x, f.day) + f"It is no longer {LEFT[x['k']]}: {_goes(x, f)}."
-        w["norules"] = f"The rules look only at our three groups of companies. It is no longer {LEFT[x['k']]}, so {_goes(x, f)}."
+        w["rule"] = _held(x, f.day) + f"It is no longer {LEFT[x['k']]}, so {_goes(x, f)}."
+        w["norules"] = f"The rules look only at our four groups of companies. It is no longer {LEFT[x['k']]}, so {_goes(x, f)}."
         w["rulehead"] = "One: it is no longer in its index, so it is sold."
         return None
     if not f.lists and f.unread and f.who["kind"] != "gone":
-        w["rule"] = f"<b>Whether the rule holds it is not known just now:</b> {number(len(f.unread))} of our three portfolios could not be read, and {n} may be in {'it' if len(f.unread) == 1 else 'one of them'}."
+        w["rule"] = f"<b>Whether a paper portfolio holds it is not known just now:</b> {number(len(f.unread))} of our four could not be read, and {n} may be in {'it' if len(f.unread) == 1 else 'one of them'}."
         w["norules"] = "The portfolio it may be in could not be read just now, so its rules are not shown."
         w["rulehead"] = "Not known just now."
         return None
     if not f.lists and f.young:
-        w["rule"] = f"<b>The rule</b> {PAPER} <b>does not hold it, and cannot buy it yet:</b> {_young(f.young)}"
+        w["rule"] = f"<b>Not in the paper portfolio, and it cannot be bought yet:</b> {_young(f.young)}"
         w["norules"], w["rulehead"] = "The rules look only at shares with a place; it has none yet.", "None looks at it yet."
         return None
     if not f.lists:
-        w["rule"] = (sold + "It cannot buy it again:" if sold else f"<b>The rule</b> {PAPER} <b>does not hold it, and cannot buy it:</b>") + (" it is no longer traded on the NSE." if f.who["kind"] == "gone" else f" it buys only from three groups of companies, and {n} is in none of them.")
-        w["norules"], w["rulehead"] = "The rules look only at our three groups of companies; it is in none.", "None looks at it."
+        w["rule"] = (sold + "It cannot be bought again:" if sold else "<b>Not in the paper portfolio, and it cannot be bought:</b>") + (" it is no longer traded on the NSE." if f.who["kind"] == "gone" else f" {n} is in none of our four groups of companies.")
+        w["norules"], w["rulehead"] = "The rules look only at our four groups of companies; it is in none.", "None looks at it."
         return None
     one = next((x for x in f.lists if x["held"]), f.lists[0])
     r, c, R = one["at"], p["close"], rule_of(f)
+    lost = [ITS[k].replace("The ", "the ", 1) for k in _unsure(f, one)]
+    its = "the paper portfolio of the Total Market" if lost and one["k"] == "tm" else IN[one["k"]]
     ave, keeps = average_line(r, c, R)
     lines = sorted([("high", r["high"]), ("averages", r["averages"])], key=lambda x: -(x[1] or 0))
     lines = [(k, v) for k, v in lines if v]
-    say = {"high": f"{R['high']}% under its one-year high", "averages": f"below its {ave}-day average{keeps}"}
     too_new = p["sessions"] < R["minhigh"]
     at_check = f.decided and one["plan"]
     if one["held"]:
         head = _held(one, f.day)
         crossed = [v for k, v in lines if c < v]
         if at_check == "sell":
-            tail = f"{'On ' + day(f.day) + ', the day of its check, it had no close' if _mute(f) else 'At its check on ' + day(f.day) + ' it did not pass'}: the rule sells it at the close of {day(f.fill)}."
+            tail = f"{'It had no close on ' + day(f.day) + ', the day of the check,' if _mute(f) else 'It did not pass the check of ' + day(f.day)} and is sold at the close of {day(f.fill)}."
         elif crossed and not f.decided:
-            tail = f"{price(c)} is below <b>{line(crossed[0])}.</b> If it still is at the check on {check}, the rule sells it."
+            tail = f"At {price(c)} it is below its selling limit of <b>{line(crossed[0])}.</b> If it still is at the next check, on {check}, it is sold."
         else:
-            place = f"now {nth(one['among'])}" if one["among"] else f"now without a place, as we have no price of {day(f.day)}. A share without a close on the day of the check is sold" if _mute(f) else "now not among them"
-            tail = (f"It stayed at the check of {day(f.day)}. " if f.decided else "") + f"At its check on {check} it sells " + ", ".join(f"below <b>{line(v)}</b> ({say[k]})" for k, v in lines) + \
-                (f", or past <b>{nth(one['buffer'])}</b> of the {ranked(one)} shares it counts; {place}." if ranked(one) > one["buffer"] else
-                 f". It also sells past <b>{nth(one['buffer'])}</b>, but counts only {ranked(one)} shares now, so that limit sells none; {place}.")
+            # below the nearer of the two selling prices it is below one of them: that one alone is said here, both stand in the fold "The rules for it" (S453)
+            place = f"it is {nth(one['among'])} now" if one["among"] else f"it has no place now, as we have no price of {day(f.day)}. A share without a close on the day of the check is sold" if _mute(f) else "it is not among the shares counted now"
+            stays, near, sells = "It stayed at the check of " + day(f.day) + ". " if f.decided else "", f"below <b>{line(lines[0][1])}</b>" if lines else "", ranked(one) > one["buffer"]
+            tail = stays + (f"It is sold if it is {near} at the next check, on {check}, or past {nth(one['buffer'])} place; {place}." if near and sells else
+                            f"It is sold if it is past {nth(one['buffer'])} place at the next check, on {check}; {place}." if sells else
+                            (f"It is sold if it is {near} at the next check, on {check}. " if near else "") + f"Past {nth(one['buffer'])} place it is sold too, but only {ranked(one)} shares are counted now, so that limit sells none; {place}.")
         more = [x for x in f.lists if x["held"] and x is not one]
         w["rule"] = head + tail + "".join(f"{_too(x, f.day, one)}{', and sells it' + (' too' if at_check == 'sell' else f' at the close of {day(f.fill)}') if f.decided and x['plan'] == 'sell' else ''}." for x in more) + \
-            "".join(f" The rule{LIST[x['k']].format(n=x['of'])} holds it too; it is no longer {LEFT[x['k']]}, so {_goes(x, f)}." for x in f.left) + (" " + _sold_now(f.sold, f.day, True)).rstrip()
+            "".join(f" {ITS[x['k']]} holds it too; it is no longer {LEFT[x['k']]}, so {_goes(x, f)}." for x in f.left) + (" " + _sold_now(f.sold, f.day, True)).rstrip()
     elif f.left:
         x = f.left[0]
-        w["rule"] = _held(x, f.day) + f"It is no longer {LEFT[x['k']]}: {_goes(x, f)}. The rule{' for the Nifty Total Market' if one['k'] == 'tm' else LIST[one['k']].format(n=one['of'])} does not hold it" + \
+        w["rule"] = _held(x, f.day) + f"It is no longer {LEFT[x['k']]}, so {_goes(x, f)}. {ITS[one['k']]} does not hold it" + \
             (f" and buys it at the close of {day(f.fill)}." if at_check == "buy" else ".")
     elif too_new:
-        w["rule"] = sold + _t(one) + f"<b>cannot buy it yet.</b> It buys only what has a one-year high of at least {R['minhigh']} trading days. This share has {p['sessions']}: the first check it can pass is at the end of {month(f.first_check)}."
+        w["rule"] = sold + f"<b>{'It' if sold else f'Not in {its}, and it'} cannot be bought yet:</b> that takes a one-year high of at least {R['minhigh']} trading days, and this share has {p['sessions']}. The first check it can pass is at the end of {month(f.first_check)}."
     else:
         fails = f.fails
         l5, l20 = f"<b>{line(r['e50'])}</b>" if r["e50"] else "not known yet", f"<b>{line(r['high'])}</b>" if r["high"] else "not known yet"
         if at_check == "buy":
-            tail = f"At its check on {day(f.day)} {n} was among the best that pass: the rule buys it at the close of {day(f.fill)}."
+            tail = f"At the check of {day(f.day)} {n} was among the best that pass: it is bought at the close of {day(f.fill)}."
         elif len(fails) == 2:
             tail = f"{n} fails both: its average is {l5}, {R['high']}% under its high is {l20}; it closed at {price(c)}."
         elif "high" in fails:
@@ -462,12 +472,14 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
         elif fails:
             tail = f"For {n} the average is {l5}; it closed at {price(c)}."
         else:
-            tail = f"{n} passes, {nth(one['among'])} of the {ranked(one)} shares the rule counts; the next check is on {check}." if one["among"] else f"The next check is on {check}."
+            tail = f"{n} passes and is {nth(one['among'])} of the {ranked(one)} shares counted; the next check is on {check}." if one["among"] else f"The next check is on {check}."
         if not sold:
-            sold = _t(one) + ("<b>does not hold it yet.</b> " if at_check == "buy" else "<b>does not hold it.</b> " if one["known"] else "<b>could not be read just now,</b> so whether it holds this share is not known. ")
+            sold = f"<b>Not in {its}{' yet' if at_check == 'buy' else ''}.</b> " if one["known"] else f"<b>{cap(IN[one['k']])} could not be read just now,</b> so whether it holds this share is not known. "
         elif one["known"] and all(x["k"] != one["k"] for x in f.sold):
-            sold += f"{_name(one)} does not hold it. "
-        w["rule"] = sold + f"It fills free places with the best of those above their {R['buy']}-day average and within {R['high']}% of their one-year high, at most {R['n'] * R['sector'] // 100} of its {R['n']} in one sector. " + tail
+            sold += f"{ITS[one['k']]} does not hold it. "
+        w["rule"] = sold + f"Free places go to the strongest shares above their {R['buy']}-day average and within {R['high']}% of their one-year high, at most {R['n'] * R['sector'] // 100} of the {R['n']} in one sector. " + tail
+    if lost:
+        w["rule"] = w["rule"].rstrip() + f" Whether {' or '.join(lost)} holds it{' too' if one['held'] or f.left else ''} is not known just now: {'it' if len(lost) == 1 else 'they'} could not be read."
     away = lambda v: f"{pc((c / v - 1) * 100, 1 if abs(c / v - 1) < .01 else 0)} {'above' if c > v else 'below'}"  # noqa: E731
     sell = None
     if one["held"]:
@@ -482,7 +494,7 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
            [f"Within {R['high']}% of its one-year high", "\u2013", f"needs {R['minhigh']} trading days, it has {p['sessions']}"] if dh is None or too_new else
            [f"Within {R['high']}% of its one-year high", line(r["high"]), f"fails: it must rise {pc((r['high'] / c - 1) * 100, 1)}" if "high" in f.fails else "passes, at its high" if dh < .5 else f"passes, {pc(dh)} under it"]]
     if not one["held"] and not f.left:
-        w["nobook"] = "It was sold at this close, so none of the three selling limits counts for it any more." if f.sold else "It is not held, so none of the three selling limits counts for it." if one["known"] else "The shares the rule holds could not be read just now, so its three selling limits are not shown."
+        w["nobook"] = "It was sold at this close, so none of the three selling limits counts for it any more." if f.sold else "It is not held, so none of the three selling limits counts for it." if one["known"] and not lost else "The shares the rule holds could not be read just now, so its three selling limits are not shown."
     return {"sell": sell, "buy": buy, "next": check, "pass": one["pass"], "of": one["of"], "small": one["k"] == "small"}
 
 
@@ -547,7 +559,7 @@ def _no_quarters(w: dict, f: SimpleNamespace) -> None:
     y, on, x = f.d["y"], f.lists or f.young, getattr(f, "filed", None)
     if f.later or f.next_result:
         _when(w, f, None)
-    w.update(k2="No results here", l2="We have none of it yet." if on else "We do not have any of it." if f.unread else "We read the results of our three groups of companies.",
+    w.update(k2="No results here", l2="We have none of it yet." if on else "We do not have any of it." if f.unread else "We read the results of our four groups of companies.",
              h6="We have no results of it.", s6="Sales, profit and what stays of each \u20b9100 stand here once we read them.", res="We do not have it", agwhat="Nothing: we have no results of it")
     if y:
         w.update(k2="No quarters here", l2="We have its yearly accounts, not its quarters.", h6="We have its years, not its quarters.", s6="What stays of each \u20b9100 it sells stands here once we have its last four quarters.",
@@ -587,9 +599,9 @@ def _place(w: dict, f: SimpleNamespace) -> None:
         w["notranked"], w["madehead"] = f"It has no score and no rank yet: {_young(f.young)}", "Not ranked yet."
         return
     if not f.lists:
-        out = " We rank only the companies of our three groups, so it has no score and no rank." + (f" Its price {'and its results here are' if f.d['q'] else 'here is'} its own." if f.price else "")
-        w["h5"], w["s5"] = "It has no place: it is in none of our three groups of companies.", out.strip()
-        w["notranked"], w["madehead"] = "It is in none of our three groups of companies, so it has no score and no rank.", "Not ranked."
+        out = " We rank only the companies of our four groups, so it has no score and no rank." + (f" Its price {'and its results here are' if f.d['q'] else 'here is'} its own." if f.price else "")
+        w["h5"], w["s5"] = "It has no place: it is in none of our four groups of companies.", out.strip()
+        w["notranked"], w["madehead"] = "It is in none of our four groups of companies, so it has no score and no rank.", "Not ranked."
         return
     one, sec, k = f.lists[0], f.d["sec"], f.lists[0]["k"]
     in_sec = f"{nth(sec[2])} of {sec[1]} in {f.sector.lower()}, where {'none passes' if not sec[3] else '1 passes' if sec[3] == 1 else str(sec[3]) + ' pass'}" if f.sector else "we do not have its sector"
@@ -601,6 +613,10 @@ def _place(w: dict, f: SimpleNamespace) -> None:
         more, all_ = ranked(one) - one["pass"], f"among all {one['of']:,} it is {nth(one['place'])}"
         w["s5"] = f"It counts the {one['pass']} that pass both filters" + (f", and {number(more)} more that the portfolio holds" + (": this share is one of them." if f.fails and more > 1 else ": this share." if f.fails else ".") if more > 0 else ".") + \
             (f" The selling limit at {nth(one['buffer'])} is a place among these; {all_}." if ranked(one) > one["buffer"] else f" The selling limit at {nth(one['buffer'])} is a place among these, so it sells none now; {all_}.") + f" {cap(in_sec)}." + (f" In {'all' if out == len(week) else f'{out} of'} {len(week)} weeks it stood past {nth(one['buffer'])} place or did not pass." if out and len(week) > 1 else f" In none of {len(week)} weeks did it stand past {nth(one['buffer'])} place." if len(week) > 1 else "")
+        holds = next((x for x in f.lists if x["held"]), None)
+        if holds and holds is not one and holds["among"] and k != "small":       # two places stood on one page, and no word said whose: 61st here, 49th in the table of the selling limits
+            w["h5"] = w["h5"].replace(" the rule counts.", f" the rule counts {LEFT[k]}.")
+            w["s5"] += f" <b>{ITS[holds['k']]} holds it:</b> there it is {nth(holds['among'])} of {ranked(holds)}, and its selling limit is a place among those."
         if f.still and k != "small":
             w["lasts"] = f"<b>How long a place lasts:</b> of the 100 best, {f.still[0]} are still there a month later, {f.still[1]} a year later."
         return
@@ -1110,7 +1126,7 @@ def _owners(w: dict, f: SimpleNamespace) -> None:       # noqa: C901, PLR0912 - 
 def _no_usual_day(f: SimpleNamespace) -> str:
     """Why nothing is said of a usual day: that is the middle of the last 20 trading days, and needs ten in which it was traded (lib/shares.usual_day)."""
     if f.traded is None:
-        return "What is traded on a day: we do not have it." if f.lists or f.young or f.unread else "What is traded on a day: we have it for our three groups of companies."
+        return "What is traded on a day: we do not have it." if f.lists or f.young or f.unread else "What is traded on a day: we have it for our four groups of companies."
     n = "no trading day" if not f.traded else f"{number(f.traded)} trading day{'s' if f.traded != 1 else ''}"
     return f"What is traded on a usual day needs ten trading days with a trade; it has had {n}{'' if f.young else ' in the last twenty'}."
 

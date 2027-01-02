@@ -14,11 +14,10 @@ WORDS = "const YR4=s=>s.slice(0,4),MN=s=>MON[+s.slice(5,7)-1],MNY=s=>MN(s)+' '+Y
 
 def test_every_list_leads_with_how_far_it_stands_from_its_index():
     """Smaller companies, 14.5% down against 6.1%: the headline said "ahead of its index in one of three finished months"."""
-    got = said(cut("portfolio", "const stands=", "\n") + "\nconst out=stands(a,b,who).replace(/<[^>]+>/g,'');",
-               [dict(a=-14.5, b=-6.1, who="its index"), dict(a=6.0, b=1.0, who="the market"), dict(a=2.0, b=2.9, who="its index"), dict(a=-3.0, b=None, who="its index")], WORDS)
-    assert got == ["8.4 points behind its index since it went live", "5.0 points ahead of the market since it went live",
-                   "Level with its index since it went live", "−3.0% since it went live"]
-    assert "const h1=`${stands(y.a,y.b,ixw)} in " in PAGE and "const a=stands(liveA,liveB,'the market')" in PAGE
+    got = said(cut("portfolio", "const stands=", "\n") + "\nconst out=stands(a,b,who,m).replace(/<[^>]+>/g,'');",
+               [dict(a=-14.5, b=-6.1, who="its index", m="2026-10-01"), dict(a=6.0, b=1.0, who="the market", m="2026-10"), dict(a=2.0, b=2.9, who="its index", m="2026-11-02"), dict(a=-3.0, b=None, who="its index", m="2026-10")], WORDS + "const MYR=MN;")
+    assert got == ["8.4 points behind its index since October.", "5.0 points ahead of the market since October.", "Level with its index since November.", "−3.0% since October."]
+    assert "const h1=stands(y.a,y.b,ixw,y.old?M1:y.start);" in PAGE and "const headline=()=>stands(liveA,liveB,'the market',M1);" in PAGE
 
 
 def test_the_months_of_a_highest_part_are_all_named():
@@ -46,8 +45,8 @@ def test_two_lists_of_one_month_carry_their_days():
 
 def test_the_random_lists_say_to_which_day_they_reach():
     """S441: and December, recorded since, is named with the day it joins the count."""
-    assert "Live${LUCKOUT.length?' to '+LD(B.live_to):''} it beat ${" in PAGE, "a heading on part of the live months says to which day"
-    assert "are its first '+num(LUCKN)+' live months'" in PAGE and "on Sunday, ${longDay(SUNDAY)}, when the random portfolios are drawn again." in PAGE
+    assert "${LUCKOUT.length?`From ${MYR(M1)} to ${LD(B.live_to)}`:cap(SO)} it beat ${" in PAGE, "a heading on part of the months says to which day"
+    assert "`Counted so far: ${monthsOf(LUCKM)}.`" in PAGE and "on Sunday, ${longDay(SUNDAY)}, when the random portfolios are drawn again." in PAGE
 
 
 def test_what_came_back_is_not_called_back_while_it_is_behind():

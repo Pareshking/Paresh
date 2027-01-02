@@ -69,7 +69,7 @@ def test_small_untruths_of_four_pages_are_gone():
     page = {n: (PAGES / n / "page.js").read_text(encoding="utf-8") for n in ("dashboard", "actions", "portfolio", "backtest")}
     assert "soonDay(W,v)===day(W)" not in page["dashboard"]                 # "28 January" was compared with "28 Jan": the last line named a Thursday four weeks away
     assert "nearest to a selling limit" not in page["actions"]               # the order goes by the price alone, not by the place
-    assert "${TM?'':'in the Total Market portfolio, '}usually about" in page["actions"]
+    assert "of 20 change at a check${TM?'':', in the Total Market portfolio'}." in page["actions"]
     assert "was made mostly by other companies" in page["portfolio"]
     assert "', the least it holds'" in page["backtest"] and "d.set==='likeindex'?''" in page["backtest"]
     assert "gapAt(SB.maxshare,v)?Math.max(partOf(d),5)" in page["backtest"]           # a word typed there read "at most NaN% in one"

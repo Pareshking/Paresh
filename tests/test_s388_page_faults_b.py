@@ -149,8 +149,8 @@ const ROWS={'~names':{two:[{typed:'HEG',name:'HEG',into:['HEGAM','HEGRAPHITE']}]
     kept = lambda *g: dict(KEPT=dict(on="2026-07-01", st=dict(list="tm"), gone=list(g)))  # noqa: E731
     here, left = said(piece, [kept("INFY"), kept("INFY", "KABRA", "JBCHEPHARM", "FREDUN", "TCIEXP", "HEG", "ZZZ")], before)
     assert here == ["Gone since 1 July|Infosys: now 335th", []]                                                   # opens at once, as before
-    assert left == ["Gone since 1 July|Infosys: now 335th|Kabra Extrusion: no longer among these companies|JB Chemicals: not traded now|Fredun: now in none of our three groups"
-                    "|TCI Express: now traded as TCIEXG|HEG: now traded as HEGAM and HEGRAPHITE|ZZZ: now in none of our three groups", ["~names"]]
+    assert left == ["Gone since 1 July|Infosys: now 335th|Kabra Extrusion: no longer among these companies|JB Chemicals: not traded now|Fredun: now in none of our four groups"
+                    "|TCI Express: now traded as TCIEXG|HEG: now traded as HEGAM and HEGRAPHITE|ZZZ: now in none of our four groups", ["~names"]]
 
 
 # ── Portfolio: a hair past the line, and no sector that can be counted ────────
@@ -163,8 +163,8 @@ def test_a_share_a_hair_past_the_line_is_told_by_that_line():
     assert got == ["20.04% below its one-year high", "20.0004% below its one-year high", "23.4% below its one-year high", "22.0% below its one-year high"]
     young = said(cut("portfolio", "const crossed=", ";\n") + ";" + cut("portfolio", "const overLine=", "\n") + "\nconst out=overLine({line:20,shares:S.map(([s,hi])=>({s,hi}))});",
                  [dict(F=F, S=[["A", -20.04], ["B", -3]]), dict(F=F, S=[["A", -20.04], ["B", -22.8]]), dict(F=F, S=[["A", -20.0]])], flat + "const brief=s=>s,list3=and;")
-    assert young == ["One is past a selling limit of the rules from January 2027: A, 20.04% below its one-year high.",
-                     "Two are past a selling limit of the rules from January 2027: B, 22.8% below its one-year high; A, 20.04% below its one-year high.", "None is past a selling limit of the rules from January 2027."]
+    assert young == ["One is past a selling limit: A, 20.04% below its one-year high.",
+                     "Two are past a selling limit: B, 22.8% below its one-year high; A, 20.04% below its one-year high.", "None is past a selling limit."]
 
 
 def test_the_page_is_sent_the_depth_the_rule_compares(monkeypatch):

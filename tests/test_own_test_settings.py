@@ -1,6 +1,7 @@
 """S388: what a reader's choice is read as: the address, the ready sets, what cannot run and why, and the 165 changes."""
 from __future__ import annotations
 
+import pandas as pd
 import pytest
 
 from src.engine.owntest import changes, settings as st
@@ -36,6 +37,23 @@ def test_the_place_follows_the_number_of_shares_as_it_was_tested():
     r = st.make({"shares": "10"}).rules
     assert (r.share_cap, r.buy_size, r.hold_cap, r.sector_slots) == (.1, .1, .25, 4)
     assert st.make({"list": "n750"}).rules.shares == 30 and st.make({"list": "n50"}).rules.shares == 5
+
+
+def test_the_nifty_1000_opens_by_itself_when_its_list_is_a_year_old():
+    """The user, 2 January 2027: "Added because in future one can do Backtest" (S454). NSE names its shares from 30 October 2026 on."""
+    t = st.make({"list": "n1000"})
+    assert (t.rules.list, t.rules.shares, t.rules.place, str(st.FIRST_BOOK + t.rules.first)) == ("nifty_1000", 20, 90, "2026-11")
+    for day in ("2026-12-31", "2027-09-30"):
+        with pytest.raises(st.CannotRun) as e:
+            st.long_enough(t, pd.Timestamp(day))
+        assert e.value.setting == "list" and "begins in November 2026." in str(e.value)
+    st.long_enough(t, pd.Timestamp("2027-10-29"))
+    for other in ({}, {"list": "n750"}, {"list": "n50"}):
+        st.long_enough(st.make(other), pd.Timestamp("2026-12-31"))
+    with pytest.raises(st.CannotRun) as e:
+        st.long_enough(st.make({"from": "325"}), pd.Timestamp("2026-12-31"))
+    assert e.value.setting == "from"
+    assert "n1000" not in st.SETTINGS["fidx"].choices         # its own index is on file since 16 November 2026 only
 
 
 def test_a_set_with_a_way_of_its_own_and_a_change_on_top():

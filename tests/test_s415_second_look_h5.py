@@ -76,11 +76,13 @@ def test_the_average_line_is_told_as_the_engine_counts_it(whole):
 # ── another list brings another number of shares ──────────────────────────────
 
 def test_the_number_of_shares_another_list_brings_is_told_as_a_change(whole):
+    for s in whole["own"]["sets"]:                  # a year later: the Nifty 1000 has its twelve months and is a choice like the others (S453)
+        s["me"] = s["me"] + s["me"][-1:] * 12
     got = own_words(whole, mixes([{"list": k} for k in st.LISTS if k != "n500"]) + ".map(d => [d.ch.list, chipsOf(d).map(c => c[1]), notes(d, null).join(' '), opt(SB.list, d.ch.list)[3]])")
     assert len(got) == len(st.LISTS) - 1
     for k, chips, notes, option in got:
         n = st.make({"list": k}, "live").rules.shares
-        if k == "n750":         # the 750 keep the twenty of the portfolio that picks from them (S447); the page names the number to the server
+        if k in ("n750", "n1000"):         # these keep the twenty of the portfolio (S447); the page names the number to the server
             assert chips[1:] == [] and "held, not" not in notes and ", with 20 shares." in option
             continue
         assert n != 20 and chips[1:] == [f"{n} held, not 20"] and f"<b>{n} shares are held, not 20:</b>" in notes and f", with {n} shares." in option, k

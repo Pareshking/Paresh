@@ -12,6 +12,7 @@
       <div class="seg">
         <label><input type="radio" name="list" value="total_market" checked><span>Total Market</span></label>
         <label><input type="radio" name="list" value="nifty_1000"><span>Nifty 1000</span></label>
+        <label><input type="radio" name="list" value="nifty_500"><span>Nifty 500</span></label>
         <label><input type="radio" name="list" value="smaller_companies"><span>Smaller <span class="wide">companies</span></span></label>
       </div>
     </fieldset>
@@ -118,7 +119,7 @@
 
     <div class="after">
       <div class="rule">
-        <h3>New rules for selling, from January 2027</h3>
+        <h3>When is a share sold?</h3>
         <p class="say" data-t="newRule"></p>
         <details class="rest"><summary>How many shares usually change</summary><div class="more"><p class="say" data-t="change"></p></div></details>
       </div>
@@ -238,7 +239,7 @@
       </div></details>
     </div>
     <div id="slot-phone"></div>
-    <p class="replay-tag" id="long-run"><span class="tag"><svg class="ln"><use href="#k-replay"/></svg>Worked out, not a real record</span> <span data-t="fallTag"></span></p>
+    <p class="replay-tag" id="long-run" data-t="fallTag"></p>
   </div>
 </section>
 
@@ -276,7 +277,7 @@
       <h2 class="big2">Is buying strong shares working?</h2>
       <p class="say one" data-t="strongOne"></p>
       <div class="pic">
-        <p class="replay-tag"><span class="tag"><svg class="ln"><use href="#k-replay"/></svg>Worked out, not a real record</span> <span data-t="waitsTag"></span></p>
+        <p class="replay-tag" data-t="waitsTag"></p>
         <figure id="c-waits" class="viz"></figure>
       </div>
       <details class="rest"><summary>The last two years, and the longest waits</summary><div class="more">
@@ -296,7 +297,6 @@
       <div class="pic"><div id="months"></div><p class="read" data-t="recRead"></p>
       <details class="rest" id="rec-long" hidden><summary data-t="recLongSum"></summary><div class="more"><p class="say" data-t="recLong"></p></div></details>
       </div>
-      <details class="rest"><summary data-t="recSum"></summary><div class="more"><h3 class="tag"><svg class="ln"><use href="#k-after"/></svg>Worked out afterwards</h3><p class="say" data-t="recAfter"></p></div></details>
     </div>
 
     <div class="part" id="p-jumpy">
@@ -335,11 +335,8 @@
   <div class="wrap">
     <div class="ftop" data-if="list">
       <details class="look" id="ages"><summary><b>How old each figure is</b> <span data-t="ageShort"></span></summary><div class="more"><h2 class="h3 deskhead">How old each figure is</h2><table class="ages" id="age"></table></div></details>
-      <details class="look" id="kinds"><summary><b>What the marks mean</b> <span>Solid: live. Slanted or dashed: worked out afterwards.</span></summary><div class="more"><h2 class="h3 deskhead">What the marks mean</h2>
+      <details class="look" id="kinds"><summary><b>What the marks mean</b> <span>Orange: in the portfolio. Blue: in the market.</span></summary><div class="more"><h2 class="h3 deskhead">What the marks mean</h2>
       <ul class="kinds">
-        <li><svg class="ln"><use href="#k-live"/></svg><span><b>Live:</b> after the portfolio was published</span></li>
-        <li><svg class="ln"><use href="#k-after"/></svg><span><b>Worked out afterwards,</b> from the prices of the time</span></li>
-        <li><svg class="ln"><use href="#k-replay"/></svg><span><b>Worked out for past years:</b> today’s rule on old prices, chosen knowing how they ended</span></li>
         <li><i class="kd"></i><span>A round dot is always <b>one share.</b> Orange: in the portfolio. Blue: in the market.</span></li>
         <li><i class="kd ring"></i><span>A ring marks a share <b>you ticked.</b></span></li>
       </ul></div></details>
@@ -355,7 +352,4 @@
   <symbol id="i-left" viewBox="0 0 20 20"><path d="M17 10H4M9.2 4.5 3.7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-right" viewBox="0 0 20 20"><path d="M3 10h13M10.8 4.5 16.3 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-menu" viewBox="0 0 20 20"><path d="M2.5 5.5h15M2.5 10h15M2.5 14.5h15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-  <symbol id="k-live" viewBox="0 0 30 8"><path d="M1.5 4h27" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
-  <symbol id="k-after" viewBox="0 0 30 8"><path d="M1 7 5 1M7 7l4-6M13 7l4-6M19 7l4-6M25 7l4-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-  <symbol id="k-replay" viewBox="0 0 30 8"><path d="M1.5 4h5M12.5 4h5M23.5 4h5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
 </svg>

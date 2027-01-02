@@ -109,9 +109,10 @@ UNIVERSE_SHORT = NanoWords({SYSTEM_750: "750", SYSTEM_1000: "1000", SYSTEM_NANO:
                             SYSTEM_COMBINED: "combined universe", SYSTEM_500: "500"}, "short", SYSTEM_NANO)
 SYSTEM_INCEPTION = {SYSTEM_1000: "2026-11", SYSTEM_NANO: "2026-10", SYSTEM_COMBINED: "2026-10", SYSTEM_500: "2026-01"}
 # The first month a system's record was kept as it happened, where that is later than what the rule of the month just closed
-# would say (track_record.finalize_months): the Nifty 500's list for January 2027 was fixed on 2 January, after its purchase
-# (docs/archive/S446_NIFTY_500), so January is worked out and February, decided on 28 January, is the first one live.
-RECORDED_FROM = {SYSTEM_500: "2027-02"}
+# would say (track_record.finalize_months). The Nifty 500's begins with January 2027, bought at the close of 31 December as
+# the other lists' (the user, 2 Jan 2027: "not by 29 Jan, but as others same date"; its 20 shares stand in public since
+# 2 January, docs/archive/S446_NIFTY_500). Its months of 2026 are worked out, whenever they are written.
+RECORDED_FROM = {SYSTEM_500: "2027-01"}
 # The 250 the Nifty 1000 adds to the 750, as one group beside NSE's size tiers
 # (owner's name). Our own cut, not an index NSE publishes.
 # Owner, 23 Nov 2026: "Added 250 after nifty 750 from N1000 are Nano Cap, after 1000,

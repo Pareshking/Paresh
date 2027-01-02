@@ -7,9 +7,6 @@
       <button class="menu-btn" type="button" popovertarget="menu" aria-controls="menu"><svg class="ic"><use href="#i-menu"/></svg>Backtest</button>
       <ul id="menu" class="menu" popover="auto"><li><a href="./">Dashboard</a></li><li><a href="actions">Actions</a></li><li><a href="screener">Screener</a></li><li><a href="portfolio">Portfolio</a></li><li><a href="market">Market</a></li><li><a href="indices">Indices</a></li><li><a href="sectors">Sectors</a></li><li><a href="watchlist">Watchlist</a></li><li><a href="#top" aria-current=page>Backtest</a></li><li><a href="data">Data</a></li><li><a href="guide">Guide</a></li></ul>
     </nav>
-    <fieldset class="pick"><legend class="vh">Whose rules this page shows</legend><div class="seg" id="whose">
-      <label><input type="radio" name="whose" value="jan" checked><span><span class="wide">Rules from January 2027</span><span class="slim">Today’s rule</span></span></label>
-      <label><input type="radio" name="whose" value="old"><span><span class="wide">Rules until December 2026</span><span class="slim">Rule until Dec 2026</span></span></label></div></fieldset>
     <nav class="stops" id="stops" aria-label="Parts of this page">
       <a href="#top" aria-current="true"><b>Result</b></a>
       <a href="#still"><b>Doubts</b></a>
@@ -45,17 +42,16 @@
     <h3 class="exh">Chance of being ahead of the Nifty 500, after tax, if a little under half of the past lead stays</h3>
     <p class="exkeys" id="exkeys"></p>
     <figure id="c-expect" class="viz"></figure>
-    <p class="fine" id="exdec" hidden></p>
   </div>
-  <div class="exlines" data-only="jan">
+  <div class="exlines">
     <p class="fine exon">On the same guess, that a little under half of the past lead stays:</p>
     <div id="exl"></div>
   </div>
   <div class="folds exfold">
-    <details class="qa" id="f-expect"><summary><b>How we worked it out</b><span>Made-up futures from real past months and weeks.</span></summary><div><div class="more">
+    <details class="qa" id="f-expect"><summary><b>How we counted it</b><span>Made-up futures from real past months and weeks.</span></summary><div><div class="more">
       <p class="say">12,000 and 40,000 made-up futures from real months and weeks, since July 1999 and since 2010, in two separate workings, each made without sight of the other. They agree within 2 in 100 on the same lead; the spans are how far they differ on how much of it to believe.</p>
       <p class="say"><b>Why less than half:</b> the lead before tax was <span data-t="why-half"></span>; of three momentum indices of the exchange none is clearly ahead of its own index since it began: +0.5, −0.1 and −6.0 points a year to 30 November 2026. The lead we expect, about 5 points a year before tax, takes about 65 years to stand clear of luck in 8 of 10 cases. <a href="./#p-rec">The Dashboard</a> names fewer years, because it counts with the whole past lead and asks for less certainty.</p>
-      <p class="fine">Odds are given for our own rules only: tried often enough, any setting looks good.</p>
+      <p class="fine">Odds are given for this rule only: tried often enough, any setting looks good.</p>
     </div></div></details>
   </div>
 </div></section>
@@ -97,8 +93,8 @@
   </div>
   <p class="sure wide2" data-t="otherdays"></p>
   <div class="folds">
-    <details class="qa" id="f-nine"><summary><b data-t="own-t"></b><span data-t="nine-s"></span></summary><div class="half"><div><h3 class="h4" data-t="own-h"></h3><table class="tbl num" id="t-own"></table><p class="fine" data-t="own-f"></p></div><div data-only="jan"><h3 class="h4">When the index fell</h3><figure id="c-nine" class="viz"></figure><p class="fine" data-t="guide37"></p></div></div></details>
-    <details class="qa" id="f-cash" data-only="jan"><summary><b>Does it leave the market when it falls?</b><span data-t="cash-s"></span></summary><div class="half"><figure id="c-cash" class="viz"></figure><div><p class="say" data-t="cash-1"></p><figure id="c-spared" class="viz"></figure><p class="say" data-t="cash-2"></p></div></div></details>
+    <details class="qa" id="f-nine"><summary><b data-t="own-t"></b><span data-t="nine-s"></span></summary><div class="half"><div><h3 class="h4" data-t="own-h"></h3><table class="tbl num" id="t-own"></table><p class="fine" data-t="own-f"></p></div><div><h3 class="h4">When the index fell</h3><figure id="c-nine" class="viz"></figure><p class="fine" data-t="guide37"></p></div></div></details>
+    <details class="qa" id="f-cash"><summary><b>Does it leave the market when it falls?</b><span data-t="cash-s"></span></summary><div class="half"><figure id="c-cash" class="viz"></figure><div><p class="say" data-t="cash-1"></p><figure id="c-spared" class="viz"></figure><p class="say" data-t="cash-2"></p></div></div></details>
   </div>
 
   <div class="part full wh" id="years">
@@ -146,7 +142,7 @@
   </div>
 </div></section>
 
-<section id="luck" class="zone z2 samez" tabindex="-1" aria-labelledby="h-luck"><div class="wrap" data-only="jan">
+<section id="luck" class="zone z2 samez" tabindex="-1" aria-labelledby="h-luck"><div class="wrap">
   <div class="part">
     <p class="q">The rule, or luck?</p>
     <h2 id="h-luck" class="big2" data-t="luck-h"></h2>
@@ -161,7 +157,7 @@
 <!-- ============ trades: myself, the purchases ============ -->
 <div class="tab-c">
 <section id="self" class="zone z2 samez" tabindex="-1" aria-labelledby="h-self"><div class="wrap">
-  <div class="onebox" data-only="jan"><div class="part full wh">
+  <div class="onebox"><div class="part full wh">
     <div class="hd"><p class="q">Could I have done it myself?</p><h2 id="h-self" class="big2" data-t="self-h"></h2></div>
     <p class="say one" data-t="self-1"></p>
     <figure id="c-ord" class="viz pic"></figure>
@@ -171,40 +167,40 @@
     <div id="buyit"><p class="q">Could I buy it ready made?</p><h2 class="h3" data-t="m30-h"></h2><figure id="c-m30" class="viz"></figure><p class="fine" data-t="m30-1"></p></div>
   </div>
   <div class="folds">
-    <details class="qa" id="f-stair" data-only="jan"><summary><b>When is there most to do?</b><span data-t="stair-s"></span></summary><div class="half"><div><h3 class="h4">The more a month lost, the more there was to do at its end</h3><figure id="c-stair" class="viz"></figure></div><div><h3 class="h4">What trading costs</h3><figure id="c-cost" class="viz"></figure><p class="fine" data-t="cost-1"></p></div></div></details>
-    <details class="qa" id="f-lock" data-only="jan"><summary><b>Could these shares really be bought and sold?</b><span data-t="lock-s"></span></summary><div><figure id="c-lock" class="viz"></figure><div class="more"><p class="say" data-t="lock-0"></p><p class="say" data-t="lock-1"></p><p class="say" data-t="lock-2"></p><p class="fine">Closed at its limit: its last price was the highest or the lowest allowed that day, so at that close nobody could buy, or nobody could sell. It counts however much was dealt in before<span data-t="lock-3"></span>. A share that only touched its limit is free.</p></div></div></details>
-    <details class="qa" id="f-yard" data-only="jan"><summary><b>With dividends, or against other yardsticks?</b><span data-t="yard-s"></span></summary><div><figure id="c-yard" class="viz"></figure><div class="more"><p class="say" data-t="yard-1"></p><p class="say" data-t="yard-2"></p><p class="fine">Each pair is counted one way: both with dividends, or both without. Without them, one large dividend still counts for the rule: of 10% of the price or more. Single shares’ dividends before 2003 are not known well enough, so the rule with dividends cannot start in 1999. The index with dividends can: NSE counts it itself.</p></div></div></details>
+    <details class="qa" id="f-stair"><summary><b>When is there most to do?</b><span data-t="stair-s"></span></summary><div class="half"><div><h3 class="h4">The more a month lost, the more there was to do at its end</h3><figure id="c-stair" class="viz"></figure></div><div><h3 class="h4">What trading costs</h3><figure id="c-cost" class="viz"></figure><p class="fine" data-t="cost-1"></p></div></div></details>
+    <details class="qa" id="f-lock"><summary><b>Could these shares really be bought and sold?</b><span data-t="lock-s"></span></summary><div><figure id="c-lock" class="viz"></figure><div class="more"><p class="say" data-t="lock-0"></p><p class="say" data-t="lock-1"></p><p class="say" data-t="lock-2"></p><p class="fine">Closed at its limit: its last price was the highest or the lowest allowed that day, so at that close nobody could buy, or nobody could sell. It counts however much was dealt in before<span data-t="lock-3"></span>. A share that only touched its limit is free.</p></div></div></details>
+    <details class="qa" id="f-yard"><summary><b>With dividends, or against other yardsticks?</b><span data-t="yard-s"></span></summary><div><figure id="c-yard" class="viz"></figure><div class="more"><p class="say" data-t="yard-1"></p><p class="say" data-t="yard-2"></p><p class="fine">Each pair is counted one way: both with dividends, or both without. Without them, one large dividend still counts for the rule: of 10% of the price or more. Single shares’ dividends before 2003 are not known well enough, so the rule with dividends cannot start in 1999. The index with dividends can: NSE counts it itself.</p></div></div></details>
   </div>
 </div></section>
 
 <section id="buys" class="zone z2 samez" tabindex="-1" aria-labelledby="h-buys"><div class="wrap">
-  <div class="onebox" data-only="jan"><div class="part full wh">
+  <div class="onebox"><div class="part full wh">
     <div class="hd"><p class="q">Do most purchases win?</p><h2 id="h-buys" class="big2" data-t="buys-h"></h2></div>
     <p class="say one" data-t="buys-1"></p>
     <div class="pic stack"><fieldset class="chips" id="bch"><legend class="vh">Order the purchases by</legend><label><input type="radio" name="by" value="0" checked><span>By its own result</span></label><label><input type="radio" name="by" value="1"><span>By the points it gave</span></label></fieldset><figure id="c-buys" class="viz"></figure></div>
   </div>
   <p class="say wide2" data-t="buys-2"></p></div>
-  <p class="out" id="files"><button class="on-link lk" type="button" data-file="buys"><span class="fof">Every purchase, as a file<span class="ofs"></span></span> <svg class="ic"><use href="#i-file"/></svg></button><button class="on-link lk" type="button" data-file="lists"><span class="fof">Month-end portfolios, as a file<span class="ofs"></span></span> <svg class="ic"><use href="#i-file"/></svg></button><button class="on-link lk" type="button" data-file="rules">The rule, as a file <svg class="ic"><use href="#i-file"/></svg></button><a class="on-link" href="portfolio#trades">The live trades since October 2026: Portfolio <svg class="ic"><use href="#i-right"/></svg></a></p>
+  <p class="out" id="files"><button class="on-link lk" type="button" data-file="buys">Every purchase, as a file <svg class="ic"><use href="#i-file"/></svg></button><button class="on-link lk" type="button" data-file="lists">Month-end portfolios, as a file <svg class="ic"><use href="#i-file"/></svg></button><button class="on-link lk" type="button" data-file="rules">The rule, as a file <svg class="ic"><use href="#i-file"/></svg></button><a class="on-link" href="portfolio#trades">The Total Market portfolio’s trades since October 2026: Portfolio <svg class="ic"><use href="#i-right"/></svg></a></p>
   <p class="fine" id="filenote">In the files: on paper, no real money. Prices are brought to today’s number of shares after splits and free shares (bonus issues). The files do not say what each month’s orders cost.</p>
   <div class="folds">
-    <details class="qa" id="f-all" data-only="jan"><summary><b>Every purchase, with a search</b><span data-t="all-s"></span></summary><div class="one1"><div class="tools"><div class="find"><label for="pf" class="vh">Find a share</label><svg class="ic"><use href="#i-find"/></svg><input type="search" id="pf" autocomplete="off" spellcheck="false" placeholder="Find a share"></div><fieldset class="chips" id="pch"><legend class="vh">Which sales to show</legend><label><input type="radio" name="sale" value="all" checked><span>Newest first</span></label><label><input type="radio" name="sale" value="wrong"><span>Most wrong</span></label><label><input type="radio" name="sale" value="right"><span>Most right</span></label></fieldset></div><p class="fine" id="pn"></p><div class="scroll tall" tabindex="0" role="region" aria-label="Purchases"><table id="t-all" class="num"></table></div></div></details>
-    <details class="qa" id="f-groups" data-only="jan"><summary><b>Which rule closed each purchase, and which kinds won?</b><span data-t="groups-s"></span></summary><div class="one1"><p class="say" data-t="groups-0"></p><fieldset class="chips" id="gch"><legend class="vh">Group by</legend></fieldset><div id="t-groups"></div><p class="fine" data-t="groups-1"></p></div></details>
-    <details class="qa" id="f-sell" data-only="jan"><summary><b>Did selling help?</b><span data-t="sell-s"></span></summary><div><figure id="c-sell" class="viz"></figure><div class="more"><p class="say" data-t="sell-1"></p><p class="say" data-t="sell-2"></p><p class="fine">Before costs and tax of the change. Purchases were not judged in the same way. <span data-t="sell-3"></span></p></div></div></details>
+    <details class="qa" id="f-all"><summary><b>Every purchase, with a search</b><span data-t="all-s"></span></summary><div class="one1"><div class="tools"><div class="find"><label for="pf" class="vh">Find a share</label><svg class="ic"><use href="#i-find"/></svg><input type="search" id="pf" autocomplete="off" spellcheck="false" placeholder="Find a share"></div><fieldset class="chips" id="pch"><legend class="vh">Which sales to show</legend><label><input type="radio" name="sale" value="all" checked><span>Newest first</span></label><label><input type="radio" name="sale" value="wrong"><span>Most wrong</span></label><label><input type="radio" name="sale" value="right"><span>Most right</span></label></fieldset></div><p class="fine" id="pn"></p><div class="scroll tall" tabindex="0" role="region" aria-label="Purchases"><table id="t-all" class="num"></table></div></div></details>
+    <details class="qa" id="f-groups"><summary><b>Which rule closed each purchase, and which kinds won?</b><span data-t="groups-s"></span></summary><div class="one1"><p class="say" data-t="groups-0"></p><fieldset class="chips" id="gch"><legend class="vh">Group by</legend></fieldset><div id="t-groups"></div><p class="fine" data-t="groups-1"></p></div></details>
+    <details class="qa" id="f-sell"><summary><b>Did selling help?</b><span data-t="sell-s"></span></summary><div><figure id="c-sell" class="viz"></figure><div class="more"><p class="say" data-t="sell-1"></p><p class="say" data-t="sell-2"></p><p class="fine">Before costs and tax of the change. Purchases were not judged in the same way. <span data-t="sell-3"></span></p></div></div></details>
     <p class="onward"><a href="portfolio#alone"><b>What if January’s shares were left alone for a year?</b> <span>On Portfolio <svg class="ic"><use href="#i-right"/></svg></span></a></p>
-    <details class="qa" id="f-list" data-only="jan"><summary><b>What did it hold on my date?</b><span data-t="list-s"></span></summary><div class="one1"><p class="calc"><span class="field sel"><select id="lm" aria-label="Month"></select></span><span class="field sel"><select id="ly" aria-label="Year"></select></span> <span id="lhead"></span></p><ol class="lst num" id="lst"></ol><p class="fine" id="ltail" hidden></p><p class="fine">Worked out afterwards; the site did not show it that day. Days between month ends, and the ranking of the day, are not held.</p></div></details>
+    <details class="qa" id="f-list"><summary><b>What did it hold on my date?</b><span data-t="list-s"></span></summary><div class="one1"><p class="calc"><span class="field sel"><select id="lm" aria-label="Month"></select></span><span class="field sel"><select id="ly" aria-label="Year"></select></span> <span id="lhead"></span></p><ol class="lst num" id="lst"></ol><p class="fine" id="ltail" hidden></p><p class="fine">Tested on past prices: the site did not show it that day. Days between month ends, and the ranking of the day, are not held.</p></div></details>
   </div>
 </div></section>
 
 <!-- ============ before you change a rule ============ -->
 <section id="before" class="zone z2 samez" tabindex="-1" aria-labelledby="h-before"><div class="wrap">
-  <div class="onebox" data-only="jan"><div class="part full wh">
+  <div class="onebox"><div class="part full wh">
     <div class="hd"><p class="q">Before you change a rule</p><h2 id="h-before" class="big2" data-t="chg-h"></h2></div>
     <p class="say one" data-t="chg-1"></p>
     <p class="sure" data-t="chg-2"></p>
   </div></div>
   <div class="folds">
-    <details class="qa" id="f-chg" data-only="jan"><summary><b data-t="dots-t"></b><span>How each did before 2010, and how it did since.</span></summary><div class="one1"><p class="say">Each dot is one changed rule: further right, better before 2010; higher up, better since.</p><div class="stack"><figure id="c-chg" class="viz"></figure><p class="out"><button class="on-link lk" type="button" id="tothis"></button></p></div></div></details>
-    <details class="qa" id="f-tries" data-only="jan"><summary><b>Every change we show here, and its verdict</b><span data-t="tries-s"></span></summary><div class="one1"><div class="find"><label for="find2" class="vh">Find a change</label><svg class="ic"><use href="#i-find"/></svg><input type="search" id="find2" autocomplete="off" spellcheck="false" placeholder="Find a change"></div><p class="fine">RSI: from 0 to 100, high after many days of rises. Trailing stop: sold when the price has fallen so far from its best since the purchase. Volatile: its price swings widely.</p><div class="scroll tall" tabindex="0" role="region" aria-label="Changes"><table id="t-tries"></table></div><p class="fine" data-t="tries-1"></p><p class="fine" data-t="tries-2"></p></div></details>
+    <details class="qa" id="f-chg"><summary><b data-t="dots-t"></b><span>How each did before 2010, and how it did since.</span></summary><div class="one1"><p class="say">Each dot is one changed rule: further right, better before 2010; higher up, better since.</p><div class="stack"><figure id="c-chg" class="viz"></figure><p class="out"><button class="on-link lk" type="button" id="tothis"></button></p></div></div></details>
+    <details class="qa" id="f-tries"><summary><b>Every change we show here, and its verdict</b><span data-t="tries-s"></span></summary><div class="one1"><div class="find"><label for="find2" class="vh">Find a change</label><svg class="ic"><use href="#i-find"/></svg><input type="search" id="find2" autocomplete="off" spellcheck="false" placeholder="Find a change"></div><p class="fine">RSI: from 0 to 100, high after many days of rises. Trailing stop: sold when the price has fallen so far from its best since the purchase. Volatile: its price swings widely.</p><div class="scroll tall" tabindex="0" role="region" aria-label="Changes"><table id="t-tries"></table></div><p class="fine" data-t="tries-1"></p><p class="fine" data-t="tries-2"></p></div></details>
     <details class="qa" id="f-found"><summary><b data-t="found-t"></b><span data-t="found-s"></span></summary><div class="one1"><p class="fine" id="found-n"></p><div class="found" id="found"></div></div></details>
     <details class="qa" id="f-weights"><summary><b>Whose weights are these, and why not skip the last days?</b><span>NSE’s and MSCI’s indices use 6 and 12 months. This score adds 1, 3 and 9.</span></summary><div class="half" id="weights"></div></details>
   </div>
@@ -217,22 +213,22 @@
   <p class="q">Can it be trusted?</p>
   <h2 id="h-trust" class="big2" data-t="trust-h"></h2>
   <div class="three gaps">
-    <div><h3 class="h4">The rules were chosen after looking</h3><span class="vw" data-ck="Rules chosen after looking"></span><p>They were put together on these same years. Only months after a rule was fixed test it: <a href="portfolio#record">Portfolio</a>.</p></div>
+    <div><h3 class="h4">The rule was chosen after looking</h3><span class="vw" data-ck="Rule chosen after looking"></span><p>It was put together on these same years. Only months after a rule was fixed test it: <a href="portfolio#record">Portfolio</a>.</p></div>
     <div><h3 class="h4">The gap between buying and selling price is not measured</h3><span class="vw" data-ck="Costs"></span><p data-t="gap-cost"></p></div>
-    <div><h3 class="h4">Nobody outside has worked it out again</h3><span class="vw" data-ck="A second source for the result"></span><p>A second program of our own gave the same trades, within 0.1 points a year.</p></div>
+    <div><h3 class="h4">Nobody outside has checked the result</h3><span class="vw" data-ck="A second source for the result"></span><p>A second program of our own gave the same trades, within 0.1 points a year.</p></div>
   </div>
   <ul class="tenl" id="tenl"></ul>
   <div class="folds">
     <details class="qa" id="f-ten"><summary><b>How each was checked</b><span data-t="ten-s"></span></summary><div class="one1"><div id="ten" class="ten"></div><p class="fine">Their counts belong to an earlier run, which begins at the end of 2009. Sector labels:<span data-t="sec-other"></span></p></div></details>
     <details class="qa" id="f-blind"><summary><b>What can this test not see?</b><span>What comes next. What anyone really earned. Whether you would have held on.</span></summary><div class="one1"><ul class="blind" id="blind"></ul></div></details>
   </div>
-  <p class="out end"><a href="portfolio">How it does live: Portfolio <svg class="ic"><use href="#i-right"/></svg></a><a href="guide#made">How the rule works: Guide <svg class="ic"><use href="#i-right"/></svg></a></p>
+  <p class="out end"><a href="portfolio">How it has done since October 2026: Portfolio <svg class="ic"><use href="#i-right"/></svg></a><a href="guide#made">How the rule works: Guide <svg class="ic"><use href="#i-right"/></svg></a></p>
 </div></section>
 
 <footer class="foot" id="footer"><div class="wrap"><div class="ftop">
   <details class="look" id="ages"><summary><b>How old each figure is</b> <span>Prices to <span data-t="last-long"></span>.</span></summary><div class="more"><h2 class="h3 deskhead">How old each figure is</h2><table class="ages"><tbody><tr><th>Every figure that names no other day</th><td>A test run made on <span data-t="made"></span>, with prices to <span data-t="last-long"></span>. It is not run again every day.</td></tr><tr><th>Prices</th><td>Two files of daily closes, joined at the end of 2009</td></tr><tr data-t="tail"></tr><tr><th>Chosen from</th><td>The Nifty 500 as it stood on each date, so that shares that later failed are in it</td></tr><tr><th>Falls</th><td>The lowest daily close of each week</td></tr></tbody></table></div></details>
   <details class="look" id="kinds"><summary><b>What the marks mean</b> <span>Orange: the rule. Blue: the Nifty 500.</span></summary><div class="more"><h2 class="h3 deskhead">What the marks mean</h2><ul class="kinds">
-    <li><svg class="ln" style="color:var(--yours)"><use href="#k-replay"/></svg><span><b>Orange, dashed or striped:</b> the rule chosen at the top, worked out afterwards. Thin: the other set of rules</span></li>
+    <li><i class="key yours mk2"></i><span><b>Orange:</b> the rule, on past prices</span></li>
     <li><i class="key mkt mk2"></i><span><b>Blue:</b> the Nifty 500, as it was</span></li>
     <li><i class="key inkk mk2"></i><span><b>The colour of the text:</b> your own change, or a day you marked</span></li>
     <li><i class="key grey mk2"></i><span><b>Grey:</b> random picks, other indices, changes we tried</span></li></ul></div></details>
@@ -240,14 +236,11 @@
 
 <dialog class="sheet" id="sheet" aria-labelledby="sheet-h"><div class="shead"><h2 class="h3" id="sheet-h">All other rules</h2><button class="xb" type="button" data-shut aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button><div class="find"><label for="find" class="vh">Find a rule</label><svg class="ic"><use href="#i-find"/></svg><input type="search" id="find" autocomplete="off" spellcheck="false" placeholder="Find a rule or a tested change"></div></div><div class="sbody" id="sbody"></div></dialog>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs><pattern id="ds" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="8.5" height="12"/></pattern><mask id="dash" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-100" y="-100" width="5000" height="3000"><rect x="-100" y="-100" width="5000" height="3000" fill="url(#ds)"/></mask>
-  <pattern id="dt" width="6" height="12" patternUnits="userSpaceOnUse"><rect width="3.6" height="12"/></pattern><mask id="dots" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-100" y="-100" width="5000" height="3000"><rect x="-100" y="-100" width="5000" height="3000" fill="url(#dt)"/></mask>
-  <pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="1.5" x2="1.5" y1="0" y2="6" style="stroke:var(--ink2);stroke-width:1.2"/></pattern></defs>
+  <defs><pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="1.5" x2="1.5" y1="0" y2="6" style="stroke:var(--ink2);stroke-width:1.2"/></pattern></defs>
   <symbol id="i-down" viewBox="0 0 20 20"><path d="M10 3v13M4.5 10.8 10 16.3l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-left" viewBox="0 0 20 20"><path d="M17 10H4M9.2 4.5 3.7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-right" viewBox="0 0 20 20"><path d="M3 10h13M10.8 4.5 16.3 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-menu" viewBox="0 0 20 20"><path d="M2.5 5.5h15M2.5 10h15M2.5 14.5h15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-  <symbol id="k-replay" viewBox="0 0 30 8"><path d="M1.5 4h5M12.5 4h5M23.5 4h5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
   <symbol id="i-up" viewBox="0 0 20 20"><path d="M10 17V4M4.5 9.2 10 3.7l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-x" viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="i-back" viewBox="0 0 20 20"><path d="M8 4L3 9l5 5M3 9h9a5 5 0 0 1 0 9h-2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>

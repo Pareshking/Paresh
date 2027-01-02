@@ -1,4 +1,4 @@
-"""The Screener's figures: a row for every share of the three lists, by which the page orders and filters in the reader's browser.
+"""The Screener's figures: a row for every share of the four lists, by which the page orders and filters in the reader's browser.
 
 The places, the filters and what the file holds are the site's published ranking; the place among those that pass is exit_watch.qualified_ranks,
 Best mix is ranking_view.best_mix_now: what today's Screener shows comes from the same functions.
@@ -62,7 +62,7 @@ def kept() -> tuple[dict, bool] | None:
 
 
 def figures(site: Any) -> dict:
-    """`site.show`, when there is one, puts the Total Market list before a reader who has no figures yet, while the other two are read."""
+    """`site.show`, when there is one, puts the Total Market list before a reader who has no figures yet, while the others are read."""
     return pieces.figures(KEPT, lambda: make(site), lambda: make(site, first=True), getattr(site, "show", None))
 
 
@@ -409,13 +409,6 @@ def weights() -> list[int]:
     return [round(w * 100 / sum(DEFAULT_LOOKBACK_WEIGHTS)) for w in DEFAULT_LOOKBACK_WEIGHTS]
 
 
-def live(y: systems.System) -> str | None:
-    """The first day of the first month that was recorded live."""
-    months = y.ledger.get("months") or {}
-    first = next((m for m in sorted(months) if months[m].get("origin") == "recorded"), None)
-    return None if first is None else iso(pd.Period(first, "M").start_time)
-
-
 def list_made(day: pd.Timestamp) -> dict:
     """{"on": the day the smaller companies' list in force was made, "floor": what a company had to be worth, \u20b9 crore, "rule": 1 when it chooses outside
     the Nifty 1000, as since January 2027, 0 outside the 750}. Where the file cannot be read no floor is told: outside the 750 they are in any case."""
@@ -507,7 +500,7 @@ def make(site: Any, first: bool = False) -> dict:
     names_ = {**all_.names, "wait": [[w[0], sh.name(w[0]), *w[1:]] for w in young], "new": after}
     numbers = rule_numbers.rule_figures(day)
     meta = {
-        "need": numbers["minhigh"], "rn": numbers, "ever": int(closes_beside.highest(day) is not None), "nh": [iso(d) for d in one], "fell": falling_days(px[[s for s in main if s in px.columns]]), "asof": iso(day), "live": live(lists["total_market"]), "next": iso(next_session(day)),
+        "need": numbers["minhigh"], "rn": numbers, "ever": int(closes_beside.highest(day) is not None), "nh": [iso(d) for d in one], "fell": falling_days(px[[s for s in main if s in px.columns]]), "asof": iso(day), "next": iso(next_session(day)),
         "check": iso(check), "decided": iso(fill) if decided else None, "sessions": [iso(d) for d in minus[-21:]], "month": iso(month), "three": iso(three), "year": iso(year_ago(px, day)), "quarter": iso(end),
         "hl": [iso(px.index[-shares.LATELY]), iso(day)], "ix": told["ix"], "weights": weights(), "steps": STEPS, "mid8": int(eight.median()) if len(eight) else None,
         "signs": shares.SIGNS, "spark": told["spark"], "study": usual_counts.asked(lists["total_market"]) if not first else None, "listed": len(sh.nse) - int(sh.nse.index.str.contains("-RE").sum()),

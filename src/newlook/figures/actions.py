@@ -1,4 +1,4 @@
-"""Actions' figures: for each of the three lists what the rules would change at the next check, what was decided on the evening of a check,
+"""Actions' figures: for each list what the rules would change at the next check, what was decided on the evening of a check,
 or what was traded on the evening after; the room the shares that stay have; who waits; what the last change did.
 
 The plan, the orders and the file for the broker are today's page's own (src/ui/views/actions_page.gather, sell_rows, buy_rows), called with
@@ -45,8 +45,8 @@ def _percent(v) -> float | None:
 
 def past_checks(day: pd.Timestamp) -> dict | None:
     """How early plans held at past checks, what little room meant, a missed check, a late one: the Total Market list's rule on past prices."""
-    held, way = past_prices.counted("checks", day), past_prices.counted("on_past_prices", day) or {}
-    return held and {**{k: v for k, v in held.items() if k != "change"}, "usual": held["change"]["usual"], "usual_old": way.get("change_old")}
+    held = past_prices.counted("checks", day)
+    return held and {**{k: v for k, v in held.items() if k != "change"}, "usual": held["change"]["usual"]}
 
 
 def passed_over(p: Any, sector: Any, cfg: dict) -> dict | None:
@@ -67,7 +67,7 @@ def passed_over(p: Any, sector: Any, cfg: dict) -> dict | None:
 # ── a past evening ────────────────────────────────────────────────────────────
 
 def evenings(y: System, px: pd.DataFrame, snap: pd.DataFrame, days: list[pd.Timestamp], check: pd.Timestamp) -> list[dict]:
-    """What the plan showed at each of these closes, by the rules of the coming check: worked out afterwards, no evening's plan is kept."""
+    """What the plan showed at each of these closes, by the rules of the coming check: counted from its closes, no evening's plan is kept."""
     from src.engine.actions import plan_rebalance
     from src.engine.track_record import live_config_at
     cfg, r = live_config_at(check), y.rules
@@ -148,7 +148,7 @@ def one_list(y: System, index: pd.Series, read: dict[str, System | None]) -> dic
     from src.loaders.nse_classification import fetch_sector_map
     from src.ui.views import actions_page as today
 
-    p = today.gather("Model book", y.ranking, y.deep, y._bench, y.system)
+    p = today.gather("Model book", y.ranking, y.deep, y._bench, y.system, ledger=y.ledger)
     if p is None:
         return {"none": True}
     if p.ended:
@@ -225,7 +225,7 @@ def everyone(y: System, full) -> list[list]:
 
 
 def other_lists(read: dict[str, System | None], full) -> dict[str, list]:
-    """{symbol: [name, list, its place there, of how many]} of the shares the two other lists rank and the 750 do not hold, as the Watchlist
+    """{symbol: [name, list, its place there, of how many]} of the shares the other lists rank and the 750 do not hold, as the Watchlist
     says their place: a reader's own share of theirs has a name here too."""
     from src.newlook.lib import everybody
     tm = read.get("total_market")
@@ -297,8 +297,7 @@ def make(site: Any) -> dict:
     ours = {r[0] for r in every}
     was = {old: now for old, now in [*book.old_codes.items(), *book.old_names] if now in ours}      # what one of the 750 was called before
     short = names.shorts(named)
-    cfg, before = live_config_at(day), track_record.TRACK_RECORD_CONFIG      # the numbers of the rule in the page's sentences (S447); before: until December 2026
-    told = {"buy": BUY_EMA, "part": round(float(cfg.get("buy_size") or cfg["stock_cap"]) * 100), "cap": round(float(cfg["sector_cap"]) * 100), "cost": float(cfg["cost_bps"]) / 200, "thin": bf.THIN,
-            "old": {"place": int(before["buffer_n"]), "price": round((1 - float(before["high_pct"])) * 100), "average": int(before["ema_period"])}}
+    cfg = live_config_at(day)      # the numbers of the rule in the page's sentences (S447)
+    told = {"buy": BUY_EMA, "part": round(float(cfg.get("buy_size") or cfg["stock_cap"]) * 100), "cap": round(float(cfg["sector_cap"]) * 100), "cost": float(cfg["cost_bps"]) / 200, "thin": bf.THIN}
     return {"as_of": iso(day), "F": {"as_of": iso(day), "rules": {"place": lead.rules.buffer_n, "price": round((1 - lead.rules.high_pct) * 100), "average": lead.rules.exit_ema, "need": HIGH_SESSIONS, **told},
                                      "reset": [int(m) for m in live_config_at(day).get("weight_reset_months") or ()], "calendar": dashboard.calendar(day), "lists": lists, "limited": limit_trades.limited(limits, sorted(named)), "all": every, "was": was, "nick": {n: c for n, c in listed.NICK if c in ours}, "beside": other_lists(read, full) if every else {}, "past": past_checks(day), "names": {s: [n, short[s]] for s, n in sorted(named.items())}}}

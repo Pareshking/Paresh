@@ -42,7 +42,7 @@ def weekly(monkeypatch, tmp_path) -> Path:
     return path
 
 
-def sentences(whole: dict, old: bool = False) -> dict[str, str]:
+def sentences(whole: dict) -> dict[str, str]:
     """Every sentence of say() by its name, as plain words: the theme's words and the page's script down to its first picture."""
     if NODE is None:
         pytest.skip("node is not here")
@@ -50,7 +50,7 @@ def sentences(whole: dict, old: bool = False) -> dict[str, str]:
     side = re.search(r"\bside=n=>[^,;]*", SCRIPT)[0]
     figures = {"DATA": backtest.make(whole)["DATA"], "BUYS": whole["buys"], "LISTS": whole["lists"], "NAMES": whole["names"]}
     js = "\n".join((STUB, words, f"const {side}, FIGURES = {json.dumps(figures)};", SCRIPT[:SCRIPT.index("/* THE PICTURES.")],
-                    f"OLD = {json.dumps(old)}; say(); console.log(JSON.stringify(said))"))
+                    "say(); console.log(JSON.stringify(said))"))
     done = subprocess.run([NODE, "-"], input=js, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr[-1500:]
     out = json.loads(done.stdout.strip().splitlines()[-1])
@@ -134,7 +134,7 @@ def test_what_to_expect_stays_as_it_was_written():
     (a, b), (c, d) = x["middle_year"]
     (e, f), (g, h) = x["down_40_within_ten_years"]
     assert f"A year, in the middle: {a} to {b}% after tax; the index {c} to {d}%." in words
-    assert f"{x['loses_in_ten']} in 10 lose money; in {x['ten_behind_in_ten']} of 10 the rules end more than 10 points behind" in words
+    assert f"{x['loses_in_ten']} in 10 lose money; in {x['ten_behind_in_ten']} of 10 the rule ends more than 10 points behind" in words
     assert f"down 40% in {e} to {f} of 10 cases; the index in {g} to {h} of 10." in words
     assert x["jan"][0] == [60, 60] and years == "six" and x["made"] == "2026-12-31" and day.replace("\u00a0", " ") == "31 December 2026" and "EX=D.expect" in SCRIPT
 
@@ -142,9 +142,8 @@ def test_what_to_expect_stays_as_it_was_written():
 # ── the sentences ─────────────────────────────────────────────────────────────
 
 def test_no_sentence_prints_a_gap(whole):
-    for old in (False, True):
-        for name, text in sentences(whole, old).items():
-            assert not re.search(r"undefined|null|NaN|\[object", text), (name, text)
+    for name, text in sentences(whole).items():
+        assert not re.search(r"undefined|null|NaN|\[object", text), (name, text)
 
 
 def test_missing_figures_are_left_out_and_come_back_with_the_figure(whole):
@@ -162,8 +161,7 @@ def test_missing_figures_are_left_out_and_come_back_with_the_figure(whole):
 def test_two_years_keeps_the_year_before_at_a_years_end(whole):
     """The last whole year beside the last twelve months; on 31 December both are 2026, and 2025 must not be gone."""
     y25 = next(y for y in whole["years"] if y[0] == 2025)
-    for r in ("jan", "old"):
-        whole["R"][r]["m12"] = [31.4, -1.8]
+    whole["R"]["jan"]["m12"] = [31.4, -1.8]
     y26 = [2026, 12, 31.4, 24.3, -1.8, 0, 33.2, -1.4, 26.1]
     said = sentences(moved(whole, "2026-12-30", ["2026-12", 2.1, 2.4, -3.9], y26))
     assert f"2025: \u2212{-y25[2]:.1f}% against +{y25[4]:.1f}%. The twelve months to 30 December 2026: +31.4%" in said["two-years"]
@@ -295,7 +293,7 @@ def test_a_verdict_names_the_years_it_speaks_of():
     cases = [dict(lb=lb, ob=ob, ls=ls, os=os, v=v) for lb, ob, ls, os, v in (
         (-1, 15, -.1, 38, "cannot tell"), (-1, 5, -.1, 38, "cannot tell"), (-2, 9, -3, 0, "worse"), (-5, 2, -3, 0, "worse"), (1, 70, 1, 90, "cannot tell"), (0, 50, 0, 50, "cannot tell"),
         (2, 95, 2, 97, "passes"), (2, 90, 2, 97, "passes"), (1, 95, -1, 30, "cannot tell"))]
-    js = "\n".join((STUB, words, "let OLD=false;", of, f"console.log(JSON.stringify({json.dumps(cases)}.map(f => verdict(f).join(' '))))"))
+    js = "\n".join((STUB, words, of, f"console.log(JSON.stringify({json.dumps(cases)}.map(f => verdict(f).join(' '))))"))
     done = subprocess.run([NODE, "-"], input=js, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr[-800:]
     said = json.loads(done.stdout.strip().splitlines()[-1])
@@ -406,11 +404,11 @@ def test_a_large_dividend_in_the_rules_prices_is_named():
     assert f"of {LARGE_DIVIDEND:.0%} of the price or more" in HTML
 
 
-def test_the_older_rules_on_the_750_come_from_the_sunday_job(whole, weekly):
-    weekly.write_text(json.dumps({"prices_to": "2026-12-31", "record_rule": {"years": [["2024", 15.1, 15.8], ["2025", -27.8781, 6.0]], "all_months": 61.4, "months": [["2021-11", 3.7, -2.9, 6.6]]}}), encoding="utf-8")
+def test_what_the_750_made_comes_from_the_sunday_job(whole, weekly):
+    weekly.write_text(json.dumps({"prices_to": "2026-12-31", "record_rule": {"years": [["2022", -8.1, 1.0], ["2024", 15.1, 15.8], ["2025", -27.8781, 6.0]], "four_years": [27.8, 60.6], "all_months": 61.4, "months": [["2021-11", 3.7, -2.9, 6.6]]}}), encoding="utf-8")
     said = sentences(whole)
-    assert "the older rule beat 61 of 100. See Portfolio." in said["luck-1"] and "not here yet" not in said["luck-1"]
-    assert "On the 750, with the older rule: −27.9%, see Portfolio." in said["years-1"]
+    assert "the same ranking, but sold sooner, beat 61 of 100. See Portfolio." in said["luck-1"] and "not here yet" not in said["luck-1"]
+    assert "2025 alone −27.9%" in said["deep"] and "750" not in said["years-1"]
 
 
 def test_the_bars_of_the_lead_by_start_year_fit_their_picture():

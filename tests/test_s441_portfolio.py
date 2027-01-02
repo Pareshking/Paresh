@@ -69,4 +69,4 @@ def test_no_year_of_the_page_is_fixed_to_the_turn_of_2026():
     for gone in ("no total for 2026", "just before 2026", "see Record", "'The years before", "the years before, worked", "in 2025 almost none", "since 30 September.'", "To November each", "Rules until 2026,"):
         assert gone not in PAGE, gone
     assert "WORST=" in PAGE and "BADB=" in PAGE and not re.search(r"==='2025'", PAGE)             # the shaded year is found, never named
-    assert "its twelve months multiplied" in PAGE and "A year is its months multiplied, never added" in PAGE
+    assert "A quarter is its months multiplied, never added" in PAGE and "A year is its months multiplied, never added" in PAGE

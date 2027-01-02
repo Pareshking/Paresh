@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -88,13 +89,13 @@ def test_the_sunday_job_counts_the_years_of_the_older_rules():
 
 
 def test_the_table_of_the_years_tells_a_year_and_in_all():
-    code = cut("portfolio", "const RP=F.rule", "\n/* the worked-out gain") + cut("portfolio", "const table=(head", "\nconst two=") + "\nconst out=sameTable()" + \
+    code = cut("portfolio", "const RP=F.rule", "\n/* the gain of the months before the record") + cut("portfolio", "const table=(head", "\nconst two=") + "\nconst out=sameTable()" + \
         ".replace(/<\\/(td|th)>/g,' ; ').replace(/<small>/g,' | ').replace(/<[^>]+>/g,'');"
     rows = [{"from": "2021-12-31", "to": "2025-12-31", "whole": True, "old": [6.3, 27.8], "new": [15.0, 75.1], "index": [12.6, 60.6]},
             {"from": "2021-10-29", "to": "2026-11-30", "whole": False, "old": [17.2, 124.1], "new": [23.8, 196.3], "index": [10.2, 63.8]}]
     got = said(code, [{"F": {"rule": {}, "same": s}, "B": None, "IX": "the market"} for s in (rows, None)], SMALL)
-    assert got[0] == ("% a year ; Rules until Dec 2026 ; Rules from Jan 2027 ; The market ; 2022 to 2025 ; +6.3% | +28% in all ; +15.0% | +75% in all ; +12.6% | +61% in all ; "
-                      "Nov 2021 to Nov 2026 ; +17.2% | +124% in all ; +23.8% | +196% in all ; +10.2% | +64% in all ; ")
+    assert got[0] == ("% a year ; The portfolio ; The market ; 2022 to 2025 ; +6.3% | +28% in all ; +12.6% | +61% in all ; "
+                      "Nov 2021 to Nov 2026 ; +17.2% | +124% in all ; +10.2% | +64% in all ; ")
     assert got[1] == "" and "it would have made" not in PAGE, "the sentences that told it by other years are gone"
 
 
@@ -115,8 +116,6 @@ def test_the_deepest_fall_since_1999_is_backtests_own():
 
 def test_the_sizes_carry_the_names_of_the_exchange():
     """A reader looked for the Smallcap 250 and read "250 small": NSE's name always stands, a plain word at most before it."""
-    import re
-
     old = re.compile(r"150 middle|250 (?:small|micro)\b|100 largest")
     for f in ("static/newlook/pages/portfolio/page.js", "static/newlook/pages/portfolio/page.html", "src/newlook/figures/portfolio.py"):
         assert not old.findall((ROOT / f).read_text(encoding="utf-8")), f
@@ -124,12 +123,11 @@ def test_the_sizes_carry_the_names_of_the_exchange():
 
 
 def test_the_months_of_the_market_are_nobodys_reckoning():
-    """Under "The market" the months to September stood hatched and "worked out", though the exchange itself keeps that index."""
+    """Under "The market" the months to September stood hatched, though the exchange itself keeps that index. Since S453 no month of any of the three has a kind; the costs are those of
+    the portfolio alone."""
     piece = (ROOT / "static/newlook/pages/portfolio/page.js").read_text(encoding="utf-8").split("function monthly(){")[1].split("\n}\n")[0]
-    assert "ours=see!=='b'" in piece and "!ours?{...o,k:'B'}:o" in piece
-    for words in ("kinds=[['A'", "without a frame, are worked out too", "worked-out and ${num(BOTH.live)} live months", "${CHANGED}", "KIND[o.k]"):
-        before = piece.split(words)[0].rsplit("\n", 1)[-1] + piece.split(words)[1].split("\n")[0]
-        assert "ours" in before, words
+    assert "ours=see!=='b'" in piece and "${ours?' Costs are in.':''}" in piece and "Costs are in" not in piece.replace("${ours?' Costs are in.':''}", "")
+    assert ".k" not in re.sub(r"Object\.keys|MONTHS\.keys", "", piece) and "hatch" not in piece, "a month carries no kind"
 
 
 def test_each_name_in_the_picture_of_the_shares_opens_its_page():
@@ -149,8 +147,6 @@ def test_the_kind_of_a_trade_stands_once_above_the_trades():
 
 def test_each_practice_portfolio_says_what_it_does_otherwise():
     """Under three portfolios nine more names stood, and nobody said what they are. A new one in the engine needs its line here."""
-    import re
-
     from src.engine.track_record import SHADOWS
 
     js = (ROOT / "static/newlook/pages/portfolio/page.js").read_text(encoding="utf-8")
@@ -171,13 +167,11 @@ def test_the_smallest_sum_comes_before_the_crores():
 
 
 def test_the_year_stands_once_above_its_rows():
-    """ "2026" broke every month over two lines, and "worked out" with one date stood nine times under each other."""
-    piece = "const OUTK='worked out',YR4=s=>s.slice(0,4),longDay=s=>s;" + cut("portfolio", "const byHead=", ";\n") + ";" + cut("portfolio", "const madeHead=", ";\n") + \
-        ";const out=byHead(L,madeHead,5,r=>r[0]+' ').replace(/<[^>]+>/g,'|').replace(/\\|+/g,'|');"
-    L = [["2026-08", "worked out", 0, "2026-10-01"], ["2026-09", "worked out", 0, "2026-10-01"], ["2026-10", "live", 0, "2026-11-03"], ["2027-01", "running", 0, None]]
-    assert said(piece, [dict(L=L)]) == ["|2026: worked out on 2026-10-01|2026-08 2026-09 |2026: live|2026-10 |2027: live|2027-01 "]
+    """ "2026" broke every month over two lines."""
+    piece = "const YR4=s=>s.slice(0,4);" + cut("portfolio", "const byHead=", ";\n") + ";const out=byHead(L,r=>YR4(r[0]),5,r=>r[0]+' ').replace(/<[^>]+>/g,'|').replace(/\\|+/g,'|');"
+    assert said(piece, [dict(L=[["2026-08"], ["2026-09"], ["2026-10"], ["2027-01"]])]) == ["|2026|2026-08 2026-09 2026-10 |2027|2027-01 "]
     js = (ROOT / "static/newlook/pages/portfolio/page.js").read_text(encoding="utf-8")
-    assert all(f"byHead({x}" in js for x in ("F.quarters,", "M0,", "F.made,")) and "'Month','Kind'" not in js
+    assert all(f"byHead({x}" in js for x in ("F.quarters,q=>YR4(q[0])", "M0,r=>YR4(r[0])")) and "'Month','Kind'" not in js and "'Year','Kind'" not in js
 
 
 def test_how_long_a_good_rule_can_be_behind_is_said_in_plain_words():
@@ -199,10 +193,10 @@ def test_a_recorded_month_says_on_which_sunday_it_joins_the_count():
     assert said(piece, [dict(days=["2027-01-01", "2027-01-02", "2027-01-04", "2027-01-31", "2026-12-31"])], dt) == [["2027-01-03", "2027-01-03", "2027-01-10", "2027-02-07", "2027-01-03"]]
 
 
-def test_a_place_is_passed_and_the_falls_begin_with_the_rules_in_use():
+def test_a_place_is_passed_and_the_falls_begin_with_the_portfolio():
     """ "Below 90th place" was read as 1st to 89th."""
     js = (ROOT / "static/newlook/pages/portfolio/page.js").read_text(encoding="utf-8")
     assert "below ${ord(" not in js and js.count("past ${ord(") >= 4
     rows = js.split("FALLS=(()=>{")[1].split("return R})()")[0]
-    assert rows.index("From Jan 2027, in use now") < rows.index("Until Dec 2026") < rows.index("No rules: the market")
+    assert rows.index("The portfolio${small(") < rows.index("The market${small(") < rows.index("The rule on Backtest${small(")
     assert "Momentum 50: '+POINT" not in js

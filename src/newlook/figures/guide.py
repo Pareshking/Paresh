@@ -11,7 +11,7 @@ from typing import Any
 import pandas as pd
 
 from src.core.logger import logger
-from src.newlook.figures import dashboard
+from src.newlook.figures import dashboard, portfolio
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import everybody, guide_counts, past_prices, pieces, price_to_profit, profits, rule_numbers, systems, version
 from src.newlook.lib import market_figures as mf
@@ -45,7 +45,7 @@ def kept() -> tuple[dict, bool] | None:
 
 
 def figures(site: Any) -> dict:
-    """`site.show`, when there is one, puts the page before a reader who has no figures yet, while the other two lists are read and the past
+    """`site.show`, when there is one, puts the page before a reader who has no figures yet, while the other lists are read and the past
     is counted."""
     return pieces.figures(KEPT, lambda: make(site), lambda: make(site, first=True), getattr(site, "show", None))
 
@@ -213,8 +213,8 @@ def sizes(tm: systems.System, small: systems.System | None) -> dict:
 # ── the record ────────────────────────────────────────────────────────────────
 
 def sold(y: systems.System, sure: bool = True) -> dict:
-    """Of the shares the list sold, how many had risen: bought and sold in months worked out afterwards, bought and sold live, bought
-    before and sold live; how many a check changed; whether each was sold within a year; how many it holds are up. Not `sure` (without the
+    """Of the shares the list sold, how many had risen: bought and sold in the months before its record begins, bought and sold since, bought
+    before and sold since; how many a check changed; whether each was sold within a year; how many it holds are up. Not `sure` (without the
     kept months, the lists of members or NSE's own closes other trades are worked out): the first four are None."""
     from src.engine.track_record import LATER_SIGNAL
     if y.series is None:       # not begun yet: nothing was ever sold
@@ -243,14 +243,14 @@ def sold(y: systems.System, sure: bool = True) -> dict:
 def live_line(y: systems.System, market: pd.Series) -> list[list]:
     """The list and the market day by day since it is live; [] without the kept months: this month would be taken for the first live one."""
     if getattr(y, "unread", None) or not any(m.get("origin") == "recorded" for m in (y.ledger.get("months") or {}).values()):
-        logger.warning("New look: the record or its kept months are not here; the Guide does not say how the list did since it is live.")
+        logger.warning("New look: the record or its kept months are not here; the Guide does not say how the list did since October 2026.")
         return []
     return bf.line(y, market, market)
 
 
 def every_listed(others: list, ranked: dict[str, set]) -> int | None:
-    """How many shares are listed: those of the three rankings and the others. None without one of these, or without the exchange's list."""
-    return len(others) + len(set.union(*ranked.values())) if len(ranked) == 3 and others else None
+    """How many shares are listed: those of the rankings and the others. None without one of these, or without the exchange's list."""
+    return len(others) + len(set.union(*ranked.values())) if ranked.keys() >= set(everybody.OWN_SHARES) and others else None
 
 
 def fell_together(y: systems.System, line: list[list], index: pd.Series) -> dict | None:
@@ -312,6 +312,26 @@ def kept_months(day: pd.Timestamp) -> dict | None:
         return None
 
 
+def same_years(day: pd.Timestamp) -> list[dict]:
+    """The portfolio's own months, today's rule on past prices and the market over the same years (portfolio.same_years; the table left that page in S453).
+    [] without the months: the Guide leaves the table out."""
+    try:
+        months = json.loads(version.held("track_record.json").read_text(encoding="utf-8"))["months"]
+        return portfolio.same_years([{"m": m, "k": "", "a": v["strategy"] * 100} for m, v in months.items()], past_prices.counted("record_rule", day), day)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        logger.warning("New look: the record's months not read (%s); the Guide leaves the table of the same years out.", type(exc).__name__)
+        return []
+
+
+def rule_changes() -> dict:
+    """The changes of the rules before those for selling, by the day each began with (S453: "Have the rules changed?"): {reset: no share is set back to its
+    first part every month any more, members: only the index's own companies are scored, days: of the one-year high since}, and the first month whose
+    shares were ranked on its last close but one (`fill`). The numbers of the rules themselves are in `rule`."""
+    from src.engine.rebalance_calendar import LAST_SESSION_FILL_FROM
+    from src.engine.track_record import RECORD_CONFIG
+    return {"reset": RECORD_CONFIG["hold_cap_from"], "members": RECORD_CONFIG["members_only_scoring_from"], "days": 365, "fill": str(LAST_SESSION_FILL_FROM)[:7]}
+
+
 def two_indices(market: pd.Series, broad: pd.Series) -> dict | None:
     """The Nifty Total Market and the Nifty 500 over the whole years since the first began, and that first day."""
     if not len(market) or not len(broad):
@@ -325,15 +345,21 @@ def two_indices(market: pd.Series, broad: pd.Series) -> dict | None:
     return {"ntm": of(market), "n500": of(broad), "from": first, "to": last, "first": iso(market.index[0])}
 
 
+def in_both(tm: systems.System, other: systems.System | None) -> int | None:
+    """How many shares two portfolios have in common; None while the shares of one are not known: "no share in common" was said of a list whose record could not be read (S446)."""
+    return None if other is None or tm.unread or other.unread else len(set(tm.book["Symbol"]) & set(other.book["Symbol"]))
+
+
 def make(site: Any, first: bool = False) -> dict:
-    """`first`: without the other two lists, and without what of the past takes long to count."""
+    """`first`: without the other lists, and without what of the past takes long to count."""
     from src.engine.index_universe import index_history
     from src.engine.systems import membership_for
     from src.loaders import benchmark_store, former_members
     from src.ui.lw_chart import LW_VERSION
 
     lists, day, _, market = everybody.of_the_day(site, "the Guide", first)
-    tm, n1000, small = (lists[k] for k in everybody.LISTS)
+    tm, n1000, small = (lists[k] for k in everybody.OWN_SHARES)
+    n500 = lists["nifty_500"]
     rule = rule_numbers.rule_figures(day)
     co, off = companies(tm, rule["parts"])
     if off > 1e-6:
@@ -367,23 +393,24 @@ def make(site: Any, first: bool = False) -> dict:
         "joins": list(tm.plan.buys), "itc": averages(tm), "pair": pair(tm, co),
         "young": young(tm.prices[tm.prices.columns.intersection(tm.ranking["Symbol"])], day),
         "low": low_price(tm.ranking), "rule": rule, "lw": LW_VERSION, "sizes": sizes(tm, small), "twice": two_places(tm, co),
-        "two": len(set(tm.book["Symbol"]) & set(n1000.book["Symbol"])) if n1000 is not None else None, "smaller": len(small.ranking) if small is not None else None,
+        "two": in_both(tm, n1000), "smaller": len(small.ranking) if small is not None else None,
         "of1000": len(n1000.ranking) if n1000 is not None else None,
+        "of500": len(n500.ranking) if n500 is not None else None, "two500": in_both(tm, n500),
         "three": {"ranked": len(set.union(*ranked.values())), "only": len(ranked["nifty_1000"] - ranked["total_market"] - ranked["smaller_companies"]),
-                  "both": len(ranked["total_market"] & ranked["smaller_companies"])} if len(ranked) == 3 else None,
+                  "both": len(ranked["total_market"] & ranked["smaller_companies"])} if ranked.keys() >= set(everybody.OWN_SHARES) else None,
         "usual3": [middle(traded.get(k)) for k in everybody.LISTS],
         "dots": None if not dots else {"filled": round(dots[0]["of_100"]), "under": [m["under"] for m in dots], "months": dots[0]["months"],
                                        **by_year(dots), "since": guide_counts.SINCE,
                                        "fell": round(dots[0]["fell"]), "fell_all": round(dots[0]["fell_all"])},
         "usual": None if not moves else {"week": round(moves["others"]), "top": round(moves["top"]), "mid": round(moves["mid"], -1), "this": None},
         "empty": past.get("hard") or None, "idle": past_prices.in_cash() or None, "record": {"live": [line[-1][1] - 100, None if line[-1][2] is None else line[-1][2] - 100] if line else None, "since": line[0][0] if line else None,
-                                                      "year": year[1:] if year else None, "y": year[0] if year else None},
+                                                      "year": year[1:] if year else None, "y": year[0] if year else None, "before": dashboard.rebuilt(tm, market)},
         "sold": sold(tm, bool(line) and past_prices.trades_as_recorded(history)), "fell": fell_together(tm, line, market), "cash": number(max(0.0, 100 - float(weights(tm).sum()))),
         "falls": {"pct": tried.get("fell_pct"), "since": tried.get("since"), "index_pct": tried.get("index_fell_pct"),
                   "longer": tried.get("since_1999"), "from": (way.get("fall") or {}).get("from"), "low": (way.get("fall") or {}).get("low"),
-                  "old": older.get("fall"), "change": way.get("change", {}).get("usual")},
+                  "old": older.get("fall"), "change": way.get("change", {}).get("usual"), "change_old": way.get("change_old")},
         "profit": {"growth": number(pd.Series(growth, dtype=float).median(), 0), "without": number(price_to_profit.middle(times), 0), "filed": number(filed.median(), 0)}, "split": {"since": iso(price_to_profit.BASE), "s": split},
-        "before": two_indices(market, broad), "tax": after_tax_percent(), "costs": backtest_costs(), "older": older_rules(), "kept": kept_months(day), "stuck": stuck_before(day), "part": int(first),
+        "before": two_indices(market, broad), "tax": after_tax_percent(), "costs": backtest_costs(), "older": older_rules(), "kept": kept_months(day), "same": same_years(day), "changed": rule_changes(), "stuck": stuck_before(day), "part": int(first),
     }
     table = everybody.read(site, "the Guide", True).names if first else everybody.names(site, "the Guide")
     if moves:

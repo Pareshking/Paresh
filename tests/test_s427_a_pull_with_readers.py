@@ -216,7 +216,7 @@ def test_a_list_that_cannot_be_read_is_tried_once_more(monkeypatch, faults, whol
     site = SimpleNamespace(benchmark=lambda: None, weights=(1,), system="another")
     with once.together():
         out = systems.all_of(site)
-        assert (out["nifty_1000"] is not None) == whole == once.whole() and sum(v is not None for v in out.values()) == 2 + whole
+        assert (out["nifty_1000"] is not None) == whole == once.whole() and sum(v is not None for v in out.values()) == 3 + whole
 
 
 def test_the_stock_pages_ground_goes_by_the_same_rule():

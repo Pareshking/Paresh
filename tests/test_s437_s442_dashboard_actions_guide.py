@@ -47,7 +47,7 @@ def test_a_date_that_every_row_shares_stands_once_in_the_head():
     """The owner, 10:09: "3rd on 1 Dec", "59th on 1 Dec": the head says it once, a newcomer without a place that day says "new"."""
     js, css = script("actions"), (second.PAGES / "dashboard" / "page.css").read_text(encoding="utf-8")
     assert '<th scope="col">Place</th><th scope="col">${day(L.days.at(-1))}</th>' in js and "${asNew(q.was)}</td>" in js
-    assert "head:['Share','Place',...(TM?[MONTH.replace('on ','')]:[])" in js and "q.was+' '+MONTH.replace(" not in js
+    assert "head:['Share','Place',...(WASN?[MONTH.replace('on ','')]:[])" in js and "q.was+' '+MONTH.replace(" not in js
     assert said(re.search(r"^const asNew=.*$", js, re.M)[0] + "const out=[ago(null),'41st'].map(asNew);", [{}], "const ago=v=>v==null?'did not pass':v;") == [["new", "41st"]]
     phone = css[css.index("@media (max-width:47.99em){\n  /* a closed row"):]
     assert ".row .c-move small:not(.nw){display:none}" in phone and ".row.hd{display:none}" not in phone        # "this month" once, over the rows
@@ -75,7 +75,7 @@ def test_the_months_before_say_their_year_when_it_is_over():
 
 
 def test_the_guide_says_the_year_of_the_first_live_day():
-    assert "day(D.record.since)" not in script("guide") and "day(D.record.since,{y:1})" in script("guide")
+    assert "day(D.record.since)" not in script("guide") and "BEGAN=D.record.since?firstM(D.record.since):" in script("guide") and "s0=`since ${BEGAN}`" in script("guide")      # firstM: the month with its year
 
 
 # ── S442: links ───────────────────────────────────────────────────────────────
