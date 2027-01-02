@@ -52,6 +52,11 @@ def test_close_of_stands_over_its_day_and_not_on_the_name_of_the_page():
     assert ".asof .slim" not in re.sub(r"@media \(max-width:16em\)\{[^\n]*", "", THEME.split("(S464)")[1])      # at 125% both fit in one line
 
 
+def test_on_a_phone_of_360_px_the_day_is_a_little_smaller():
+    """With letters at 200% "Dashboard" and the day still met there by 17 px, and a reading such as "-0.57 lakh Cr Indian institutions" ended outside the screen."""
+    assert ".asof a{font-size:.8em}.rd span{flex-wrap:wrap}" in _below(THEME, 360 / 32) and ".asof a{font-size" not in _below(THEME, 390 / 32)
+
+
 def test_the_names_at_the_foot_stand_in_two_rows_with_large_letters():
     """Five names in one row ran into each other from 175% on. In two rows each keeps the height a finger needs."""
     assert ".stops{flex-wrap:wrap}.stops a{min-block-size:48px}" in _below(THEME, 19.5)
@@ -128,7 +133,8 @@ def test_the_sheet_of_filters_is_as_wide_as_the_phone():
     ("dashboard", ".fourfig{grid-template-columns:auto}"), ("actions", ".plan div{grid-template-columns:minmax(0,1fr)}"), ("screener", ".tw{columns:1}"),
     ("portfolio", ".beneath{grid-template-columns:minmax(0,1fr)}"), ("indices", ".yt{min-inline-size:19rem}"), ("sectors", ".rd strong{white-space:normal;flex:initial}"),
     ("backtest", ".exten em,.exten>.exb{grid-column:1/-1}"), ("data", ".ten{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}"),
-    ("guide", ".three3{grid-template-columns:minmax(0,1fr)}")])
+    ("guide", ".three3{grid-template-columns:minmax(0,1fr)}"), ("stock", ".when div{flex-wrap:wrap;gap:0 1rem}"), ("screener", ".pmb,.pmb button{inline-size:100%}"),
+    ("actions", ".kick>b{white-space:normal}")])
 def test_what_is_no_table_gives_way_by_itself(name, rule):
     """Figures side by side, lists in columns and squares were as wide as the tables: they stand below each other or break."""
     assert rule in _below(_page(name, "css"), 12.2)

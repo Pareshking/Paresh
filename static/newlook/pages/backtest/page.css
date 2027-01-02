@@ -332,6 +332,6 @@ html:has(#sheet[open]){overflow:hidden;scrollbar-gutter:stable}
 /* the luckiest try is a ring in the picture, so it is a ring in its key */
 #c-luck .rd i.ring{background:none!important;box-shadow:inset 0 0 0 2.25px var(--ink)}
 /* letters up to twice as large on a phone (S464): a word stands over its ten squares; the keys of a picture take two lines */
-@media (max-width:16em){.exten{grid-template-columns:repeat(10,.8rem)}.exten em,.exten>.exb{grid-column:1/-1}.exkeys span{white-space:normal}.asof b{font-stretch:80%}}
+@media (max-width:16em){.exten{grid-template-columns:repeat(10,.8rem)}.exten em,.exten>.exb{grid-column:1/-1}.exkeys span,.wish .w{white-space:normal}.asof b{font-stretch:80%}}
 /* the foot of the sheet of one's own test: the changes, what state they are in, and the button, one below the other. The room under the last setting was higher than the sheet and lay under the foot */
 @media (max-width:16.9em){.own .oset{padding-block-end:3rem}.ofoot{grid-template:"c c" 2.9rem "s s" auto "b g" auto/minmax(0,1fr) 5.6rem;gap:.1rem .6rem}#o-go{inline-size:100%}.ochips{line-height:1.2}.ochips button{white-space:nowrap;flex:none;max-inline-size:none}.oback{max-inline-size:none;line-height:1.2}}

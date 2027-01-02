@@ -143,4 +143,4 @@ body:has(.bar:not(.away)) .held{inset-block-start:var(--slimh,0px)}body:has(.bar
 /* the smallest phones: the sectors before and after, 3 px too wide at 320 (2 January 2027) */
 @media (max-width:22.4em){#t-book{font-stretch:88%}#t-book :is(th,td){padding-inline-start:.2rem}}
 /* letters up to twice as large on a phone (S464): the word stands over its shares */
-@media (max-width:14.9em){.plan div{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:14.9em){.plan div{grid-template-columns:minmax(0,1fr)}.kick>b{white-space:normal}}

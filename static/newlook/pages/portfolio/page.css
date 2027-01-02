@@ -216,3 +216,4 @@
 @media (max-width:19.9em){.beneath{grid-template-columns:minmax(0,1fr)}.card dl.two,.card .now{flex-wrap:wrap}.pf :is(.inl,.nb,.kick>b){white-space:normal}}
 @media (max-width:16.9em){.pic .str,.shown .str{min-inline-size:21rem}.tt td small{white-space:normal}.card .two :is(dd,dt){text-align:start}.kinds .hue{flex-wrap:wrap}.kinds .hue span{flex:1 1 60%}.kinds .hue span+.key{margin-inline-start:0}}
 @media (max-width:16em){.pf #t-months{min-inline-size:15rem}}
+@media (max-width:11.9em){.can .facts dd{white-space:normal}}

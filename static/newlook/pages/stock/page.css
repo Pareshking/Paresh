@@ -167,3 +167,5 @@
 
 /* the smallest phones: the places of a year, 1 px too wide at 320 (2 January 2027) */
 @media (max-width:22.4em){#wasplace{font-stretch:88%}}
+/* letters twice as large on a phone: a sum stands below its name where the two do not fit side by side (S464) */
+@media (max-width:16em){.when div{flex-wrap:wrap;gap:0 1rem}.when dd{margin-inline-start:auto}}

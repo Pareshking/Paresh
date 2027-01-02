@@ -536,6 +536,8 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
 @media (max-width:19.9em){.stops{flex-wrap:wrap}.stops a{min-block-size:48px}}
 /* "Close of" stands over its day, not on the page's name */
 @media (max-width:16em){.asof a{line-height:1.2;padding-block:.35rem}.asof .slim{display:block}}
+/* a phone of 360 px with letters at 200%: the day is a little smaller, and a reading breaks after its figure */
+@media (max-width:11.9em){.asof a{font-size:.8em}.rd span{flex-wrap:wrap}}
 /* a table wider than the screen is pushed inside its own box; the page stays. A table among other words gets a box of its own: <div class="push"><table>...</div>, which is not there at any other width */
 .push{display:contents}
 @media (max-width:19.9em){.push{display:block;justify-self:stretch}:is(.push,main :has(>table:only-child)):not(.scroll){overflow-x:auto;contain:inline-size;position:relative;background:linear-gradient(270deg,var(--hair),transparent) 100% 0/0 100% no-repeat}
