@@ -126,7 +126,7 @@ def test_months_alone_are_saved_and_drawn_once():
         got[k].pop("st")
     html, tips = page("[$('#o-body').innerHTML,DREW['#o-line'].tip(5).r.map(r=>r[2])]", f"{{const d={{set:null,ch:{{from:'270'}}}};ST.done={{d,R:solve(d,{json.dumps(got)}),nth:1,old:''}};ownResult()}}")
     assert 'id="o-save"' in html and tips == ["today’s rule", "Nifty 500"]
-    assert 'id="o-save"' not in page("$('#o-body').innerHTML", "ST.done=null;ownResult();")
+    assert 'id="o-save"' not in page("$('#o-body').innerHTML", "ST.done=null;save=()=>{};ownResult();")
 
 
 def test_tax_costs_and_idle_settings_are_no_tries():
@@ -141,7 +141,7 @@ def test_tax_costs_and_idle_settings_are_no_tries():
 
 def test_a_ready_set_has_its_average_of_five_buying_days():
     """The page itself prints it: 23.6% for the rules until December 2026; the Result had no such row."""
-    want = next(s for s in WHOLE["sets"] if "y5" in s and s["name"] != "Live rules")
+    want = next(s for s in WHOLE["sets"] if "y5" in s)["y5"]
     row = page("rowsOf(R1,[R1.you]).find(r=>/five buying days/.test(r[0]))", "const R1=solve({set:'december',ch:{}});")
     assert row[1] == [f"{want:.1f}%"] and row[2] == f"{WHOLE['own']['base5']:.1f}%"
 
@@ -203,7 +203,7 @@ def test_no_figure_of_the_cash_lies_on_a_taller_column():
 
 def test_back_leads_to_the_button_far_below():
     """Three buttons near the foot of the page change the rule 18,300 px above them; Back put the rule back and left the reader there."""
-    got = page("[A1,$('#answer').innerHTML]", "const el1=thing({getBoundingClientRect:()=>({top:410})});take('months: 3',el1);const A1=$('#answer').innerHTML;take('months: 3');")
+    got = page("[A1,$('#answer').innerHTML]", "openLine=()=>{};const el1=thing({getBoundingClientRect:()=>({top:410})});take('months: 3',el1);const A1=$('#answer').innerHTML;take('months: 3');")
     assert "Back to where you were" in got[0] and "Back to the rule" in got[1]
     back = SCRIPT[SCRIPT.index("$('#slot').addEventListener('click'"):]
     assert "scrollBy({top:w.el.getBoundingClientRect().top-w.y" in back[:900] and SCRIPT.count("take(b.dataset.ch,b)") == 1
