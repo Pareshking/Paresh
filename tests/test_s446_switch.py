@@ -78,7 +78,7 @@ def test_sentences_made_for_three_lists_are_true_of_four():
     js = {p: (pages.STATIC / f"pages/{p}/page.js").read_text(encoding="utf-8") for p in ("portfolio", "dashboard", "watchlist", "screener", "guide")}
     assert "the falls of that one\\u2019s rule since 1999 are on Backtest" in js["dashboard"] and js["dashboard"].count("${tm?'':NOTYOURS}") == 2
     assert "const fromClose=L.month&&(k==='total_market'||k==='nifty_500')" in js["dashboard"] and "L.ix.n!=='Nifty 1000'&&k!=='nifty_500'?'of larger companies'" in js["dashboard"]
-    assert "n5?/250 small/:" in js["dashboard"] and "L.k==='n500'?'':' or the Microcap 250'" in js["screener"]
+    assert "n5?/ small$/:" in js["dashboard"] and "L.k==='n500'?'':' or the Microcap 250'" in js["screener"]
     assert "only the portfolios of the Total Market and the Nifty 500 have earlier months" in js["portfolio"] and "it sells by today\u2019s limits in every month" in js["portfolio"]
     assert "in each of its four portfolios" in js["watchlist"] and "The four paper portfolios" in (pages.STATIC / "pages/watchlist/page.html").read_text(encoding="utf-8")
     assert "Those of the Total Market and the Nifty 500 have" in js["guide"]

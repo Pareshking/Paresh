@@ -252,7 +252,7 @@ def test_the_watchlist_has_the_place_among_those_that_pass():
 def test_the_watchlist_says_the_place_or_what_fails():
     js = script("watchlist")
     code = theme("NUM", "ord", "and") + "const D={rules:{below_high:20}},D50='50-day average';" + part(js, "const passing=", "/* above or below an average")
-    got = run(code + "console.log(JSON.stringify([[{among:85,close:9,e50:8},5],[{among:0,close:7,e50:8},26],[{among:0,close:9,e50:8},20],[{among:0,close:9,e50:8},1]].map(a=>passing(...a).join(' '))))")
+    got = run(code + "console.log(JSON.stringify([[{among:85,close:9,e50:8,plan:[]},5],[{among:0,close:7,e50:8,plan:[]},26],[{among:0,close:9,e50:8,plan:[]},20],[{among:0,close:9,e50:8,plan:[]},1]].map(a=>passing(...a).join(' '))))")
     assert got == ["85th; the rule buys only shares within 20% of their high and above their 50-day average", "No place: it stands more than 20% below its high and below its 50-day average",
                    "No place: it stands more than 20% below its high", "No place: it is too young to have a one-year high"]
     assert "['Among those the rule counts',...passing(z,dn)]" in js
