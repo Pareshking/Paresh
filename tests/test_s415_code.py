@@ -204,8 +204,8 @@ def test_one_question_to_the_store_that_fails_names_no_page_anew(tmp_path, monke
     clock, r2 = [0.0], ["r2:aa"]
     monkeypatch.setattr(nse_long, "_PUBLISHED", {})
     monkeypatch.setattr(nse_long, "time", SimpleNamespace(monotonic=lambda: clock[0]))
-    monkeypatch.setattr(nse_long, "_named_on_r2", lambda: r2[0])
-    monkeypatch.setattr(nse_long, "_named_by_release", lambda base: "release:xx")
+    monkeypatch.setattr(nse_long, "_named_on_r2", lambda name: r2[0])
+    monkeypatch.setattr(nse_long, "_named_by_release", lambda base, name: "release:xx")
 
     def at(seconds, says):
         clock[0], r2[0] = float(seconds), says

@@ -287,9 +287,9 @@ def test_the_frame_is_sent_first_and_starts_afresh_after_todays_page(frame):
     kind, data = frame.sent[0]
     assert kind == "frame" and data["page"] == "market" and data["afresh"] == "" and data["keep"]["mark"] == "the mark"
     assert list(data["pages"]) == ["market"] and [m[0] for m in data["menu"]] == list(frame.pages.MENU)
-    frame.st.query_params["look"] = "today"
-    frame.begin()
-    frame.st.query_params.clear()
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(frame.pages, "asked", lambda: "a page that is still today's")
+        assert frame.begin() is None
     frame.begin()
     assert frame.sent[1][1]["afresh"] == "market"
     frame.begin()       # the next run is the same as the first again: nothing for the browser to do

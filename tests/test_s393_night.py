@@ -527,15 +527,33 @@ def test_every_list_in_the_name_is_there():
 def test_the_long_file_is_named_without_being_read(monkeypatch, tmp_path):
     monkeypatch.setattr(nse_long, "_PUBLISHED", {})
     asked = []
-    monkeypatch.setattr(nse_long, "_named_on_r2", lambda: asked.append(1) or "r2:abc")
-    monkeypatch.setattr(nse_long, "_named_by_release", lambda base: 1 / 0)
+    monkeypatch.setattr(nse_long, "_named_on_r2", lambda name: asked.append(1) or "r2:abc")
+    monkeypatch.setattr(nse_long, "_named_by_release", lambda base, name: 1 / 0)
     assert [nse_long.published(cache=tmp_path) for _ in range(3)] == ["r2:abc"] * 3 and len(asked) == 1
     assert not (tmp_path / nse_long.CLOSE_FILE).exists()
     monkeypatch.setattr(nse_long, "_PUBLISHED", {})                         # nobody answers: the copy here, which a page would read
-    monkeypatch.setattr(nse_long, "_named_on_r2", lambda: None)
-    monkeypatch.setattr(nse_long, "_named_by_release", lambda base: None)
+    monkeypatch.setattr(nse_long, "_named_on_r2", lambda name: None)
+    monkeypatch.setattr(nse_long, "_named_by_release", lambda base, name: None)
     nse_long._write(tmp_path, nse_long.CLOSE_FILE, b"x", "r2:old")
     assert nse_long.published(cache=tmp_path) == "r2:old"
+
+
+def test_the_report_of_the_long_file_is_in_the_name_of_the_page_that_reads_it(monkeypatch, tmp_path):
+    """Right after #931 the night left the Data page out: it reads what the long file's build told (its split-offs), and its name did not hold that file."""
+    from src.newlook.figures import data
+    readers = {p.stem for p in (ROOT / "src/newlook/figures").glob("*.py") if "demergers_left" in p.read_text(encoding="utf-8")}
+    assert readers == {"data"} and data.CACHED == (nse_long.REPORT_FILE,)
+    told = {nse_long.CLOSE_FILE: "r2:closes", nse_long.REPORT_FILE: "r2:report"}
+    monkeypatch.setattr(nse_long, "_named_on_r2", told.get)
+    monkeypatch.setattr(nse_long, "_PUBLISHED", {})
+    before = data._version()
+    assert data._version() == before
+    told[nse_long.REPORT_FILE] = "r2:another"
+    monkeypatch.setattr(nse_long, "_PUBLISHED", {})
+    assert data._version() != before
+    from src.core import config
+    opened = {str(Path(config.DATA_DIR).resolve() / f"{nse_long.REPORT_FILE}{end}") for end in ("", ".revision")}
+    assert script.unnamed(opened, set(), data.CACHED) == [] and len(script.unnamed(opened, set())) == 2
 
 
 # ── the job ───────────────────────────────────────────────────────────────────

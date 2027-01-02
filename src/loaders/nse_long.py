@@ -216,24 +216,24 @@ _PUBLISHED: dict[str, tuple[float, str | None, float | None]] = {}
 PUBLISHED_AT: dict[str, str] = {}       # a revision -> when it was published, where R2 says it
 
 
-def published(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR) -> str | None:
-    """The revision of the closes that load() would read now, without reading them: what R2's pointer names, else the release's ETag, else the
+def published(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR, name: str = CLOSE_FILE) -> str | None:
+    """The revision of the closes (or of `name`, the build's report) that load() would read now, without reading them: what R2's pointer names, else the release's ETag, else the
     copy on disk; None when there is none. Asked at most every PUBLISHED_RECHECK_S.
     While R2 does not answer its last answer stands, and it is asked again in a minute: the release names the same closes another way, and one question
     that failed gave every kept page of the site a new name for ten minutes (S415). Once load() has written the release's copy here, that copy gives the name (S422).
     For the names of the new pages' figures (src/newlook/lib/version.py), which must not cost 19 MB after a restart (S393)."""
-    path = Path(cache) / CLOSE_FILE
+    path = Path(cache) / name
     key, now = str(path), time.monotonic()
     asked = _PUBLISHED.get(key)
     if asked is not None and now - asked[0] < PUBLISHED_RECHECK_S:
         return asked[1]
-    found, said, at = _named_on_r2(), asked[2] if asked else None, now
+    found, said, at = _named_on_r2(name), asked[2] if asked else None, now
     if found is not None:
         said = now
     elif said is not None and now - said < R2_SILENT_S and not (_held_revision(path) or "").startswith("release:"):
         found, at = asked[1], now - PUBLISHED_RECHECK_S + 60
     else:
-        found = _named_by_release(base) or _held_revision(path)
+        found = _named_by_release(base, name) or _held_revision(path)
     _PUBLISHED[key] = (at, found, said)
     return found
 
@@ -245,7 +245,7 @@ def _as_published(base: str, cache: Path) -> Path | None:
     return path if named and _held_revision(path) == named else None
 
 
-def _named_on_r2() -> str | None:
+def _named_on_r2(name: str = CLOSE_FILE) -> str | None:
     try:
         from r2.consumers import r2_streamlit
         from src.loaders.app_source import r2_config
@@ -256,7 +256,7 @@ def _named_on_r2() -> str | None:
         from src.storage.r2 import R2Archive
         from src.storage.reader import R2DatasetReader
 
-        ref = R2DatasetReader(R2Archive(config)).resolve_current(R2_DATASETS[CLOSE_FILE])
+        ref = R2DatasetReader(R2Archive(config)).resolve_current(R2_DATASETS[name])
         PUBLISHED_AT[f"r2:{ref.revision_sha256}"] = str((ref.manifest or {}).get("created_at") or "")
         return f"r2:{ref.revision_sha256}"
     except Exception as exc:  # noqa: BLE001  the release is asked next, as _fetch does
@@ -264,9 +264,9 @@ def _named_on_r2() -> str | None:
         return None
 
 
-def _named_by_release(base: str) -> str | None:
+def _named_by_release(base: str, name: str = CLOSE_FILE) -> str | None:
     try:
-        probe = requests.get(f"{base}/{CLOSE_FILE}", headers={"Range": "bytes=0-0"}, timeout=30, stream=True)
+        probe = requests.get(f"{base}/{name}", headers={"Range": "bytes=0-0"}, timeout=30, stream=True)
         try:
             etag = probe.headers.get("ETag", "").strip() if probe.status_code in (200, 206) else ""
         finally:

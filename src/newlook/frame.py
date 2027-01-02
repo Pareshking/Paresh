@@ -25,12 +25,11 @@ import streamlit as st
 from src.core import code_reload
 from src.core import startup_metrics as metrics
 from src.core.logger import logger
-from src.core.new_look import COOKIE
+from src.core.new_look import COOKIE, asks_earlier
 from src.newlook import pages, route
 from src.newlook.lib import ahead, systems
 
 _TODAY = "_newlook_today"       # this session last drew one of today's pages
-TODAY_PARAM = "look"            # ?look=today opens a page in today's form
 
 _COMPONENTS: dict[str, Any] = {}
 _GOOD: dict[str, tuple[bytes, dict]] = code_reload.PERSISTENT.setdefault("newlook_good", {})   # the last good figures
@@ -86,7 +85,7 @@ def begin(mark: str = "") -> Look | None:
     `mark`: what the owner's browser is to keep, in the switch's "owner" position."""
     have, lost = pages.built(), pages.lost()
     page = have.get(pages.asked())
-    if page is None or st.query_params.get(TODAY_PARAM) == "today":
+    if page is None or asks_earlier():
         st.session_state[_TODAY] = True
         return None
     # From one of today's pages the browser opens this address afresh: their CSS and the new one never share a page.

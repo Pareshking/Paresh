@@ -27,6 +27,7 @@ NOT_HELD = ()             # S389: the closes before 2008 and those of shares out
 FILES = tuple(dict.fromkeys((*everybody.FILES, "track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json", "membership_history.json", "price_limits.json", "at_limit.csv", "closes_beside.csv", "highest_close.json",
                              "reference/nse/corporate_actions_recent.json", "reference/nse/holidays.csv", "reference/screener_quarters.csv", "reference/nse_result_parts.csv",
                              "indices/ind_niftytotalmarket_list.csv", *(f"indices/{os.path.basename(p)}" for p in INDICES_LOCAL.values()), *(d.file.removeprefix("data/") for d in datasets.DATASETS if d.page))))
+CACHED = ("nse_long_report.json",)      # fetched beside the long file; its revision stands in the page's name (_version)
 SINCE = "2024-10-01"            # the changed days begin here
 STRIP = 36                      # trading days of a share's picture
 AFTER = 13                      # of them after its newest change
@@ -38,7 +39,8 @@ WORTH = {("DALMIASUG", "2025-10-31"): .09}      # a split-off still in the long 
 
 
 def _version() -> str:
-    return version.of("data", FILES)
+    from src.loaders import nse_long
+    return version.of("data", FILES, *(nse_long.published(name=f) or "none" for f in CACHED))
 
 
 KEPT = Kept("data", _version)
