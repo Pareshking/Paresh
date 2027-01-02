@@ -1,6 +1,6 @@
 // lib.js: opens a page of the test site, tells its parts, controls and faults. Used by press.js, states.js, go.js
 const {chromium}=require('/opt/node22/lib/node_modules/playwright');const fs=require('fs');
-const SITE=process.env.SITE||'http://127.0.0.1:8629/';
+const SITE=process.env.SITE||'http://127.0.0.1:8664/';
 const IN=()=>{ // runs in the page
  window.__P={
   vis(e){if(!e||!e.isConnected)return false;const r=e.getBoundingClientRect();if(!r.width||!r.height)return false;const s=getComputedStyle(e);if(s.visibility==='hidden'||s.display==='none'||+s.opacity===0)return false;if(e.closest('.vh'))return false;return e.checkVisibility?e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}):true},

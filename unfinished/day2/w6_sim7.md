@@ -4,7 +4,7 @@ READY first state dc7f6032
 
 ## Market
 - M1, M2, M3, M8, M10, M11, M14, M16, M17, M18, M20, M23, M24, M29, M31: mended, dc7f6032.
-- M4: open. The unit over the gaps ("27 months so far") has no room on a phone; not tried further.
+- M4: mended, f9298aed ("27 months so far" on a phone too: it stands a line higher, and the drawing below gives the 16 px back).
 - M5: partly, dc7f6032 (the row says "the average of its last ten month ends"). The gold row stands: open, taking it away or into the gold fold is for the owner.
 - M6: mended, dc7f6032 (the fold is called "Notes to this table").
 - M7: answer line mended, dc7f6032. Open: the whole market's 22.2 has no "usual" beside it on this page.
@@ -41,4 +41,14 @@ READY first state dc7f6032
 - Checks at c8ca3e5d: every s3/s4 test naming either page 2092 passed, ruff clean. Height at 390 px, closed/open: Market 17672/37806 to 17669/37742, Sectors 10308/55030 to 10301/52078.
 - Looked at in pictures: the opened sector and the months at 390 and 1440, the row of choices also at 360. Sideways at c8ca3e5d, every fold open: nothing slides at 360 or 1440 on either page.
 
-READY c8ca3e5d
+## Rows that came after c8ca3e5d, all in f9298aed
+- 29: mended. In the opened sector: "+20% for its middle company; of 73 in the 750 a year ago 52 earned more, one cannot be compared". 67 is the count of today. "The middle one of the 70" stands nowhere now.
+- 30: the sentence in the opened sector was gone already (a35aec83: "about 53 times (could be 47 to 66)"); what was left of it in the notes at the foot is said anew ("how far that middle one could move by chance, nine times in ten; the fewer companies, the further").
+- 31: mended. "The Nifty Pharma, medicine makers only, is up 38% ...". "Medicines" on Sectors stays: there it is one of the parts of Healthcare, beside hospitals.
+- 34: mended. Every wait has the year it began: 2000, 2008, 2015, 2018, 2021, 2024. The four since 2012 worked out again from the two index files: same years, 17, 16, 13 and 27 months. 2000 and 2008 stood there before.
+- (a) mended. "put in 13.35", as in the table; the months added up give 1,334,919 crore, and 388,549 sold by foreigners.
+- (b) mended. A joiner holds the sign to the rupee sign. Every sign outside the drawings looked at on both pages at 360, 390 and 1440, all folds open: none parted. The same look at the page before finds the one that was named, and no other.
+- s437_market: one older test now takes the joiner out before it compares; its words and figures are as before.
+- Checks: 2095 of 2096 passed in the wide run, the one that failed was that older test; mended and run again with both eye tests (37 passed), no page or figure file changed in between. ruff clean. Height at 390 px, closed/open: Market 17669/37766, Sectors 10301/52347, both under the base.
+
+READY f9298aed
