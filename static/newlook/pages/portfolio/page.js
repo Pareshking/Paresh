@@ -493,9 +493,11 @@ function year(){
       s+=T(xa[0]+(sm?8:12),sm?19:22,sm?OUTS:OUTS+', worked out in '+MN(F.made[0][3]),'n','start',NS15)+T(xb[0]+(sm?6:12),sm?19:22,'Live','n','start',NS15);
       s+=tip(x(na-1),y(D[na-1][1]),YO)+(D[n-1][2]==null?'':tip(x(n-1),y(D[n-1][2]),MK))+tip(x(n-1),y(D[n-1][1]),YO);
       /* on the narrowest phones under the line, wherever it runs above the figure */
-      const under=y(Math.min(...A.slice(-Math.ceil(64/U)).map(q=>q[1])))+20;s+=T(x(na-1)+4,w<350?under:y(ZA[1]-(sm?14.4:11.4)),V(ZA[1]),'y num fb','end')+T(x(na-1)+4,y(ZA[2])+(sm?20:24),V(ZA[2]),'b num fb','end');
-      const at0=Math.max(y(hi_(14,B1.map(q=>hi_(q[1],q[2])+4.1))),y(36)+70),uy=ZB[1]>=ZB[2];/* the higher of the two stands above */
-      s+=sm?T(xb[1]-6,at0-18,V(ZB[1]),'y num','end')+T(xb[1]-6,at0,V(ZB[2]),'b num','end'):T(x(n-1)+pd+8,y(ZB[1])+(uy?-5:15),V(ZB[1])+' list','y num')+T(x(n-1)+pd+8,y(ZB[2])+(uy?15:-5),V(ZB[2])+' market','b num');
+      const under=y(Math.min(...A.slice(-Math.ceil(64/U)).map(q=>q[1])))+20,
+        /* after a deep fall both stand at the foot: never on the dates, never on each other */
+        two=(p,q)=>{const F_=h-b-6;return p<=q?[Math.min(p,Math.min(q,F_)-18),Math.min(q,F_)]:[Math.min(p,F_),Math.min(q,Math.min(p,F_)-18)]},[a1,a2]=two(w<350?under:y(ZA[1]-(sm?14.4:11.4)),y(ZA[2])+(sm?20:24));s+=T(x(na-1)+4,a1,V(ZA[1]),'y num fb','end')+T(x(na-1)+4,a2,V(ZA[2]),'b num fb','end');
+      const at0=Math.min(h-b-6,Math.max(y(hi_(14,B1.map(q=>hi_(q[1],q[2])+4.1))),y(36)+70)),uy=ZB[1]>=ZB[2],[b1,b2]=two(y(ZB[1])+(uy?-5:15),y(ZB[2])+(uy?15:-5));/* the higher of the two stands above */
+      s+=sm?T(xb[1]-6,at0-18,V(ZB[1]),'y num','end')+T(xb[1]-6,at0,V(ZB[2]),'b num','end'):T(x(n-1)+pd+8,b1,V(ZB[1])+' list','y num')+T(x(n-1)+pd+8,b2,V(ZB[2])+' market','b num');
       s+=T(sm?8:x(0),h-5,day(A[0][0]),'ax')+T(x(na-1),h-5,day(ZA[0]),'ax','end')+(sm?'':T(x(na),h-5,day(LIVE0),'ax'))+T(xb[1]-(sm?6:0),h-5,ED,'ax','end');
       return{h,svg:s+CUR,pts:D.map((q,i)=>[x(i),h/2]),top:0,bot:h-b,cur:i=>VL(x(i),t,h-b)+(D[i][3]==null?'':tip(x(i),y(D[i][3]),I2))+(D[i][2]==null?'':tip(x(i),y(D[i][2]),MK))+tip(x(i),y(D[i][1]),YO)}}});
 }

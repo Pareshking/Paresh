@@ -34,40 +34,46 @@ import sys
 import threading
 from contextlib import contextmanager
 
-from src.core import code_reload as _code_reload
-from src.core import memory as _memory
+# The lock of the import window below, one for the life of the process (code_reload keeps it on `sys` under this name).
+# These first imports stand under it too: on 1 Jan 2027, 14:18 UTC, one visitor's run stood here while another's dropped
+# src/ for a pull, and its reader saw `KeyError: 'src.core.memory'` (S427).
+_import_lock = vars(sys).setdefault("_paresh_app_import_lock", threading.RLock())
 
-# Nothing above the module drop below may import a NAME from src/: on a pull
-# the module still loaded is the old one, and a name added since is missing.
-# 16-17 Nov 2026: `from src.core.memory import fix_mmap_threshold` here took
-# every page down with an ImportError from the pull of #545 until a reboot.
-if not hasattr(_memory, "fix_mmap_threshold"):
-    _memory = importlib.reload(_memory)
-release_freed_memory = _memory.release_freed_memory
+with _import_lock:
+    from src.core import code_reload as _code_reload
+    from src.core import memory as _memory
 
-# pyarrow on malloc, not mimalloc: ~85 MB lower peaks with 4 readers (TODO S64).
-_memory.use_system_arrow_pool()
-getattr(_memory, "fix_mmap_threshold", lambda: False)()
+    # Nothing above the module drop below may import a NAME from src/: on a pull
+    # the module still loaded is the old one, and a name added since is missing.
+    # 16-17 Nov 2026: `from src.core.memory import fix_mmap_threshold` here took
+    # every page down with an ImportError from the pull of #545 until a reboot.
+    if not hasattr(_memory, "fix_mmap_threshold"):
+        _memory = importlib.reload(_memory)
+    release_freed_memory = _memory.release_freed_memory
 
-if not hasattr(_code_reload, "app_import_guard"):
-    _code_reload = importlib.reload(_code_reload)
+    # pyarrow on malloc, not mimalloc: ~85 MB lower peaks with 4 readers (TODO S64).
+    _memory.use_system_arrow_pool()
+    getattr(_memory, "fix_mmap_threshold", lambda: False)()
 
-app_import_guard = getattr(_code_reload, "app_import_guard", None)
-if app_import_guard is None:
-    _legacy_lock = getattr(_code_reload, "_LOCK", None)
-    if _legacy_lock is None:
-        _legacy_lock = threading.RLock()
+    if not hasattr(_code_reload, "app_import_guard"):
+        _code_reload = importlib.reload(_code_reload)
 
-    @contextmanager
-    def app_import_guard():
-        with _legacy_lock:
-            yield
+    app_import_guard = getattr(_code_reload, "app_import_guard", None)
+    if app_import_guard is None:
+        _legacy_lock = getattr(_code_reload, "_LOCK", None)
+        if _legacy_lock is None:
+            _legacy_lock = threading.RLock()
 
-mark_loaded = _code_reload.mark_loaded
-reload_if_changed = _code_reload.reload_if_changed
-# Streamlit's own eviction of src/ and r2/ waits for the import window below
-# (code_reload.guard_streamlit_evictions; 26 Nov 2026: KeyError: 'src' on a pull).
-getattr(_code_reload, "guard_streamlit_evictions", lambda: False)()
+        @contextmanager
+        def app_import_guard():
+            with _legacy_lock:
+                yield
+
+    mark_loaded = _code_reload.mark_loaded
+    reload_if_changed = _code_reload.reload_if_changed
+    # Streamlit's own eviction of src/ and r2/ waits for the import window below
+    # (code_reload.guard_streamlit_evictions; 26 Nov 2026: KeyError: 'src' on a pull).
+    getattr(_code_reload, "guard_streamlit_evictions", lambda: False)()
 
 # The drop a run has seen is due (S303 F14, 16 Dec 2026): set on `sys` the moment a pull or the memory guard is
 # seen, taken once the imports and st.set_page_config are done. A run stopped in between (a second click's rerun
@@ -118,7 +124,33 @@ def _small_pull(pulled: bool) -> bool:
         return False
 
 
-with app_import_guard():
+_TRIED = "_import_tries"
+
+
+@contextmanager
+def _import_window():
+    """The reload and the imports under one lock. A run that finds the checkout half written is started again (S427).
+
+    A pull writes its files one by one, app.py before src/, and a visitor may come in between: on 1 Jan 2027, 14:18 UTC,
+    `cannot import name 'new_look'`, on the screen until that reader loaded the page again. Three times, a second apart;
+    a fault that is still there then is a real one and shows as it always did."""
+    try:
+        with app_import_guard():
+            yield
+    except (ImportError, KeyError, AttributeError, NameError, SyntaxError):
+        tried = st.session_state.get(_TRIED, 0)
+        if tried >= 3:
+            raise
+        st.session_state[_TRIED] = tried + 1
+        with _import_lock:          # what was imported so far may be of the old code: all of it again
+            for name in [n for n in sys.modules if n in ("src", "r2") or n.startswith(("src.", "r2."))]:
+                sys.modules.pop(name, None)
+        _time.sleep(1)
+        st.rerun()
+    st.session_state.pop(_TRIED, None)
+
+
+with _import_window():
     # A pull into this running process must not stack a second copy of every
     # cache (owner's log, 15 Nov 2026: 57 pulls and 2 restarts, resident memory
     # after each pull rising to ~2,450 MB; restricted for memory at 11:24 UTC).
@@ -175,6 +207,7 @@ with app_import_guard():
     )
     from src.core.logger import logger
     from src.core.market_time import ist_today
+    from src.core import memory as _mem_reason
     from src.core import new_look
 
     from src.engine import pipeline
@@ -211,6 +244,8 @@ with app_import_guard():
         render_header_kpi_bar,
     )
     from src.ui import page_kit as kit
+    from src.ui.page_kit import editorial_style as _editorial_style
+    from src.ui.page_kit import safe_json       # S138: the hidden metrics div
     from src.ui import host_history, risk_settings, system_param, watchlist_store
     from src.ui.theme import inject_custom_css
     from src.ui.widget_state import resolve
@@ -242,7 +277,6 @@ with app_import_guard():
     mark_loaded = importlib.import_module("src.core.code_reload").mark_loaded
     mark_loaded()  # the baseline reload_if_changed() compares against next run
 metrics.mark_code_current()  # loaded_revision: the src/ now running is disk's
-from src.core import memory as _mem_reason  # noqa: E402
 
 
 def _record_drop(kind: str, why: str | None = None) -> None:
@@ -331,8 +365,6 @@ _say_error = _look.failed if _look else st.error
 if not _look:
     inject_custom_css()
 # Editorial type on every page (owner, 7 Nov: prototype seen, "continue").
-from src.ui.page_kit import editorial_style as _editorial_style  # noqa: E402
-from src.ui.page_kit import safe_json  # noqa: E402  (S138: the hidden metrics div)
 if not _look:
     _editorial_style()
 
