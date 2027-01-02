@@ -351,11 +351,13 @@ its own ledger and inception:
 | Nifty 1000 | `data/track_record_1000.json` | Nov 2026, **reconstructed**: its 30 Oct book uses a membership list NSE did not publish until 16 Nov (`src/engine/nifty1000_backfill.py`) |
 | > ₹2,000 Cr (formerly Nano Cap) | `data/track_record_nano.json` | Oct 2026 |
 | Combined | `data/track_record_combined.json` | Oct 2026 |
+| Nifty 500 (S446, on no page yet) | `track_record_500.json` beside them, not on disk until its first freeze | Jan 2026, **worked out** (`backfill`) to January 2027, recorded from Feb 2027 (`systems.recorded_from`) |
 
 The Nifty 1000's freeze (`update_track_record.py --system 1000`) refuses a month
 while any member of its signal close has no close that day, so a book is never
 formed from the part of the index we hold prices for (58 members on 30 Oct, #594).
-Its ledger file does not exist until a freeze passes.
+Its ledger file does not exist until a freeze passes. The Nifty 500 waits the same way from its first recorded month;
+a worked-out month goes on and its gaps are named in the log (RELINFRA, traded on Mondays only, 30 Dec 2025 and 30 Jan 2026).
 
 `src/engine/systems.py` names the ledger, the inception and the point-in-time
 membership for each; `load_ledger(path, inception)` and `finalize_months` start
