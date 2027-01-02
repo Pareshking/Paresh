@@ -86,7 +86,7 @@ def test_no_page_no_job_and_not_app_py_imports_the_new_look():
     files = [ROOT / "app.py", *(p for d in ("src", "r2", "scripts") for p in (ROOT / d).rglob("*.py"))]
     assert len(files) > 100
     for path in files:
-        if own in path.parents or path == ROOT / "scripts" / "newlook_night.py":     # the nightly job (S393)
+        if own in path.parents or path in (ROOT / "scripts" / "newlook_night.py", ROOT / "scripts" / "plain_pages.py"):     # the nightly job (S393); the trial as plain files (S394)
             continue
         assert not {n for n in _imports(path) if n.startswith("src.newlook")}, path
         if "src.newlook" in path.read_text(encoding="utf-8"):
