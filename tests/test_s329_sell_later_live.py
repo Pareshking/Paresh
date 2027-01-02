@@ -19,7 +19,7 @@ NOV, DEC = pd.Timestamp("2026-11-30"), pd.Timestamp("2026-12-30")
 
 def test_the_months_before_keep_their_fingerprint_and_january_gets_its_own():
     got = {m: tr.config_fingerprint_for_month(tr.RECORD_CONFIG, m) for m in ("2026-11", "2026-12", "2027-01", "2027-02")}
-    assert got == {"2026-11": "4cc739e503d7", "2026-12": "5970eb248f0e", "2027-01": "1ba3e2db54bd", "2027-02": "1ba3e2db54bd"}
+    assert got == {"2026-11": "4cc739e503d7", "2026-12": "5970eb248f0e", "2027-01": "1ba3e2db54bd", "2027-02": "8da6b23b8dbe"}       # February's with S390 (buy_after_sale)
     for m in pd.period_range("2026-01", "2026-12", freq="M"):
         assert tr.config_fingerprint_for_month(tr.RECORD_CONFIG, m) == tr.config_fingerprint_for_month(tr.TRACK_RECORD_CONFIG, m)
 
