@@ -129,3 +129,23 @@ def test_the_guide_counts_no_shares_in_common_with_a_portfolio_that_could_not_be
     book = lambda *s, **k: NS(**{"unread": None, "book": pd.DataFrame({"Symbol": s}), **k})  # noqa: E731
     assert guide.in_both(book("A", "B"), book("B", "C")) == 1
     assert guide.in_both(book("A", "B"), book(unread="track_record_500.json")) is None and guide.in_both(book("A"), None) is None
+
+
+def test_a_portfolio_whose_figures_cannot_be_made_does_not_stop_the_page_of_the_others(monkeypatch):
+    """With half of NSE's list of the Nifty 500 the portfolio held shares without a price: KeyError, and Portfolio was down for every list."""
+    from types import SimpleNamespace as NS
+
+    from src.newlook.figures import portfolio
+    day = pd.Timestamp("2027-01-01")
+    y = NS(as_of=day, unread=None, book=["A"], emptied=None, record={"live_meta": {"fill_date": "2026-12-31"}})
+    levels = pd.DataFrame({k: [1.0, 1.0] for k in ("nifty_total_market", "nifty_500", "nifty_microcap_250", "nifty_1000")}, index=[day - pd.Timedelta(days=1), day])
+
+    def young(y_, beside, *a):
+        if beside.name == "Nifty 500":
+            raise KeyError("PNB")
+        return {"months": []}
+    monkeypatch.setattr(portfolio, "young", young)
+    read = {"total_market": y, **dict.fromkeys(portfolio.YOUNG, y)}
+    assert portfolio.young_lists(read, day, NS(close=levels), lambda k: None) == {k: None if k == "nifty_500" else {"months": []} for k in portfolio.YOUNG}
+    monkeypatch.setattr(portfolio, "young", lambda *a: {"months": []})
+    assert portfolio.young_lists(read, day, NS(close=levels.drop(columns="nifty_500")), lambda k: None) == {k: None if k == "nifty_500" else {"months": []} for k in portfolio.YOUNG}
