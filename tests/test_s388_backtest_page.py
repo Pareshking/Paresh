@@ -120,14 +120,17 @@ def test_a_folder_can_stand_in_for_the_file(monkeypatch, tmp_path, whole):
 
 
 def test_what_to_expect_stays_as_it_was_written():
-    """docs/archive/S386_ODDS/page_text.md, 31 December 2026: the picture reads the file, the sentences stand in the page."""
-    x, words = WHOLE["expect"], re.sub(r"<[^>]+>", "", HTML)
+    """docs/archive/S386_ODDS/page_text.md, 31 December 2026: the picture and the sentences read the same file."""
+    from tests.test_s434_backtest_finds import page
+    x = WHOLE["expect"]
+    lines, years, day = page("[$('#exl').outerHTML,SAID['ex-h'],SAID['ex-day']]")
+    words = re.sub(r"<[^>]+>", "", lines)
     (a, b), (c, d) = x["middle_year"]
     (e, f), (g, h) = x["down_40_within_ten_years"]
     assert f"A year, in the middle: {a} to {b}% after tax; the index {c} to {d}%." in words
     assert f"{x['loses_in_ten']} in 10 lose money; in {x['ten_behind_in_ten']} of 10 the rules end more than 10 points behind" in words
     assert f"down 40% in {e} to {f} of 10 cases; the index in {g} to {h} of 10." in words
-    assert "Our judgement on 31 December 2026" in words and x["made"] == "2026-12-31" and "EX=D.expect" in SCRIPT
+    assert x["jan"][0] == [60, 60] and years == "six" and x["made"] == "2026-12-31" and day.replace("\u00a0", " ") == "31 December 2026" and "EX=D.expect" in SCRIPT
 
 
 # ── the sentences ─────────────────────────────────────────────────────────────
@@ -138,16 +141,16 @@ def test_no_sentence_prints_a_gap(whole):
             assert not re.search(r"undefined|null|NaN|\[object", text), (name, text)
 
 
-def test_missing_figures_say_so_and_come_back_with_the_figure(whole):
+def test_missing_figures_are_left_out_and_come_back_with_the_figure(whole):
+    """"Not here yet" stood four times for figures nobody was to count (2 January 2027): one is said plainly, the others are gone until they are there."""
     said = sentences(whole)
-    for name in ("luck-1", "yard-s", "yard-1", "tries-2"):
-        assert "not here yet" in said[name], name
+    assert not [n for n, t in said.items() if re.search(r"\byet\b", t) and n not in ("still-h", "deep", "often")]
+    assert "The rule’s own dividends are not counted." in said["yard-s"] and "fee" not in said["yard-1"] and "750" not in said["luck-1"] and "worthless" not in said["tries-2"]
     whole["J"]["div"], whole["F"]["fund"] = [[24.8, 12.0], [31.9, 17.1]], [15.5, 15.9, 14.7]
     whole["J"]["vote"]["t5"] = {"sets": 2003, "from": "2010-01", "usual": 16.1, "seldom": 22.9}
     whole["R"]["old"]["wider"] = {"n": 750, "year": [2025, -27.9], "luck": [62, "2021-11"], "luck22": 0.5}
     said = sentences(whole)
-    assert not [n for n, t in said.items() if "not here yet" in t]
-    assert "24.8% a year, the index 12.0%" in said["yard-s"] and "best of 2,000 worthless rules" in said["tries-2"] and "beat 62 of 100" in said["luck-1"]
+    assert "24.8% a year, the index 12.0%" in said["yard-s"] and "best of 2,000 worthless rules" in said["tries-2"] and "beat 62 of 100" in said["luck-1"] and "after its fee" in said["yard-1"]
 
 
 def test_two_years_keeps_the_year_before_at_a_years_end(whole):

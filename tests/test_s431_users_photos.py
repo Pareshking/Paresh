@@ -122,7 +122,7 @@ def test_backtest_promises_no_day_for_what_is_there_already():
     """Row 12: "Six other lists: from January 2027" stood beside the workbench that has them."""
     page = (pages.STATIC / "pages/backtest/page.js").read_text(encoding="utf-8")
     assert not any(f"{w} from January 2027" in page for w in ("lists:", "your own:", "can be set", "under a name:"))
-    assert page.count("in \u201cYour own test\u201d") >= 4
+    assert page.count("data-open=\"all\">Your own test</button>") >= 4              # a name of a part can be pressed (S442)
 
 
 def test_a_list_says_whether_it_was_taken_or_ranked_here():
