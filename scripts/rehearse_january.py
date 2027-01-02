@@ -174,7 +174,7 @@ LONG_FILES = ("nse_long_close.parquet", "nse_long_value.parquet", "nse_long_repo
 STAMPS = {
     "data/indices_sync_meta.json": ("timestamp", "last_attempt_timestamp"),
     "data/nse_fo_symbols.json": ("as_of",),
-    "data/corporate_actions_log.json": ("last_checked",),
+    "data/corporate_actions_log.json": ("last_checked", "announced.checked"),   # the second: the new pages' "splits after ... are not checked"
     "data/results_calendar_meta.json": ("fetched_on",),
 }
 DII_LAG = 2  # sessions: NSE posts its category workbook about two sessions late (datasets.py, nse_dii.csv)
@@ -480,10 +480,13 @@ def extend_dii(dii: pd.DataFrame, days: list[pd.Timestamp]) -> pd.DataFrame:
 
 def restamp(meta: dict, keys: tuple[str, ...], day: str) -> dict:
     """`meta` with each of `keys` re-dated to `day`'s evening (16:00 UTC, 21:30 IST), in the form it holds:
-    a plain date, or a time with its zone."""
+    a plain date, or a time with its zone. "a.b" is the key b of the table a."""
     out = dict(meta)
     for k in keys:
-        if k in out:
+        table, _, inner = k.partition(".")
+        if inner and isinstance(out.get(table), dict):
+            out[table] = restamp(out[table], (inner,), day)
+        elif k in out:
             out[k] = day if len(str(out[k])) == 10 else f"{day}T16:00:00+00:00"
     if "last_synced" in out:   # indices_sync_meta's text stamps, written with its timestamp
         text = pd.Timestamp(day).strftime("%d %b %Y") + ", 21:30"

@@ -122,3 +122,11 @@ def test_the_steps_run_inside_a_sandbox_are_python_and_know_their_steps(tmp_path
                  lambda: rj.freeze(tmp_path, tmp_path, "http://127.0.0.1:1", tmp_path / "b", "2027-01")):
         with pytest.raises(SystemExit, match="nothing serves"):
             step()
+
+
+def test_the_stamp_the_new_pages_read_moves_with_the_evening():
+    """Without it every page said "splits after 2 January are not checked" on a rehearsed evening (S458)."""
+    log = {"last_checked": "2027-01-02", "announced": {"checked": "2027-01-02", "rows": [1]}, "events": {}}
+    got = rj.restamp(log, rj.STAMPS["data/corporate_actions_log.json"], "2027-01-28")
+    assert got == {"last_checked": "2027-01-28", "announced": {"checked": "2027-01-28", "rows": [1]}, "events": {}}
+    assert log["announced"]["checked"] == "2027-01-02"

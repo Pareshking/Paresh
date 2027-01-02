@@ -404,7 +404,7 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
         x = f.left[0]
         w["rule"] = _held(x, f.day) + f"It is no longer {LEFT[x['k']]}, so {_goes(x, f)}."
         w["norules"] = f"The rules look only at our three groups of companies. It is no longer {LEFT[x['k']]}, so {_goes(x, f)}."
-        w["rulehead"] = "One: it is no longer in its index, so it is sold."
+        w["rulehead"] = f"One: it is no longer {LEFT[x['k']]}, so it is sold."
         return None
     if not f.lists and f.unread and f.who["kind"] != "gone":
         w["rule"] = f"<b>Whether a paper portfolio holds it is not known just now:</b> {number(len(f.unread))} of our three could not be read, and {n} may be in {'it' if len(f.unread) == 1 else 'one of them'}."

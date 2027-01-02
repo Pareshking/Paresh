@@ -198,6 +198,9 @@ def test_a_share_that_outgrew_its_list_is_still_held_and_is_sold():
     assert w["offlist"] and w["goes"].endswith("31 December") and r["sell"] == [["No longer one of the smaller companies", "\u2013", "it is sold at the close of 31 December"]] and "nobook" not in w
     w, r = said(lists=[], left=[x | {"k": "tm", "plan": None}], decided=False)
     assert r is None and "It is no longer in the Nifty Total Market, so it is sold at the next check, on 28 January." in w["rule"] and w["goes"] == "it is sold at the next check"
+    assert w["rulehead"] == "One: it is no longer in the Nifty Total Market, so it is sold."
+    w, _ = said(lists=[], left=[x])        # the smaller companies are a list of our own, no index (found in the January rehearsal, S458)
+    assert w["rulehead"] == "One: it is no longer one of the smaller companies, so it is sold."
     w, _ = said(left=[x])
     assert w["rule"].startswith("<b>In the paper portfolio since") and not w["offlist"] and w["rule"].endswith("The portfolio of smaller companies holds it too; it is no longer one of the smaller companies, so it is sold at the close of 31 December.")
 
