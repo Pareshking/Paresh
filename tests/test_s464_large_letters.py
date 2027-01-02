@@ -117,6 +117,13 @@ def test_the_sheet_of_one_s_own_test_keeps_its_button_in_sight():
     assert '"b g" auto/minmax(0,1fr) 5.6rem' in large and ".own .oset{padding-block-end:3rem}" in large
 
 
+def test_the_sheet_of_filters_is_as_wide_as_the_phone():
+    """Screener on a phone at 150% and more: the button at the foot was wider than the phone and took the whole sheet along. Choices, their counts and "Clear all"
+    ended up to 247 px outside the screen, and the sheet cuts what does not fit."""
+    large = _below(_page("screener", "css"), 19.5)
+    assert ".sheet[open]{grid-template-columns:minmax(0,1fr)}.sheet .ch{white-space:normal;text-align:start}" in large and ".shfoot .btn{min-inline-size:min(12rem,100%)}" in large
+
+
 @pytest.mark.parametrize("name,rule", [
     ("dashboard", ".fourfig{grid-template-columns:auto}"), ("actions", ".plan div{grid-template-columns:minmax(0,1fr)}"), ("screener", ".tw{columns:1}"),
     ("portfolio", ".beneath{grid-template-columns:minmax(0,1fr)}"), ("indices", ".yt{min-inline-size:19rem}"), ("sectors", ".rd strong{white-space:normal;flex:initial}"),
