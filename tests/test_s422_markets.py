@@ -166,3 +166,27 @@ def test_the_size_that_led_over_both_times_is_named_once():
     got = said(piece, [{"a": ["Nifty 50"], "bs": ["Nifty 50"], "fr": "31 December", **sizes}, {"a": ["250 micro"], "bs": ["Nifty 50"], "fr": "30 September", **sizes},
                        {"a": ["Nifty 50"], "bs": None, "fr": None, **sizes}])
     assert got == ["Over 12 months, and since 31 December too, the Nifty 50 led.", "Over 12 months the 250 micro companies led; since 30 September the Nifty 50.", "Over 12 months the Nifty 50 led."]
+
+
+def test_a_day_of_results_that_has_passed_is_not_still_to_come():
+    """8 November 2026: "the next results come from 10 October". """
+    piece = cut("indices", "put('next',HELD.results", "const s=HELD.season").replace("put('next',", "const out=[").replace("'');", "''].join('');")
+    got = said(piece, [{"HELD": {"results": "2026-10-10", "as_of": day}} for day in ("2026-11-08", "2026-09-30")] + [{"HELD": {"results": None, "as_of": "2026-09-30"}}],
+               "const longDay=s=>({'2026-10-10':'10 October'})[s];")
+    assert got == ["; the next results have come from 10 October on", "; the next results come from 10 October", ""]
+
+
+def test_the_sizes_of_a_band_fit_the_phone():
+    """7 April 2025: all six sizes stood in one band of the Indices map, and the line ran to 562 px on a screen of 390."""
+    piece = cut("indices", "const beside=", "part('c-map'").rstrip() + "const out=beside(sub,room);"
+    six = "Nifty 50, Nifty 500, Total Market, Midcap 150, Smallcap 250, Microcap 250"
+    got = said(piece, [{"SIX": [0] * 6, "sub": six, "room": 345}, {"SIX": [0] * 6, "sub": six, "room": 1100}, {"SIX": [0] * 6, "sub": six[10:], "room": 345}, {"SIX": [0] * 6, "sub": "Nifty 50", "room": 60}])
+    assert got[0] == "with all six sizes" and got[1] == "with " + six
+    assert got[2] == "with Nifty 500, Total Market, Midcap 150 and 2 more" and got[3] == "with Nifty 50"
+
+
+def test_a_sector_before_the_word_companies_is_written_as_on_sectors():
+    """23 March 2026: "10 of 48 automobiles companies"."""
+    piece = cut("market", "const kind=", "/* \"48 auto") + "const out=names.map(kind);"
+    got = said(piece, [{"names": ["Automobiles", "Textiles", "Chemicals", "Healthcare", "Metals and mining", "Construction materials"]}], "const low=s=>s.toLowerCase();")
+    assert got == [["automobile", "textile", "chemical", "healthcare", "metals and mining", "construction materials"]]
