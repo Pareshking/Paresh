@@ -269,7 +269,7 @@ def load(system: str, benchmark: pd.Series | None) -> System | None:
     deep = pushed["close"] if any_deep else deep
     held = _RANKED.get(system)
     if held is not None and held[0] == made_from:
-        return System(system, held[1].copy(deep=False), deep, frames.volume, benchmark, prices)
+        return System(system, own_values(held[1].copy(deep=False), prices), deep, frames.volume, benchmark, prices)
     total = sum(DEFAULT_LOOKBACK_WEIGHTS)
     weights = tuple(w / total for w in DEFAULT_LOOKBACK_WEIGHTS)
     ranking, terms = ranking_store.fetch_snapshot(system=system)
@@ -288,7 +288,18 @@ def load(system: str, benchmark: pd.Series | None) -> System | None:
     ranking = prepared(ranking, prices, deep, system)
     if state() == made_from:            # else something new came in while it was ranked
         _RANKED[system] = (made_from, ranking.copy(deep=False))
-    return System(system, ranking, deep, frames.volume, benchmark, prices)
+    return System(system, own_values(ranking, prices), deep, frames.volume, benchmark, prices)
+
+
+def own_values(ranking: pd.DataFrame, prices: pd.DataFrame | None) -> pd.DataFrame:
+    """The list with each company's value by its own number of shares where the exchange's list has not all of them yet: the exchange's value of Granules was
+    20,274 crore on 1 January 2027, on 24.78 crore shares; the company had filed 27.28 (S461). Nothing is ranked or chosen by it here: who is large enough
+    for the list of smaller companies is settled before, by the exchange's value."""
+    from src.loaders import share_counts
+    if prices is None or not len(prices) or not {"Symbol", "Market Cap (Cr)"} <= set(ranking.columns):
+        return ranking
+    times = ranking["Symbol"].map(share_counts.times_the_list(prices.index[-1])).astype(float).fillna(1.0)
+    return ranking if (times == 1).all() else ranking.assign(**{"Market Cap (Cr)": pd.to_numeric(ranking["Market Cap (Cr)"], errors="coerce") * times})
 
 
 def _whole(y: Any) -> bool:
@@ -317,7 +328,7 @@ def all_of(site: Any, *names: str) -> dict[str, System | None]:
     out: dict[str, System | None] = {}
     for name, system in ((n, LISTS[n]) for n in names or LISTS):
         if system == site.system and ours and at_hand.there(system, now, _whole) is None:      # a reader's own weights or indices never reach another reader's page
-            out[name] = System(system, site.ranking, site.deep_prices, site.volume, benchmark, getattr(site, "prices", None))
+            out[name] = System(system, own_values(site.ranking, getattr(site, "prices", None)), site.deep_prices, site.volume, benchmark, getattr(site, "prices", None))
             continue
         for again in (True, False):
             try:

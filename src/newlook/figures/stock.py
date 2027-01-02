@@ -100,6 +100,7 @@ class Ground:
     filed: pd.DataFrame | None = None   # the parts of each quarter's profit as filed (loaders/result_parts.py)
     highs: dict[str, dict] = field(default_factory=dict)        # a ranked share's code -> the Screener's answer on its highest close ever (screener.highest)
     by_week: dict[str, str] = field(default_factory=dict)       # a share's code -> the last day whose money traded is the average of its week (`day_by_day`)
+    totals: dict[str, dict] = field(default_factory=dict)       # a share's code -> {the day of an ownership filing: all shares in it, in crore} (loaders/share_counts.py)
 
 
 def day_by_day(rupees: pd.DataFrame, sessions: pd.DatetimeIndex) -> tuple[pd.DataFrame, dict[str, str]]:
@@ -168,7 +169,7 @@ def ground(site: Any) -> Ground:
                   _keeps(q, main), names.shorts(every), broad, price_limits.AtLimit(day, e.sessions), watchlist.ahead(day, e.changed[e.changed["status"] == "due"])[0], Later(lambda k: middles(have[k], {**{s: names.sector(v) for s, v in held.items()}, **sector}, e)),
                   sold_now(have, day), company.read(version.held(company.FILE)), owner_kinds.read(version.held(owner_kinds.FILE), day), results_told.by_meeting(results_told.read(day), results_days.read(day), parts), filed=parts, asked="" if results_calendar.load() is None else changes.old_calendar(day),
                   splits_to=None if (to_ := changes.checked_to(day)) in (None, day) else iso(to_), unsplit=to_ is None, same_day=changes.of_one_day(changes.rows_of(day)), worth=shares.worth_on(day),
-                  highs=screener.highest(have, px, e.shares, day), by_week=by_week)
+                  highs=screener.highest(have, px, e.shares, day), by_week=by_week, totals=share_counts.totals())
 
 
 def sold_now(have: dict[str, systems.System], day: pd.Timestamp) -> dict[str, list]:
@@ -560,15 +561,16 @@ FEWER = share_counts.FEWER              # a year with fewer shares than this par
 
 
 def _owners_of(g: Ground, s: str, x: dict) -> list | None:
-    """The number of all shares, in crore, on each day the owners were counted, in today's shares; None while no file has them all, and where
+    """The number of all shares, in crore, on each day the owners were counted, in today's shares: the filing's own total of that day where it is held
+    (each owner's part is a part of these), else the exchange's number. None while no file has them all, and where
     the number leaps while everybody's part stays (a split or free shares the site has no word of, Paushak's eight for one) or is another
     company's (Piramal Finance): the owners are then said of each 100."""
-    held, steps = g.inputs.counts.get(s), g.inputs.steps.get(s, ())
+    held, steps, filed = g.inputs.counts.get(s), g.inputs.steps.get(s, ()), g.totals.get(s, {})
     if not held:
         return None
     out = []
     for r in x["each"]:
-        n = [(d, v) for d, v in held if d <= r["on"]]
+        n = [(r["on"], filed[r["on"]])] if r["on"] in filed else [(d, v) for d, v in held if d <= r["on"]]
         if not n:
             return None
         out.append(float(n[-1][1] * np.prod([k for d, k in steps if n[-1][0] < d <= g.all.day] or [1.0])))
@@ -582,8 +584,8 @@ def _owners_of(g: Ground, s: str, x: dict) -> list | None:
         a, b = out[x["each"].index(was)], out[-1]
         if abs(b / a - 1) >= .01 and abs(was["of"][0] - x["now"]["of"][0]) <= .02:     # of two days that are compared one file is of another day (SMS Pharma), or everybody got shares
             return None
-    # the last count beside today's number by NSE's own market value: a share just listed has only its last balance sheet, before its owners got more (Encube: 1 crore for 30)
-    now = float(getattr(g.inputs, "shares_now", {}).get(s) or 0)
+    # the last count beside today's number, by NSE's own market value where no filing says it: a share just listed has only its last balance sheet, before its owners got more (Encube: 1 crore for 30)
+    now = held[-1][1] if x["each"][-1]["on"] in filed else float(getattr(g.inputs, "shares_now", {}).get(s) or 0)
     return None if now > 0 and not .8 <= out[-1] / now <= 1.25 else out
 
 
