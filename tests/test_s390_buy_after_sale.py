@@ -98,7 +98,7 @@ def test_the_switch_is_on_from_february_2027_and_from_no_month_before_it():
     assert tr.RECORD_CONFIG[bas.KEY] == "2027-02" and bas.for_run(OFF, pd.DataFrame(index=DAYS)) is None
     assert bas.digest(None) == "", "until the evening of 29 January the cache keys are the ones they were"
     for end in ("2026-12-31", "2027-01-28"):
-        assert bas.for_run(tr.RECORD_CONFIG, pd.DataFrame(index=DAYS[DAYS <= T(end)])) is None, "no book of it is struck yet"
+        assert bas.for_run(tr.RECORD_CONFIG, pd.DataFrame(index=DAYS[:DAYS.get_loc(T(end)) + 1])) is None, "no book of it is struck yet"
 
 
 def test_the_practice_books_do_not_take_it():

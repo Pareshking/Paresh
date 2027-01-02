@@ -14,7 +14,7 @@ import pandas as pd
 
 from src.core import once
 from src.core.logger import logger
-from src.engine import track_record
+from src.engine import buy_after_sale, track_record
 from src.engine.rule_past import ranked_on
 from src.newlook.figures import dashboard
 from src.newlook.lib import book_figures as bf
@@ -67,17 +67,21 @@ def passed_over(p: Any, sector: Any, cfg: dict) -> dict | None:
 # ── a past evening ────────────────────────────────────────────────────────────
 
 def evenings(y: System, px: pd.DataFrame, snap: pd.DataFrame, days: list[pd.Timestamp], check: pd.Timestamp) -> list[dict]:
-    """What the plan showed at each of these closes, by the rules of the coming check: counted from its closes, no evening's plan is kept."""
+    """What the plan showed at each of these closes, by the rules of the coming check: counted from its closes, no evening's plan is kept. Who waits is of the
+    last check, not of the coming one (S390, src/ui/model_plan.py)."""
     from src.engine.actions import plan_rebalance
     from src.engine.track_record import live_config_at
     cfg, r = live_config_at(check), y.rules
     industry = y.ranking.drop_duplicates("Symbol").set_index("Symbol")["Industry"]
+    now = (buy_after_sale.still(y.record) or {"still": {"locked": [], "waiting": []}})["still"]
+    coming = [b["share"] for b in now["waiting"] if b["share"] not in set(y.book["Symbol"])]
+    held = [s for s in y.book["Symbol"] if s not in now["locked"]] + coming
     out = []
     for d in days:
         try:
-            plan = plan_rebalance(ranked_on(px, snap, industry, d, r.high_pct), y.book["Symbol"].tolist(), top_n=int(cfg["top_n"]), buffer_n=r.buffer_n,
+            plan = plan_rebalance(ranked_on(px, snap, industry, d, r.high_pct), held, top_n=int(cfg["top_n"]), buffer_n=r.buffer_n,
                                   exit_ema=r.exit_ema, stock_cap=float(cfg["stock_cap"]), sector_cap=float(cfg["sector_cap"]))
-            out.append({"d": iso(d), "out": list(plan.sells), "in": list(plan.buys)})
+            out.append({"d": iso(d), "out": [s for s in plan.sells if s not in coming], "in": plan.buys[sum(s in plan.sells for s in coming):]})
         except Exception:  # noqa: BLE001 - an evening that cannot be worked out says so in the calendar
             logger.exception("Actions: the evening of %s could not be worked out.", d.date())
             once.amiss()
@@ -117,6 +121,14 @@ def since(change: dict, px: pd.DataFrame, index: pd.Series, day: pd.Timestamp) -
             "left": [[s, number(moved[s].iloc[-1] * 100)] for s in left], "came": [[s, number(moved[s].iloc[-1] * 100)] for s in came]}
 
 
+def waiting(y: System, px: pd.DataFrame) -> dict:
+    """{"waits": who waits (book_figures.waiting), with "deals": [[day, sold, [[bought, planned, why another one]]]] of the evenings the page shows on which a wait
+    ended}} (S390). {} when nobody waits and no such evening is among them: then the page says nothing of it."""
+    last, now = (y.record.get("waits") or [None])[-1], bf.waiting(y)
+    deals = [[iso(d["day"]), list(d["sold"]), [[b["share"], b["planned"], b["why"]] for b in d["bought"]]] for d in last["deals"] if d["day"] >= px.index[-EVENINGS - 1]] if last else []
+    return {"waits": {"d": iso(last["fill"]), "locked": [], "for": [], **now, "deals": deals}} if now or deals else {}
+
+
 # ── one list ──────────────────────────────────────────────────────────────────
 
 def why_leaves(row: pd.Series, off: str | None, rules) -> str:
@@ -154,8 +166,8 @@ def one_list(y: System, index: pd.Series, read: dict[str, System | None]) -> dic
     if p.ended:
         return {"ended": p.ended}
     a = p.assess.set_index("Symbol")
-    held = [*p.sells, *p.holds]
-    fill = pd.Timestamp(y.record["live_meta"]["fill_date"])
+    held = list(y.book["Symbol"])
+    fill = bf.last_review(y)
     state = "check" if today.checked(p) else "after" if fill == y.as_of else "early"
 
     # places before today: a month and three months ago, and the last evenings since the list was bought
@@ -188,7 +200,11 @@ def one_list(y: System, index: pd.Series, read: dict[str, System | None]) -> dic
     sells = [[x["s"], x["qty"], close(x), number(float(p.now_weights.get(x["s"], 0)) * 100, 6), number(x["amount"], 0)] for x in today.sell_rows(p)]
     buys = [[x["s"], x["qty"], number(x["price"], 2), number(x["w"] * 100, 6), number(x["amount"], 0)] for x in today.buy_rows(p)]
     group = lambda w, f: w.groupby(w.index.map(lambda s: f(s) or "Other")).sum() * 100  # noqa: E731
-    book = {"sectors": [], "sizes": []} if not (p.sells or p.buys) else {"sectors": changed(group(p.now_weights, sector), group(p.weights, sector)), "sizes": changed(group(p.now_weights, size), group(p.weights, size))}
+    waits = waiting(y, px)
+    now = p.now_weights
+    if waits:           # the trades of the next check alone: who waits is counted on both sides
+        now = pd.concat([now.drop(waits["waits"]["locked"], errors="ignore"), p.weights[[s for s, _ in waits["waits"]["for"] if s in p.weights and s not in now.index]]])
+    book = {"sectors": [], "sizes": []} if not (p.sells or p.buys) else {"sectors": changed(group(now, sector), group(p.weights, sector)), "sizes": changed(group(now, size), group(p.weights, size))}
 
     # the shares that pass both filters, and who climbed into the best 20 places or fell out of them within a month
     able = qualified_ranks(y.ranking)
@@ -197,7 +213,8 @@ def one_list(y: System, index: pd.Series, read: dict[str, System | None]) -> dic
     fell = sorted(([s, then(month, s), place(s), int(s in held)] for s in before if s not in best), key=lambda x: (x[2] is None, x[2]))
 
     frame = record.frame(y)
-    days = sorted(pd.to_datetime(y.record["tradebook"]["Period Start"]).unique())
+    later = bf.later_evenings(y)
+    days = [d for d in sorted(pd.to_datetime(y.record["tradebook"]["Period Start"]).unique()) if d not in later]       # the checks' own trades
     last = traded(y, frame, pd.Timestamp(days[-1])) if days else None
     moved = next((s for s in (since(traded(y, frame, pd.Timestamp(d)), frame, index, y.as_of) for d in reversed(days[-2:])) if s), None)
     marked = lambda c: int(y.ranking[c].fillna("").astype(str).str.strip().isin(["", "No", "0", "nan", "False"]).eq(False).sum()) if c in y.ranking else 0  # noqa: E731
@@ -210,7 +227,7 @@ def one_list(y: System, index: pd.Series, read: dict[str, System | None]) -> dic
             "book": book, "events": [[iso(d), s, "leaves" if s in p.sells else "comes in" if s in p.buys else "stays", str(what)] for d, s, _, what in p.events],
             "reach": p.events_note, **({"asked": old} if (old := changes.old_calendar(y.as_of)) else {}), "old": {s: iso(d) for s, d in p.old.items()}, "climbed": climbed, "fell": fell,
             "able": [[s, int(k), int(s in held)] for s, k in able.items() if k <= QUALIFIED], "ables": len(able), "counted": len(qualified_ranks(y.ranking, y.book["Symbol"], y.rules)), "last": last, "since": moved,
-            "ranked": len(y.ranking), "gaps": marked("Data Gap"), "young": marked("Short History")}
+            "ranked": len(y.ranking), "gaps": marked("Data Gap"), "young": marked("Short History"), **waits}
 
 
 def everyone(y: System, full) -> list[list]:
@@ -293,11 +310,15 @@ def make(site: Any) -> dict:
         seen |= {x["s"] for g in ("stay", "out", "come", "wait") for x in v[g]} | {x[0] for g in ("climbed", "fell", "able") for x in v[g]}
         seen |= {x[0] for g in ("left", "came") for x in (v["last"] or {}).get(g, [])} | {s for e in v["evenings"] for g in ("out", "in") for s in e[g] or []}
         seen |= {x[0] for g in ("left", "came") for x in (v["since"] or {}).get(g, [])} | {x[0] for x in (v.get("at_limit") or {}).get("at", [])}
+        if w := v.get("waits"):
+            seen |= {*w["locked"], *(x[0] for x in w["for"])} | {s for _, sold, got in w["deals"] for s in [*sold, *(x for b in got for x in b[:2] if x)]}
     named = {s: full(s) for s in seen}
     ours = {r[0] for r in every}
     was = {old: now for old, now in [*book.old_codes.items(), *book.old_names] if now in ours}      # what one of the 750 was called before
     short = names.shorts(named)
     cfg = live_config_at(day)      # the numbers of the rule in the page's sentences (S447)
     told = {"buy": BUY_EMA, "part": round(float(cfg.get("buy_size") or cfg["stock_cap"]) * 100), "cap": round(float(cfg["sector_cap"]) * 100), "cost": float(cfg["cost_bps"]) / 200, "thin": bf.THIN}
+    if since_ := buy_after_sale.began(day, track_record.RECORD_CONFIG.get(buy_after_sale.KEY)):        # from the evening of the first check under it on
+        told["waits"] = iso(since_)
     return {"as_of": iso(day), "F": {"as_of": iso(day), "rules": {"place": lead.rules.buffer_n, "price": round((1 - lead.rules.high_pct) * 100), "average": lead.rules.exit_ema, "need": HIGH_SESSIONS, **told},
                                      "reset": [int(m) for m in live_config_at(day).get("weight_reset_months") or ()], "calendar": dashboard.calendar(day), "lists": lists, "limited": limit_trades.limited(limits, sorted(named)), "all": every, "was": was, "nick": {n: c for n, c in listed.NICK if c in ours}, "beside": other_lists(read, full) if every else {}, "past": past_checks(day), "names": {s: [n, short[s]] for s, n in sorted(named.items())}}}

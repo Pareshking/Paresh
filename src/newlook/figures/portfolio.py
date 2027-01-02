@@ -189,7 +189,7 @@ def restated(y: System) -> dict:
 def made(y: System, rows: list[dict]) -> list[list]:
     """[month, kind, ranked at the close of, recorded on, the list in two decimals, bought at the close of] of every month."""
     from src.engine.rebalance_calendar import fill_book
-    fills = {str(pd.Period(fill_book(d), "M")): pd.Timestamp(d) for d, _ in bf.periods(y)}
+    fills = {str(pd.Period(fill_book(d), "M")): pd.Timestamp(d) for d, _ in bf.reviews(y)}
     days = y.deep.index
     out = []
     for r in rows:
@@ -329,6 +329,7 @@ def exposures(y: System, history: dict) -> pd.DataFrame:
 
 def made_of(y: System, ex: pd.DataFrame, held: list[dict], history: dict) -> dict:
     """{lists: their days, size: [Nifty 100, Midcap 150, Smallcap 250, Microcap 250] of each and of today, sectors: [sector, part in each, today]}."""
+    ex = ex[~pd.to_datetime(ex["date"]).isin(bf.later_evenings(y))]         # one list a check: a sale that waited (S390) is no list of its own
     by = lambda kind: ex[ex["kind"] == kind].pivot_table(index="date", columns="name", values="weight").sort_index().fillna(0.0)  # noqa: E731
     size, sector = by("size"), by("industry")
     kind = {"nifty_50": "Large", "nifty_next_50": "Large", **{index: k for k, index in SIZE_INDEX.items()}}
@@ -383,18 +384,22 @@ def young(y: System, beside: yardstick.Yardstick, market: pd.Series, mom: pd.Ser
     start, index = bf.live_start(y)[0], beside.levels
     rows = record.months(y, index, mom, n500)
     px = record.frame(y)
-    fill = pd.Timestamp(y.record["live_meta"]["fill_date"])
+    fill, later = bf.last_review(y), {}
     w = pd.Series(dtype=float) if y.emptied else bf.periods(y)[-1][1]
+    if not y.emptied and bf.periods(y)[-1][0] > fill:          # a sale of the last check waited (S390): what was held from it on counts from it, a share bought later from its own day
+        first = bf.reviews(y)[-1][1]
+        later = {s: d for d, x in reversed(bf.periods(y)) if d > fill for s in w.index if s in x.index and s not in first.index}
+        w = pd.Series({s: dict(bf.periods(y))[later[s]][s] if s in later else first[s] for s in w.index}, dtype=float)
     seen = y.assessed.set_index("Symbol") if len(w) else pd.DataFrame()
     held, off = [], dict(y.plan.off_list or {}) if y.plan is not None else {}
     for s in w.index:
-        a, b = float(px[:fill][s].iloc[-1]), float(px[s].iloc[-1])
+        a, b = float(px[:later.get(s, fill)][s].iloc[-1]), float(px[s].iloc[-1])
         raw = y.series.marks if y.series.marks is not None and s in y.series.marks else y.deep
         last = raw[s].last_valid_index() if s in raw else None
         high = seen["vs 52W high %"].get(s) if s in seen.index else None
         held.append({"s": s, "w": number(w[s] * 100), "a": number(a, 2), "b": number(b, 2) if last is not None else None, "g": number((b / a - 1) * 100) if last is not None else None,
                      "hi": number(high, 4) if high is not None and pd.notna(high) else high_of(px, s, y.as_of), "last": None if last is None or last == y.as_of else iso(last),
-                     **({"st": seen["status"].get(s), "rule": bf.nearest(seen.loc[s], y.rules)[0], "pl": number(seen["Qualified rank"].get(s), 0)} if s in seen.index else {}), "off": off.get(s)})
+                     **({"st": seen["status"].get(s), "rule": bf.nearest(seen.loc[s], y.rules)[0], "pl": number(seen["Qualified rank"].get(s), 0)} if s in seen.index else {}), "off": off.get(s), **({"from": iso(later[s])} if s in later else {})})
     now = y.series.table.set_index("Symbol")["Weight %"]
     carry = [record.one_day(now, px, volume, y.as_of, k) for k in (20, 60)]
     could = [min(c.values()) for c in carry if c and len(c) == len(now)]
@@ -405,7 +410,7 @@ def young(y: System, beside: yardstick.Yardstick, market: pd.Series, mom: pd.Ser
             "sell": number(min(could), 6) if could else None, "recorded": [[r["m"], iso(r["on"])] for r in rows if r["k"] == record.LIVE],
             "line": round((1 - y.rules.high_pct) * 100), "buffer": y.rules.buffer_n, "whole": bf.whole_shares(pd.Series({h["s"]: h["b"] for h in held}, dtype=float)),
             "thin": bf.hardly_traded(bf.traded_a_day(list(w.index), px, volume)),
-            "first": first_month(y),
+            "first": first_month(y), **({"waits": waits} if (waits := bf.waiting(y)) else {}),
             **({"record_from": bf.record_from(y), "years": years(rows, None), **before_it(y, index, mom)} if earlier else {})}       # a list with months before this site's record of it: the Nifty 500 (S446)
 
 
@@ -515,7 +520,11 @@ def make(site: Any) -> dict:
     out["who_old"] = {"shares": each(points_old), "costs": number(-fee_old, 4)} if before_ else None
     held, out["placedays"] = holdings(tm, px, start, sessions, history)
     meta = tm.record["live_meta"]
-    out.update(held=held, fill=iso(meta["fill_date"]), rebalanced=bool(meta.get("rebalanced", True)), money={"shares": number(tm.series.holdings, 0), "cash": number(tm.series.value - tm.series.holdings, 0),
+    if waits := bf.waiting(tm):
+        out["waits"] = waits
+    if (since := pd.Timestamp(meta["fill_date"])) != bf.last_review(tm):         # the gain in rupees counts from the last trade, a later evening's too (S390)
+        out["gain_from"] = iso(since)
+    out.update(held=held, fill=iso(bf.last_review(tm)), rebalanced=bool(meta.get("rebalanced", True)), money={"shares": number(tm.series.holdings, 0), "cash": number(tm.series.value - tm.series.holdings, 0),
                "gain": number(sum(h["k"] or 0 for h in held), 0)},
                plan={"out": list(tm.plan.sells), "in": list(tm.plan.buys)})
     pool = lambda d: members_on(history, d, canonical=True) or set()  # noqa: E731
@@ -579,7 +588,7 @@ def make(site: Any) -> dict:
     carry = {k: record.one_day(now, px, volume("total_market"), day, k) for k in (20, 60)}
     out["whole"] = bf.whole_shares(pd.Series({h["s"]: h["c"] for h in held}, dtype=float))
     every = []
-    for d, w in bf.periods(tm):
+    for d, w in bf.reviews(tm):
         c = record.one_day(w, px, volume("total_market"), d, 20)
         every.append([iso(d), number(min(c.values()), 0) if len(c) >= len(w) - 1 and c else None])
     out["carry"] = {"now": [to_show(min(carry[k].values()), 1) if carry[k] else None for k in (20, 60)], "lists": every,
@@ -590,7 +599,8 @@ def make(site: Any) -> dict:
     # the young lists, and the lists side by side since all of them are live
     out["young"] = young_lists(read, day, index, volume)
     out["side"] = beside_index(read, day, market, out)
-    every_name = {s: full(s) for s in {*(r[0] for r in out["trades"]), *tm.plan.buys, *(h["s"] for y in out["young"].values() if y for h in y["shares"])}}
+    every_name = {s: full(s) for s in {*(r[0] for r in out["trades"]), *tm.plan.buys, *(h["s"] for y in out["young"].values() if y for h in y["shares"]),
+                                          *(s for y in (out, *out["young"].values()) if y and "waits" in y for s in [*y["waits"]["locked"], *(r[0] for r in y["waits"]["for"])])}}
     short = names.shorts(every_name)
     out["names"] = {s: [n, short[s]] for s, n in sorted(every_name.items())}
     out["rule"] = todays_rule(day)

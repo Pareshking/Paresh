@@ -29,6 +29,7 @@ class Plan:
     weights: pd.Series = field(default_factory=lambda: pd.Series(dtype=float))
     off_list: dict[str, str] = field(default_factory=dict)   # sells by the list rule: {holding: why} (S198 (e) D6)
     ended: str = ""   # the system ends before the book this plan would buy: no trade, and why (S198 (e) D4)
+    locked: list[str] = field(default_factory=list)   # held until the sale of the last review goes through (S390): in none of the lists above
 
 
 def off_list_reasons(off: list[str], system: str, day, *, list_name: str, rule: str = "",

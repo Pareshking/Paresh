@@ -229,6 +229,8 @@ def sold(y: systems.System, sure: bool = True) -> dict:
     of = lambda ok: [int((ok & up).sum()), int(ok.sum())]  # noqa: E731
     now = y.series.table["Return since Entry %"].astype(float)
     trades = y.record["tradebook"]
+    if bf.later_evenings(y):                  # a share bought on a later evening, once a sale that waited was done (S390), counts with its check
+        trades = trades.assign(**{"Period Start": trades["Review"].fillna(trades["Period Start"])})
     bought = trades[trades["Action"].astype(str).str.contains("BUY")].groupby("Period Start").size().sort_index().iloc[1:]     # the first list is all new
     late = pd.to_datetime(bought.index) > pd.Timestamp(LATER_SIGNAL)       # by the rules from January 2027, once there are six of them
     new = int(late.sum()) >= 6
@@ -323,13 +325,16 @@ def same_years(day: pd.Timestamp) -> list[dict]:
         return []
 
 
-def rule_changes() -> dict:
+def rule_changes(day: pd.Timestamp) -> dict:
     """The changes of the rules before those for selling, by the day each began with (S453: "Have the rules changed?"): {reset: no share is set back to its
     first part every month any more, members: only the index's own companies are scored, days: of the one-year high since}, and the first month whose
-    shares were ranked on its last close but one (`fill`). The numbers of the rules themselves are in `rule`."""
+    shares were ranked on its last close but one (`fill`). From the evening of the first check under it on, `waits`: the day of the first trades at which a sale can wait
+    (S390). The numbers of the rules themselves are in `rule`."""
+    from src.engine.buy_after_sale import KEY, began
     from src.engine.rebalance_calendar import LAST_SESSION_FILL_FROM
     from src.engine.track_record import RECORD_CONFIG
-    return {"reset": RECORD_CONFIG["hold_cap_from"], "members": RECORD_CONFIG["members_only_scoring_from"], "days": 365, "fill": str(LAST_SESSION_FILL_FROM)[:7]}
+    return {"reset": RECORD_CONFIG["hold_cap_from"], "members": RECORD_CONFIG["members_only_scoring_from"], "days": 365, "fill": str(LAST_SESSION_FILL_FROM)[:7],
+            **({"waits": iso(since)} if (since := began(day, RECORD_CONFIG.get(KEY))) else {})}
 
 
 def two_indices(market: pd.Series, broad: pd.Series) -> dict | None:
@@ -389,7 +394,7 @@ def make(site: Any, first: bool = False) -> dict:
     dots = past.get("next_month")
     moves = past.get("moves")
     d = {
-        "to": iso(day), "co": co, "off": round(off, 6), "hold": hold, "left": left, "next": checks(day), "bought": iso((tm.record.get("live_meta") or {}).get("fill_date")), "emptied": tm.emptied, "unread": int(bool(tm.unread)), "begun": int(bool(tm.ledger.get("months"))),
+        "to": iso(day), "co": co, "off": round(off, 6), "hold": hold, "left": left, "next": checks(day), "bought": iso(bf.last_review(tm)) if (tm.record.get("live_meta") or {}).get("fill_date") else None, "emptied": tm.emptied, "unread": int(bool(tm.unread)), "begun": int(bool(tm.ledger.get("months"))),
         "joins": list(tm.plan.buys), "itc": averages(tm), "pair": pair(tm, co),
         "young": young(tm.prices[tm.prices.columns.intersection(tm.ranking["Symbol"])], day),
         "low": low_price(tm.ranking), "rule": rule, "lw": LW_VERSION, "sizes": sizes(tm, small), "twice": two_places(tm, co),
@@ -410,7 +415,7 @@ def make(site: Any, first: bool = False) -> dict:
                   "longer": tried.get("since_1999"), "from": (way.get("fall") or {}).get("from"), "low": (way.get("fall") or {}).get("low"),
                   "old": older.get("fall"), "change": way.get("change", {}).get("usual"), "change_old": way.get("change_old")},
         "profit": {"growth": number(pd.Series(growth, dtype=float).median(), 0), "without": number(price_to_profit.middle(times), 0), "filed": number(filed.median(), 0)}, "split": {"since": iso(price_to_profit.BASE), "s": split},
-        "before": two_indices(market, broad), "tax": after_tax_percent(), "costs": backtest_costs(), "older": older_rules(), "kept": kept_months(day), "same": same_years(day), "changed": rule_changes(), "stuck": stuck_before(day), "part": int(first),
+        "before": two_indices(market, broad), "tax": after_tax_percent(), "costs": backtest_costs(), "older": older_rules(), "kept": kept_months(day), "same": same_years(day), "changed": rule_changes(day), "stuck": stuck_before(day), "part": int(first),
     }
     table = everybody.read(site, "the Guide", True).names if first else everybody.names(site, "the Guide")
     if moves:

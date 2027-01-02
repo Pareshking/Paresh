@@ -154,7 +154,7 @@ def plans(lists: dict[str, systems.System | None]) -> tuple[dict[str, list], dic
                     why.append(["place", int(q)])
             if s in off:
                 why.append(["off", "nifty_1000" if "Nifty 1000" in off[s] and not off[s].startswith("not in") else off[s]])
-            leaves = s in y.plan.sells
+            leaves = s in y.plan.sells or bool(why) and s in y.plan.locked       # one whose sale of the last check still waits leaves at the next one at the latest (S390)
             if leaves and not why:
                 why.append(["close"])
             q = a.get("Qualified rank")

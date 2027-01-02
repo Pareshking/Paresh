@@ -86,6 +86,20 @@ def months_without_limits(result: dict[str, Any] | None, months: list[str]) -> d
     return {w["month"]: days for w in (result or {}).get("waits") or [] if w["month"] in months and (days := sorted({*w["unknown"], *w["worked_out"]}))}
 
 
+def still(record: dict[str, Any] | None) -> dict[str, Any] | None:
+    """The last review of a record while a sale or a purchase of it still waits at the record's last close; None when nobody waits. What the pages ask."""
+    last = ((record or {}).get("waits") or [None])[-1]
+    return last if last and any((last.get("still") or {}).values()) else None
+
+
+def began(day: Any, since: str | None) -> pd.Timestamp | None:
+    """The first close at which the rule trades (29 January 2027), from the evening of its first check on; None before that evening, and without the rule."""
+    if since is None:
+        return None
+    check, fill = rebalance_calendar.next_rebalance((pd.Period(since, "M") - 1).start_time)
+    return fill if pd.Timestamp(day) >= check else None
+
+
 @dataclass
 class Deal:
     """One evening between two reviews on which a sale finished or a waiting share was bought. `weights`: the whole book after it. `cost`: of the book's

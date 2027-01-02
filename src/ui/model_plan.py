@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import pandas as pd
 
+from src.engine import buy_after_sale
 from src.engine.actions import Plan, fixed_buy_weight, plan_rebalance, standing_weights
 from src.engine.track_record import live_config_at
+from src.ui.formats import session_of
 from src.ui.sell_rules import exit_ema
 
 
@@ -35,6 +37,17 @@ def model_plan(book: pd.DataFrame, record: dict | None, rank_df: pd.DataFrame, a
     held = (hold_cap_on(cfg.get("hold_cap"), cfg.get("hold_cap_from"), check)
             and pd.Timestamp(check).month not in resets)
     standing = standing_weights(book, adj_close) if held else None
+    # Between two reviews a sale can still wait for a close above its lowest price allowed, and a purchase for that sale (S390). Both belong to the last
+    # review: for the next one the book is the one they leave behind. On the evening of a check what still waits is judged afresh, with all the others.
+    waits = buy_after_sale.still(record)
+    if waits and pd.Timestamp(check) <= session_of(adj_close):
+        waits = None
+    coming = [b["share"] for b in waits["still"]["waiting"] if b["share"] not in symbols] if waits else []
+    if waits:
+        locked = waits["still"]["locked"]
+        symbols = [s for s in symbols if s not in locked] + coming
+        if standing is not None:
+            standing = pd.concat([standing.drop(locked, errors="ignore"), pd.Series({s: float(waits["plan"][s]) for s in coming}, dtype=float)])
     if held and standing is None:
         raise ValueError("The model book has no fill date, so its held weights cannot be read; "
                          "the plan would fall back to equal weight (current_book sets book.attrs['fill_date'])")
@@ -50,7 +63,13 @@ def model_plan(book: pd.DataFrame, record: dict | None, rank_df: pd.DataFrame, a
                           sector_cap=float(cfg["sector_cap"]), standing=standing,
                           hold_cap=cfg.get("hold_cap") if held else None, buy_weight=buy_w)
     plan.sells = [s for s in symbols if s in off] + plan.sells
-    plan.off_list = off
+    plan.off_list, plan.locked = off, list(waits["still"]["locked"]) if waits else []
+    for s in coming:            # not held yet. One that is past a selling limit by now is not bought: the sale it waits for buys the first that would come in
+        if s in plan.holds:
+            plan.holds.remove(s)
+            continue
+        plan.sells, plan.buys = [x for x in plan.sells if x != s], plan.buys[1:]
+        off.pop(s, None)
     return plan
 
 

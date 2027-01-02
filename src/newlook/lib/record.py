@@ -170,11 +170,17 @@ def frame(y: System, filled: bool = True) -> pd.DataFrame:
 
 
 def costs(y: System) -> dict[pd.Timestamp, float]:
-    """{the day a list was bought: what the trades cost, as a part of 1}."""
+    """{the day a list was bought: what the trades cost, as a part of 1}. The record books what a later evening's trades cost (S390) with its month or its check: here
+    each of them stands on its own day."""
     m, live = y.record.get("monthly"), y.record.get("live_meta") or {}
     out = {} if m is None else {pd.Timestamp(d): float(c) / 100 for d, c in zip(m["Period Start"], m["Cost Drag %"])}
     if live.get("fill_date") is not None and live.get("mtd_cost") is not None:
-        out[pd.Timestamp(live["fill_date"])] = float(live["mtd_cost"])
+        out[bf.last_review(y)] = float(live["mtd_cost"])
+    for r in y.record.get("waits") or []:
+        for d in r["deals"]:
+            out[pd.Timestamp(d["day"])] = float(d["cost"])
+            whole = r["fill"] if r["fill"] in out else bf.last_review(y)        # on the last evening of a month its cost stands at the trades of that evening
+            out[whole] = out.get(whole, 0.0) - float(d["cost"])
     return out
 
 
@@ -191,12 +197,11 @@ def brought(y: System, px: pd.DataFrame, a: pd.Timestamp, b: pd.Timestamp) -> tu
         return None
     if before:
         day, w = before[-1]
-        w = w * (1 + bf._moves(px, w.index, day, a))
-        spans.insert(0, (a, w / w.sum()))
+        spans.insert(0, (a, bf.parts(y, day, w, bf._moves(px, w.index, day, a))))
     fees, level, taken, done, parts = costs(y), 1.0, 0.0, pd.Series(dtype=float), []
     for i, (d, w) in enumerate(spans):
         end = spans[i + 1][0] if i + 1 < len(spans) else b
-        w = w / w.sum()
+        w = bf.parts(y, d, w)
         if d > a or not before or before[-1][0] == a:
             cost = level * fees.get(d, 0.0)
             level, taken = level - cost, taken + cost
@@ -242,10 +247,14 @@ def trades(y: System, live: pd.Timestamp, sessions: pd.DatetimeIndex) -> list[li
 
 
 def lists(y: System, live: pd.Timestamp) -> list[list]:
-    """[the day it was bought, kind, bought, sold, kept] of every list."""
+    """[the day it was bought, kind, bought, sold, kept] of every list. A trade that had to wait for a later evening (S390) counts with its check."""
     t, out = y.record["tradebook"], []
-    for d, g in t.groupby("Period Start", sort=True):
+    later = bf.later_evenings(y)
+    for d, g in t[~t["Period Start"].isin(later)].groupby("Period Start", sort=True):
         said = g["Action"].astype(str)
+        if later:
+            after = t[(t["Review"] == d) & ~t["Action"].astype(str).str.contains("HOLD")]
+            said = pd.concat([said[~g["Symbol"].isin(after["Symbol"])], after["Action"].astype(str)])
         out.append([iso(d), OUT if pd.Timestamp(d) <= live and live > begun(y) else LIVE, *(int(said.str.contains(k).sum()) for k in ("BUY", "SELL", "HOLD"))])
     return out
 

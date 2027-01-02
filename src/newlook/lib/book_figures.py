@@ -243,7 +243,7 @@ def holdings(y: System, volume_close: pd.DataFrame, volume: pd.DataFrame | None,
              full: dict[str, str], short: dict[str, str]) -> list[dict]:
     """The shares held, the one with the least room first."""
     table, base = y.series.table.set_index("Symbol"), y.record["live_meta"]
-    bought = pd.Timestamp(base["fill_date"])
+    bought = last_review(y)
     traded = traded_a_day(list(table.index), volume_close, volume)
     last = {s: (last_days(s, volume_close, volume, 1) or [[None] * 4])[-1][3] if s in volume_close.columns else None for s in table.index}
     year = volume_close[y.as_of - pd.Timedelta(days=364):]
@@ -257,7 +257,7 @@ def holdings(y: System, volume_close: pd.DataFrame, volume: pd.DataFrame | None,
         out.append({
             "s": s, "n": full.get(s, s), "z": short.get(s, s), "i": names.sector(r.get("Industry") or t.get("Industry")),
             "hi": to_show(high := r["vs 52W high %"] if pd.notna(r.get("vs 52W high %")) else below_high(s), 1), "hx": number(high, 4), "w": number(t["Weight %"], 4), "c": number(t["MTD %"] * 100),
-            "nw": bool(pd.Timestamp(t["Entry Date"]) == bought and base.get("rebalanced", True)), "t": traded[s], "tl": last[s], "k": None, "kc": None,
+            "nw": bool(pd.Timestamp(t["Entry Date"]) >= bought and base.get("rebalanced", True)), "t": traded[s], "tl": last[s], "k": None, "kc": None,
             "g": number(g["growth"], 0) if how == "dot" else None, "dr": how,
             "pe": None if p is None else number(p["without"], 4),
             **({"pa": None, "pq": None, "xa": None, "xq": None} if g is None else
@@ -273,6 +273,50 @@ def periods(y: System) -> list[tuple[pd.Timestamp, pd.Series]]:
     trades = y.record["tradebook"]
     kept = trades[~trades["Action"].astype(str).str.contains("SELL")]
     return [(pd.Timestamp(d), g.set_index("Symbol")["Weight %"].astype(float) / 100) for d, g in kept.groupby("Period Start", sort=True)]
+
+
+def later_evenings(y: System) -> list[pd.Timestamp]:
+    """The closes between two reviews at which a sale that had to wait was made, or a purchase that waited (S390): days of their own in the record, and no reviews."""
+    trades = y.record["tradebook"]
+    return sorted(pd.to_datetime(trades.loc[trades["Review"].notna(), "Period Start"]).unique()) if "Review" in trades else []
+
+
+def reviews(y: System) -> list[tuple[pd.Timestamp, pd.Series]]:
+    """`periods` without the later evenings: the list each check led to, as it was bought."""
+    later = set(later_evenings(y))
+    return [h for h in periods(y) if h[0] not in later]
+
+
+def last_review(y: System) -> pd.Timestamp:
+    """The close at which the last check's list was bought; `fill_date` is the day of the last trade, which can be a later evening (S390)."""
+    meta = y.record["live_meta"]
+    return pd.Timestamp(meta["fill_date"] if meta.get("review_fill") is None else meta["review_fill"])
+
+
+def sold_at(y: System, day: pd.Timestamp) -> int:
+    """How many shares were sold at the trades of `day`."""
+    t = y.record["tradebook"]
+    return int(t.loc[t["Period Start"] == day, "Action"].astype(str).str.contains("SELL").sum())
+
+
+def waiting(y: System) -> dict:
+    """Who waits since the last check (S390): {"d": the day of its trades, "locked": its shares that could not be sold yet, "for": [[share still to be bought, "sale":
+    once one of these is sold, "limit": once it closes below its highest price allowed, "free": a sale is done and it may not be bought now]]}. {} when nobody
+    waits, and on the evening of the next check, where it is judged afresh with all the others."""
+    from src.engine.buy_after_sale import still
+    from src.engine.rebalance_calendar import next_rebalance
+    last = still(y.record)
+    if last is None or next_rebalance(y.as_of)[0] <= y.as_of:
+        return {}
+    return {"d": iso(last["fill"]), "locked": list(last["still"]["locked"]), "for": [[b["share"], b["for"]] for b in last["still"]["waiting"]]}
+
+
+def parts(y: System, day: pd.Timestamp, w: pd.Series, moved: pd.Series | None = None) -> pd.Series:
+    """The list bought at `day`, its shares moved on since by `moved`, as parts of the whole. Where a purchase of it waited (S390) the money for that lay in cash and is
+    a part of the whole too; the little that stays over at every other purchase is not."""
+    cash = max(0.0, 1 - w.sum()) if any(r["waiting"] and r["fill"] <= day <= max([r["fill"], *(d["day"] for d in r["deals"])]) for r in y.record.get("waits") or []) else 0.0
+    w = w if moved is None else w * (1 + moved)
+    return w / (w.sum() + cash)
 
 
 def _moves(prices: pd.DataFrame, symbols, a, b) -> pd.Series:
@@ -316,12 +360,15 @@ def steps(y: System) -> dict | None:
         px = px.loc[:, ~px.columns.duplicated()]
     points, sold, level = pd.Series(0.0, index=new.index), pd.Series(dtype=float), 1.0
     if old:
-        day, w = old
-        w = w * (1 + _moves(px, w.index, day, base))
-        gain = w / w.sum() * _moves(px, w.index, base, fill)
-        level += gain.sum()
-        points = points.add(gain.reindex(new.index), fill_value=0.0)
-        sold = gain[~gain.index.isin(new.index)]
+        (day, w), at, done = old, base, None
+        part = parts(y, day, w, _moves(px, w.index, day, base))
+        for d, then in [h for h in held if h[0] > base]:        # more than one only where a sale of the last check waited (S390)
+            gain = level * part * _moves(px, part.index, at, d)
+            level += gain.sum()
+            done = gain if done is None else done.add(gain, fill_value=0.0)
+            at, part = d, parts(y, d, then)
+        points = points.add(done.reindex(new.index), fill_value=0.0)
+        sold = done[~done.index.isin(new.index)]
     elif fill < base:                               # a list kept over a month's end: its weights as they stood when the month began
         new = new * (1 + _moves(px, new.index, fill, base))
         new = new / new.sum()
@@ -501,9 +548,10 @@ def list_figures(y: System, *, beside: Yardstick, market: pd.Series, momentum: d
     middle_range = middle(times.reindex([s for s in range_ if s in times.index]))
     sure = pd.to_numeric(pe["without"], errors="coerce")
     base = pd.Timestamp(y.record["live_meta"]["mtd_from"])
-    fill = pd.Timestamp(y.record["live_meta"]["fill_date"])
-    index_month, index_fill = (window_return(index, d, y.as_of, as_percent=True) if index.index[-1] >= y.as_of else None for d in (base, fill))
-    ahead = None if index_month is None else sum(h["c"] > (index_fill if h["nw"] else index_month) for h in held if h["c"] is not None)
+    fill, later = last_review(y), {s: pd.Timestamp(d) for s, d in zip(y.book["Symbol"], y.book["Entry Date"])} if later_evenings(y) else {}
+    moved = lambda d: window_return(index, d, y.as_of, as_percent=True) if index.index[-1] >= y.as_of else None  # noqa: E731
+    index_month, index_fill = moved(base), moved(fill)
+    ahead = None if index_month is None else sum(h["c"] > ((moved(later[h["s"]]) if later else index_fill) if h["nw"] else index_month) for h in held if h["c"] is not None)
     under = [h["t"] for h in held if h["t"] is not None]
     return {
         **beside.words(start), "start": iso(start), **from_past(y), "line": rows, "res": res,

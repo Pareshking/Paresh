@@ -299,7 +299,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
         made.update(
             of=len(range_), able=len(qualified_ranks(y.ranking)), counted=len(qualified_ranks(y.ranking, y.book["Symbol"], y.rules)), no_results=int((~pd.Index(range_).isin(growth.index)).sum()), place_days=days, leaving=gone, joining=come,
             results=results_ahead(day, symbols), measured=len(wild), swings=[bf.number(v * 100) for v in wild], odd_month=restated(y),
-            changed={"on": bf.iso(y.record["live_meta"]["fill_date"]), "sold": int(y.record["live_meta"].get("n_sold") or 0)},
+            changed={"on": bf.iso(bf.last_review(y)), "sold": bf.sold_at(y, bf.last_review(y))},
             ways=three_ways(long, members_on(history, bf.live_start(y)[0], canonical=True) or set(), market, bf.live_start(y)[0], day))
         out[k] = made
 
