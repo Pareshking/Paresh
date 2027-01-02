@@ -73,6 +73,7 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/reference/nse/holidays.csv` | 57 | date, description, special_session, source | `date` 2025-01-26 to 2027-12-25 | nse_reference_sync |
 | `data/reference/nse/index_total_return.csv` | 6,865 | date, nifty_500, nifty_50, nifty_100, nifty_midcap_150, nifty_smallcap_250, nifty_microcap_250, nifty_total_market | `date` 1999-06-01 to 2027-01-01 | nse_reference_sync |
 | `data/reference/nse/index_total_return_styles.csv` | 3,497 | date, nifty100_alpha_30, nifty100_enhanced_esg, nifty100_esg, nifty100_esg_sector_leaders, nifty100_liquid_15, nifty100_quality_30, nifty200_momentum_30, nifty200_quality_30, nifty500_value_50, nifty50_equal_weight, nifty50_value_20, nifty_alpha_50, nifty_alpha_low_volatility_30 ... (+11) | `date` 2012-11-19 to 2027-01-01 | nse_reference_sync |
+| `data/reference/nse/shares_filed.csv` | 8,018 | symbol, date, shares, paid, filed | `date` 2025-06-30 to 2026-12-27 | pull requests only (1 in 60 days; kept by hand) |
 | `data/reference/nse/index_weights.csv` | 85 | date, index, kind, name, weight | `date` 2026-12-31 to 2026-12-31 | nse_reference_sync |
 | `data/reference/nse/isin_history.csv` | 2,940 | symbol, isin, first, last |  | nse_reference_sync |
 | `data/reference/nse/namechange.csv` | 2,370 | SYMBOL, OLD NAME OF THE COMPANY, NEW NAME OF THE COMPANY, EFFECTIVE DATE | `EFFECTIVE DATE` 1996-05-01 to 2026-12-24 | nse_reference_sync |
