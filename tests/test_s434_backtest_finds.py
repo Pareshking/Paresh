@@ -31,7 +31,7 @@ def page(ask: str, do: str = "", whole: dict | None = None):
     """What the page's own script says to `ask`, after `do`; both stand at the end of it."""
     if NODE is None:
         pytest.skip("node is not here")
-    whole = whole or WHOLE
+    whole = backtest.in_points(whole or WHOLE)
     figures = {"DATA": backtest.make(whole)["DATA"], "OWN": whole["own"], "BUYS": whole["buys"], "LISTS": whole["lists"], "NAMES": whole["names"]}
     js = "\n".join((DOM, WORDS, SHAPES, f"const FIGURES={json.dumps(figures)};", "{", SCRIPT.rstrip().removesuffix("}"), do, f"console.log(JSON.stringify({ask}))", "}}"))
     done = subprocess.run([NODE, "-"], input=js, capture_output=True, text=True)

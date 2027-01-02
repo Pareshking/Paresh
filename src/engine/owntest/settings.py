@@ -492,7 +492,7 @@ def make(changes: Mapping[str, str] | None = None, preset: str = "live") -> Test
 def _possible(v: Mapping[str, str], r: Rules, changes: Mapping[str, str]) -> None:
     if r.last is not None:
         if r.first >= r.last:
-            raise CannotRun("from", "The first month comes after the last, or the list starts later than your last month.")
+            raise CannotRun("from", "The first month comes after the last, or the index starts later than your last month.")
         if r.last - r.first < 11:
             raise CannotRun("from", "The test needs at least twelve months.")
     if r.place < r.shares:
@@ -500,7 +500,7 @@ def _possible(v: Mapping[str, str], r: Rules, changes: Mapping[str, str]) -> Non
     if r.rsi_buy and r.rsi_keep and v["rsi"] != "L55" and r.rsi_buy[1] <= r.rsi_keep:
         raise CannotRun("rsi", f"It would sell what it has just bought: bought at an RSI of at most {r.rsi_buy[1]:g}, sold below {r.rsi_keep:g}.")
     if (r.large, r.list) in {("nifty_50", "nifty_50"), ("nifty_100", "nifty_50"), ("nifty_100", "nifty_100"), ("nifty_100", "nifty_next_50")}:
-        raise CannotRun("large", "No share is left: the list holds only the companies this setting takes out.")
+        raise CannotRun("large", "No share is left: the index holds only the companies this setting takes out.")
 
 
 def _does_nothing(v: Mapping[str, str], changes: Mapping[str, str]) -> list[str]:

@@ -9,7 +9,7 @@ from tests.test_s388_second_reader import cut, said
 PAGE = (pages.STATIC / "pages/portfolio/page.js").read_text(encoding="utf-8")
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 CSS = (pages.STATIC / "pages/portfolio/page.css").read_text(encoding="utf-8")
-WORDS = """const YR4=s=>s.slice(0,4),OUTK='worked out',OUTW='January to September 2026',M0=F.months,B=F.before,YEARS=F.years,NA='\\u2013',LD=s=>s,longDay=s=>s,KIND={L:'live',A:'worked out',B:'worked out'},M3=i=>MON[i].slice(0,3),
+WORDS = """const CHANGED='Costs and rules',YR4=s=>s.slice(0,4),OUTK='worked out',OUTW='January to September 2026',M0=F.months,B=F.before,YEARS=F.years,NA='\\u2013',LD=s=>s,longDay=s=>s,KIND={L:'live',A:'worked out',B:'worked out'},M3=i=>MON[i].slice(0,3),
 rnd=(v,p)=>(Math.round(Math.abs(v)*10**p+1e-6)/10**p).toFixed(p),sp=(v,p=1)=>v==null?NA:(+rnd(v,p)===0?'':v>0?'+':'\\u2212')+rnd(v,p);
 const host={clientWidth:W,innerHTML:'',insertAdjacentHTML(a,b){this.innerHTML+=b}},key={},phone={matches:W<768},$=s=>s==='#c-monthly'?host:s==='#mkey'?key:{value:SEE};
 """
@@ -85,7 +85,7 @@ def test_years_without_room_go_into_a_second_table_and_nothing_is_pushed_sideway
 def test_the_words_of_the_switch_and_of_the_totals():
     assert re.findall(r"\['(The \w+)',", cut("portfolio", "const SEES=", "\n")) == ["The portfolio", "The market", "The difference"]
     html, _ = table("x", 1200)
-    for said_ in ("A year is its months multiplied, never added", "2026 joins nine worked-out and three live months", "The year’s difference is that of its two totals", "from 2027 on shares are sold by new rules"):
+    for said_ in ("A year is its months multiplied, never added", "2026 joins nine worked-out and three live months", "The year’s difference is that of its two totals", "Costs and rules."):
         assert said_ in html
     assert 'name="sees"' in PAGE and '<legend class="vh">What the table of months shows</legend>' in PAGE
     assert "tb('t-months',['Month','Nifty 500'," in PAGE and "tb('t-quarters'," in PAGE            # the months of the two are printed once

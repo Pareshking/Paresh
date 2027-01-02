@@ -110,7 +110,7 @@ def test_the_random_lists_say_to_which_day_they_were_counted():
     piece = cut("portfolio", "const read=i=>({h:NMS[i]", "\n") + "const out=read(5).h;"
     stub = "const B={live_to:'2026-11-30'},NMS=['','','','','','Since 30 September 2026'],BT=Array(6).fill('beat about 7 in 10'),R=Array(6).fill([0,0,0,0,0,0,0,0]),K=[],KEY={},YO='';"
     assert said(piece, [dict(END="2027-01-04"), dict(END="2026-11-30")], stub) == [
-        "Since 30 Sep 2026, live, to 30\u00a0Nov: beat about 7 in 10 random lists", "Since 30 Sep 2026, live: beat about 7 in 10 random lists"]
+        "Since 30 Sep 2026, live, to 30\u00a0Nov: beat about 7 in 10 random portfolios", "Since 30 Sep 2026, live: beat about 7 in 10 random portfolios"]
 
 
 # ── the evening the pages go live: Saturday 2 January 2027 ────────────────────
