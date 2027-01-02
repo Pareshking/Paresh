@@ -87,6 +87,21 @@ def filings(path: Path | None = FILED) -> pd.DataFrame:
 
 SAME = .003         # two numbers of shares are one: a page shows no difference of this size
 WRONG = 3           # a filing so many times the list, or so small a part of it, is of another size of share or a slip: the list counts
+NEAR = pd.Timedelta(days=45)        # a filing is sent within three weeks of the day it counts: so near may a split lie whose other side it gives
+
+
+def _split(a: float, b: float) -> bool:
+    """Whether `a` shares can have become of `b`, or the other way round, by a split or free shares alone: 2 for 1, 3 for 2, 11 for 10."""
+    k = max(a, b) / min(a, b)
+    return k > 1.09 and any(abs(k * q / round(k * q) - 1) < .001 for q in range(1, 11))
+
+
+def _other_side(listed: list[tuple[pd.Timestamp, float]], day: pd.Timestamp, *numbers: float) -> bool:
+    """Whether a filing gives for `day` the number of the other side of a split: the old one just after it, or the new one just before. Beside that
+    day's list it would read as half the shares, or as twice as many."""
+    at = on(listed, day)
+    near = [n for i, (d, n) in enumerate(listed) if d <= day + NEAR and (i + 1 == len(listed) or listed[i + 1][0] > day - NEAR)] if at else ()
+    return any(_split(n, at) and abs(x / n - 1) <= SAME for n in near for x in numbers)
 
 
 def _both(listed: list[tuple[pd.Timestamp, float]], filed: list[tuple[pd.Timestamp, float, float]]) -> Iterable[tuple[pd.Timestamp, float, tuple[float, float] | None]]:
@@ -96,6 +111,7 @@ def _both(listed: list[tuple[pd.Timestamp, float]], filed: list[tuple[pd.Timesta
     together), or when a later filing agrees with it. What it says on the way there, a part of the new shares admitted, is not the number of all."""
     close = lambda a, b: abs(a / b - 1) <= SAME  # noqa: E731
     list_, own = None, None
+    filed = [x for x in filed if not _other_side(listed, *x)]
     for day, a_filing, n, paid in sorted([(d, 0, n, n) for d, n in listed] + [(d, 1, n, paid) for d, n, paid in filed]):
         if a_filing:
             if list_ is None:
@@ -124,9 +140,14 @@ def _by(rows_: pd.DataFrame, *columns: str) -> dict[str, list[tuple]]:
     return {s: list(zip(g["date"], *(g[c] / CRORE for c in columns), strict=True)) for s, g in rows_.groupby("symbol", sort=False)}
 
 
-def totals(path: Path | None = FILED) -> dict[str, dict[pd.Timestamp, float]]:
-    """{symbol: {the day a filing counts: all shares in it, in crore}}, in the shares of that day."""
-    return {s: dict(x) for s, x in _by(filings(path), "shares").items()}
+def totals(path: Path | None = FILED, **paths) -> dict[str, dict[pd.Timestamp, float]]:
+    """{symbol: {the day a filing counts: all shares in it, in crore}}, in the shares of that day; without those of the other side of a split."""
+    f = filings(path)
+    if f.empty:
+        return {}
+    r = rows(**paths)
+    listed = _by(r[r["symbol"].isin(set(f["symbol"]))], "shares")
+    return {s: {d: n for d, n in x if not _other_side(listed.get(s, []), d, n)} for s, x in _by(f, "shares").items()}
 
 
 def times_the_list(day, filed: Path | None = FILED, **paths) -> dict[str, float]:

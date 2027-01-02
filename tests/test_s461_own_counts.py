@@ -56,6 +56,25 @@ def test_partly_paid_shares_are_no_difference_and_a_slip_counts_for_nothing():
     assert sc.joined([], OWN) == []
 
 
+@pytest.mark.parametrize(("listed", "day", "says", "of_a_split"), [
+    ([("2026-01-01", 10.0), ("2026-09-29", 20.0)], "2026-09-30", 10.0, True),        # free shares on the 29th: the old number, a day after
+    ([("2026-01-01", 20.0), ("2026-10-06", 40.0)], "2026-09-30", 40.0, True),        # a split on 6 October: the new number, sent with the filing of the 30th
+    ([("2026-01-01", 10.0), ("2026-09-01", 11.0)], "2026-09-30", 10.0, True),        # one free share for ten
+    ([("2026-01-01", 100.0), ("2026-10-06", 20.0)], "2026-09-30", 20.0, True),       # five shares put together
+    ([("2026-01-01", 10.0), ("2026-10-20", 12.43)], "2026-09-30", 12.43, False),     # new shares, admitted three weeks later
+    ([("2026-01-01", 10.0), ("2026-04-01", 20.0)], "2026-09-30", 10.0, False),       # half the shares half a year after a split is something else
+    ([("2026-01-01", 18.08)], "2026-09-30", 29.89, False),                           # Ashika
+])
+def test_a_filing_from_the_other_side_of_a_split_does_not_count(listed, day, says, of_a_split, files):
+    """Free shares on 29 September and a filing that still gave the old number: the company was worth half, and its founders held "fewer shares"."""
+    held = [(T(d), n) for d, n in listed]
+    assert sc.joined(held, [(T(day), says, says)]) == held if of_a_split else sc.on(sc.joined(held, [(T(day), says, says)]), day) == says
+    files["by_hand"].write_text("ticker,from,shares\n" + "".join(f"X,{d},{n * 1e7:.0f}\n" for d, n in listed), encoding="utf-8")
+    files["filed"].write_text(f"symbol,date,shares,paid,filed\nX,{day},{says * 1e7:.0f},{says * 1e7:.0f},2026-10-20\n", encoding="utf-8")
+    assert bool(sc.totals(files["filed"], by_hand=files["by_hand"], changes=files["changes"])["X"]) is not of_a_split
+    assert bool(sc.times_the_list("2027-01-01" if of_a_split else day, **files)) is not of_a_split
+
+
 def test_by_company_and_the_value(files):
     assert sc.by_company(**files)["GRANULES"][-1] == (T("2026-09-30"), 27.28)
     assert set(sc.by_company(**files)) == {"GRANULES", "TCS"}
@@ -116,12 +135,33 @@ def test_the_totals_of_a_filing():
     everybody = [line("NumberOfShares", job.ALL, "272779827"), line("NumberOfFullyPaidUpEquityShares", job.ALL, "272779827"), line("NumberOfShares", "IndianMember", "101139553")]
     assert job.total(everybody) == (272779827.0, 272779827.0)
     assert job.total(everybody[:1]) == (272779827.0, 272779827.0)
+    assert job.total([*everybody, line("NumberOfShares", job.ALL, "9")]) is None and job.total([*everybody, everybody[0]]) == (272779827.0, 272779827.0)
     assert job.total(everybody[2:]) is None and job.total([line("NumberOfShares", job.ALL, "none")]) is None
 
 
 def test_the_last_filing_of_a_day_counts():
     d = job.tidy(pd.DataFrame([["A", "2026-09-30", 10, 10, "2026-10-20"], ["A", "2026-09-30", 11, 11, "2026-11-02"], ["B", "", 5, 5, "2026-10-20"]], columns=job.COLUMNS))
     assert d.values.tolist() == [["A", "2026-09-30", 11, 11, "2026-11-02"]]
+
+
+def test_a_quarter_nobody_has_filed_for_yet_is_empty():
+    """31 December on 2 January: the read ended with a KeyError there, and the quarters before it were not asked for."""
+    assert job.of_day([{"symbol": "A", "date": "30-SEP-2026"}], "2026-12-31") == [] == job.of_day([], "2026-12-31")
+
+
+def test_a_second_start_keeps_what_the_first_had_read(monkeypatch, tmp_path):
+    """Its first act was to write the kept filings over the file."""
+    row = lambda s, d: [s, d, 10, 10, "2026-10-20"]  # noqa: E731
+    first = job.tidy(pd.DataFrame([row("A", "2026-09-30"), row("B", "2026-09-30")], columns=job.COLUMNS))
+    out, asked = tmp_path / "shares_filed.csv", []
+    job.tidy(pd.DataFrame([row("A", "2025-09-30"), row("B", "2025-09-30"), row("C", "2025-09-30")], columns=job.COLUMNS)).to_csv(out, index=False)
+    monkeypatch.setattr("src.core.nse_web.session_for", lambda page: (None, ""))
+    monkeypatch.setattr(job, "kept", lambda path: first)
+    monkeypatch.setattr(job, "listing", lambda s, base, since, to: asked.append(since) or [])
+    monkeypatch.setattr("src.core.market_time.ist_today", lambda: T("2027-01-02"))
+    assert job.main(["--kept", "x", "--since", "2026-06-30", "--out", str(out)]) == 0
+    assert asked == [T("2025-10-01"), T("2027-01-01"), T("2026-10-01"), T("2026-07-01")], "the year-ago quarter is that of the kept filings, whatever the file has most of"
+    assert len(pd.read_csv(out)) == 5 and [p.name for p in tmp_path.iterdir()] == ["shares_filed.csv"]
 
 
 def test_whose_filings_between_are_worth_reading():
