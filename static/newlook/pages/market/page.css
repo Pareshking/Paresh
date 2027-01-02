@@ -11,7 +11,7 @@
 .asks>details{border-block-end:1px solid var(--hair)}/* the fold itself is a part of the theme (L12) */
 .inside{display:grid;gap:var(--s4);padding-block:var(--s2) var(--s5)}
 .inside .words{display:grid;gap:var(--s3);align-content:start}
-.inside .shown{display:grid;gap:var(--s5);min-inline-size:0;align-content:start}
+.inside .shown{display:grid;gap:var(--s5);min-inline-size:0;align-content:start}.inside .shown>*{min-inline-size:0}
 @media (min-width:64em){
   .inside{grid-template-columns:var(--split);column-gap:var(--cgap);padding-block:var(--s3) var(--s6)}
 }
