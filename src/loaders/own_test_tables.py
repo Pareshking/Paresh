@@ -14,9 +14,19 @@ lowest (or highest) price and stands a band's width from the close before (docs/
 a period had are BANDS. A day without a high and a low on file counts as not locked.
 
 `share_locks` and `stretches` build, `Tables` reads. The file is fetched as the long file is: R2 first, then the release.
+
+And one file of its own, read only for a test that buys and sells at the next day's open (S425):
+
+    own_test_opens.parquet    a column a share, a row a session: the day's first price over its close, both as printed; blank without one
+
+The part and not the price: a split, a bonus, a demerger or a large payout moves a day's first price and its close alike, so the part
+stays true whatever is taken out of the closes later, and a file that is a night behind cannot stand on another basis than they do.
+Times the corrected close it is the corrected open. Written by scripts/build_own_test_opens.py, read by `open_parts`.
 """
 from __future__ import annotations
 
+import threading
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -29,6 +39,9 @@ from src.core.config import CRORE, DATA_DIR, NSE_LONG_BASE_URL
 
 FILE = "own_test_tables.parquet"
 R2_DATASET = "prices/own_test_tables"
+OPENS_FILE, OPENS_DATASET = "own_test_opens.parquet", "prices/own_test_opens"
+OPENS_DECIMALS = 4                                      # within 0.005% of the price, one way as often as the other; a fifth decimal makes 25 MB of 16
+ASK_AGAIN_S = 600                                       # so often the page asks whether the opens are there, until they are
 # From, to, and the widths of the bands in per cent (S349: where locked closes pile up, period by period).
 BANDS = (("1990-01-01", "1998-07-01", (7, 8, 10)), ("1998-07-01", "2001-07-01", (8, 10, 12, 16)),
          ("2001-07-01", "2003-01-01", (4, 5, 8, 10, 16, 20)), ("2003-01-01", "2100-01-01", (2, 5, 10, 20)))
@@ -155,6 +168,55 @@ def load(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR) -> Tables 
         return None if path is None else Tables.read(path)
     except (OSError, ValueError, KeyError):
         return None
+
+
+def write_opens(path: Path, parts: pd.DataFrame) -> None:
+    """`parts`: the day's first price over its close, a column a share."""
+    out = parts.round(OPENS_DECIMALS).astype("float32")
+    out.index = pd.DatetimeIndex(out.index).as_unit("ms")
+    out.to_parquet(path, compression="zstd", compression_level=9)
+
+
+def open_parts(dates: pd.DatetimeIndex, columns: pd.Index, path: Path | str | None = None, base: str = NSE_LONG_BASE_URL,
+               cache: Path | str = DATA_DIR) -> np.ndarray | None:
+    """The day's first price over its close, float32, a row a session of `dates`: blank without one; None when there is no file.
+
+    Only the shares asked for are read, some at a time: 44 MB for the 1,500 the Nifty 500 ever had."""
+    from src.loaders import nse_long
+
+    try:
+        path = path or nse_long._fetch(OPENS_FILE, base, Path(cache), dataset=OPENS_DATASET)
+        if path is None:
+            return None
+        names, out = set(pq.read_schema(path).names), np.full((len(dates), len(columns)), np.nan, "float32")
+        at = [(j, str(c)) for j, c in enumerate(columns) if str(c) in names]
+        with pq.ParquetFile(path) as file:
+            for k in range(0, len(at), 128):
+                t = file.read(columns=[c for _, c in at[k:k + 128]], use_pandas_metadata=True).to_pandas()
+                r = pd.DatetimeIndex(t.index).as_unit("ns").get_indexer(dates)
+                x = t[[c for _, c in at[k:k + 128]]].to_numpy("float32")
+                out[np.ix_(r >= 0, [j for j, _ in at[k:k + 128]])] = x[r[r >= 0]]
+        return out
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+_OPENS: dict[str, float | bool] = {"there": False, "asked": -np.inf}
+
+
+def opens_there(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR, wait: float = 1.5) -> bool:
+    """Whether a test could read the opens now; nothing is downloaded. Asked every ten minutes until they are there, and then no more.
+    A page waits `wait` seconds for the answer at the most; one that comes later holds for the next page."""
+    from src.loaders import nse_long
+
+    if not _OPENS["there"] and time.monotonic() - _OPENS["asked"] >= ASK_AGAIN_S:
+        def ask() -> None:
+            _OPENS["there"] = nse_long.there(OPENS_FILE, OPENS_DATASET, base, cache)
+        _OPENS["asked"] = time.monotonic()
+        asking = threading.Thread(target=ask, name="own-test-opens", daemon=True)
+        asking.start()
+        asking.join(wait)
+    return bool(_OPENS["there"])
 
 
 def _ticker_of_today() -> dict[str, str]:

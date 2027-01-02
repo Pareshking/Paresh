@@ -17,6 +17,7 @@ from src.engine import compute_gate
 from src.engine import index_universe as iu
 from src.engine.membership import members_on
 from src.engine.owntest import files
+from src.engine.owntest.panel import Missing
 from src.loaders import nse_early, nse_long
 from src.loaders import own_test_tables as ot
 from src.newlook import own_test
@@ -100,6 +101,22 @@ def test_the_days_at_a_price_limit_are_read_anew(made, folder):
     folder.tables(*((s, d, 2.0) for s in held.columns[40:] for d in days))      # the twenty that rose most could not be bought
     now = asked(b, "b", TEXT)
     assert now != was and now == asked(own_test.Bench(), "fresh", TEXT)
+
+
+def test_the_opens_are_read_when_their_file_comes_and_when_it_changes(made, folder):
+    """S425: a test at the next day's open cannot run without them. The day they come nothing else has changed."""
+    b, close = own_test.Bench(), made[nse_long.CLOSE_FILE]
+    at_open = TEXT + "~fill_open"
+    assert until(b, "a", at_open, "done", "broke", "prices", "cannot")["state"] == "prices"       # "these prices are not at hand"
+    at_close = asked(b, "b", TEXT)
+    ot.write_opens(folder.at / "new", close * 0 + 1)                    # every day opens at its close: the next day's close by another way
+    os.replace(folder.at / "new", folder.at / ot.OPENS_FILE)
+    was = asked(b, "c", at_open)
+    assert was["y"] == pytest.approx(asked(b, "d", TEXT + "~fill_next")["y"], abs=.2) and was["y"] != at_close["y"]
+    ot.write_opens(folder.at / "new", close * 0 + 1.01)
+    os.replace(folder.at / "new", folder.at / ot.OPENS_FILE)
+    now = asked(b, "e", at_open)
+    assert now != was and now == asked(own_test.Bench(), "fresh", at_open)
 
 
 # ── the bench on made-up runs ─────────────────────────────────────────────────
@@ -303,7 +320,10 @@ def test_every_fetched_file_is_named(folder, monkeypatch):
         return folder.at / name if (folder.at / name).exists() else None
     monkeypatch.setattr(nse_long, "_fetch", fetch)
     monkeypatch.setattr(nse_long, "load", lambda **_: (pd.read_parquet(fetch(nse_long.CLOSE_FILE, "", "")), None, {"revision": "x"}))
-    files.panel("nifty_500"), files.value()
+    p = files.panel("nifty_500")
+    files.value()
+    with pytest.raises(Missing):                                        # the folder has no opens; they are asked for all the same
+        p.open_prices(np.array([len(p.dates) - 1]))
     assert asked_ == files.FETCHED
 
 

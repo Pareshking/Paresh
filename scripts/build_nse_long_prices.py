@@ -335,6 +335,10 @@ def main(argv=None) -> int:
         return 1
     prices = pd.concat([packed, fresh], ignore_index=True) if len(packed) else fresh
     prices["date"] = pd.to_datetime(prices["date"])
+    # The day's first price as printed, for a reader's own test (S425, scripts/build_own_test_opens.py). A pack written before has none:
+    # its sessions stay without until a build reads every session again (full=yes, or Saturday's).
+    prices["open"] = pd.to_numeric(prices["open"]) if "open" in prices else np.nan
+    print(f"opens: on {int((prices['open'] > 0).sum()):,} of {len(prices):,} rows")
     args.out.mkdir(parents=True, exist_ok=True)
     prices.to_parquet(args.out / PACK_FILE, index=False, compression="zstd")
     prices = prices[prices["date"].dt.date.isin(set(days))]
