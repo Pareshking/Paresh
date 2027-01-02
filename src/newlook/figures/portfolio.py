@@ -367,6 +367,17 @@ def standing(y: System, index: pd.Series, start: pd.Timestamp) -> dict:
     return {"last": day[-1][:3] if day else None, "high": [iso(worth.idxmax()), number(float(worth.iloc[-1] / worth.max() - 1) * 100, 4)] if len(worth) else None}
 
 
+def first_month(y: System) -> str:
+    """The first month of the span a list's first figure covers, as "2026-10"."""
+    return str(bf.months(y)[-1]["month"])
+
+
+def before_it(y: System, index: pd.Series) -> dict:
+    """What a list and its index made from its first purchase to the start of its first figure, calculated from past prices (the Nifty 500, S446)."""
+    eq, start, first = y.series.equity, bf.live_start(y)[0], record.begun(y)
+    return {"old": {"from": iso(first), "a": number((float(eq[start]) / float(eq.iloc[0]) - 1) * 100), "b": number(grown(index, first, start))}} if first < start else {}
+
+
 def young(y: System, beside: yardstick.Yardstick, market: pd.Series, mom: pd.Series, n500: pd.Series, tm: System, volume) -> dict:
     start, index = bf.live_start(y)[0], beside.levels
     rows = record.months(y, index, mom, n500)
@@ -393,7 +404,8 @@ def young(y: System, beside: yardstick.Yardstick, market: pd.Series, mom: pd.Ser
             "sell": number(min(could), 6) if could else None, "recorded": [[r["m"], iso(r["on"])] for r in rows if r["k"] == record.LIVE],
             "line": round((1 - y.rules.high_pct) * 100), "buffer": y.rules.buffer_n, "whole": bf.whole_shares(pd.Series({h["s"]: h["b"] for h in held}, dtype=float)),
             "thin": bf.hardly_traded(bf.traded_a_day(list(w.index), px, volume)),
-            **({"record_from": bf.record_from(y), "years": years(rows, None)} if earlier else {})}       # a list with months before this site's record of it: the Nifty 500 (S446)
+            "first": first_month(y),
+            **({"record_from": bf.record_from(y), "years": years(rows, None), **before_it(y, index)} if earlier else {})}       # a list with months before this site's record of it: the Nifty 500 (S446)
 
 
 def left_out(k: str, months: list[list]) -> dict | None:
@@ -587,8 +599,7 @@ def beside_index(read: dict, day: pd.Timestamp, market: pd.Series, out: dict) ->
     rows = []
     for k, y in here.items():
         eq, months = y.series.equity, out["months"] if k == "total_market" else out["young"][k]["months"]
-        kinds = (record.LIVE, record.WAITING, *((record.OUT,) if bf.live_start(y)[0] <= record.begun(y) else ()))
-        done = [m for m in months if m[1] in kinds]
+        done = [m for m in months if m[1] != record.RUNNING and m[0] >= first_month(y)]
         rows.append([k, number((eq.iloc[-1] / eq[:start].iloc[-1] - 1) * 100), months[-1][2], len(done)])
     last = out["months"][-1]
     return {"from": iso(start), "rows": rows, "market": [number(grown(market, start, day)), last[3]], "same": out["young"]["nifty_1000"]["same"] if out["young"].get("nifty_1000") else None}

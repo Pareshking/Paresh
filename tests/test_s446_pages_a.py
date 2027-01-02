@@ -37,7 +37,7 @@ JANUARY = {"to": "2027-01-15", "backfill": ("2026-10", "2026-11", "2026-12")}
 FEBRUARY = {"to": "2027-02-10", "backfill": (*JANUARY["backfill"], "2027-01")}
 
 
-def test_until_its_record_begins_it_is_measured_over_all_its_months():
+def test_its_first_figure_covers_the_months_since_october():
     y = a_list(SYSTEM_500, **JANUARY)
     assert bf.record_from(y) == "2027-02" and bf.live_start(y) == (T("2026-10-01"), 1.0)
     told = bf.months(y)
@@ -46,17 +46,33 @@ def test_until_its_record_begins_it_is_measured_over_all_its_months():
     assert since["from"] == "2026-10-01" and since["a"] == bf.number((float(np.prod([1 + m["list"] / 100 for m in told])) - 1) * 100)        # the months, one after another
 
 
-def test_its_record_then_begins_where_the_total_markets_did_at_the_close_before_its_first_month():
-    y = a_list(SYSTEM_500, **FEBRUARY)
-    assert bf.live_start(y)[0] == T("2027-01-29")
+def test_nothing_jumps_when_its_record_begins_in_february():
+    assert bf.live_start(a_list(SYSTEM_500, **FEBRUARY)) == (T("2026-10-01"), 1.0)
     kept = a_list(SYSTEM_500, "2027-02-26", backfill=FEBRUARY["backfill"], recorded=("2027-02",))
-    assert bf.live_start(kept)[0] == T("2027-01-29") and bf.record_from(kept) == "2027-02"
+    assert bf.live_start(kept)[0] == T("2026-10-01") and bf.record_from(kept) == "2027-02"
+
+
+def test_the_dashboard_says_until_when_its_months_come_from_past_prices():
+    assert bf.from_past(a_list(SYSTEM_500, **JANUARY)) == {"past": []} and bf.from_past(a_list(SYSTEM_500, **FEBRUARY)) == {"past": ["2027-01"]}
+    assert bf.from_past(a_list(SYSTEM_750, "2027-01-15", backfill=("2026-10",), recorded=("2026-11", "2026-12"))) == {}
 
 
 def test_one_word_settles_what_january_is(monkeypatch):
     monkeypatch.setitem(RECORDED_FROM, SYSTEM_500, "2027-01")
-    y = a_list(SYSTEM_500, **JANUARY)
-    assert bf.record_from(y) == "2027-01" and bf.live_start(y)[0] == T("2026-12-31")
+    assert bf.record_from(a_list(SYSTEM_500, **JANUARY)) == "2027-01"
+
+
+def test_the_months_before_october_are_a_figure_of_their_own():
+    """+24.6% since January stood beside the Total Market's +2.2% since October, and read as the better list."""
+    days = pd.bdate_range("2026-01-01", "2027-01-15")
+    worth = pd.Series(np.linspace(1.0, 1.5, len(days)), index=days)
+    months = {str(m): {"strategy": .01, "benchmark": .01, "origin": "backfill"} for m in pd.period_range("2026-01", "2026-12", freq="M")}
+    y = NS(system=SYSTEM_500, deep=worth.to_frame("A"), as_of=days[-1], ledger={"months": months}, series=NS(equity=worth), record={"tradebook": pd.DataFrame([{"Period Start": days[0], "Symbol": "A", "Action": "BUY", "Weight %": 100.0, "Price": 1.0, "Reason / Signal": ""}])})
+    assert bf.live_start(y) == (T("2026-09-30"), worth["2026-09-30"]) and portfolio.first_month(y) == "2026-10"
+    old = portfolio.before_it(y, worth * 2)["old"]
+    assert old["from"] == "2026-01-01" and old["a"] == old["b"] == bf.number((worth["2026-09-30"] - 1) * 100)
+    young = a_list(SYSTEM_1000, "2027-01-15", first="2026-11-02", recorded=("2026-11", "2026-12"))
+    assert portfolio.before_it(young, worth) == {} and portfolio.first_month(young) == "2026-11"
 
 
 def test_the_other_lists_are_measured_as_before():
@@ -68,7 +84,7 @@ def test_the_other_lists_are_measured_as_before():
     assert bf.live_start(new)[0] == T("2026-11-02") and bf.record_from(new) is None
 
 
-@pytest.mark.parametrize("when,finished", [(JANUARY, 3), (FEBRUARY, 0)])
+@pytest.mark.parametrize("when,finished", [(JANUARY, 3), (FEBRUARY, 4)])
 def test_beside_the_others_it_moves_no_date_and_its_months_are_those_its_own_result_covers(when, finished):
     to = when["to"]
     lists = {"total_market": a_list(SYSTEM_750, to, backfill=("2026-10",), recorded=("2026-11", "2026-12")), "nifty_1000": a_list(SYSTEM_1000, to, first="2026-11-02", recorded=("2026-11", "2026-12")),
