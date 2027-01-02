@@ -83,6 +83,12 @@ def results_ahead(day: pd.Timestamp, symbols: list[str]) -> list[list] | None:
 WHY_ON_LIST = {"the Ultra Nano Cap list": "this list", "the Nano Cap list": "this list"}
 
 
+def up_and_down(table: pd.DataFrame, symbols: list) -> dict:
+    """How many of the shares stand higher this month, and how many lower, by the prices, as Portfolio counts them: a rise of 0.04% is a rise, though it is printed 0.0%."""
+    moved = pd.to_numeric(table.set_index("Symbol")["MTD %"].reindex(symbols), errors="coerce").round(8)
+    return {"up": int((moved > 0).sum()), "down": int((moved < 0).sum())}
+
+
 def leaving(y: systems.System, held: list[dict], full: dict[str, str], short: dict[str, str]) -> tuple[list[dict], list[dict]]:
     """(who would leave at today's prices, who would come in), as the plan on Actions has them. A share can leave because it breaks a
     selling rule, or because it is no longer on the list the shares are picked from."""
@@ -229,6 +235,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
             y, beside=yardstick.of(k, index.close, day), market=market, momentum=momentum, closes=index.close, history=history,
             pool=lambda d, h=mine: members_on(h, d, canonical=True) or set(), prices=wide, places=trail, growth=growth, times=times,
             middle=price_to_profit.middle, money=money, full=full, short=short, volume=_volume(y, lists))
+        made["bead"]["how_did_they_do"].update(up_and_down(y.series.table, [h["s"] for h in made["h"]]))
         since = pd.Timestamp(made["month"]["bought"])
         for h in made["h"] if limits.known and set(index.close.index[index.close.index > since]) <= limits.held else ():      # this month's days at the lowest price allowed; nothing is said while a day of them is not here
             h.update(k=sum(d > since for d in limits.days(h["s"], "L", True)), kc=sum(d > since for d in limits.days(h["s"], "L", False)))

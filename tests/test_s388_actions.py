@@ -34,7 +34,7 @@ def ranking(**more) -> pd.DataFrame:
 def test_a_share_leaves_for_the_reason_the_record_books():
     a = assess(ranking(), list("ABCDEF"), RULES).set_index("Symbol")
     why = {s: actions.why_leaves(a.loc[s], None, RULES) for s in "BCEF"}
-    assert why == {"B": "below both its averages, of 200 and 50 days", "C": "37.9% below its one-year high", "E": why["E"], "F": "no close on the day of the check"}
+    assert why == {"B": "below its 200-day average and not above its 50-day one", "C": "37.9% below its one-year high", "E": why["E"], "F": "no close on the day of the check"}
     assert actions.why_leaves(a.loc["A"], "it is not on the list", RULES) == actions.LEFT_LIST
     late = a.loc["A"].copy()
     late["Qualified rank"] = 5
