@@ -8,7 +8,7 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
 .kinds .hue .key{flex:none;inline-size:1.35em;block-size:.5em;margin:.5em 0 0}.kinds .hue span+.key{margin-inline-start:.8em}.key.avg{background:var(--ink2)}
 .about{color:var(--ink2)}.about b{color:var(--ink);font-weight:var(--w-name)}.pf .kick{align-items:baseline}
 .nb,.pf .kick>b{white-space:nowrap}
-@media (min-width:64em) and (max-width:79.99em){.card .now{gap:0 .5rem}.card .now dd{font-size:var(--f-small)}.card .now dt{font-size:var(--f-min)}.card .now dd b{margin-inline-end:.25rem}.pf .card{padding-inline:.7rem}}
+@media (min-width:64em) and (max-width:79.99em){.card .now{gap:0 .5rem}.card .now dd{font-size:var(--f-small)}.card .now :is(dt,dd span){font-size:var(--f-min)}.pf .card{padding-inline:.7rem}}
 /* ---- the first screen: three results over the strip ---- */
 .cards{display:grid;gap:var(--s2);margin-block-start:var(--s4)}
 .card{background:var(--bg);color:var(--ink);border-radius:var(--r-box) var(--r-box) 0 0;padding:.65rem 1rem .5rem;display:grid;align-content:start;min-inline-size:0;border:2px solid transparent;border-block-end:0}
@@ -24,9 +24,9 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
 .card.live .two dd{font-size:var(--f-hero)}
 .card .mo{line-height:1.32;font-size:var(--f-plain)}
 /* today, December so far, below its high: the live result of this evening */
-.now{display:grid;grid-template-columns:auto auto min-content;justify-content:space-between;gap:0 .75rem;border-block-start:1px solid var(--hair);margin-block-start:.4rem;padding-block-start:.35rem;line-height:1.25}
-.now>div{display:grid;grid-row:span 2;grid-template-rows:subgrid;align-items:end}.now dt{color:var(--ink2);font-size:var(--f-note)}
-.now dd{white-space:nowrap;font-size:var(--f-body)}.now dd b{margin-inline-end:.45rem}.now dd span{color:var(--ink2)}.now dd .key{inline-size:.65em;margin-inline-end:.22em}
+.now{display:flex;justify-content:space-between;gap:0 .75rem;border-block-start:1px solid var(--hair);margin-block-start:.4rem;padding-block-start:.35rem;line-height:1.25}
+.now>div{display:grid;align-content:start}.now dt{color:var(--ink2)}.now :is(dt,dd span){font-size:var(--f-note)}
+.now dd{white-space:nowrap;font-size:var(--f-body)}.now dd :is(b,span){display:block}.now dd span{color:var(--ink2)}.now dd .ix{color:var(--mkt-t)}
 .line-now{font-size:var(--f-plain);line-height:1.3;margin-block-start:.2rem}
 .line-now a,.inl{position:relative;font-weight:var(--w-name);text-underline-offset:.22em;text-decoration-thickness:1.5px;text-decoration-color:var(--ink2);white-space:nowrap}
 .line-now a::after,.inl::after{content:"";position:absolute;inset:-.75rem -.5rem}
@@ -38,6 +38,8 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
 .plot text.nm{font-size:var(--pic-name);fill:var(--ink)}.plot text.fb{font-size:var(--pic-fig)}.plot text.xl{font-size:var(--pic-big)}
 .plot .panel{fill:var(--bg)}.plot .softbox{fill:var(--soft)}
 .plot .rimline{fill:none;stroke:var(--ink);stroke-width:2}.plot .rimline.d{stroke:var(--ink2);stroke-dasharray:6 5}
+/* by night the dark card of the years before and its stretch of the strip lie on a ground that is almost theirs: a thin line goes round both */
+.plot .nightline{fill:none;stroke:none}@media (prefers-color-scheme:dark){.plot .nightline{stroke:var(--edge);stroke-width:1.25}.card.before.night{border:1.25px solid var(--edge)}}@media (prefers-color-scheme:dark) and (min-width:64em){.card.before.night{border-block-end:0}}
 /* the keys of the reading line, drawn as the marks are drawn */
 .rd i.ful{border-radius:var(--r-mark);block-size:.7rem;inline-size:.7rem}
 .rd i.hat{border-radius:var(--r-mark);block-size:.7rem;background:repeating-linear-gradient(135deg,var(--yours) 0 2px,transparent 2px 4.5px)!important;box-shadow:inset 0 0 0 1px var(--yours)}
@@ -148,7 +150,7 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
   .card dl.two{grid-column:2;grid-row:1;margin:0;gap:0 .8rem;align-items:start;flex-wrap:nowrap}
   .card .two dd{font-size:var(--f-h3)}.card.live .two dd{font-size:var(--f-fig)}.card .two dd,.card .two dt{text-align:end}
   .card .two dt{font-size:var(--f-min)}.card .mo,.card .how span{font-size:var(--f-small)}.card .mo{line-height:1.28;margin-block-start:.1rem}
-  .now{margin-block-start:.3rem;padding-block-start:.25rem;line-height:1.2;gap:0 .4rem}.now dt{font-size:var(--f-min)}.now dd{font-size:var(--f-plain)}.now dd b{margin-inline-end:.3rem}
+  .now{margin-block-start:.3rem;padding-block-start:.25rem;line-height:1.2;gap:0 .4rem}.now :is(dt,dd span){font-size:var(--f-min)}.now dd{font-size:var(--f-plain)}
   .line-now{font-size:var(--f-small)}
   #c-strip{margin-block-start:.6rem}.cards+.viz{margin-block-start:.6rem}
   .card .how b{font-size:var(--f-plain)}.card.before .two div+div dt{white-space:normal;inline-size:5.6rem}
@@ -163,8 +165,8 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
 /* the closing line under the last fold has the rule */
 #four{border-block-end:0}
 /* two losses of over ten per cent side by side stay inside the card */
-@media (min-width:22.41em) and (max-width:24.3em){.card .now{gap:0 .3rem}.card .now dd{font-size:var(--f-min)}.card .now dd b{margin-inline-end:.2rem}}
-@media (max-width:22.4em){.sr:not(.hd) .sd{font-stretch:84%}.card dl.two{grid-column:1/-1;grid-row:auto;justify-content:space-between;margin-block:.15rem}.card .how{grid-column:1/-1}.pf .card{padding-inline:.5rem}.card .now{gap:0 .25rem}.card .now dt,.card .now dd{font-size:var(--f-min)}.card .now dd b{margin-inline-end:.18rem}.sr{gap:0 .4rem}.sr .sw1{font-size:var(--f-small)}.mini th,.mini td{padding-inline-start:.12rem}.mini thead th{font-size:var(--f-min)}}
+@media (min-width:22.41em) and (max-width:24.3em){.card .now{gap:0 .3rem}.card .now dd{font-size:var(--f-min)}}
+@media (max-width:22.4em){.sr:not(.hd) .sd{font-stretch:84%}.card dl.two{grid-column:1/-1;grid-row:auto;justify-content:space-between;margin-block:.15rem}.card .how{grid-column:1/-1}.pf .card{padding-inline:.5rem}.card .now{gap:0 .25rem}.card .now :is(dt,dd,dd span){font-size:var(--f-min)}.card .now dt{font-stretch:84%}.sr{gap:0 .4rem}.sr .sw1{font-size:var(--f-small)}.mini th,.mini td{padding-inline-start:.12rem}.mini thead th{font-size:var(--f-min)}}
 .rd i.hat.i{background:repeating-linear-gradient(135deg,var(--ink2) 0 2px,transparent 2px 4.5px)!important;box-shadow:inset 0 0 0 1px var(--ink2)}.rd i.hol.i{border-color:var(--ink2)}
 .wide-t .sum th,.wide-t .sum td{font-weight:var(--w-strong)}.wide-t .sum td{background:var(--soft)}
 @media (max-width:24.3em){.twenty .mini :is(td,thead th){font-stretch:84%;padding-inline-start:.25rem}} /* a phone of 360: five columns stood 13 px past the edge */

@@ -113,17 +113,24 @@ def practice(equity: pd.Series | None = None) -> dict:
         if mine is not None and equity is not None and len(equity):
             theirs = beside_practice(equity, pd.Period(since, "M"), months)
             lead = None if theirs is None else mine - theirs
-        out.append([name, note, months, since, number(mine), number(theirs), number(lead)])
+        days = practice_days(equity, pd.Period(since, "M"), months) if equity is not None and len(equity) else None
+        out.append([name, note, months, since, number(mine), number(theirs), number(lead), *(map(iso, days) if days else (None, None))])
     return {"rows": out, "waiting": waiting}
 
 
-def beside_practice(equity: pd.Series, first: pd.Period, months: int) -> float | None:
-    """What this list made, in per cent, from the first purchase of a practice book that began in `first` to the end of its last finished month."""
+def practice_days(equity: pd.Series, first: pd.Period, months: int) -> tuple[pd.Timestamp, pd.Timestamp] | None:
+    """The close at which a practice book that began in `first` was first bought, and the last close of its last finished month."""
     from src.engine.rebalance_calendar import last_session_fill
     days = equity.index
     bought = days[days.to_period("M") < first][-1:] if last_session_fill(first) else days[days.to_period("M") >= first][:1]
     end = days[days.to_period("M") <= first + months - 1][-1:]
-    return None if not len(bought) or not len(end) or end[0] <= bought[0] else float(equity[end[0]] / equity[bought[0]] - 1) * 100
+    return None if not len(bought) or not len(end) or end[0] <= bought[0] else (bought[0], end[0])
+
+
+def beside_practice(equity: pd.Series, first: pd.Period, months: int) -> float | None:
+    """What this list made, in per cent, over the same days as that practice book."""
+    days = practice_days(equity, first, months)
+    return None if days is None else float(equity[days[1]] / equity[days[0]] - 1) * 100
 
 
 def versions(ledger: dict) -> dict | None:
