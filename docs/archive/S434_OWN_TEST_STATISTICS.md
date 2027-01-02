@@ -94,3 +94,19 @@ instead of four decimals (today's rule too) and the monthly depth of the falls.
 - The two places differ in one thing: the page dates its falls by weeks (the low of March 2009 on the 13th), the Result by days (the 9th). The depths are the same.
 
 Planted cases in the tests: two identical runs, a clearly better one, one like the rule, three years only, mostly cash, another list, only the cost, only the tax, an answer from before S434.
+
+## What is counted only when its fold is opened (items 5 to 9)
+
+`src/engine/owntest/parts.py` counts it, `own_test.part_of` runs it for the reader's rules and for today's rule, on the same bench, one after another and never beside a test. The first answer
+names what this server can count (`more`), so an older answer shows no such fold. What came back is kept packed. Of rules that look at the whole list on most evenings one run takes about a
+minute: a fold that takes several runs says so and does not run.
+
+| | before | after |
+|---|---|---|
+| The first answer, prices at hand | 0.9 to 1.5 s, 22.7 kB | 0.8 to 0.9 s, 22.7 to 22.8 kB |
+| Costs: when its fold is opened | – | 1.1 to 1.9 s (six runs), 0.5 kB; 0 s for today's rule once it was counted |
+
+- **Costs** (item 6). Question: what is left when a sale and its purchase cost 0.3, 0.6 or 1.0% together, and what cost ends the lead? Real runs at each, without tax. With the costs of the time
+  before 2010 on, what a reader sets acts only from January 2010, so only those months count. The cost at which a lead ends: the line through the runs at 0.3 and 1.0%, up to 5%. Second way
+  (`second_a.py`): one run's line freed of each deal's cost by the turnover of its reviews and charged anew: four tests, equal within 0.03 points a year; and a real run at the cost named
+  (10 shares against the index, 2.63%): a gap of 0.03 points a year, a hundredth of a per cent of cost. Turnover by the reviews' own figures: 1.92 for 1.9, 2.27 for 2.3.

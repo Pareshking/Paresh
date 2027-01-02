@@ -1,0 +1,152 @@
+"""S434, items 5 to 9: what is counted of a run only when a reader opens its fold: by the engine's made-up prices, by planted figures, and on the bench."""
+from __future__ import annotations
+
+import json
+import time
+
+import numpy as np
+import pytest
+
+from src.engine.owntest import account as ac
+from src.engine.owntest import parts
+from src.engine.owntest import settings as st
+from src.newlook import own_test
+from tests.test_own_test_engine import FIRST, LAST, index, panel
+from tests.test_s434_backtest_finds import page
+from tests.test_s434_measures import BETTER, LIVE
+from tests.test_s434_page import answer, heads
+
+
+def made(**changes) -> st.Test:
+    return st.make({"from": str(FIRST), "to": str(LAST + 1), "place": "30", **changes})
+
+
+def words(want: str, got: dict, d: str = "{set:null,ch:{ever:'20'}}", run: dict | None = None) -> tuple[str, str]:
+    """(the answer beside the question, the fold's text) of a part that came back."""
+    whole = {**(run or answer(BETTER)), "text": "1~x", "more": {k: 2 for k in own_test.PARTS}}
+    a, b = page("lateSay(K,solve(D1,G1))", f"const K={json.dumps(want)},D1={d},G1={json.dumps(whole)};LATE.set('1~x|'+K,{{got:{json.dumps(got)}}});")
+    assert not any(w in a + b for w in ("NaN", "undefined", "null", "[object")), a + b
+    return a, b
+
+
+# ── what each trade costs ─────────────────────────────────────────────────────
+
+def test_the_costs_are_real_runs_and_the_turnover_is_what_they_took():
+    t, p = made(early="off"), panel()
+    got = parts.costs(p, t, index())
+    assert got["since"] is None and got["y"][0] > got["y"][1] > got["y"][2]
+    a = ac.run(p, t.rules)
+    years = (a.line.index[-1] - a.line.index[0]).days / 365.25
+    assert got["y"][0] == pytest.approx(100 * (a.line.iloc[-1] ** (1 / years) - 1), abs=1e-3)
+    # once more from the one run: its line freed of each deal's cost, then charged anew
+    at = lambda c: 100 * ((a.line.iloc[-1] * np.prod([(1 - q["turnover"] * c) / (1 - q["cost"]) for q in a.reviews])) ** (1 / years) - 1)
+    assert got["y"][1] == pytest.approx(at(.006), abs=.1) and got["y"][2] == pytest.approx(at(.010), abs=.2)
+    assert got["moved"] == pytest.approx(sum(q["turnover"] for q in a.reviews) / years, rel=.06)
+
+
+def test_what_the_reader_set_for_costs_is_put_aside():
+    plain = parts.costs(panel(), made(early="off"), index())
+    assert parts.costs(panel(), made(early="off", charges="f20"), index()) == plain == parts.costs(panel(), made(early="off", cost="1.0"), index())
+
+
+@pytest.mark.parametrize(("gap", "said"), [((.02, .011, -.001), "ends"), ((-.004, -.001, .003), "starts"), ((.02, .019, .018), "ahead"), ((-.02, -.03, -.05), "behind"), ((0, 0, 0), "level")])
+def test_the_cost_at_which_a_lead_changes_hands(gap, said):
+    got = parts.ends([.2 + x for x in gap], [.2] * 3)
+    assert got[0] == said and len(got) == (2 if said in ("ends", "starts") else 1)
+    if said == "ends":
+        assert .9 < got[1] < 1.0
+
+
+def test_at_the_cost_named_a_real_run_makes_the_same():
+    """The line through two runs, asked far outside of them."""
+    from dataclasses import replace
+
+    p, dear, calm = panel(), made(early="off", place="20"), made(early="off", place="40", keepavg="off", keephigh="off")
+    g = [parts.costs(p, t, index())["g"][:-1] for t in (dear, calm)]
+    gap = np.subtract(*g)
+    assert gap[2] < gap[0] - 2e-4                                   # it trades more, so each per cent takes more of it
+    lift = -gap[0] + (gap[0] - gap[2]) / .007 * .027                # the dearer one is given the lead that is gone at 3%
+    c = parts.ends([x + lift for x in g[0]], g[1])
+    grown = lambda t: 12 * float(parts.monthly(ac.run(p, replace(t.rules, cost=c[1] / 100)).line).mean())
+    assert c == ["ends", pytest.approx(3, abs=.01)] and grown(dear) + lift == pytest.approx(grown(calm), abs=2e-3)
+
+
+COST = {"part": "costs", "yours": {"since": "2010-01", "ix": 10.5, "sales": 60.8, "y": [24.0, 22.0, 19.0], "moved": 3.1}, "live": {"since": "2010-01", "ix": 10.5, "sales": 48.5, "y": [23.2, 22.4, 21.3], "moved": 2.3},
+        "end": {"live": ["ends", 0.52], "ix": ["ends", 3.9]}}
+
+
+def test_the_words_of_the_costs():
+    a, b = words("costs", COST)
+    assert a == "At 1.0% together 19.0% a year; today’s rule 21.3%, the Nifty 500 10.5%"
+    assert "<b>Its lead on today’s rule is gone when a sale and its purchase cost 0.5% together.</b>" in b and "the Nifty 500 is gone when a sale and its purchase cost 3.9% together" in b
+    assert "since January 2010" in b and "310%" in b and "put aside" not in b
+    _, b = words("costs", {**COST, "end": {"live": ["ahead"], "ix": ["ahead"]}}, "{set:null,ch:{ever:'20',cost:'1.0'}}")
+    assert "No cost up to 5% ends its lead on today’s rule." in b and "put aside" in b
+    a, b = words("costs", {"part": "costs", "live": COST["live"], "end": {"live": None, "ix": ["ahead"]}}, "{set:null,ch:{}}", answer(LIVE))
+    assert a == "At 1.0% together 21.3% a year; the Nifty 500 10.5%" and "No cost up to 5% ends the lead on the Nifty 500." in b and "Yours" not in b
+    a, b = words("costs", {"part": "costs", "yours": {"none": True}, "live": {"none": True}})
+    assert a == "What you set for costs acts only from January 2010" and "too few" in b
+
+
+# ── on the bench, and the way there and back ──────────────────────────────────
+
+def waited(b, *ask):
+    for _ in range(400):
+        if (told := b.ask(*ask))["state"] not in ("wait", "run"):
+            return told
+        time.sleep(.01)
+    raise AssertionError(told)
+
+
+def test_a_part_is_counted_when_asked_kept_packed_and_told_open():
+    ran = []
+    b = own_test.Bench(lambda text, *_: {"text": text}, lambda want, text, *_: ran.append((want, text)) or {"part": want, "rows": [1, 2]})
+    assert waited(b, "a", "1~shares_30")["result"] == {"text": "1~shares_30"}
+    assert waited(b, "b", "1~shares_30", "costs")["result"] == {"part": "costs", "rows": [1, 2]} == b.ask("c", "1~shares_30", "costs")["result"]
+    assert ran == [("costs", "1~shares_30")] and [type(v) for v in b.kept.values()] == [dict, bytes]
+
+
+def test_a_fold_of_many_runs_is_not_counted_for_rules_that_look_every_evening():
+    b = own_test.Bench(lambda *_: {}, lambda *_: {})
+    told = b.ask("a", "1~review_d1", "costs")
+    assert told["state"] == "cannot" and "most evenings" in told["words"] and b.ask("b", "1~review_d1")["state"] in ("wait", "run", "done")
+    assert own_test.later(st.read("1~review_d1").rules)["costs"] is None and own_test.later(st.read("1").rules)["costs"] > 0
+
+
+def test_a_message_names_a_part_or_gets_nothing(monkeypatch):
+    b = own_test.Bench(lambda *_: {"a": 1}, lambda want, *_: {"part": want})
+    monkeypatch.setattr(own_test, "bench", lambda: b)
+    ask = {"do": "run", "id": "x", "test": "1~shares_30"}
+    assert own_test.answer({**ask, "want": "all"}, "s") == {} == own_test.answer({**ask, "want": ["costs"]}, "s")
+    assert own_test.answer({**ask, "want": "costs"}, "s")["state"] in ("wait", "run", "done")
+
+
+def test_a_bench_of_before_makes_room_for_one_that_counts_folds(monkeypatch):
+    held = {"newlook_bench": {"bench": object()}}
+    monkeypatch.setattr(own_test.code_reload, "PERSISTENT", held)
+    assert isinstance(own_test.bench(), own_test.Bench) and own_test.bench() is own_test.bench()
+
+
+def test_the_page_asks_for_one_fold_at_a_time_and_never_beside_a_test():
+    run = {**answer(BETTER), "text": "1~ever_20", "more": {"costs": 3}}
+    got = page("SENT", f"""const SENT=[];dispatchEvent=e=>SENT.push([e.detail.do,e.detail.want||'',e.detail.off?1:0]);save=()=>{{}};openLine=()=>{{}};SH.open=true;
+      const D1={{set:null,ch:{{ever:'20'}}}},G1={json.dumps(run)};ST.done={{d:D1,R:solve(D1,G1),nth:1}};
+      late('costs');late('costs');lateStep();start({{set:null,ch:{{ever:'10'}}}});lateStep();ST.run=null;lateStep();lateEnd({{got:{json.dumps(COST)}}});late('costs');""")
+    # asked once, then how far it is; a test takes its place; when that is over it is asked for again, and what came back is not asked for twice
+    assert got == [["run", "costs", 0], ["look", "costs", 0], ["run", "", 1], ["run", "costs", 0]]
+
+
+def test_an_older_answer_has_no_such_fold():
+    heads_ = lambda run: [q for q, _ in heads(page("more(solve(D1,G1),1)[0]", f"const D1={{set:null,ch:{{ever:'20'}}}},G1={json.dumps(run)};"))]
+    old = answer(BETTER)
+    assert "What if a sale and its purchase cost more?" not in heads_(old) and heads_({**old, "text": "1~x", "more": {"costs": 3, "later still": 2}})[-1] == "What if a sale and its purchase cost more?"
+
+
+def test_what_is_kept_of_today_s_rule_is_counted_once(monkeypatch):
+    ran, held = [], {"list": "nifty_500", "panel": panel()}
+    monkeypatch.setattr(parts, "costs", lambda p, t, *a: ran.append(t.text) or {"g": [.2, .2, .2, .1]})
+    monkeypatch.setattr("src.engine.owntest.files.level", lambda *_: index())
+    for t in ("1~shares_30", "1~shares_25"):
+        got = own_test.part_of("costs", t, "2023-08-31", lambda *_: None, held)
+        assert set(got) == {"part", "yours", "live", "end"}
+    assert ran.count("1") == 1 and len(ran) == 3
