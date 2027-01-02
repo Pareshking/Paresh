@@ -299,7 +299,7 @@ def test_the_count_of_the_screener_is_told_where_the_pages_do_not_fit():
         f = share([quarter(e, 1.0 + i / 10, asfiled=i >= len(ENDS) - bad) for i, e in enumerate(ENDS)])
         f["W"]["AAA"]["q8"] = q8
         return page(f, "return beatElse()")
-    assert told(3).startswith("The Screener says 3 of the last eight") and told(0).startswith("The Screener says none of the last eight") and told(6, 4) and not told(7) and not told(None)
+    assert told(3).startswith('<a href="screener?open=AAA">The Screener</a> says 3 of the last eight') and "</a> says none of the last eight" in told(0) and told(6, 4) and not told(7) and not told(None)
 
 
 def test_a_young_share_has_the_marks_and_the_line_of_the_ninetieth_place():
