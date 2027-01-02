@@ -1736,6 +1736,7 @@ if _look:
                nse_ranking=_nse_display, daily_prices=_daily_history, book=_screener_book,
                other_rankings=_other_rankings, benchmark=lambda: fetch_benchmark_history(period="5y"))
 else:
+    new_look.say_earlier()
     _nav.run()
     kit.disclaimer()   # under every page (owner, 24 Dec 2026; S328)
 # Which page took the process to its peak: the log line memory_checkpoint
