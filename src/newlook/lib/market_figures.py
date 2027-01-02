@@ -200,15 +200,40 @@ def month_ends(index: pd.DatetimeIndex, months: int = 12) -> list[pd.Timestamp]:
     return [pd.Timestamp(d) for d in days][-(months + 2):]
 
 
-def leaders(prices: pd.DataFrame, membership: dict, sectors: dict[str, str], top: int = 50) -> tuple[list[pd.Timestamp], pd.DataFrame]:
-    """How many of the strongest `top` shares each NSE sector had at each month's end, by today's ranking recipe on the members of the
-    day, whether or not they pass the buying rules: (days, a table of sector by day)."""
+def strongest(prices: pd.DataFrame, membership: dict, top: int = 50) -> tuple[list[pd.Timestamp], pd.DataFrame]:
+    """The strongest `top` shares at each month's end, by today's ranking recipe on the members of the day, whether or not they pass the
+    buying rules: (days, a row of `date` and `symbol` for each)."""
     from src.engine.rank_history import snapshots
     days = month_ends(prices.index)
     snap = snapshots(prices, days, membership=membership)
     best = snap[snap["score"].notna() & snap["in_index"]].sort_values(["date", "score", "symbol"], ascending=[True, False, True]).groupby("date").head(top)
-    count = best.assign(sector=best["symbol"].map(sectors).fillna("Not given")).pivot_table(index="sector", columns="date", values="symbol", aggfunc="count")
-    return days, count.reindex(columns=days).fillna(0).astype(int)
+    return days, best[["date", "symbol"]]
+
+
+def by_sector(days: list[pd.Timestamp], best: pd.DataFrame, sectors: dict[str, str]) -> pd.DataFrame:
+    """How many of `best` each NSE sector had on each day: a table of sector by day."""
+    return _count(days, best, best["symbol"].map(sectors).fillna("Not given"))
+
+
+def by_index(days: list[pd.Timestamp], best: pd.DataFrame, lists: dict[str, dict | None]) -> tuple[pd.DataFrame, dict[str, float]]:
+    """(how many of `best` were in each index on each day, a row for each name of `lists` in its order; how many of the last day's would be in
+    each were they spread evenly over the companies). The members are those of the day itself: a share that has moved to another index since counts
+    where it stood then. One in none of them, or on a day no list tells of, is counted under `UNPLACED`."""
+    from src.engine.membership import members_on
+    inside = {d: {n: members_on(h, d, canonical=True) or set() for n, h in lists.items() if h} for d in days}
+    where = [next((n for n, members in inside[d].items() if s in members), UNPLACED) for d, s in zip(best["date"], best["symbol"])]
+    count = _count(days, best, pd.Series(where, index=best.index, dtype=object))
+    companies = {n: len(inside[days[-1]].get(n, ())) for n in lists}
+    now, every = int((best["date"] == days[-1]).sum()), sum(companies.values())
+    return (count.reindex([*lists, *([UNPLACED] if UNPLACED in count.index else [])]).fillna(0).astype(int),
+            {n: c / every * now for n, c in companies.items()} if every else {})
+
+
+UNPLACED = "Index not known"
+
+
+def _count(days: list[pd.Timestamp], best: pd.DataFrame, group: pd.Series) -> pd.DataFrame:
+    return pd.crosstab(group.to_numpy(), best["date"].to_numpy()).reindex(columns=days).fillna(0).astype(int)
 
 
 # ── foreign money ─────────────────────────────────────────────────────────────
