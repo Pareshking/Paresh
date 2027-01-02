@@ -597,3 +597,14 @@ def test_a_months_page_of_its_book_tells_the_sale_that_waited(px, bench, waits_t
     assert list(fb.held_books(mr.with_live_month(run(px.loc[:"2027-02-25"], bench, waits_twice))))[-2:] == ["2027-01", "2027-02"]
     for s in february[0][:2]:
         assert feb.loc[s, "Next rebalance"] == "Sold" and feb.loc[s, "Why"]
+
+
+def test_the_tables_for_the_user_say_what_waited_for_whom_and_how_long(px, bench, waits_twice, february):
+    from scripts.research.after_sale_tables import told
+
+    sold, bought = february
+    r = run(px, bench, waits_twice)
+    assert told(r["waits"][0], px.index) == [f"{bought[0]} waited 2 sessions, at its upper limit", f"{bought[1]} waited 3 sessions, for {sold[1]}",
+                                             f"{bought[2]} waited 13 sessions, for {sold[0]}"]
+    still = run(px.loc[:"2027-02-01"], bench, waits_twice)["waits"][0]
+    assert told(still, px.index) == [*(f"{s} still waits" for s in bought), f"{sold[0]} still locked", f"{sold[1]} still locked"]
