@@ -66,3 +66,9 @@ def test_back_at_today_s_rule_says_so():
 def test_the_size_groups_carry_nse_s_own_names():
     assert "{'largest 100':'Nifty 100','next 150':'Midcap 150','rest':'Smallcap 250'}" in SCRIPT
     assert "by company value on the day" in SCRIPT, "the groups are cut by company value, and the table says so"
+
+
+def test_the_three_longest_waits_stand_in_one_table_and_years_with_a_loss_count_whole_years():
+    assert "Longest wait in months: from a high until it was back" in SCRIPT and "the same, for a new best lead over the Nifty 500" in SCRIPT
+    assert "Y=D.years.filter(y=>!partYear(y))" in SCRIPT and "whole years`,lossJ,lossN" in SCRIPT
+    assert "At every month’s check since January 2010 it picked" in SCRIPT and "203 checks" not in SCRIPT

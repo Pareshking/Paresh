@@ -122,7 +122,7 @@ def test_the_five_best_months_are_told_with_the_five_worst(whole):
     a = answer(BETTER)
     few, by_index = a["beside"]["few"], a["yours"]["sure"]["few"]
     first, text = told_of(said(whole, a)["folds"], FEW)
-    assert first == f"On today’s rule yes, still {few['less'][0]:.1f} points a year; on the Nifty 500 yes, still {by_index['less'][0]:.1f} points a year"
+    assert first == f"On today’s rule: yes, still {few['less'][0]:.1f} points a year. On the Nifty 500: yes, still {by_index['less'][0]:.1f} points a year"
     assert f"Without its five best months yours would still be {few['less'][0]:.1f} points a year ahead of today’s rule instead of {few['gap']:.1f}." in text
     assert f"Without its five worst it would be {few['less'][1]:.1f} points a year ahead." in text
     assert "With shares a few months always weigh much: the Nifty 500 itself made" in text and "How usual is that? Of the reshuffled pasts in which yours was ahead of today’s rule," in text
@@ -133,7 +133,7 @@ def test_a_run_behind_the_rule_has_no_lead_to_carry(whole):
     a = answer(LIVE, live=BETTER)
     few = a["beside"]["few"]
     first, text = told_of(said(whole, a)["folds"], FEW)
-    assert first.startswith("No lead on today’s rule; on the Nifty 500 yes, still ")
+    assert first.startswith("It has no lead on today’s rule. On the Nifty 500: yes, still ")
     assert f"Without its five worst months yours would still be {-few['less'][1]:.1f} points a year behind today’s rule instead of {-few['gap']:.1f}." in text and "were not behind without their own five worst months" in text
 
 
