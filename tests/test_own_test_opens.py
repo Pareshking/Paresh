@@ -216,7 +216,7 @@ def test_a_slow_answer_does_not_hold_the_page(monkeypatch):
 
 def test_the_file_is_there_on_disk_on_r2_or_on_the_release(monkeypatch, tmp_path):
     said = {"r2": None, "release": None}
-    monkeypatch.setattr(nse_long, "_named_on_r2", lambda dataset: said["r2"])
+    monkeypatch.setattr(nse_long, "_named_on_r2", lambda name, dataset: said["r2"])
     monkeypatch.setattr(nse_long, "_named_by_release", lambda base, name: said["release"])
     ask = lambda: nse_long.there(ot.OPENS_FILE, ot.OPENS_DATASET, "https://x", tmp_path)
     assert not ask()
