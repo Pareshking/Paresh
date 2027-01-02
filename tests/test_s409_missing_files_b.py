@@ -354,7 +354,8 @@ def data_page(**other) -> dict[str, str]:
          "pay": {"n": 1, "over3": 0, "to": "2026-12-31", "one": ["AAA", 14.5, -22.9, -26.5]}, "ages": {"looked": "2026-12-31", "quarter": "2026-09-30", "results": 2, "base": "2026-09-30"},
          "history": {"first": "2008-01-01", "gone": 180, "failed": 94, "bought": [], "in_2010": 790, "in_2010_on": "2010-01-04", "of_today_in_2010": 263, "members": 500, "lines": {"d": [], "m": [], "t": [], "rates": [10, 15, 12]}},
          "elsewhere": [0, []], "halves": [], "again": None, "codes": 0, "stuck": [], "began": {"later": 1, "year": 0, "n500": "1999-06-07", "market": "2021-10-14", "m750": "2021-10-29", "m1000": None, "m500": "2009-12-31"}, **other}
-    return written("data", {"D": d, "NAMES": names}, "const TWO2=", "folds1();age()", "const D=FIGURES.D")
+    evening = "Date.now=()=>Date.parse('2026-12-31T21:00:00+05:30');"      # the figures end that day; by the real clock the page says that later prices have not come
+    return written("data", {"D": d, "NAMES": names}, "const TWO2=", "folds1();age()", evening + "const D=FIGURES.D")
 
 
 def test_data_with_all_its_files():
