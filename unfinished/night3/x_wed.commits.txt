@@ -1,0 +1,32 @@
+ed7e5cbd The Backtest page's figures counted once more, with the prices they stand on (S457)
+148e4be8 Wednesday's group: the to-do list, the changelog and the catalogue say one thing
+1f970605 Merge the daily reading of each company's own share count (S461)
+5fe77e2f Merge the trial of one page as plain files (S394)
+bec24ebc The night says how many companies' filings of the newest quarter are still to come (S461)
+bc79f776 Merge the closed price findings of S331 and S334
+6aa8d0bd Merge the monthly job for the Backtest page's figures (S457)
+653fae8f Merge the opening prices for a reader's own test (S425)
+e44bb7ee The daily reference job keeps the companies' own share counts fresh: at most 300 filings a night (S461)
+10e12aba Merge main at 4cc8dca9 (the same files as #936's head)
+44f86171 Merge main at 4cc8dca9 (the same files as #936's head)
+c5c8016e Merge main at 4cc8dca9 (the same files as #936's head)
+9a1195ec Merge the version that opens (#936)
+67b58848 Merge the version that opens (#936)
+81bc5390 Merge remote-tracking branch 'origin/pr936' into b6/x_left
+d364767a Market as plain files without Streamlit: the trial built and read (S394)
+0bc9f690 Merge branch 'b6/b-nifty500' into b6/x_s457
+2a8ef722 Merge branch 'b6/b-nifty500' into b6/x_left
+34009791 S331 and S334: every open item closed or named (docs)
+e2a73d94 S457: the rehearsal's findings mended; the last three years after tax begin on a month's end
+4c5e8fab Merge branch 'b6/b-own-test-prices' into b6/x_s425
+d9671199 All-time high of MBECL and DOLPHIN counted from the day they came back (S331)
+d0a4986d Share counts: the eight doubtful counts settled from the companies' own reports (S331)
+5338da1d Merge branch 'b6/b-own-test-prices' into b6/x_s425
+d3e7020d Merge the fourth list and the newest to-do list into the opening prices (S425)
+33eb79ad S425: the test at the next day's open, joined to the newest code, on NSE's own opens to 2009
+84f65bee S457: the plan, the lists and the documents; an input that reads as empty is no input; purchases of the past are compared too
+8ab75504 fix(data): a first price beyond any price limit of its time stays blank: on a demerger's day it can still have the part in it (S425)
+4daa02dc feat(data): the first file of opening prices is held against NSE's second file on 200 days; catalogue, changelog, notes (S425)
+50dba6fa feat(data): own_test_opens.parquet, each day's first price as a part of its close, made by the nightly long-file job (S425)
+9db9017e feat(backtest): a reader's own test can deal at the next day's open once the file of opening prices is there (S425)
+5daa28e3 S457: a monthly job for the Backtest page's file, with its guards; not started anywhere

@@ -1,0 +1,4 @@
+accbf4aa Merge remote-tracking branch 'origin/claude/a-sunday' into b7/s338
+80608dad The adjusted daily bars: what the whole suite found, and three things no test watched (S338)
+b4470b24 The adjusted daily bars: tests, alert row, catalogue, changelog and page (S338)
+f4301b4d The adjusted open, high, low and volume as a job of its own after the price job: first form (S338)

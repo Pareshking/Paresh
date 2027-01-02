@@ -1,0 +1,98 @@
+diff --git a/.github/workflows/nse_reference_sync.yml b/.github/workflows/nse_reference_sync.yml
+index b52e15d9..6cafb0f5 100644
+--- a/.github/workflows/nse_reference_sync.yml
++++ b/.github/workflows/nse_reference_sync.yml
+@@ -22,7 +22,7 @@ concurrency:
+ jobs:
+   sync:
+     runs-on: ubuntu-latest
+-    timeout-minutes: 15
++    timeout-minutes: 30       # 15 before S461: nine more in the weeks after a quarter's end
+     steps:
+       - uses: actions/checkout@v7
+       - uses: actions/setup-python@v7
+@@ -101,6 +101,16 @@ jobs:
+         timeout-minutes: 5
+         run: python scripts/build_owner_kinds.py renew --most 60 || echo "::warning::the kinds of owners could not be renewed"
+ 
++      # S461: how many shares each company says it has, from the ownership filings of the last ten days not read yet (one request for the list, then
++      # one a filing, 1.5 seconds apart). On most nights a handful; about 1,500 come in the last days of the three weeks after a quarter's end, so
++      # at most 300 a night, nine minutes, and the rest on the nights after. Writes data/reference/nse/shares_filed.csv, committed below; a refusal
++      # leaves the file as it was, and the pages count by NSE's list where a company's own number is missing.
++      - name: The shares each company says it has (S461)
++        if: ${{ !cancelled() }}
++        continue-on-error: true
++        timeout-minutes: 12
++        run: python scripts/collect_filed_shares.py --most 300 --minutes 9 || echo "::warning::the shares as filed could not be renewed"
++
+       - name: Commit and push the snapshot
+         if: ${{ !cancelled() }}
+         run: |
+diff --git a/scripts/collect_filed_shares.py b/scripts/collect_filed_shares.py
+index c19ab1fe..0ebd8193 100644
+--- a/scripts/collect_filed_shares.py
++++ b/scripts/collect_filed_shares.py
+@@ -140,6 +140,15 @@ def unsure(d: pd.DataFrame, held: dict[str, list]) -> set[str]:
+     return out
+ 
+ 
++def to_come(d: pd.DataFrame, today: pd.Timestamp) -> str:
++    """How many of the companies that filed for the quarter before are not read yet for the newest one, so that a stopped read is seen in the log."""
++    newest = today.normalize() - pd.offsets.QuarterEnd(1)
++    read_, before = (set(d.loc[d["date"] == f"{q:%Y-%m-%d}", "symbol"]) for q in (newest, newest - pd.offsets.QuarterEnd(1)))
++    left = sorted(before - read_)
++    return f"quarter to {newest:%d %B %Y}: {len(read_):,} companies read, {len(left):,} of the {len(before):,} of the quarter before still to come" + \
++        (f" ({', '.join(left[:10])}{' and others' if len(left) > 10 else ''}); a company has 21 days" if left else "")
++
++
+ def main(argv: list[str] | None = None) -> int:
+     from src.core import nse_web
+     from src.core.market_time import ist_today
+@@ -181,8 +190,10 @@ def main(argv: list[str] | None = None) -> int:
+         todo = [r for e in sorted(x for x in days if pd.notna(x)) for r in of_day(got, f"{e:%Y-%m-%d}") if (r["symbol"], r["quarter"], r["sent"][:10]) not in have]
+         new, _ = read(s, todo[:a.most], a.minutes)
+         if len(new):
+-            write(tidy(pd.concat([d, new])), a.out)
++            d = tidy(pd.concat([d, new]))
++            write(d, a.out)
+         print(f"shares as filed: {len(new):,} filings of {len(todo):,} read")
++        print(to_come(d, today))
+         return 0
+     except (RuntimeError, OSError, ValueError) as exc:
+         print(f"::warning::shares as filed were not read ({type(exc).__name__}: {exc}); the file keeps what it had")
+diff --git a/tests/test_s389_workflows.py b/tests/test_s389_workflows.py
+index 60496ad0..2866f0d4 100644
+--- a/tests/test_s389_workflows.py
++++ b/tests/test_s389_workflows.py
+@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
+ NEW = {"nse_long_prices.yml": ["Price limits, numbers of shares and gold (S389)", "Closes beside the long file, and the highest close ever (S389)", "Commit the price limits, numbers of shares and gold",
+                                "The days at a price limit, for a reader's own test (S395)"],
+        "nse_indices.yml": ["Fear index, bonds and overnight money (S389)"],
+-       "nse_reference_sync.yml": ["Index weights at the month's end, and the founders' part (S389)"],
++       "nse_reference_sync.yml": ["Index weights at the month's end, and the founders' part (S389)", "The shares each company says it has (S461)"],
+        "backtest_reference.yml": ["The rule on past prices (S389)", "Commit the rule on past prices"],
+        "results_calendar.yml": ["The days results came a year ago (S389)", "Commit the days results came a year ago",
+                             "The hour results became known (S397)", "Commit the hour results became known"],
+@@ -50,6 +50,6 @@ def test_what_is_written_is_committed(name):
+ def test_git_takes_every_new_file():
+     """A file .gitignore names cannot be added: the step would stop there and commit none of them."""
+     import subprocess
+-    files = [f"data/{f.removeprefix('data/')}" for v in OUTPUTS.values() for f in v] + ["data/reference/nse/index_weights.csv", "data/reference/nse/founders.csv"]
++    files = [f"data/{f.removeprefix('data/')}" for v in OUTPUTS.values() for f in v] + ["data/reference/nse/index_weights.csv", "data/reference/nse/founders.csv", "data/reference/nse/shares_filed.csv"]
+     r = subprocess.run(["git", "check-ignore", *files], cwd=ROOT, capture_output=True, text=True)
+     assert r.returncode in (1, 128) and not r.stdout, r.stdout
+diff --git a/tests/test_s461_own_counts.py b/tests/test_s461_own_counts.py
+index a0d53866..71506fc4 100644
+--- a/tests/test_s461_own_counts.py
++++ b/tests/test_s461_own_counts.py
+@@ -175,3 +175,10 @@ def test_whose_filings_between_are_worth_reading():
+ def test_every_page_with_a_list_names_the_file():
+     from src.newlook.lib import version
+     assert {"reference/nse/shares_filed.csv", "share_changes.csv"} <= set(version.LISTS)
++
++
++def test_the_night_says_who_is_still_to_come():
++    d = pd.DataFrame([(s, q, 1, 1, q) for q, who in (("2026-09-30", "ABCD"), ("2026-12-31", "AB")) for s in who], columns=job.COLUMNS)
++    assert job.to_come(d, pd.Timestamp("2027-01-16")) == "quarter to 31 December 2026: 2 companies read, 2 of the 4 of the quarter before still to come (C, D); a company has 21 days"
++    assert job.to_come(d[d["symbol"].isin(["A", "B"])], pd.Timestamp("2027-01-16")).endswith("0 of the 2 of the quarter before still to come")
++    assert job.to_come(d, pd.Timestamp("2026-12-31")).startswith("quarter to 30 September 2026: 4 companies read"), "on the quarter's last day nobody can have filed for it"

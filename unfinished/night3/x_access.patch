@@ -1,21 +1,20 @@
-diff --git a/docs/TODO.md b/docs/TODO.md
-index 6486ddfb..d3d0037a 100644
---- a/docs/TODO.md
-+++ b/docs/TODO.md
-@@ -78,7 +78,7 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
- | S332 | A copy of the whole repository outside GitHub (user, 26 Dec 2026; 28 Dec: weekly, two copies kept, and a monthly one) | The weekly job is green, its copy clones back with every ref equal, a failure alerts, and [a page](RESTORE_WITHOUT_GITHUB.md) says how to restore without GitHub | [~] Job green 1 Jan (53158869690), copies of 28 Dec and 1 Jan kept. Left: the first timed run, Sun 3 Jan |
- | S334 | Backtest page from July 1999 (user, 26 Dec 2026) | A run from Jul 1999 opens on the live site | [~] #899 merged, files on R2. Left: gaps 5-7 ([list](archive/S329_BACKTEST_GAPS_2026-12-24.md)) |
- | S335 | Dated share counts and market caps, from 1998 (user, 26 Dec: "must have") | Within 1% of NSE's own; no Nifty 500 member without a count | [~] Built ([README](../nse_index_rebuild/shares/README.md)): all but 8 company-months since Aug 1998 (F96). Left: a reader on the Backtest |
--| S338 | Adjusted open, high, low and volume beside the closes, 1997 to date (owner, 27 Dec) | Highs and lows on the release every night | [~] Built with S402. Asked again 2 Jan, 23:46, and 3 Jan: a job of its own after the price job. **Yes** (the user, 3 Jan): first run by hand on Sunday, first night Mon 4 Jan |
-+| S338 | Adjusted open, high, low and volume beside the closes, 1997 to date (owner, 27 Dec) | Highs and lows on the release every night | [~] Built with S402. Asked again 2 Jan, 23:46 IST: taken out and joined alone by Fri 8 Jan, so that Saturday's full read fills it |
- | S342 | One price file for the Backtest (user, 27 Dec: "We must have single file") | The user has seen the old and new figures; then live, with the ranking's part | [~] **Yes** (the user, 2 Jan, 20:57 IST); goes with S402 |
- 
- ## Ongoing
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 6e918320..e0fec9b8 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -10,6 +10,7 @@
+ - **About sixty more old splits of companies, bonuses and rights issues are taken out of the Backtest's prices and the all-time highs.** The live rule on the Nifty 500 since July 1999, with a locked share waiting: 27.24% a year, not 27.17%; since January 2010 23.46%, not 23.35%. Shankara's all-time high is Rs 350, not Rs 555. No rank, record or book moves ([old and new, each one](docs/archive/S426_CORRECTIONS_LIVE_2027-01-02.md), S426).
+ - Stock page: the split of GNRL (5 November) and of Bnagrochem (16 November) and Evonile's rights issue (11 November) are named; the page said there was none. The list now keeps the actions of every share on our lists (S426).
+ - Stock page: splits, bonuses and rights issues are named up to the latest session, and under a company's present name. Eleven companies that stopped consolidating show their latest results after the next results run (S331).
++- New pages for readers with large letters, a keyboard or a screen reader: on a phone with letters at 150% to 200% the figures of Indices and Portfolio no longer lie on each other, and Sectors cuts none; the links "to the content" lead to the first part of the page; Back gives the keys back to the link the reader left by; a count in the Screener is read apart from its choice (S461).
+ - Dashboard on a phone: no empty band stays under a chart after the phone is turned, or when the page loads slowly (up to 300 px before).
+ - The Backtest opens on the newest live rules by itself when they change (S334).
+ - Backtest: after a past price is corrected, a reader's own test is counted again from the new prices. Before, the same settings could show the earlier result until the site was started again (S456).
 diff --git a/static/newlook/frame.js b/static/newlook/frame.js
-index d7571475..255561b2 100644
+index d7571475..3a8d4238 100644
 --- a/static/newlook/frame.js
 +++ b/static/newlook/frame.js
-@@ -250,9 +250,13 @@ function names() {
+@@ -250,9 +250,14 @@ function names() {
    $$('main table:not([aria-label],[aria-labelledby])').forEach(t => {const h = !t.caption && H.find(h => h.compareDocumentPosition(t) & 4); if (!h) return;
      const c = h.cloneNode(true); c.querySelectorAll('.slim').forEach(x => x.remove()); t.setAttribute('aria-label', c.textContent.trim().replace(/\s+/g, ' '))});
  }
@@ -23,6 +22,7 @@ index d7571475..255561b2 100644
 +/* who came by a link reads on with the page's first part, or the part the link names: the keys begin there, not at the head of the document. Who came by Back stands where he was,
 +   and his keys too: on the link he left by, if he left by keys (mark). Otherwise the next Tab would throw him to the top of the page */
 +const KEYS = 'a[href],button,summary';
++const keysOn = () => {const e = document.activeElement, es = e?.matches(KEYS) && e.matches(':focus-visible') ? $$(KEYS) : []; return signs(es)[es.indexOf(e)]};
  function arrive() {
 -  if (S.came !== S.key) return; S.came = ''; const e = document.activeElement; if (e && e !== document.body && S.root.contains(e)) return;
 +  const on = history.state?.on, es = on && document.activeElement === document.body && $$(KEYS);
@@ -31,12 +31,12 @@ index d7571475..255561b2 100644
    const part = location.hash.length > 1 && $('main ' + CSS.escape(decodeURIComponent(location.hash.slice(1))).replace(/^/, '#'));
    ((part && part.closest('[tabindex="-1"]')) || $('main section[tabindex="-1"]'))?.focus({preventScroll: true});
  }
-@@ -426,7 +430,7 @@ function moved(e) {
+@@ -426,7 +431,7 @@ function moved(e) {
     him there is the frame's work alone (land, stay): the browser would do it as well, Firefox softly, so that its way and the jump here added up. The
     browsers keep that wish with each address, and Safari begins afresh with every tap on a tab (an address with a part of its own): so it is told here too */
  const alone = () => {history.scrollRestoration = 'manual'};
 -const mark = () => {try {alone(); const view = chosen(), u = named(view); history.replaceState({...history.state, y: scrollY, at: {y: scrollY, seen: seen(12)}, view}, '', u || location.href); if (u) S.search = location.search} catch {}};
-+const mark = () => {try {alone(); const view = chosen(), u = named(view), es = $$(KEYS), on = signs(es)[es.findIndex(e => e.matches(':focus-visible'))]; history.replaceState({...history.state, y: scrollY, at: {y: scrollY, seen: seen(12)}, view, on}, '', u || location.href); if (u) S.search = location.search} catch {}};
++const mark = () => {try {alone(); const view = chosen(), u = named(view); history.replaceState({...history.state, y: scrollY, at: {y: scrollY, seen: seen(12)}, view, on: keysOn()}, '', u || location.href); if (u) S.search = location.search} catch {}};
  /* soon after the last touch, and when he rests; not while the frame itself is bringing him to his place */
  const markSoon = () => {clearTimeout(S.rest); S.rest = setTimeout(() => {if (S.drawn && S.drawn === S.key && (!S.stay || S.hands)) mark()}, 150)};
  const link = e => {const a = e.target.closest?.('a[href]'); return a && S.root.contains(a) && (!a.target || a.target === '_self') && !a.hasAttribute('download') ? a : null};
@@ -53,6 +53,16 @@ index 02dba98c..7cfdff9c 100644
    <div class="words"><p class="kick" data-t="kick"></p><h1 id="h1"></h1><p class="intro" data-t="intro"></p></div>
    <div class="pairbox"><table class="pairs num" id="pairs"></table></div>
    <p class="deepline" data-t="deep"></p>
+diff --git a/static/newlook/pages/indices/page.css b/static/newlook/pages/indices/page.css
+index c45b125d..5e9348b4 100644
+--- a/static/newlook/pages/indices/page.css
++++ b/static/newlook/pages/indices/page.css
+@@ -150,3 +150,5 @@
+ #better{padding-block-start:calc(var(--s4) + var(--s7))}
+ /* the closing line under the last fold has the rule (S422) */
+ #behind{border-block-end:0}
++/* a phone with letters twice as large: the columns keep room for their figures, which lay on each other, and the page is pushed sideways */
++@media (max-width:16.9em){.sh,.six .it>summary{min-inline-size:22rem}}
 diff --git a/static/newlook/pages/market/page.html b/static/newlook/pages/market/page.html
 index 978fb0ed..328ed5ff 100644
 --- a/static/newlook/pages/market/page.html
@@ -64,6 +74,16 @@ index 978fb0ed..328ed5ff 100644
  <p id="say" class="vh" role="status"></p>
  <header class="bar" id="bar"><div class="bar-in">
    <nav class="site" id="site" aria-label="Site"><button class="menu-btn" type="button" popovertarget="menu" aria-controls="menu"><svg class="ic"><use href="#i-menu"/></svg>Market</button><ul id="menu" class="menu" popover="auto"><li><a href="./">Dashboard</a></li><li><a href="actions">Actions</a></li><li><a href="screener">Screener</a></li><li><a href="portfolio">Portfolio</a></li><li><a href="#today" aria-current="page">Market</a></li><li><a href="indices">Indices</a></li><li><a href="sectors">Sectors</a></li><li><a href="watchlist">Watchlist</a></li><li><a href="backtest">Backtest</a></li><li><a href="data">Data</a></li><li><a href="guide">Guide</a></li></ul></nav>
+diff --git a/static/newlook/pages/portfolio/page.css b/static/newlook/pages/portfolio/page.css
+index 09b1c10a..7c791c5a 100644
+--- a/static/newlook/pages/portfolio/page.css
++++ b/static/newlook/pages/portfolio/page.css
+@@ -210,3 +210,5 @@
+ #t-deep{margin-block-start:var(--s4)}
+ @media (min-width:64em){#t-deep th small,#t-deep td small{display:inline;margin-inline-start:.6em}}
+ #sectors .pic>.read{margin-block-end:.6rem}
++/* a phone with letters twice as large: the columns keep room for their figures, which lay on each other, and the page is pushed sideways */
++@media (max-width:16em){.mg,.pic .str,.shown .str{min-inline-size:21rem}}
 diff --git a/static/newlook/pages/portfolio/page.html b/static/newlook/pages/portfolio/page.html
 index 96bcd01d..299b1ad4 100644
 --- a/static/newlook/pages/portfolio/page.html
@@ -75,8 +95,18 @@ index 96bcd01d..299b1ad4 100644
  <header class="bar" id="bar"><div class="bar-in">
    <nav class="site" id="site" aria-label="Site"><button class="menu-btn" type="button" popovertarget="menu" aria-controls="menu"><svg class="ic"><use href="#i-menu"/></svg>Portfolio</button><ul id="menu" class="menu" popover="auto"><li><a href="./">Dashboard</a></li><li><a href="actions">Actions</a></li><li><a href="screener">Screener</a></li><li><a href="#result" aria-current="page">Portfolio</a></li><li><a href="market">Market</a></li><li><a href="indices">Indices</a></li><li><a href="sectors">Sectors</a></li><li><a href="watchlist">Watchlist</a></li><li><a href="backtest">Backtest</a></li><li><a href="data">Data</a></li><li><a href="guide">Guide</a></li></ul></nav>
    <fieldset class="pick"><legend class="vh">Which portfolio to show</legend><div class="seg"><label><input type="radio" name="list" value="tm" checked><span>Total Market</span></label><label><input type="radio" name="list" value="n1000"><span>Nifty 1000</span></label><label><input type="radio" name="list" value="n500"><span>Nifty 500</span></label><label><input type="radio" name="list" value="small"><span>Smaller <span class="wide">companies</span></span></label></div></fieldset>
+diff --git a/static/newlook/pages/screener/page.css b/static/newlook/pages/screener/page.css
+index b4e0e4cb..ccb78ade 100644
+--- a/static/newlook/pages/screener/page.css
++++ b/static/newlook/pages/screener/page.css
+@@ -244,3 +244,5 @@
+ @media (max-width:19em){.out .tx,.say .tx{white-space:normal;text-align:start}.out{min-inline-size:0}.stp{gap:.3rem}.stp small{font-stretch:75%}.stp .sb{inline-size:100%;min-inline-size:0}}
+ /* a change with its span before it, kept on one line */
+ .m1{white-space:nowrap;margin-inline-end:.45rem}.m1 i{font-style:normal;color:var(--ink2);font-weight:var(--w-text)}
++/* a phone with letters twice as large: the columns keep room for their figures, which lay on each other, and the page is pushed sideways */
++@media (max-width:19.9em){.tb{min-inline-size:16.5rem}.mvt,.fold :is(.lt,.tw){min-inline-size:22rem}}
 diff --git a/static/newlook/pages/screener/page.js b/static/newlook/pages/screener/page.js
-index 16e4d537..1a9bbd4a 100644
+index 16e4d537..385cdb2a 100644
 --- a/static/newlook/pages/screener/page.js
 +++ b/static/newlook/pages/screener/page.js
 @@ -249,10 +249,12 @@ function lineUnder(){
@@ -85,12 +115,12 @@ index 16e4d537..1a9bbd4a 100644
  /* ---------- the bar of filters and the choices of the open one ---------- */
 -const chipB=(o,x)=>{const on=S.f[o.k]?.includes(o.v),c=left(o);return`<button type="button" class="ch" aria-pressed="${!!on}" data-k="${o.k}" data-v="${o.v}"${!c.n&&!on?' data-zero':''}>${o.l}<small>${c.add?'+':''}${nk(c.n)}${usual(o.k==='moved'&&o.v==='new')}</small></button>`};
 +/* a count beside its choice: a margin parts the two for the eye, this for the ear ("Nifty 50" and 50 was heard as "Nifty 5050") */
-+const CNT='<span class="vh">: </span><small>';
-+const chipB=(o,x)=>{const on=S.f[o.k]?.includes(o.v),c=left(o);return`<button type="button" class="ch" aria-pressed="${!!on}" data-k="${o.k}" data-v="${o.v}"${!c.n&&!on?' data-zero':''}>${o.l}${CNT}${c.add?'+':''}${nk(c.n)}${usual(o.k==='moved'&&o.v==='new')}</small></button>`};
++const BESIDE='<span class="vh">: </span><small>';
++const chipB=(o,x)=>{const on=S.f[o.k]?.includes(o.v),c=left(o);return`<button type="button" class="ch" aria-pressed="${!!on}" data-k="${o.k}" data-v="${o.v}"${!c.n&&!on?' data-zero':''}>${o.l}${BESIDE}${c.add?'+':''}${nk(c.n)}${usual(o.k==='moved'&&o.v==='new')}</small></button>`};
  /* 22 new ones in a month is no news: the usual number stands beside it, as long as no other wish is set */
  const usual=on=>on&&tm1()&&KS.filter(has).every(k=>k==='moved')?`, usually ${ST.fresh50[0]}`:'';
 -const readyB=(w,i,slim)=>{const on=onReady(w),n=readyLeft(w);return`<button type="button" class="ch" aria-pressed="${on}" data-r="${i}"${!n&&!on&&!w.always?' data-zero':''}>${slim&&w.s||w.l}<small>${nk(n)}${usual(w.usual)}${w.many&&!slim&&tm1()&&!wished()?`, usually ${w.many}`:''}</small></button>`};
-+const readyB=(w,i,slim)=>{const on=onReady(w),n=readyLeft(w);return`<button type="button" class="ch" aria-pressed="${on}" data-r="${i}"${!n&&!on&&!w.always?' data-zero':''}>${slim&&w.s||w.l}${CNT}${nk(n)}${usual(w.usual)}${w.many&&!slim&&tm1()&&!wished()?`, usually ${w.many}`:''}</small></button>`};
++const readyB=(w,i,slim)=>{const on=onReady(w),n=readyLeft(w);return`<button type="button" class="ch" aria-pressed="${on}" data-r="${i}"${!n&&!on&&!w.always?' data-zero':''}>${slim&&w.s||w.l}${BESIDE}${nk(n)}${usual(w.usual)}${w.many&&!slim&&tm1()&&!wished()?`, usually ${w.many}`:''}</small></button>`};
  const groupB=g=>g.id==='ready'?`<div class="chs">${READY().map((w,i)=>readyB(w,i)).join('')}</div>`:g.o().map(a=>Array.isArray(a)?`<div class="chs">${a.map(chipB).join('')}</div>`:`<div class="chs"${a.h?` role="group" aria-label="${a.h}"`:''}>${a.h?`<b>${a.h}</b>`:''}${a.a.map(chipB).join('')}</div>`).join('');
  const MIXED=()=>READY().some(q=>q.f.mix)?' Best mix: a practice rule, not the one the paper portfolio follows.':'';
  const readyNote=()=>{const w=READY().find(onReady);if(w?.f.mine)return mine.size?'The shares you ticked “I hold it” in a row. Kept in this browser only.':'Tick “I hold it” in an opened row, or paste your symbols in the field here; it is kept in this browser only.';return w?.n||(w?.f.mix?C.mix.x():w?.f.fresh?G.find(g=>g.id==='high').n():null)||(barQ.matches&&!roomQ.matches&&wideQ.matches?`${wished()?'The rule':TESTLINE+' The rule'} buys only shares at most ${RULE.high}% below the one-year high and above the ${D50}.${alone()?'':' <a href="#f-moved">Who came in, who left</a>.'}`:`${wished()?'':TESTLINE+' '}The rule’s two filters: at most ${RULE.high}% below the one-year high, and above the ${D50}. It buys only from these.${alone()?'':' <a href="#f-moved">Who came into the strongest 50, and who left</a>.'}`)+(w?'':MIXED())};
@@ -99,7 +129,7 @@ index 16e4d537..1a9bbd4a 100644
    const a=KS.filter(has).map(k=>{const f={...S.f};delete f[k];return[k,L.rows.filter(r=>fits(r,f)).length]}).sort((x,y)=>y[1]-x[1]);
    const some=a.filter(x=>x[1]),f=S.f.mine&&!mine.size;
 -  return`<div class="nofit"><h3>${f?'You have ticked no share yet.':'Nothing fits this choice.'}</h3><p class="say">${f?'Open a row and tick “I hold it”, or <button type="button" class="tx in" data-g="ready">paste your symbols</button>. They are kept in this browser and sent nowhere.':some.length?'Drop one part of it, and so many come back:':'No single part brings one back. Clear the choice and start again.'}</p><div class="chs">${(f?[]:some).map(([k,n])=>`<button type="button" class="ch" data-drop="${k}">without “${K[k].c(S.f[k])}”<small>${nk(n)}</small></button>`).join('')}<button type="button" class="ch" data-do="clear">Clear all<small>${nk(L.N)}</small></button></div></div>`;
-+  return`<div class="nofit"><h3>${f?'You have ticked no share yet.':'Nothing fits this choice.'}</h3><p class="say">${f?'Open a row and tick “I hold it”, or <button type="button" class="tx in" data-g="ready">paste your symbols</button>. They are kept in this browser and sent nowhere.':some.length?'Drop one part of it, and so many come back:':'No single part brings one back. Clear the choice and start again.'}</p><div class="chs">${(f?[]:some).map(([k,n])=>`<button type="button" class="ch" data-drop="${k}">without “${K[k].c(S.f[k])}”${CNT}${nk(n)}</small></button>`).join('')}<button type="button" class="ch" data-do="clear">Clear all${CNT}${nk(L.N)}</small></button></div></div>`;
++  return`<div class="nofit"><h3>${f?'You have ticked no share yet.':'Nothing fits this choice.'}</h3><p class="say">${f?'Open a row and tick “I hold it”, or <button type="button" class="tx in" data-g="ready">paste your symbols</button>. They are kept in this browser and sent nowhere.':some.length?'Drop one part of it, and so many come back:':'No single part brings one back. Clear the choice and start again.'}</p><div class="chs">${(f?[]:some).map(([k,n])=>`<button type="button" class="ch" data-drop="${k}">without “${K[k].c(S.f[k])}”${BESIDE}${nk(n)}</small></button>`).join('')}<button type="button" class="ch" data-do="clear">Clear all${BESIDE}${nk(L.N)}</small></button></div></div>`;
  }
  /* ---------- the card of a row ---------- */
  const SIG=M.signs,hiP=r=>r.hi;
@@ -112,12 +142,22 @@ index 16e4d537..1a9bbd4a 100644
    /* what is drawn late above it (the map) may push it away: for most of a second it is brought back, unless the reader has moved */
    if(d.tagName==='DETAILS'){const at=d.getBoundingClientRect().top,t0=performance.now(),C=new AbortController(),hold=()=>{if(C.signal.aborted)return;if(Math.abs(d.getBoundingClientRect().top-at)>3)d.scrollIntoView({block:'start',behavior:'instant'});/* on a slow phone the map may take longer than that: it waits for it */const t=performance.now()-t0;if(t>800&&(MAPPED!==null||t>5000))return C.abort();setTimeout(hold,50)};
      ['wheel','touchstart','pointerdown','keydown','click','input','popstate'].forEach(t=>addEventListener(t,e=>{if(e.timeStamp>t0)C.abort()},{passive:true,capture:true,signal:C.signal}));setTimeout(hold,50)}};
+diff --git a/static/newlook/pages/sectors/page.css b/static/newlook/pages/sectors/page.css
+index d30280c6..eae1c6b5 100644
+--- a/static/newlook/pages/sectors/page.css
++++ b/static/newlook/pages/sectors/page.css
+@@ -218,3 +218,5 @@
+ @media (max-width:47.99em){#c-share .rd{min-block-size:calc(3*1.4em + .35rem)!important}}@media (min-width:64em){#c-share .rd{min-block-size:calc(1.4em + .35rem)!important}}@media (max-width:22.4em){#c-share .rd{min-block-size:calc(4*1.4em + .35rem)!important}}
+ /* the two longer names of the four choices stand in two lines, in the height of the others: all four are seen on a phone (S2) */
+ @media (max-width:47.99em){.chips.four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;overflow:visible}.chips.four span{padding-inline:.5rem;text-align:center}} /* two and two: four in one row touched their own edges */
++/* a phone with letters twice as large: the list is cut at the edge of the screen (its map's ground is wider), and a lead of +19 read "+1". There the name gives way, and the page can be pushed sideways as every other */
++@media (max-width:19.9em){#list{overflow-x:visible}.lh,.se>summary{grid-template-columns:minmax(0,7.4rem) minmax(0,1fr) 3.7rem .7rem}.se .nm small em{white-space:normal}}
 diff --git a/tests/test_s461_access.py b/tests/test_s461_access.py
 new file mode 100644
-index 00000000..081fed10
+index 00000000..e314dc4f
 --- /dev/null
 +++ b/tests/test_s461_access.py
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,141 @@
 +"""The new pages for who uses no mouse or cannot see (S461): each test holds one find of the audit of 2 January 2027, pressed and read in a browser first,
 +with keys alone and with what the browser tells a screen reader."""
 +from __future__ import annotations
@@ -182,9 +222,80 @@ index 00000000..081fed10
 +    """The count stands a little to the right of the words, by a margin alone: a screen reader ran them together, and "Nifty 50" with its 50 shares was heard as
 +    "Nifty 5050", "over 100" with 44 as "over 10044"."""
 +    js = _page("screener", "js")
-+    code = "".join(re.search(rf"^{re.escape(start)}.*?\n(?={end})", js, re.S | re.M)[0] for start, end in (("const CNT=", ""), ("const chipB=", ""), ("const readyB=", ""), ("function nothing(){", r"/\*")))
++    code = "".join(re.search(rf"^{re.escape(start)}.*?\n(?={end})", js, re.S | re.M)[0] for start, end in (("const BESIDE=", ""), ("const chipB=", ""), ("const readyB=", ""), ("function nothing(){", r"/\*")))
 +    got = _node(_CHIPS + code + """
 +const ear=h=>h.replace(/<[^>]*>/g,'').trim();
 +console.log(JSON.stringify([ear(chipB({k:'ix',v:'n50',l:'Nifty 50'})),ear(readyB({l:'Strongest 20'},0)),[...nothing().matchAll(/<button.*?<[/]button>/g)].map(b=>ear(b[0]))]))""")
 +    assert got == ["Nifty 50: 50", "Strongest 20: 20", ["without \u201cNifty 50\u201d: 7", "Clear all: 1000"]]
 +    assert '<span class="vh">: </span>' in js and re.search(r"^\.vh\{position:absolute", (pages.STATIC / "theme.css").read_text(encoding="utf-8"), re.M)      # seen by nobody, and it takes no room
++
++
++FRAME = (pages.STATIC / "frame.js").read_text(encoding="utf-8")
++
++
++def _frame(*starts: str) -> str:
++    """Whole functions of the frame by how they begin: one line, or to the brace at the margin."""
++    return "\n".join(re.search(rf"^{re.escape(s)}(?:.*\n(?:  .*\n)+\}}|.*)", FRAME, re.M)[0] for s in starts)
++
++
++_PAGE = """
++let scrollY=900,ring=true;const body={matches:()=>false},link=(t,i)=>({tagName:'A',id:'',dataset:{},textContent:t,i,matches:q=>q===':focus-visible'?ring:true,focus(o){document.activeElement=this;this.how=o}}),
++page=()=>[link('Divi’s Laboratories',0),link('Figures',1),link('Figures',2)];
++let es=page();const document={body,activeElement:body},S={key:'dashboard|',came:'',search:'',root:{contains:e=>es.includes(e)}},location={hash:'',href:'',search:''},CSS={escape:x=>x},
++history={state:null,replaceState(s){this.state=JSON.parse(JSON.stringify(s))}},$$=()=>es,$=()=>({focus(){document.activeElement='first part'}}),alone=()=>{},chosen=()=>null,named=()=>'',seen=()=>[];
++"""
++
++
++def test_back_gives_the_keys_back_to_the_link_they_left_by():
++    """Back brought the height back and not the keys: they lay on nothing, and the next Tab threw the page from the seventh share to "Skip to today's answer" at
++    the top. Who used a mouse, or came by a link, sees no change."""
++    code = _PAGE + _frame("const signs =", "const KEYS =", "const keysOn =", "function arrive()", "const mark =") + """
++const out=[],leave=i=>{document.activeElement=i==null?body:es[i];mark();es=page();document.activeElement=body};
++leave(2);arrive();out.push([document.activeElement.i,document.activeElement.how]);
++leave(0);arrive();out.push(document.activeElement.i);
++ring=false;leave(2);arrive();out.push(document.activeElement===body);                       // left by a tap
++ring=true;leave(2);es=es.slice(0,1);arrive();out.push(document.activeElement===body);       // the line is gone
++leave(1);document.activeElement=es[0];arrive();out.push(document.activeElement.i);           // the reader was quicker
++leave(1);history.state=null;S.came=S.key;arrive();out.push(document.activeElement);          // a link, not Back
++leave(1);leave(null);arrive();out.push(document.activeElement===body);                       // nothing is kept from before
++console.log(JSON.stringify(out))"""
++    assert _node(code) == [[2, {"preventScroll": True}], 0, True, True, 0, "first part", True]
++
++
++def test_the_day_of_the_prices_takes_the_keys_along_on_the_screener():
++    """Wide, the folds at the foot stand open under a heading and their own line is not drawn. "Prices to the close of ..." set the focus on that line: nothing
++    happened, the page stood at the foot and the keys still in the header."""
++    land = re.search(r"^const land=id=>\{.*?focus\(\{preventScroll:true\}\);", _page("screener", "js"), re.S | re.M)[0] + "};"
++    code = """
++let at='the header';const el=(n,o)=>({n,tabIndex:-1,drawn:true,getClientRects(){return this.drawn?[1]:[]},focus(){if(this.drawn&&(this.can||this.set))at=this.n},scrollIntoView(){},...o,
++get tabIndex(){return this.can?0:-1},set tabIndex(v){this.set=v}}),sum=el('its line',{can:true}),head=el('its heading'),fold=Object.assign(el('fold'),{tagName:'DETAILS'}),table=Object.assign(el('table'),{tagName:'SECTION'}),
++document={getElementById:i=>i==='ages'?fold:table},$=(s,d)=>d===fold?(s==='summary'?sum:s==='.deskhead'?head:null):null;
++""" + land + "const out=[];land('ages');out.push(at,sum.set??null);sum.drawn=false;land('ages');out.push(at,head.set);land('rows');out.push(at);console.log(JSON.stringify(out))"
++    assert _node(code) == ["its line", None, "its heading", -1, "table"]
++
++
++@pytest.mark.parametrize("name", PAGES)
++def test_a_page_script_can_be_read(name, tmp_path):
++    """A name given twice stops the whole page ("could not be loaded"), and a test of a cut piece does not see it. Put together as the frame does (frame.js, parts)."""
++    if NODE is None:
++        pytest.skip("node is not installed")
++    (tmp_path / "one.mjs").write_text("export default()=>{" + (pages.STATIC / "theme.js").read_text(encoding="utf-8") + "\nQUEUE.guard(()=>{\n" + _page(name, "js") + "\n})}", encoding="utf-8")
++    done = subprocess.run([NODE, "--check", str(tmp_path / "one.mjs")], capture_output=True, text=True)
++    assert done.returncode == 0, done.stderr[:900]
++
++
++def test_no_figure_of_sectors_is_cut_when_the_letters_are_twice_as_large():
++    """On a phone with letters at 200% the list was cut at the edge of the screen and could not be pushed sideways: a lead of +19 points read "+1"."""
++    css = _page("sectors", "css")
++    large = css.split("@media (max-width:19.9em){", 1)[1]       # no phone with letters of the usual size is as narrow as that
++    assert large.startswith("#list{overflow-x:visible}") and css.index("#list{overflow-x:clip}") < css.index("@media (max-width:19.9em){")
++    assert "grid-template-columns:minmax(0,7.4rem)" in large and ".se .nm small em{white-space:normal}" in large      # the name gives way, not the figure
++
++
++@pytest.mark.parametrize("name,below,what", [("indices", "16.9em", ".sh,.six .it>summary"), ("portfolio", "16em", ".mg,.pic .str,.shown .str"), ("screener", "19.9em", ".tb"), ("screener", "19.9em", ".mvt,.fold :is(.lt,.tw)")])
++def test_figures_side_by_side_do_not_lie_on_each_other_when_the_letters_are_twice_as_large(name, below, what):
++    """On a phone with letters at 200% the columns became narrower than their figures: the six sizes of the market on Indices could not be read at all, and in the
++    table of months on Portfolio the minus of a month lay under the month before it. They keep their room, and the page is pushed sideways.
++    Measured on a phone of 390 px: at 125% nothing touches on Indices and Portfolio, and there the page must stay as wide as the phone; figures begin to touch at 150% and 175%."""
++    large = _page(name, "css").split("@media (max-width:" + below + "){", 1)[1].split("\n")[0]
++    assert re.search(re.escape(what) + r"\{min-inline-size:[\d.]+rem\}", large)

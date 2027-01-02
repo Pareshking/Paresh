@@ -1,13 +1,1567 @@
-diff --git a/docs/TODO.md b/docs/TODO.md
-index 6486ddfb..d3d0037a 100644
---- a/docs/TODO.md
-+++ b/docs/TODO.md
-@@ -78,7 +78,7 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
- | S332 | A copy of the whole repository outside GitHub (user, 26 Dec 2026; 28 Dec: weekly, two copies kept, and a monthly one) | The weekly job is green, its copy clones back with every ref equal, a failure alerts, and [a page](RESTORE_WITHOUT_GITHUB.md) says how to restore without GitHub | [~] Job green 1 Jan (53158869690), copies of 28 Dec and 1 Jan kept. Left: the first timed run, Sun 3 Jan |
- | S334 | Backtest page from July 1999 (user, 26 Dec 2026) | A run from Jul 1999 opens on the live site | [~] #899 merged, files on R2. Left: gaps 5-7 ([list](archive/S329_BACKTEST_GAPS_2026-12-24.md)) |
- | S335 | Dated share counts and market caps, from 1998 (user, 26 Dec: "must have") | Within 1% of NSE's own; no Nifty 500 member without a count | [~] Built ([README](../nse_index_rebuild/shares/README.md)): all but 8 company-months since Aug 1998 (F96). Left: a reader on the Backtest |
--| S338 | Adjusted open, high, low and volume beside the closes, 1997 to date (owner, 27 Dec) | Highs and lows on the release every night | [~] Built with S402. Asked again 2 Jan, 23:46, and 3 Jan: a job of its own after the price job. **Yes** (the user, 3 Jan): first run by hand on Sunday, first night Mon 4 Jan |
-+| S338 | Adjusted open, high, low and volume beside the closes, 1997 to date (owner, 27 Dec) | Highs and lows on the release every night | [~] Built with S402. Asked again 2 Jan, 23:46 IST: taken out and joined alone by Fri 8 Jan, so that Saturday's full read fills it |
- | S342 | One price file for the Backtest (user, 27 Dec: "We must have single file") | The user has seen the old and new figures; then live, with the ranking's part | [~] **Yes** (the user, 2 Jan, 20:57 IST); goes with S402 |
+diff --git a/.github/workflows/nse_long_ohlcv.yml b/.github/workflows/nse_long_ohlcv.yml
+new file mode 100644
+index 00000000..e102eedd
+--- /dev/null
++++ b/.github/workflows/nse_long_ohlcv.yml
+@@ -0,0 +1,120 @@
++name: NSE adjusted daily bars (open to volume)
++
++# nse_long_ohlcv.parquet on the release (S338; owner, 27 Dec 2026: "Is NSE long file have Open, Close, Low, High etc saved? If not we should
++# have it"; the user, 3 Jan 2027: a job of its own after the price job): the day's open, high, low and volume on the basis of the closes the
++# price job has just published, one row a stock and session, 2008 to date. Columns: src/loaders/nse_ohlcv.py. Reader: another site of the
++# owner's, each morning; no page of this app. It waits for nse_long_ohlcv_report.json, which goes up last.
++#
++# It makes the closes again from the rows the price job read, with that job's own functions and its own commit, and keeps the bars only if
++# every close comes out as published, to the last bit (scripts/check_long_ohlcv.py). Nothing else waits for it: when it fails, this one file
++# stays a day old, the closes and the pages are as they were, and scheduled_failure_alert.yml opens an issue.
++#
++# The price job's raw pack has no opens, so they are kept in a pack of this job's own (nse_open_pack.parquet on the release). The first run reads
++# every session from R2 for it (about seven minutes more); after that only what the raw pack gained on Saturday, and what was revised.
++#
++# The look at the start ends a run in seconds when the closes and the raw pack are those of the last file: a night of the price job that was held
++# back (nse_long_hold.json) or changed nothing, and the morning's second look. That look is for the evenings no run follows: GitHub
++# starts no workflow_run for a price job the catch-up started (S300), nor does this job follow one that put its closes out and ended red.
++on:
++  workflow_run:
++    workflows: ["NSE long price file (backtests from 2010)"]
++    types: [completed]
++    branches: [main]
++  schedule:
++    - cron: '23 0 * * 2-6'    # 05:53 IST, Tuesday to Saturday: the evening before, if no run has made it yet
++  workflow_dispatch:
++    inputs:
++      opens:
++        description: "Read the open of every session from R2 again (yes/no)"
++        default: "no"
++
++permissions:
++  contents: write
++
++# A group of its own: in the price job's (nse-long-prices) a run waiting here could push a waiting price job out of the queue.
++concurrency:
++  group: nse-long-ohlcv
++  cancel-in-progress: false
++
++env:
++  # The price job's rule: read the checkout, not the last published pack (S264 X00-014).
++  APP_PACK_OFF: "1"
++
++jobs:
++  build:
++    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
++    runs-on: ubuntu-latest
++    timeout-minutes: 60
++    env:
++      PYTHONPATH: .
++      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
++    steps:
++      # The commit the price job ran on: its rules, its list of stocks, its corrections. A change merged in between is in the next night's closes.
++      - uses: actions/checkout@v7
++        with:
++          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
++      # By the release's own sha256 of each file. A release that does not answer stops the run.
++      - name: Is there anything new?
++        id: look
++        run: |
++          set -euo pipefail
++          mkdir -p last
++          id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/data-latest" --jq .id)
++          gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$id/assets?per_page=100" --jq '.[] | [.name, .digest // "none"] | @tsv' > assets.tsv
++          if cut -f1 assets.tsv | grep -qx nse_long_ohlcv_report.json; then
++            gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir last --pattern nse_long_ohlcv_report.json
++          fi
++          new=yes
++          if [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ] && python3 -I scripts/ohlcv_same.py assets.tsv last/nse_long_ohlcv_report.json; then new=no; fi
++          echo "new=$new" | tee -a "$GITHUB_OUTPUT"
++          if cut -f1 assets.tsv | grep -qx nse_open_pack.parquet; then echo "opens=yes" >> "$GITHUB_OUTPUT"; fi
++      - uses: actions/setup-python@v7
++        if: steps.look.outputs.new == 'yes'
++        with:
++          python-version-file: .python-version
++          cache: pip
++      - if: steps.look.outputs.new == 'yes'
++        run: pip install -r requirements.txt
++      - name: The published closes, the rows they were made from, BSE's table and the opens kept so far
++        if: steps.look.outputs.new == 'yes'
++        env:
++          AGAIN: ${{ inputs.opens }}
++        run: |
++          set -euo pipefail
++          get() { gh release download data-latest --repo "$GITHUB_REPOSITORY" --clobber --dir "$@"; }
++          get site --pattern nse_long_close.parquet --pattern nse_long_report.json
++          get pack --pattern nse_raw_pack.parquet --pattern nse_actions_pack.parquet
++          get bse --pattern bse_daily.parquet
++          if [ "${{ steps.look.outputs.opens }}" = "yes" ] && [ "$AGAIN" != "yes" ]; then
++            get opens --pattern nse_open_pack.parquet
++          else
++            echo "No opens kept yet, or asked for again: every session is read from R2."
++          fi
++          ls -lh site pack bse
++      - name: Build
++        if: steps.look.outputs.new == 'yes'
++        env:
++          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
++          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
++          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
++          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
++          R2_BUCKET: ${{ secrets.R2_BUCKET }}
++        run: python scripts/build_nse_long_ohlcv.py --site site --pack pack --bse bse/bse_daily.parquet --opens opens/nse_open_pack.parquet --out data_cache/nse_ohlcv
++      # Before the bars, and when the build stopped after reading too: what was read of R2 is not read twice.
++      - name: Keep the opens
++        if: ${{ !cancelled() && steps.look.outputs.new == 'yes' && hashFiles('data_cache/nse_ohlcv/nse_open_pack.parquet') != '' }}
++        run: gh release upload data-latest data_cache/nse_ohlcv/nse_open_pack.parquet --repo "$GITHUB_REPOSITORY" --clobber
++      - name: Every close as it stands on the release now, or nothing goes out
++        if: steps.look.outputs.new == 'yes'
++        run: |
++          set -euo pipefail
++          gh release download data-latest --repo "$GITHUB_REPOSITORY" --clobber --dir fresh --pattern nse_long_close.parquet
++          python scripts/check_long_ohlcv.py --new data_cache/nse_ohlcv --site fresh --last last | tee check.txt
++          { echo "## Adjusted daily bars"; cat check.txt; } >> "$GITHUB_STEP_SUMMARY"
++      # The report last: who waits for its last_session finds the file beside it.
++      - name: Publish
++        if: steps.look.outputs.new == 'yes'
++        run: |
++          set -euo pipefail
++          gh release upload data-latest data_cache/nse_ohlcv/nse_long_ohlcv.parquet --repo "$GITHUB_REPOSITORY" --clobber
++          gh release upload data-latest data_cache/nse_ohlcv/nse_long_ohlcv_report.json --repo "$GITHUB_REPOSITORY" --clobber
+diff --git a/.github/workflows/scheduled_failure_alert.yml b/.github/workflows/scheduled_failure_alert.yml
+index b61ea2a1..102e6c45 100644
+--- a/.github/workflows/scheduled_failure_alert.yml
++++ b/.github/workflows/scheduled_failure_alert.yml
+@@ -32,6 +32,7 @@ on:
+       - NSE history audit
+       - NSE history import (2010 onwards)
+       - NSE long price file (backtests from 2010)
++      - NSE adjusted daily bars (open to volume)
+       - NSE adjusted prices vs Screener
+       - NSE classification (monthly)
+       - NSE reference feeds sync
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 6e918320..be9aee5d 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,8 @@
+ # Changelog
  
- ## Ongoing
++## 2027-01-03
++- Behind the pages: from the session of 4 January a file with each share's open, high, low and volume of every day since 2008 stands beside the closes, adjusted as they are. Another project of the owner reads it; no page here does, and no figure changes (S338).
++
+ ## 2027-01-02
+ - **A fourth paper portfolio, the Nifty 500, for the new pages.** A button beside the Total Market, the Nifty 1000 and the smaller companies: its own 20 shares by the same rule and on the same days, beside the Nifty 500 itself. From the close of 30 September 2026 to 1 January 2027 it is up 6.5%, its index 7.0%. Its months of January to September 2026 are calculated from past prices and stand on a card of their own. No figure of the other three changes (S446).
+ - **The Nifty 750's list now follows NSE's notices of who joins and leaves, as the Nifty 1000's does.** NSE changes its own file during the night before a change takes effect. On a review night our run could come before it, and Actions could then name one trade too few or too many. Both lists now take a change that reaches the new month's book on the review night itself. No list, rank, book or recorded month of today changes (S330).
+diff --git a/docs/DATA_CATALOGUE.md b/docs/DATA_CATALOGUE.md
+index 945c6fa9..03619ec0 100644
+--- a/docs/DATA_CATALOGUE.md
++++ b/docs/DATA_CATALOGUE.md
+@@ -127,6 +127,8 @@ Each file's date, rule and writer are also in `src/core/datasets.py` (S248), whi
+ | `reference/nse_classification.csv` | NSE's four-level classification (Macro, Sector, Industry, Basic_Industry) for every stock the site lists (the 750, the Nifty 1000, the > ₹2,000 Cr list, every symbol in `nse_tv_classification.csv`), read from Screener.in's company page, with the page read (`Source`) and the date (`Checked`). Read by the Screener's Sector column on Nano, Combined and the Nifty 1000, the Screener's search and the Sectors page's grouping (all four levels, S226) (`src/loaders/nse_classification.py`; display only, NSE's own lists first); `scripts/s226_measure.py` for the sector cap's switch; next reader S190 | `nse_classification.yml`, 2nd of the month (missing rows, then rows older than 90 days, 900 a run; `all=true` by hand for the full sweep) (`scripts/nse_classification.py`, S189 6 (a), 24 Nov 2026); and nightly in `daily_sync` for a list stock or its price ticker with no row (`--lists-missing`, S283) and, after them, for the stocks due on the next Ultra Nano list (`--with-band`, S311: 43 of 470 had none on 24 Dec) |
+ | Release `nse_long_close.parquet`, `nse_long_value.parquet`, `nse_long_report.json` | The long NSE price file, 2008 to date: adjusted closes and traded value (Rs Cr) for every stock any index ever listed; the Backtest page's "History from 2010". NSE-only gaps filled from BSE's raw closes (S38, `bse_fill_*.csv` in the audit zip) | `nse_long_prices.yml` every night after the daily sync's night run, from the packs (owner, 21 Nov 2026: breadth daily), and Saturdays 03:30 UTC; every scheduled (Saturday) build re-reads every session and action day from R2, ignoring the packs (S47; owner, 13 Oct: every Saturday) (`scripts/build_nse_long_prices.py`; ~2.5 min since S54) |
+ | Release `nse_raw_pack.parquet`, `nse_actions_pack.parquet` | What the last long-file build read from R2: NSE's raw rows (170 MB) and the daily corporate-action rows, each tagged with its R2 day (~4 MB). The next build reads only the sessions and action days these lack (plus the newest 10 action days); `full=yes` and every scheduled (Saturday) build read everything again. Never replaced by a smaller pack: `check_long_publish.py` compares both packs and the close and value files with the published ones, and stops the publish when one could not be downloaded (S264 C10-043) | `nse_long_prices.yml` |
++| Release `nse_long_ohlcv.parquet`, `nse_long_ohlcv_report.json` | One row a stock and session, 2008 to date, about 80 MB: `ticker, date, open, high, low, close` (the published close, to the last bit, the rest on its basis), `volume` (divided by splits, bonuses and consolidations only), `value` (rupees traded, never adjusted), `raw_close, price_factor, share_factor, series, exchange` ("BSE" where NSE has no row). The report goes up last: `last_session`, the file's sha256, counts, `repeats` (an old ticker -> the one its rows stand under). Read by another site of the owner's, each morning; no page here (S338, [what it may rely on](archive/S338_ADJUSTED_BARS_JOB_2027-01-03.md)). Release only | `nse_long_ohlcv.yml`, after each good run of `nse_long_prices.yml`, with a second look at 05:53 IST, Tuesday to Saturday (`scripts/build_nse_long_ohlcv.py`, `scripts/check_long_ohlcv.py`) |
++| Release `nse_open_pack.parquet` | The open of every row of `nse_raw_pack.parquet`, which has none, as printed (`date, symbol, series, open`), and `bars`, a number made from the rows of that session it was read beside: another number in the raw pack and the session is read again. About 54 MB. Read by the job above alone | `nse_long_ohlcv.yml`, when the raw pack changed (Saturdays) |
+ | Release `bse_daily.parquet`; R2 `bse/daily` (protected) | BSE's bhavcopy for every equity, 2008 to date (15.4M rows, 4,628 sessions on 7 Oct 2026): close, shares, ISIN (from Jul 2024). Read by the long-file build to fill NSE-only gaps | `bse_daily.yml`, Fridays 20:30 UTC (only new sessions; R2 copy monthly, the newest three kept, each first held against R2's last one) |
+ | Release `nse_early_*.parquet`, `nse_early_report.json` | The same bytes as R2 `prices/nse_early_*` (S334) | `nse_early_prices.yml` |
+ | `reference/weekly_fill_extra.parquet` | Daily closes, Oct 2024 - Sep 2025, for the seven stocks NSE's committed file lacks over Screener's weekly stretch (BIRET, EMBASSY, JSLL from the long file; SGMART, SHILCTECH, TIMEX, PICCADIL from BSE, SHILCTECH's 1:2 bonus applied) | `scripts/build_weekly_fill_extra.py`, once (history) |
+diff --git a/docs/PRICE_PIPELINE.md b/docs/PRICE_PIPELINE.md
+index 461c0aa9..c7bd8911 100644
+--- a/docs/PRICE_PIPELINE.md
++++ b/docs/PRICE_PIPELINE.md
+@@ -78,6 +78,9 @@ published holiday. **Traded value:** the mirror's 2010-2018 files hold rupees wh
+ `scripts/build_nse_long_prices.py`: every stock an index ever listed, from 2008, adjusted by the rules above, renames joined. Read by
+ `src/loaders/nse_long.py`. Every factor is recomputed on every build; Saturdays also re-read every day from R2.
+ 
++**The rest of the day's bar** (S338, [how](archive/S338_ADJUSTED_BARS_JOB_2027-01-03.md)): `nse_long_ohlcv.yml` follows each good run of that job and puts the open, high, low and
++volume beside its published closes, for another site of the owner's. It refuses on one close that differs; then only that file stays a day old.
++
+ ### Audit: how it is checked, and what fails it (S47)
+ 
+ | When (IST) | Workflow | What |
+diff --git a/docs/archive/S338_ADJUSTED_BARS_JOB_2027-01-03.md b/docs/archive/S338_ADJUSTED_BARS_JOB_2027-01-03.md
+new file mode 100644
+index 00000000..1e991f55
+--- /dev/null
++++ b/docs/archive/S338_ADJUSTED_BARS_JOB_2027-01-03.md
+@@ -0,0 +1,102 @@
++# The adjusted open, high, low and volume: a job of its own (S338, 3 January 2027)
++
++Owner, 27 Dec 2026: "Is NSE long file have Open, Close, Low, High etc saved? If not we should have it". First built inside the price job on the
++branch of the one price file, which joins on 11 January. The user's yes of 3 January: a job of its own after the price job, for the session of
++Monday 4 January on. Nothing of the price job changes.
++
++## What runs when
++
++`nse_long_ohlcv.yml` starts when `nse_long_prices.yml` has ended well, and by hand. It checks out the commit the price job ran on, takes the closes that job has just
++published, makes them again from the same rows with the same functions, and keeps the day's open, high, low and volume beside each. One close that does
++not come out as published, to the last bit, and nothing goes out.
++
++- **Release `data-latest`:** `nse_long_ohlcv.parquet`, then `nse_long_ohlcv_report.json`. `nse_open_pack.parquet` is the job's own store. No R2 copy: no page here reads them.
++- **A clock of its own, 05:53 IST, Tuesday to Saturday**, for the evenings nothing follows: a price job the catch-up started (GitHub tells no other job of it), or one that
++  put its closes out and ended red. With nothing new it ends in under half a minute, by GitHub's own sha256 of the files.
++- **Its own queue.** In the price job's queue a waiting run could push a waiting price job out.
++
++| | Minutes | Why |
++|---|---|---|
++| First run | about 12 to 16 | every session read once from R2 for its open: 6.5 minutes for 4,780 sessions on Saturday 2 January |
++| A normal night | about 6 to 9 | the build: 3 to 7 minutes, most of it the days taken from BSE, as in the price job |
++| Nothing new | under 1 | |
++
++These are read from the price job's runs of 1 and 2 January and from the trial below; the job itself has not run on GitHub. It adds nothing to the price job or to what waits for it: the
++file is there 6 to 9 minutes after the closes, near 03:45 IST on most nights. Memory: 6.0 GB in the trial, with a lighter reading of BSE's table; about 10 of the machine's 16 GB is expected, as the price job needs.
++
++## The opens
++
++The price job's raw pack (8.7 million rows) has no open. `nse_open_pack.parquet` holds it for every row, about 54 MB in the trial. With each session stands a number made from the
++rows its opens were read beside. A session the raw pack gained on Saturday, or whose rows were revised since, has no number or another one, and is read again; the others are not. The one to five sessions newer
++than Saturday's pack are read each night anyway, for their rows.
++
++## What the other project may rely on
++
++1. **Ask for `nse_long_ohlcv_report.json` first.** It goes up last. `last_session` is the newest day in the file; `sha256` and `bytes` are the file's. If they do not match the
++   file you got, the two were being replaced: ask again after a minute.
++2. **One row a stock and session**, by `ticker`, then `date`; from 1 January 2008. `ticker, date, open, high, low, close, volume, value, raw_close, price_factor, share_factor, series, exchange`.
++   Prices, volume and value are 32-bit numbers, the two factors 64-bit.
++3. **`close` is the site's close**, the same number as in `nse_long_close.parquet` of that `last_session`, for every price of it.
++4. **open, high, low** are as adjusted as the close: as printed x `price_factor`. **`volume`** is the shares traded / `share_factor`: splits, bonuses and consolidations only. **`value`** is the rupees traded, never adjusted.
++5. **Take the whole file each time.** A new split or a corrected close changes a company's whole past.
++6. **1,539 names are 1,483 shares.** 56 are old tickers that the close file repeats. They are not written twice: `repeats` in the report gives the ticker their rows stand under.
++7. **`exchange` is BSE** on the 4,713 days NSE has no row for and BSE dealt; the whole bar is BSE's then. Where a share traded in two series on a day, the row is the one the close comes from.
++8. Dividends under 10% of the price are not taken out, as in the closes. `faults` counts bars printed wrong; none is mended.
++9. Shares one of our indices has ever listed, not the whole exchange.
++
++## When something is missing
++
++| What | What happens |
++|---|---|
++| The price job fails or publishes nothing | This job does not start, or finds nothing new. The file ends where the closes end |
++| `nse_long_hold.json` holds the closes back | The same: nothing new, green, no issue |
++| The price job publishes and then ends red | Not started by it; the look at 05:53 IST makes the file |
++| R2 does not answer, or lacks a session | Red, an issue, the file before stays. Opens already read are kept, so the next run reads only the rest |
++| A session reached R2 in part before the closes were made, and whole after | The rows hold closes nobody published: refused. The next price job takes the whole day, and the run after it passes |
++| A rule, a correction or a list changed between the closes and this run | After the price job: no matter, the commit is that job's. By hand or by the clock: refused until the next price job |
++| The closes are replaced while the file is made | The closes are downloaded again before the check: refused; the run that follows the newer price job makes it |
++| BSE's table or a pack cannot be downloaded | Red, the file before stays |
++| The report cannot be uploaded after the file | Red. The report then tells an older sha256, so the other project waits, and the next look makes both again |
++
++A red run opens an issue by itself (`scheduled_failure_alert.yml`), and the next green one closes it.
++
++## The first run
++
++After the merge, when no price job is running: Actions, "NSE adjusted daily bars (open to volume)", Run workflow, `opens` left at "no". If it stops because the closes were made under other rules (something merged since
++Saturday's build), start "NSE long price file" first with `nightly` = yes; this job then follows by itself. If it stops at R2, start it again: what was read is kept.
++
++`opens` = yes reads every open from R2 again. It is needed only if the opens were revised on R2 and nothing else of their rows was.
++
++**The way back:** switch the workflow off, or take the commit out. No other job and no page reads its three files; they can be deleted from the release.
++
++## What was checked, on the real packs
++
++The night of 1 January, with the raw pack of 24 December, the five sessions since, the actions of 1 January and BSE's table of that night. R2 cannot be read here, so its answers came from the packs, and
++**the opens were made up**, a point between each day's low and high.
++
++| Check | Result |
++|---|---|
++| The published closes of 1 January | all 4,683,344 come out to the last bit, old tickers included |
++| Against the code of the one-price-file branch, through its own price job | the same file, byte for byte: 4,467,303 rows, 13 columns |
++| The Saturday after, the raw pack with the five sessions in it | 5 sessions read for their open, the same bars |
++| The same again | no session read for its open |
++| High under open or close, low over them, no volume | no row |
++
++The first try was refused, and rightly: 2,053 closes of EVONILE (also under its old ticker) and OLAELEC differed. The list of actions at hand ends 2 October and lacks the face value of two later
++rights issues, which R2's has. With the two values given, all agree.
++
++**Not checked:** a run on GitHub; the real opens (both writers of R2's days store them, and the check wants one on 99% of each year's rows); memory with the price job's own reading of BSE's table.
++
++## When the one price file joins (11 January)
++
++Its own steps for this file go out of `claude/a-one-file` (line numbers of `c00dfd19`), and this job stays:
++
++- `.github/workflows/nse_long_prices.yml`: lines 46 to 50 (the note), 234 to 251 (the check), 428 to 434 (the upload), 559 to 564 (the warning), 572 (left out of the artifact).
++- `scripts/build_nse_long_prices.py`: lines 20 to 22, 63, `ohlcv_file` (267 to 285), 381 to 383, 447. `detail` stays: the list of price actions reads it.
++- `scripts/check_long_publish.py`: `opens()` and its use. `--ohlcv FILE` stays for the years before 2010 (`nse_early_prices.yml`).
++- `KEEP_BAR` in `src/loaders/nse_history.py` and its use in `scripts/nse_history_audit.py`: the raw pack then stays without opens. `read_history` keeps its `keep` from here.
++- `src/loaders/nse_ohlcv.py`: this version stays; from the branch come back `EARLY_FILE` and `join`, which the years before 2010 use. When `notes.json` names each `share_factor` itself, as there, `SHARE_CORRECTIONS` can go.
++- `tests/test_s338_adjusted_bars.py`: this version stays; the branch's tests of the years before 2010 and of `join` go into a file of their own.
++
++Tried on 3 January in a copy: the merge stops in three files of code, `scripts/nse_history_audit.py`, `src/loaders/nse_ohlcv.py` and `tests/test_s338_adjusted_bars.py`. With this version of all three, this
++job's tests and the price job's pass, but for one: it fails as long as the steps above are still in `nse_long_prices.yml`, so they cannot be forgotten. `nse_early_prices.yml` was not tried.
+diff --git a/scripts/build_nse_long_ohlcv.py b/scripts/build_nse_long_ohlcv.py
+new file mode 100644
+index 00000000..d9f11205
+--- /dev/null
++++ b/scripts/build_nse_long_ohlcv.py
+@@ -0,0 +1,225 @@
++#!/usr/bin/env python3
++"""The adjusted open, high, low and volume beside the published closes, one row a stock and session, 2008 to date (S338).
++
++    python scripts/build_nse_long_ohlcv.py --site site --pack pack --bse bse/bse_daily.parquet --out out     # needs the R2 secrets
++
++What the columns mean: src/loaders/nse_ohlcv.py. Run by nse_long_ohlcv.yml after the price job (nse_long_prices.yml), and it takes that
++job's word for everything: the closes are its published file (`--site`: nse_long_close.parquet and nse_long_report.json), the rows its raw
++pack and the sessions R2 has since (`--pack`: nse_raw_pack.parquet, nse_actions_pack.parquet), read and joined by its own functions. What
++comes out must be each published close to the last bit, or nothing is written and the exit code is 1. Writes to `--out`:
++
++    nse_long_ohlcv.parquet        the bars
++    nse_long_ohlcv_report.json    last_session, counts, faults as printed, `repeats` (an old ticker -> the one its rows stand under),
++                                  the file's sha256 and what it was made from
++    nse_open_pack.parquet         only when it changed: the open of every row of the raw pack, which has none itself. The first run reads
++                                  each session of R2 for it (about 4,780, some seven minutes); later ones only what the raw pack gained or
++                                  what was revised since (nse_ohlcv.day_marks). It is written before anything can stop the run, so that work
++                                  is not done twice.
++
++Read only on R2. Nothing is asked of any exchange.
++"""
++from __future__ import annotations
++
++import argparse
++import hashlib
++import json
++import sys
++from datetime import UTC, date, datetime
++from pathlib import Path
++
++import pandas as pd
++import pyarrow.parquet as pq
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++
++import src.engine.pipeline  # noqa: E402,F401  (import order: avoids a circular import)
++from scripts import build_nse_long_prices as job  # noqa: E402
++from scripts.nse_history_audit import read_actions, read_bc_rows, read_history  # noqa: E402
++from src.loaders import bse_fill, nse_ohlcv  # noqa: E402
++from src.loaders import nse_adjusted as na  # noqa: E402
++from src.loaders import nse_history as nh  # noqa: E402
++from src.loaders import nse_prices as npx  # noqa: E402
++
++BARS_FROM_BSE = ["date", "code", "open", "high", "low", "shares", "value"]
++
++
++class Stop(RuntimeError):
++    """Why the file is not made tonight, in words for the log; the one before stays."""
++
++
++def sha256(path: Path) -> str:
++    with open(path, "rb") as f:
++        return hashlib.file_digest(f, "sha256").hexdigest()
++
++
++def published(folder: Path) -> tuple[pd.DataFrame, dict]:
++    """(the closes on the release, the price job's report), of one build."""
++    try:
++        closes = pd.read_parquet(folder / job.CLOSE_FILE)
++        report = json.loads((folder / job.REPORT_FILE).read_text(encoding="utf-8"))
++    except (OSError, ValueError) as exc:
++        raise Stop(f"the published closes or their report could not be read ({type(exc).__name__}: {exc})") from exc
++    last = str(closes.index[-1].date())
++    if (report["last_session"], report["sessions"], report["symbols_priced"]) != (last, *closes.shape):
++        raise Stop(f"the closes ({closes.shape[1]} names, {len(closes)} sessions to {last}) and the report ({report['symbols_priced']}, "
++                   f"{report['sessions']} to {report['last_session']}) are not of one build: the price job was publishing. Start this again")
++    return closes, report
++
++
++def pack_marks(path: Path) -> dict[pd.Timestamp, int]:
++    """nse_ohlcv.day_marks of every session of the raw pack, a part of the file at a time."""
++    out: dict[pd.Timestamp, int] = {}
++    f = pq.ParquetFile(path)
++    for part in f.iter_batches(batch_size=1_000_000, columns=["date", "symbol", "series", "close", "high", "low", "volume"]):
++        for d, v in nse_ohlcv.day_marks(part.to_pandas()).items():
++            out[d] = (out.get(d, 0) + v) % 2**64
++    return out
++
++
++def to_read(days: list[date], raw: dict[pd.Timestamp, int], opens: dict[pd.Timestamp, int]) -> tuple[list[date], list[date]]:
++    """(the sessions the raw pack lacks, those it has whose opens are not known or were read beside other rows)."""
++    lacking = [d for d in days if pd.Timestamp(d) not in raw]
++    return lacking, [d for d in days if pd.Timestamp(d) in raw and opens.get(pd.Timestamp(d)) != raw[pd.Timestamp(d)]]
++
++
++def read_all(reader, days: list[date], keep: list[str], workers: int) -> tuple[pd.DataFrame, list[date]]:
++    """(the rows of `days` on R2, the sessions that could not be read)."""
++    rows = read_history(reader, days, workers, keep=keep)
++    rows["date"] = pd.to_datetime(rows["date"])
++    return rows, sorted(set(days) - set(rows["date"].dt.date))
++
++
++def open_pack(reader, old: Path, days: list[date], raw: dict[pd.Timestamp, int], new: Path, workers: int
++              ) -> tuple[Path, pd.DataFrame, dict]:
++    """(the open pack to use, NSE's rows of the sessions the raw pack lacks, how many sessions were read from R2).
++
++    `old`: the open pack of the run before; without one every session is read. A session of the raw pack (`raw`, pack_marks) it does not know, or
++    read beside other rows, is read for its open and the pack written again to `new`. The newer sessions are read anyway for their rows, each
++    night, until the raw pack has them (Saturday), so they are not kept."""
++    known: dict[pd.Timestamp, int] = {}
++    if old.exists():
++        d = pd.read_parquet(old, columns=["date", "bars"]).drop_duplicates()
++        known = {pd.Timestamp(t): int(v) for t, v in zip(d["date"], d["bars"], strict=True)}
++    lacking, todo = to_read(days, raw, known)
++    print(f"opens: {len(known):,} sessions known; to read from R2: {len(todo):,} for the open alone, {len(lacking)} newer than the raw pack")
++    fresh, lost = read_all(reader, lacking, [*nh.KEEP, "open"], workers)
++    rows, more = read_all(reader, todo, [*nse_ohlcv.KEYS, "open"], workers)
++    use = old
++    if len(rows):
++        parts = [nse_ohlcv.open_rows(rows, raw)]
++        if known:
++            parts.insert(0, pd.read_parquet(old, filters=[("date", "not in", [pd.Timestamp(d) for d in todo])]))
++        held = pd.concat(parts, ignore_index=True)
++        nse_ohlcv.write_opens(held, new)
++        use = new
++        print(f"the open pack: {len(held):,} rows, {held['date'].nunique():,} sessions, {new.stat().st_size / 1e6:.1f} MB")
++    if lost or more:
++        first = ", ".join(map(str, sorted([*lost, *more])[:5]))
++        raise Stop(f"{len(lost) + len(more)} sessions on R2 could not be read ({first}); what was read of the opens is kept")
++    return use, fresh, {"newer_than_the_raw_pack": len(lacking), "for_the_open_alone": len(todo)}
++
++
++def raw_rows(pack: Path, fresh: pd.DataFrame, opens: Path, days: list[date], symbols: set[str]) -> pd.DataFrame:
++    """NSE's rows of `symbols` on `days` with the day's open, as the price job has them: its pack, the newer sessions, and the stock-days
++    of NSE's full bhavcopy its daily file left out."""
++    from src.loaders.nse_bundle import with_full_extra
++
++    rows = pd.read_parquet(pack, columns=nh.KEEP, filters=[("symbol", "in", sorted(symbols))])
++    rows["date"] = pd.to_datetime(rows["date"])
++    rows = nse_ohlcv.with_opens(rows, pd.read_parquet(opens, columns=[*nse_ohlcv.KEYS, "open"], filters=[("symbol", "in", sorted(symbols))]))
++    rows = pd.concat([rows, fresh[fresh["symbol"].isin(symbols)]], ignore_index=True) if len(fresh) else rows
++    rows = rows[rows["date"].isin([pd.Timestamp(d) for d in days])]
++    rows, _ = with_full_extra(rows)
++    return rows[rows["symbol"].isin(symbols)]
++
++
++def filled(prices: pd.DataFrame, bse_path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
++    """(NSE's raw closes with BSE's days filled in, those days), as the price job's build() begins."""
++    from src.loaders.nse_identity import current_isins, isin_history
++
++    w = na.wide(prices)
++    close, volume = (w[k].set_axis(pd.DatetimeIndex(w[k].index), axis=0) for k in ("close", "volume"))
++    close = close.drop(index=na.copied_sessions(close, volume).index, errors="ignore")
++    del w, volume
++    bse = pd.read_parquet(bse_path, columns=["date", "code", "name", "close", "shares", "isin"])
++    close, cells, _ = bse_fill.fill(close, bse, history=isin_history(), current={s: i for i, s in current_isins().items()})
++    return close, cells
++
++
++def make(closes: pd.DataFrame, prices: pd.DataFrame, actions: pd.DataFrame, notes: dict, bse_path: Path) -> tuple[pd.DataFrame, dict]:
++    """(the bars, `repeats`) for the published `closes`, from NSE's raw rows with their opens."""
++    close, cells = filled(prices, bse_path)
++    print(f"days taken from BSE: {len(cells):,}")
++    detail = nse_ohlcv.made_with(close, actions, notes, closes.columns)
++    bse = None
++    if len(cells):
++        bse = pd.read_parquet(bse_path, columns=BARS_FROM_BSE, filters=[("code", "in", sorted({int(c) for c in cells["bse_code"]}))])
++    return nse_ohlcv.build(closes, detail, nse_ohlcv.day_rows(prices, cells, bse)), detail["repeats"]
++
++
++def run(args) -> dict:
++    from src.loaders.nse_identity import auto_renames
++    from src.storage.r2 import R2Archive, R2Config
++    from src.storage.reader import R2DatasetReader
++
++    closes, report = published(args.site)
++    raw_pack, actions_pack = args.pack / job.PACK_FILE, args.pack / job.ACTIONS_PACK_FILE
++    for path in (raw_pack, actions_pack, args.bse):
++        if not path.exists():
++            raise Stop(f"{path.name} could not be downloaded")
++    made_from = {f.name: sha256(f) for f in (args.site / job.CLOSE_FILE, raw_pack)}
++    archive = R2Archive(R2Config.from_env())
++    reader = R2DatasetReader(archive)
++    # The sessions and the action files the price job read: a session that reached R2 since belongs to the next build's closes.
++    since, until, last = date.fromisoformat(report["since"]), date.fromisoformat(report["until"]), closes.index[-1].date()
++    days = sorted(d for d in nh.r2_days(archive, nh.R2_PRICES) if since <= d <= last)
++    if not days or days[-1] != last:
++        raise Stop(f"R2 lists {len(days)} sessions to {days[-1] if days else 'none'}; the published closes end {last}")
++
++    marks = pack_marks(raw_pack)
++    notes = json.loads((npx.DIR / "notes.json").read_text(encoding="utf-8"))
++    names = set(pq.read_table(raw_pack, columns=["symbol"])["symbol"].unique().to_pylist())
++    args.out.mkdir(parents=True, exist_ok=True)
++    opens, fresh, read = open_pack(reader, args.opens, days, marks, args.out / nse_ohlcv.OPEN_PACK_FILE, args.workers)
++    names |= set(fresh["symbol"])
++    renames = {**auto_renames({n for n in names if n}), **(notes.get("renames") or {})}
++    _, symbols = job.wanted_symbols(notes, renames)
++    prices = raw_rows(raw_pack, fresh, opens, days, symbols)
++    bc = read_bc_rows(reader, archive, since, until, pack=pd.read_parquet(actions_pack), workers=args.workers)
++    actions, _ = job.with_tejhq(read_actions(reader, archive, since, until, bc_rows=bc))
++    actions, _ = job.with_known_demergers(actions)
++    actions = actions[actions["symbol"].isin(symbols)]
++    print(f"{len(prices):,} rows of {len(symbols):,} tickers on {len(days):,} days, {len(actions):,} actions; the published closes end {last}")
++    try:
++        bars, repeats = make(closes, prices, actions, notes, args.bse)
++    except ValueError as exc:
++        raise Stop(f"the bars do not come to the published closes: {exc}") from exc
++    path = args.out / nse_ohlcv.OHLCV_FILE
++    nse_ohlcv.write(bars, path)
++    return {"file": path.name, **nse_ohlcv.summary(bars), "repeats": repeats, "bytes": path.stat().st_size, "sha256": sha256(path),
++            "made_from": made_from, "sessions_read_from_r2": read, "built": datetime.now(UTC).strftime("%Y-%m-%dT%H:%MZ")}
++
++
++def main(argv=None) -> int:
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("--site", type=Path, required=True, help="the folder of the published nse_long_close.parquet and nse_long_report.json")
++    ap.add_argument("--pack", type=Path, required=True, help="the folder of nse_raw_pack.parquet and nse_actions_pack.parquet")
++    ap.add_argument("--bse", type=Path, required=True, help="BSE's table (bse_daily.parquet)")
++    ap.add_argument("--opens", type=Path, default=Path("opens") / nse_ohlcv.OPEN_PACK_FILE, help="the open pack of the run before")
++    ap.add_argument("--out", type=Path, default=Path("data_cache/nse_ohlcv"))
++    ap.add_argument("--workers", type=int, default=16)
++    args = ap.parse_args(argv)
++    for name in (nse_ohlcv.OHLCV_FILE, nse_ohlcv.REPORT_FILE, nse_ohlcv.OPEN_PACK_FILE):
++        (args.out / name).unlink(missing_ok=True)           # nothing of an earlier run is ever published
++    try:
++        report = run(args)
++    except Stop as exc:
++        print(f"::error::{nse_ohlcv.OHLCV_FILE} was not made, and the one before stays: {exc}")
++        return 1
++    (args.out / nse_ohlcv.REPORT_FILE).write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
++    print(json.dumps({k: v for k, v in report.items() if k != "repeats"}, indent=1))
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/scripts/check_long_ohlcv.py b/scripts/check_long_ohlcv.py
+new file mode 100644
+index 00000000..7c01eb6e
+--- /dev/null
++++ b/scripts/check_long_ohlcv.py
+@@ -0,0 +1,115 @@
++#!/usr/bin/env python3
++"""The last look before nse_long_ohlcv.parquet goes out (S338): exit 1 and say why when it may not replace the one on the release.
++
++    python scripts/check_long_ohlcv.py --new data_cache/nse_ohlcv --site fresh --last last
++
++It reads the file as it was written, not what the build held in memory, and compares it with the closes as they stand on the release at this
++minute (`--site`, downloaded again after the build). It refuses on:
++  one close of nse_long_close.parquet, old tickers included, that is another in the file to the last bit, or not in it, or one too many;
++  columns other than the promised ones, two rows of one stock and day, or rows out of order;
++  a year with an open on fewer than OPEN_SHARE of its rows, a high under the low, a factor or a raw close that is not above zero;
++  a file smaller than the last one by more than SLACK (`--last`: the folder of nse_long_ohlcv_report.json; absent before the first file);
++  a report that is not this file's.
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import sys
++from pathlib import Path
++
++import numpy as np
++import pandas as pd
++import pyarrow.parquet as pq
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++
++import src.engine.pipeline  # noqa: E402,F401  (import order: avoids a circular import)
++from scripts.build_nse_long_ohlcv import sha256  # noqa: E402
++from src.loaders.nse_ohlcv import COLUMNS, OHLCV_FILE, REPORT_FILE  # noqa: E402
++
++CLOSE_FILE = "nse_long_close.parquet"
++OPEN_SHARE = 0.99
++SLACK = 0.01                 # a few tickers may leave when a rename is joined
++
++
++def other_closes(bars: pd.DataFrame, closes: pd.DataFrame, repeats: dict[str, str]) -> list[str]:
++    """What of the published closes is not in the bars as it stands there, name by name; `repeats`: an old ticker -> the one its rows are under."""
++    days = pd.DatetimeIndex(closes.index).as_unit("ns")
++    i = days.get_indexer(pd.DatetimeIndex(bars["date"]).as_unit("ns"))
++    if (i < 0).any():
++        return [f"{len(set(bars['date'][i < 0]))} sessions of the file are not among the published closes"]
++    ticker = bars["ticker"].astype("category")
++    names = list(ticker.cat.categories)
++    grid = np.full((len(days), len(names)), np.nan, dtype="float32")
++    grid[i, ticker.cat.codes.to_numpy()] = bars["close"].to_numpy()
++    place, out, used = {n: k for k, n in enumerate(names)}, [], set()
++    blank = np.full(len(days), np.nan, dtype="float32")
++    for name in closes.columns:
++        k = place.get(repeats.get(name, name))
++        used.add(k)
++        want, got = closes[name].to_numpy(dtype="float32"), blank if k is None else grid[:, k]
++        bad = np.flatnonzero(~((want == got) | (np.isnan(want) & np.isnan(got))))
++        if len(bad):
++            out.append(f"{name}: {len(bad)} closes, the first {days[bad[0]].date()}: {got[bad[0]]} in the file, {want[bad[0]]} published")
++    if extra := [n for n in names if place[n] not in used]:
++        out.append(f"stocks the published closes do not have: {', '.join(extra[:5])}")
++    return out
++
++
++def problems(new: Path, site: Path, last: Path | None = None) -> list[str]:
++    """Why the file in `new` may not go out."""
++    path = new / OHLCV_FILE
++    if not path.exists() or not (new / REPORT_FILE).exists():
++        return [f"no {OHLCV_FILE} with its report was made"]
++    if not (site / CLOSE_FILE).exists():
++        return [f"{CLOSE_FILE} could not be downloaded again, so nothing was compared"]
++    report = json.loads((new / REPORT_FILE).read_text(encoding="utf-8"))
++    if list(pq.ParquetFile(path).schema_arrow.names) != COLUMNS:
++        return [f"the columns are {pq.ParquetFile(path).schema_arrow.names}"]
++    bars, closes = pd.read_parquet(path), pd.read_parquet(site / CLOSE_FILE)
++    out = []
++    found = other_closes(bars, closes, report["repeats"])
++    if found:
++        out.append(f"the closes are not the published ones in {len(found)} names: " + "; ".join(found[:5]))
++    code, day = bars["ticker"].cat.codes.to_numpy(), bars["date"].to_numpy().astype("int64")
++    names = list(bars["ticker"].cat.categories)
++    if names != sorted(names) or not ((np.diff(code) > 0) | ((np.diff(code) == 0) & (np.diff(day) > 0))).all():
++        out.append("the rows are not one a stock and day, by ticker and then by date")
++    opens = bars["open"].notna().groupby(bars["date"].dt.year).mean()
++    if len(short := opens[opens < OPEN_SHARE]):
++        out.append(f"{len(short)} years have too few opens, the first {short.index[0]} with {short.iloc[0]:.1%} of its rows: start it with opens=yes")
++    if n := int((bars["high"] < bars["low"]).sum()):
++        out.append(f"{n} rows have a high under the low")
++    if n := int((~(bars[["price_factor", "share_factor", "raw_close"]] > 0)).any(axis=1).sum()):
++        out.append(f"{n} rows have a factor or a raw close that is not above zero")
++    if (report["sha256"], report["rows"], report["last_session"]) != (sha256(path), len(bars), str(bars["date"].max().date())):
++        out.append("the report is not this file's")
++    before = (last / REPORT_FILE) if last is not None else None
++    if before is not None and before.exists():
++        o = json.loads(before.read_text(encoding="utf-8"))
++        if report["last_session"] < o["last_session"] or report["sessions"] < o["sessions"]:
++            out.append(f"{report['sessions']} sessions to {report['last_session']}, the last file {o['sessions']} to {o['last_session']}")
++        if report["rows"] < o["rows"] * (1 - SLACK) or report["tickers"] < o["tickers"] * (1 - SLACK):
++            out.append(f"{report['rows']:,} rows of {report['tickers']} stocks, the last file {o['rows']:,} of {o['tickers']}")
++    return out
++
++
++def main(argv=None) -> int:
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("--new", type=Path, required=True, help="the folder of the file just made and its report")
++    ap.add_argument("--site", type=Path, required=True, help="the folder of nse_long_close.parquet, downloaded after the build")
++    ap.add_argument("--last", type=Path, default=None, help="the folder of the last file's report, if there is one")
++    args = ap.parse_args(argv)
++    found = problems(args.new, args.site, args.last)
++    for p in found:
++        print(f"::error::{p}; not published, the file before stays")
++    if not found:
++        r = json.loads((args.new / REPORT_FILE).read_text(encoding="utf-8"))
++        print(f"Every published close stands in the file, to the last bit: {r['rows']:,} rows, {r['tickers']:,} stocks, {r['sessions']:,} sessions "
++              f"to {r['last_session']}.")
++    return 1 if found else 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/scripts/nse_history_audit.py b/scripts/nse_history_audit.py
+index a2f0b758..be7ce13d 100644
+--- a/scripts/nse_history_audit.py
++++ b/scripts/nse_history_audit.py
+@@ -63,11 +63,11 @@ def missing_weekdays(held: set[date], closed: set[date], start: date, end: date)
+ RETRIES, RETRY_PAUSE_S = 3, 5
+ 
+ 
+-def read_history(reader, days: list[date], workers: int = 16, log=print) -> pd.DataFrame:
+-    """Every session's price rows (stock series only, the columns the audit needs)."""
++def read_history(reader, days: list[date], workers: int = 16, log=print, keep: list[str] = nh.KEEP) -> pd.DataFrame:
++    """Every session's price rows (stock series only, the columns the audit needs, or those of `keep`)."""
+     def one(d):
+         p = reader.read_parquet(reader.resolve_current(nh.R2_PRICES, as_of=d.isoformat()))
+-        return p[p["series"].isin(na.PRICE_SERIES)][nh.KEEP]
++        return p[p["series"].isin(na.PRICE_SERIES)][keep]
+ 
+     frames, failed = [], []
+     with ThreadPoolExecutor(max_workers=workers) as pool:
+@@ -97,7 +97,7 @@ def read_history(reader, days: list[date], workers: int = 16, log=print) -> pd.D
+         failed = again
+     if bad:
+         log(f"  unreadable: {len(bad)} {bad[:5]}")
+-    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=nh.KEEP)
++    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=keep)
+ 
+ 
+ REREAD_DAYS = 10   # the newest Bc days are read again each build: a late revision is picked up
+diff --git a/scripts/ohlcv_same.py b/scripts/ohlcv_same.py
+new file mode 100644
+index 00000000..8230db79
+--- /dev/null
++++ b/scripts/ohlcv_same.py
+@@ -0,0 +1,36 @@
++"""Exit 0 when nse_long_ohlcv.parquet was made from the closes and the raw pack that stand on the release now (S338, nse_long_ohlcv.yml).
++
++    python3 scripts/ohlcv_same.py assets.tsv last/nse_long_ohlcv_report.json
++
++`assets.tsv`: each file of the release and its sha256, as GitHub gives it ("sha256:..."). Anything missing or unreadable counts as
++"not the same", so the run goes on. Python's own library alone: it runs before anything is installed.
++"""
++import json
++import sys
++from pathlib import Path
++
++
++def same(assets: str, report: str) -> bool:
++    digest = dict(line.split("\t", 1) for line in assets.splitlines() if "\t" in line)
++    try:
++        last = json.loads(report)
++        made, own = last["made_from"], {last["file"]: last["sha256"]}
++    except (ValueError, KeyError, TypeError):
++        return False
++    return bool(made) and all(digest.get(name) == f"sha256:{sha}" for name, sha in {**made, **own}.items())
++
++
++def main(argv=None) -> int:
++    assets, report = (Path(p) for p in (argv or sys.argv[1:]))
++    if not report.exists():
++        print("No file made before.")
++        return 1
++    if same(assets.read_text(encoding="utf-8"), report.read_text(encoding="utf-8")):
++        print("The closes and the raw pack are those of the last file, and it stands on the release: nothing to do.")
++        return 0
++    print("The closes, the raw pack or the file itself are not those of the last run.")
++    return 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/src/loaders/nse_ohlcv.py b/src/loaders/nse_ohlcv.py
+new file mode 100644
+index 00000000..f710daa4
+--- /dev/null
++++ b/src/loaders/nse_ohlcv.py
+@@ -0,0 +1,281 @@
++"""The rest of the day's bar for the long NSE file: open, high, low and volume on the basis of its closes (S338).
++
++Owner, 27 Dec 2026: "Is NSE long file have Open, Close, Low, High etc saved? If not we should have it".
++
++One row a stock and session, sorted by `ticker`, then `date`:
++    ticker, date          today's ticker; the session
++    open, high, low       the day's prices x price_factor; blank where the exchange printed none
++    close                 the site's own adjusted close, the same float32 as nse_long_close.parquet
++    volume                shares traded / share_factor
++    value                 rupees traded that day on `exchange`, as printed: no split or dividend changes it
++    raw_close             the close as traded
++    price_factor          splits, bonuses, consolidations, demergers, rights, dividends of 10% or more: close / raw_close
++    share_factor          the splits, bonuses and consolidations alone
++    series, exchange      the series the row was read from; "BSE" where NSE has no row and BSE's day stands in (bse_fill.py)
++
++**Volume is divided by share_factor, never by price_factor.** A demerger, a rights issue or a dividend lowers the price and gives
++nobody more of the old shares, so dividing by it would invent trading before the ex-date.
++
++Every price of a day is scaled by the same operations in the same order as its close, so a high that was at or above the close
++stays there. Nothing is mended: a bar NSE or BSE printed wrong is written as printed and counted (`faults`). A name the close
++file repeats (GUJFLUORO, the old ticker of GFLLIMITED) is not written twice: `repeats` in the report maps it.
++
++Made by a job of its own after the price job (nse_long_ohlcv.yml, scripts/build_nse_long_ohlcv.py), from the rows that job read, by its
++own functions: made_with() gives what its closes were made with. The closes themselves are the published file's, and a build that
++does not come to each of them, to the last bit, stops. The day's open is not in the price job's raw pack, so it is kept in a pack
++of its own (open_pack).
++
++Readers: another site of the owner's, which reads the release each morning. No page of this app loads the file.
++"""
++from __future__ import annotations
++
++from collections.abc import Iterable
++from typing import Any
++
++import numpy as np
++import pandas as pd
++
++from src.loaders import nse_adjusted as na
++from src.loaders import nse_prices as npx
++from src.loaders import nse_value
++
++OHLCV_FILE = "nse_long_ohlcv.parquet"
++REPORT_FILE = "nse_long_ohlcv_report.json"
++OPEN_PACK_FILE = "nse_open_pack.parquet"
++COLUMNS = ["ticker", "date", "open", "high", "low", "close", "volume", "value", "raw_close", "price_factor", "share_factor",
++           "series", "exchange"]
++FIELDS = ["open", "high", "low", "close", "volume", "value"]
++NSE, BSE = "NSE", "BSE"
++
++# The verdicts of nse_adjusted.action_factors that applied an action's own ratio.
++RATIO_VERDICTS = ("applied", "date swapped", "small, applied")
++
++# The hand corrections (data/nse_prices/notes.json) that multiplied or divided the shares, by the symbol and day they stand under there;
++# the number is what they did to the shares, None: the correction's own factor. One not named here moved the price alone: a demerger, a rights
++# issue, or a bonus in another kind of share. Kirloskar Brothers gave 15 shares for 20 and Asian Hotels 1 for 2, and both gave out a
++# new company as well. tests/test_s338_adjusted_bars.py stops on a new correction that reads like a split and is not named.
++SHARE_CORRECTIONS: dict[tuple[str, str], float | None] = {
++    ("SHRIRAMFIN", "2025-01-10"): None, ("RAJESHEXPO", "2008-01-29"): None, ("RAMCOCEM", "2008-10-01"): None,
++    ("JINDALSTEL", "2009-09-14"): None, ("RAMCOIND", "2009-09-14"): None, ("BHARTIARTL", "2009-07-24"): None,
++    ("ALLCARGO", "2009-11-19"): None, ("GAMMNINFRA", "2009-10-26"): None, ("ENGINERSIN", "2010-05-06"): None,
++    ("VEDL", "2008-08-08"): None, ("JMFINANCIL", "2008-09-08"): None, ("VINATIORGA", "2009-10-30"): None,
++    ("JSLL", "2023-11-02"): None, ("JSLL", "2025-06-12"): None, ("GRAUWEIL", "2024-04-10"): None,
++    ("NDL", "2012-03-23"): None, ("PAISALO", "2011-10-17"): None, ("SIGIND", "2018-08-29"): None,
++    ("SHILCTECH", "2025-06-06"): None, ("ERAINFRA", "2008-09-17"): None, ("KWALITY", "2010-06-15"): None,
++    ("KIRLOSBROS", "2010-04-20"): 1.333333, ("ASIANHOTNR", "2010-04-07"): 2.0,
++}
++
++
++def with_shares(corrections: Iterable[dict[str, Any]] | None) -> list[dict[str, Any]]:
++    """notes.json's corrections, each that changed the number of shares with its `share_factor` (SHARE_CORRECTIONS)."""
++    out = []
++    for c in corrections or []:
++        key = (c["symbol"], str(c["before"]))
++        if "share_factor" not in c and key in SHARE_CORRECTIONS:
++            own = SHARE_CORRECTIONS[key]
++            c = {**c, "share_factor": float(c["factor"]) if own is None else own}
++        out.append(c)
++    return out
++
++
++def price_rows(prices: pd.DataFrame) -> pd.DataFrame:
++    """The one row a stock's day is read from, as nse_adjusted.wide picks it: stocks only, and of several series the best ranked."""
++    p = prices[prices["series"].isin(na.PRICE_SERIES) & (prices["symbol"].fillna("") != "")].copy()
++    p["_r"] = p["series"].map(na.SERIES_RANK).fillna(9)
++    return p.sort_values(["date", "symbol", "_r"]).drop_duplicates(["date", "symbol"], keep="first").drop(columns="_r")
++
++
++def share_factors(factors: pd.DataFrame, verdicts: pd.DataFrame) -> pd.DataFrame:
++    """The part of `factors` that multiplied the shares: splits, bonuses and consolidations.
++
++    Read from each action's verdict, not from the factor's size: a demerger, a rights issue and a large dividend move the
++    price and leave the count of old shares alone, so volume is divided by this and never by `factors`. A bonus and
++    a dividend of one ex-date are two verdicts; a split filed with a scheme keeps the split's ratio.
++    """
++    out = pd.DataFrame(1.0, index=factors.index, columns=factors.columns)
++    if verdicts.empty:
++        return out
++    v = verdicts[verdicts["verdict"].isin(RATIO_VERDICTS) & verdicts["bc_factor"].notna()
++                 & verdicts["kind"].astype(str).str.contains("|".join(na.ACTION_KINDS))]
++    day = dict(zip(pd.DatetimeIndex(factors.index).as_unit("ns"), factors.index, strict=True))      # the verdicts' sessions are in nanoseconds
++    for r in v.itertuples(index=False):
++        out.at[day[pd.Timestamp(r.session).as_unit("ns")], r.symbol] *= float(r.bc_factor)
++    return out
++
++
++def made_with(close: pd.DataFrame, actions: pd.DataFrame, notes: dict[str, Any], symbols: Iterable[str]) -> dict[str, Any]:
++    """What nse_prices.adjusted_close makes the closes of `symbols` with, for build(): the joined raw closes, both grids of factors, the
++    corrections applied, the joins, and the names that repeat another's series. `close`: NSE's raw closes, BSE's days filled in.
++
++    The same steps in the same order as nse_prices._all_adjusted, which keeps none of it. If they ever part, build() stops: it makes each
++    published close again from what this gives.
++    """
++    j = npx.on_todays_codes(close, actions, notes)
++    prices = npx.join_landed(j.factors, j.landed, product=True)
++    noted, _ = npx.on_joined_symbol(with_shares(notes.get("corrections")), j.closes.columns, j.renames)
++    corrections, _, _ = npx.uncovered(noted, prices, j.renames)             # sets a listed factor a correction replaces to 1 in `prices`
++    shares = npx.join_landed(share_factors(j.factors, j.verdicts), j.landed, product=True)
++    at = {s: s if s in j.closes.columns else npx.landed_in(j.landed, s) for s in symbols}
++    return {"raw": j.closes, "factors": prices,
++            # where a correction replaced an action, the action's ratio goes with it: the correction names its own
++            "share_factors": shares.where(prices != 1.0, 1.0), "corrections": corrections, "landed": dict(j.landed),
++            "repeats": {s: t for s, t in at.items() if t != s and t in j.closes.columns}, "verdicts": j.verdicts}
++
++
++# ── the day's open, which the price job's raw pack does not hold ─────────────
++
++KEYS = ["date", "symbol", "series"]
++OPEN_COLUMNS = [*KEYS, "open", "bars"]
++
++
++def day_marks(rows: pd.DataFrame) -> dict[pd.Timestamp, int]:
++    """One number a session for its rows (symbol, series, close, high, low, volume): the same in any order of the rows, another for any other
++    value. The open pack keeps the number of the rows its opens were read beside, so a session that was revised since is read again.
++    The numbers of two parts of one session add up (modulo 2**64)."""
++    r = rows[["symbol", "series"]].astype(object).fillna("").assign(**{c: rows[c].astype(float) for c in ("close", "high", "low", "volume")})
++    got = pd.util.hash_pandas_object(r, index=False).groupby(pd.DatetimeIndex(rows["date"]).as_unit("ns")).sum()
++    return {d: int(v) for d, v in got.items()}
++
++
++def open_rows(rows: pd.DataFrame, marks: dict[pd.Timestamp, int]) -> pd.DataFrame:
++    """The open pack's rows for the sessions of `rows`, with each session's number from `marks`."""
++    out = rows[[*KEYS, "open"]].assign(date=pd.DatetimeIndex(rows["date"]).as_unit("ns"))
++    return out.assign(bars=out["date"].map(marks).astype("uint64"))[OPEN_COLUMNS]
++
++
++def write_opens(opens: pd.DataFrame, path) -> None:
++    opens.sort_values(KEYS, kind="stable").to_parquet(path, index=False, compression="zstd", compression_level=9,
++                                                      use_dictionary=[*KEYS, "bars"], column_encoding={"open": "BYTE_STREAM_SPLIT"})
++
++
++def with_opens(prices: pd.DataFrame, opens: pd.DataFrame) -> pd.DataFrame:
++    """NSE's raw rows with each row's `open`, by session, symbol and series; the order of the rows stays."""
++    first = opens.drop_duplicates(KEYS, keep="first")[[*KEYS, "open"]]
++    key = prices[KEYS].assign(date=pd.DatetimeIndex(prices["date"]).as_unit("ns"))
++    return prices.assign(open=key.merge(first, on=KEYS, how="left", validate="many_to_one")["open"].to_numpy())
++
++
++# ── the bars ─────────────────────────────────────────────────────────────────
++
++def bse_rows(cells: pd.DataFrame, bse: pd.DataFrame) -> pd.DataFrame:
++    """BSE's own bar for each day bse_fill took from BSE. `bse` needs date, code, open, high, low, shares, value."""
++    c = cells.assign(date=pd.to_datetime(cells["date"]).astype("datetime64[ns]"), code=cells["bse_code"].astype("int64"))
++    b = bse[bse["code"].isin(c["code"].unique())].drop_duplicates(["date", "code"], keep="first")
++    b = b.assign(date=pd.to_datetime(b["date"]).astype("datetime64[ns]"))[["date", "code", "open", "high", "low", "shares", "value"]]
++    out = c.merge(b, on=["date", "code"], how="left")
++    return out.assign(close=out["bse_close"], volume=out["shares"].astype(float), series=BSE, exchange=BSE)[
++        ["date", "symbol", "series", "exchange", *FIELDS]]
++
++
++def in_rupees(p: pd.DataFrame) -> pd.Series:
++    """`value` in rupees: the days R2's mirror rows carry x 1e5 are divided back, as the long file's traded value is."""
++    ratio = (p["value"] / (p["close"] * p["volume"])).replace([np.inf, -np.inf], np.nan).groupby(p["date"]).transform("median")
++    return p["value"].where(~nse_value.is_scaled(ratio), p["value"] / nse_value.MIRROR_SCALE)
++
++
++def day_rows(prices: pd.DataFrame, cells: pd.DataFrame | None = None, bse: pd.DataFrame | None = None) -> pd.DataFrame:
++    """One row a raw ticker and session: NSE's, the one nse_adjusted.wide reads the close from, and BSE's filled days.
++
++    `prices` needs `open` (with_opens); `cells` is bse_fill.fill's list of the days it took from BSE."""
++    p = price_rows(prices)
++    p = p.reindex(columns=["date", "symbol", "series", *FIELDS]).assign(exchange=NSE)
++    p["value"] = in_rupees(p)
++    parts = [p] if cells is None or cells.empty else [p, bse_rows(cells, bse)]
++    out = pd.concat(parts, ignore_index=True)
++    out["date"] = pd.to_datetime(out["date"]).astype("datetime64[ns]")
++    # NSE prints 0 for a price nobody traded at in the normal market
++    out[["open", "high", "low"]] = out[["open", "high", "low"]].where(out[["open", "high", "low"]] > 0).astype(float)
++    return out
++
++
++def build(published: pd.DataFrame, detail: dict[str, Any], rows: pd.DataFrame) -> pd.DataFrame:
++    """The long table for the closes `published` (nse_long_close.parquet as it stands on the release) from day_rows()' rows.
++
++    `detail` is made_with()'s. Each cell is read from the row its close came from: the joins across renames are made on row numbers.
++    It stops when the two do not hold the same sessions and the same days of each stock, when a row's close is not the joined raw close,
++    and when one adjusted close is not, to the last bit, the published one.
++    """
++    raw, repeats = detail["raw"], detail["repeats"]
++    days = pd.DatetimeIndex(raw.index).astype("datetime64[ns]")
++    rows = rows.reset_index(drop=True)
++    adj = published
++    if not days.equals(pd.DatetimeIndex(adj.index).astype("datetime64[ns]")):
++        raise ValueError(f"the rows hold {len(days)} sessions to {days[-1].date()}, the published closes {len(adj)} to {adj.index[-1].date()}")
++    at = rows.assign(_n=np.arange(len(rows), dtype="float64")).pivot(index="date", columns="symbol", values="_n")
++    at = npx.join_landed(at.reindex(days), detail["landed"])
++    cols = sorted(c for c in adj.columns if c not in repeats)
++    lost = sorted({s for s in repeats.values() if s not in set(cols)})
++    if lost:
++        raise ValueError(f"the close file repeats series it does not hold: {lost[:5]}")
++    if lost := sorted(set(cols) - set(raw.columns)):
++        raise ValueError(f"{len(lost)} stocks of the close file have no row: {lost[:5]}")
++    grid = adj[cols].to_numpy()
++    there = ~np.isnan(raw[cols].to_numpy(dtype=float))
++    if n := int((there & np.isnan(grid)).sum()):
++        at_i, at_j = np.argwhere(there & np.isnan(grid))[0]
++        raise ValueError(f"{n} closes of the rows are not in the published file, the first {cols[at_j]} {days[at_i].date()}")
++    j, i = np.nonzero(~np.isnan(grid.T))                  # ticker by ticker, each in date order
++    n = at.reindex(columns=cols).to_numpy()[i, j]
++    if np.isnan(n).any():
++        raise ValueError(f"{int(np.isnan(n).sum())} adjusted closes have no row of the day behind them")
++    day = rows.iloc[n.astype("int64")]
++    raw_close = day["close"].to_numpy(dtype=float)
++    if not np.array_equal(raw_close, raw[cols].to_numpy(dtype=float)[i, j]):
++        raise ValueError("a row's close is not the raw close the adjusted close was made from")
++    before = days.to_numpy()[i]
++    where = {c: k for k, c in enumerate(cols)}
++    first = np.searchsorted(j, np.arange(len(cols) + 1))
++
++    def taken_out(values: np.ndarray, factors: pd.DataFrame, field: str) -> np.ndarray:
++        """As nse_adjusted.adjust and then nse_prices.correct do to the closes, on the cells alone."""
++        after = na.factor_after(factors.reindex(index=raw.index, columns=cols)).to_numpy()[i, j]
++        out = values * after
++        for c in detail["corrections"]:
++            k = where.get(c["symbol"])
++            if k is not None and c.get(field):
++                part = slice(first[k], first[k + 1])
++                out[part] *= np.where(before[part] < np.datetime64(pd.Timestamp(c["before"])), float(c[field]), 1.0)
++        return out
++
++    ones = np.ones(len(raw_close))
++    shares = taken_out(ones, detail["share_factors"], "share_factor")
++    out = {"ticker": pd.Categorical.from_codes(j, categories=cols), "date": before}
++    out |= {f: taken_out(day[f].to_numpy(dtype=float), detail["factors"], "factor").astype("float32")
++            for f in ("open", "high", "low", "close")}
++    if len(other := np.flatnonzero(out["close"] != grid[i, j])):
++        k = other[0]
++        raise ValueError(f"{len(other)} adjusted closes are not the published ones, the first {cols[j[k]]} {days[i[k]].date()}: "
++                         f"{out['close'][k]} made, {grid[i[k], j[k]]} published")
++    out["volume"] = (day["volume"].to_numpy(dtype=float) / shares).astype("float32")
++    out["value"] = day["value"].to_numpy(dtype=float).astype("float32")
++    out |= {"raw_close": raw_close.astype("float32"), "price_factor": taken_out(ones, detail["factors"], "factor"),
++            "share_factor": shares, "series": pd.Categorical(day["series"]), "exchange": pd.Categorical(day["exchange"])}
++    return pd.DataFrame(out)[COLUMNS]
++
++
++def faults(bars: pd.DataFrame) -> dict[str, np.ndarray]:
++    """Which rows hold a bar no market can have made, or no bar: {what: a mask}. Reported, never mended."""
++    o, h, low, c = (bars[k].to_numpy() for k in ("open", "high", "low", "close"))
++    with np.errstate(invalid="ignore"):
++        return {"no open": np.isnan(o), "no high or low": np.isnan(h) | np.isnan(low), "no volume": ~(bars["volume"].to_numpy() > 0),
++                "high under the close": h < c, "low over the close": low > c, "high under the open": h < o,
++                "low over the open": low > o, "high under the low": h < low}
++
++
++def summary(bars: pd.DataFrame) -> dict[str, Any]:
++    """Counts for the build's report."""
++    from_bse = bars["exchange"].eq(BSE).to_numpy()
++    bad = {k: {"NSE": int((m & ~from_bse).sum()), "BSE": int((m & from_bse).sum())} for k, m in faults(bars).items()}
++    opens = 1 - pd.Series(bars["open"].isna().to_numpy()).groupby(bars["date"].dt.year.to_numpy()).mean()
++    return {"rows": len(bars), "tickers": int(bars["ticker"].nunique()), "sessions": int(bars["date"].nunique()),
++            "first_session": str(bars["date"].min().date()), "last_session": str(bars["date"].max().date()),
++            "rows_from_bse": int(from_bse.sum()), "faults": bad,
++            "rows_with_an_open_by_year": {int(y): round(float(v), 4) for y, v in opens.items()}}
++
++
++def write(bars: pd.DataFrame, path) -> None:
++    """Sorted by ticker then date, so a reader that asks for one stock reads one part of the file."""
++    prices = ["open", "high", "low", "close", "volume", "value", "raw_close"]
++    bars.to_parquet(path, index=False, compression="zstd", compression_level=9, row_group_size=250_000,
++                    use_dictionary=[c for c in bars.columns if c not in prices],
++                    column_encoding=dict.fromkeys(prices, "BYTE_STREAM_SPLIT"))
+diff --git a/tests/test_s264_x00_014_jobs_read_their_checkout.py b/tests/test_s264_x00_014_jobs_read_their_checkout.py
+index 9b5449f0..1727a5bc 100644
+--- a/tests/test_s264_x00_014_jobs_read_their_checkout.py
++++ b/tests/test_s264_x00_014_jobs_read_their_checkout.py
+@@ -62,5 +62,6 @@ def test_every_workflow_that_holds_r2_keys_and_commits_sets_the_switch():
+ 
+ def test_no_page_or_check_workflow_turns_the_pack_off():
+     for p, text in _workflows():
+-        if ap.OFF_ENV in text and p.name != "own_test_tables.yml":          # that one makes a file of nse_long_prices.yml again, so from what that job reads
++        # these two make nse_long_prices.yml's prices again, so from what that job reads
++        if ap.OFF_ENV in text and p.name not in ("own_test_tables.yml", "nse_long_ohlcv.yml"):
+             assert re.search(r"git (add|commit)", text), f"{p.name} commits nothing; it should read what pages read"
+diff --git a/tests/test_s300_catchup_chain.py b/tests/test_s300_catchup_chain.py
+index 9ac3638f..90b1ddb8 100644
+--- a/tests/test_s300_catchup_chain.py
++++ b/tests/test_s300_catchup_chain.py
+@@ -15,8 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
+ WF = ROOT / ".github" / "workflows"
+ STEP = "Start what chains on this run, after a run the catch-up started (S300)"
+ # The failure alert watches every workflow for its own reasons and has its own path for runs the bot started
+-# (alert_green_scan); it is not part of a writer's chain.
+-NOT_A_SUCCESSOR = {"scheduled_failure_alert.yml"}
++# (alert_green_scan); it is not part of a writer's chain. The adjusted daily bars (S338) leave the price job's file as it is: they
++# look again on a clock of their own each morning (test_a_file_left_out_of_the_chain_has_a_clock_of_its_own).
++NOT_A_SUCCESSOR = {"scheduled_failure_alert.yml", "nse_long_ohlcv.yml"}
+ 
+ 
+ def _on(d):
+@@ -84,6 +85,13 @@ def test_every_writer_starts_exactly_what_chains_on_it():
+             assert "workflow_dispatch" in on, (writer, f)
+ 
+ 
++def test_a_file_left_out_of_the_chain_has_a_clock_of_its_own():
++    """A price job the catch-up started is followed by no workflow_run: what is not named in its last step must look by itself."""
++    for f in NOT_A_SUCCESSOR:
++        on = _on(_workflows()[f])
++        assert on["workflow_run"]["types"] == ["completed"] and on["schedule"][0]["cron"], f
++
++
+ def test_no_other_workflow_has_the_step():
+     wfs, chains = _chains()
+     for f in wfs:
+diff --git a/tests/test_s338_adjusted_bars.py b/tests/test_s338_adjusted_bars.py
+new file mode 100644
+index 00000000..08f93986
+--- /dev/null
++++ b/tests/test_s338_adjusted_bars.py
+@@ -0,0 +1,512 @@
++"""S338: open, high, low and volume on the basis of the published closes, a job of its own after the price job (nse_long_ohlcv.yml).
++
++Owner, 27 Dec 2026: "Is NSE long file have Open, Close, Low, High etc saved? If not we should have it". The closes of each case here are made by
++the price job's own build(), and the bars must come to them.
++"""
++import json
++import re
++from datetime import date
++from pathlib import Path
++from types import SimpleNamespace
++from unittest import mock
++
++import numpy as np
++import pandas as pd
++import pytest
++import yaml
++
++import src.engine.pipeline  # noqa: F401  (import order: avoids a circular import)
++from scripts import build_nse_long_ohlcv as b
++from scripts import build_nse_long_prices as job
++from scripts import check_long_ohlcv as guard
++from scripts import ohlcv_same
++from src.loaders import nse_history as nh
++from src.loaders import nse_ohlcv as no
++
++ROOT = Path(__file__).resolve().parents[1]
++DAYS = pd.bdate_range("2016-01-04", periods=8)
++NONE = pd.DataFrame(columns=["date", "series", "symbol", "ex_date", "purpose", "kind", "price_factor"])
++
++
++def _bars(symbol, closes, series="EQ", days=DAYS, volume=1000.0):
++    return pd.DataFrame({"date": days[:len(closes)], "mkt": "N", "series": series, "symbol": symbol, "close": [float(c) for c in closes],
++                         "prev_close": np.nan, "open": [c * 0.99 for c in closes], "high": [c * 1.03 for c in closes],
++                         "low": [c * 0.97 for c in closes], "volume": volume, "value": [c * volume for c in closes]})
++
++
++def _action(symbol, day, kind, purpose, factor=np.nan):
++    return {"date": day, "series": "EQ", "symbol": symbol, "ex_date": day, "purpose": purpose, "kind": kind, "price_factor": factor}
++
++
++def _make(rows, actions=(), notes=None, keep=None, cells=None, bse=None, closes=None):
++    """(the bars, the closes of the price job's own build, the old tickers). `cells` are the days bse_fill would have added; `closes` in place of the job's."""
++    prices = pd.concat(rows, ignore_index=True)
++    actions, notes = pd.DataFrame(list(actions), columns=NONE.columns), notes or {}
++    keep = keep or sorted(prices["symbol"].unique())
++
++    def fill(close, *_a, **_k):
++        if cells is None:
++            return close, pd.DataFrame(columns=b.bse_fill.CELL_COLUMNS), pd.DataFrame(columns=b.bse_fill.GAP_COLUMNS)
++        more = cells.assign(date=pd.to_datetime(cells["date"])).pivot(index="date", columns="symbol", values="bse_close")
++        return close.combine_first(more), cells, pd.DataFrame(columns=b.bse_fill.GAP_COLUMNS)
++
++    with mock.patch.object(b.bse_fill, "fill", side_effect=fill), \
++            mock.patch.object(b.pd, "read_parquet", side_effect=lambda path, **_k: bse):
++        made, _v, _r = job.build(prices.drop(columns="open"), actions, notes, notes.get("renames") or {}, keep, bse=pd.DataFrame())
++        bars, repeats = b.make(made if closes is None else closes, prices, actions, notes, Path("bse"))
++    assert (bars["high"] >= bars["low"]).all()
++    return bars, made, repeats
++
++
++def _by_day(bars):
++    return bars.set_index(["ticker", "date"])
++
++
++SPLIT = _action("SPLT", DAYS[3], "split", "Fv Split Rs.10 To Rs.2", 0.2)
++
++
++# ── what the columns hold ────────────────────────────────────────────────────
++
++def test_a_split_multiplies_volume_and_a_demerger_does_not():
++    bars, _, _ = _make([_bars("SPLT", [500, 505, 510, 102, 103]), _bars("DMRG", [200, 202, 204, 120, 121])],
++                       [SPLIT, _action("DMRG", DAYS[3], "demerger", "Demerger")])
++    s, d = _by_day(bars).loc["SPLT"], _by_day(bars).loc["DMRG"]
++    assert s["volume"].tolist() == [5000, 5000, 5000, 1000, 1000] and s["high"].iloc[0] == pytest.approx(500 * 1.03 * 0.2)
++    assert d["volume"].tolist() == [1000] * 5 and d["price_factor"].iloc[0] == pytest.approx(120 / 204)
++    assert d["share_factor"].eq(1).all() and d["raw_close"].iloc[0] == 200 and d["open"].iloc[0] == pytest.approx(200 * .99 * 120 / 204)
++    assert list(bars.columns) == no.COLUMNS
++
++
++def test_the_rupees_traded_are_never_adjusted_and_the_mirrors_days_are_put_right():
++    """R2's mirror rows of 2010-2018 carry the value x 1e5, whole days at a time (src/loaders/nse_value.py)."""
++    rows = [_bars("SPLT", [500, 505, 510, 102, 103]), _bars("OTHR", [50, 51, 52, 53, 54])]
++    want = {r["symbol"].iloc[0]: r["value"].tolist() for r in rows}
++    for r in rows:
++        r.loc[1:2, "value"] *= 1e5
++    bars, _, _ = _make(rows, [SPLIT])
++    assert {t: _by_day(bars).loc[t]["value"].tolist() for t in want} == want
++
++
++def test_a_bonus_and_a_large_dividend_of_one_day_are_told_apart():
++    bars, _, _ = _make([_bars("BOTH", [400, 400, 400, 150, 151])],
++                       [_action("BOTH", DAYS[3], "bonus", "Bonus 1:1", 0.5), _action("BOTH", DAYS[3], "dividend", "Dividend Rs 100 Per Share")])
++    first = bars.iloc[0]
++    assert first["share_factor"] == 0.5 and first["volume"] == 2000
++    assert first["price_factor"] < 0.45                    # the dividend is in the price alone
++
++
++def test_rights_and_dividends_leave_volume_alone():
++    bars, _, _ = _make([_bars("RGHT", [100, 100, 100, 76, 76]), _bars("DVDD", [100, 100, 100, 80, 80])],
++                       [_action("RGHT", DAYS[3], "rights", "Rights 1:1 @ Premium Rs 40"), _action("DVDD", DAYS[3], "dividend", "Dividend Rs 20 Per Share")])
++    assert bars["volume"].eq(1000).all() and _by_day(bars).loc["DVDD"]["price_factor"].iloc[0] == pytest.approx(0.8)
++
++
++def test_a_renamed_company_has_its_whole_past_once_and_a_correction_says_what_it_did_to_the_shares():
++    """A 1:10 consolidation at a rename (PAISALO 2011) divides volume by ten; a priced demerger (PAISALO 2012) leaves it."""
++    old, new = _bars("OLDN", [10, 11, 10], volume=5000.0), _bars("PAISALO", [101, 100, 98, 99], days=DAYS[3:])
++    notes = {"renames": {"OLDN": {"new_symbol": "PAISALO"}}, "corrections": [
++        {"symbol": "PAISALO", "before": "2011-10-17", "factor": 10.0}, {"symbol": "PAISALO", "before": str(DAYS[5].date()), "factor": 0.95}]}
++    with mock.patch.dict(no.SHARE_CORRECTIONS, {("PAISALO", str(DAYS[3].date())): None}):
++        notes["corrections"][0]["before"] = str(DAYS[3].date())
++        bars, made, repeats = _make([old, new], [], notes, keep=["PAISALO", "OLDN"])
++    s = _by_day(bars).loc["PAISALO"]
++    assert s["volume"].tolist() == [500, 500, 500, 1000, 1000, 1000, 1000] and s["price_factor"].iloc[0] == pytest.approx(9.5)
++    assert set(made) == {"PAISALO", "OLDN"} and repeats == {"OLDN": "PAISALO"} and set(bars["ticker"]) == {"PAISALO"}
++
++
++def test_a_correction_that_replaces_an_action_takes_its_shares_too():
++    notes = {"corrections": [{"symbol": "WRNG", "before": str(DAYS[3].date()), "factor": 0.25, "share_factor": 0.25}]}
++    bars, _, _ = _make([_bars("WRNG", [100, 100, 100, 26, 26])], [_action("WRNG", DAYS[3], "split", "Fv Split Rs.10 To Rs.3", 0.3)], notes)
++    assert bars["share_factor"].iloc[0] == 0.25 and bars["price_factor"].iloc[0] == 0.25
++
++
++def test_of_two_series_the_row_the_close_came_from_is_used_and_a_zero_is_blank():
++    """EQ before T0 (a T0 row carries EQ's close with a two-share range) and before BE; NSE's 0 is no price."""
++    t0 = _bars("AAAA", [100, 101]).assign(series="T0", open=100.4, high=100.5, low=100.4, volume=2.0)
++    bars, _, _ = _make([t0, _bars("AAAA", [100, 101])])
++    assert bars["volume"].eq(1000).all() and set(bars["series"]) == {"EQ"}
++    rows = _bars("AAAA", [100, 101])
++    rows.loc[1, ["open", "high", "low"]] = 0.0
++    day = no.day_rows(rows)
++    assert day.loc[1, ["open", "high", "low"]].isna().all() and day.loc[0, "open"] > 0
++
++
++def test_a_day_filled_from_bse_carries_bses_own_bar_and_its_flag():
++    nse = _bars("SPLT", [100, 101, 102, 21, 22]).drop(index=[1])
++    cells = pd.DataFrame({"symbol": ["SPLT"], "date": [DAYS[1].date()], "bse_code": [500001], "bse_close": [101.5]})
++    bse = pd.DataFrame({"date": [DAYS[1], DAYS[1]], "code": [500001, 500002], "open": [100.5, 1], "high": [103.0, 1], "low": [99.0, 1], "shares": [50, 1],
++                        "value": [5060.0, 1]})
++    bars, _, _ = _make([nse, _bars("OTHR", [1, 2, 3, 4, 5])], [SPLIT], cells=cells, bse=bse)
++    d = _by_day(bars).loc[("SPLT", DAYS[1])]
++    assert d["exchange"] == "BSE" and d["high"] == pytest.approx(103 * .2) and d["volume"] == 250 and d["raw_close"] == 101.5 and d["value"] == 5060
++    assert (bars["exchange"] == "NSE").sum() == 9
++
++
++def test_every_correction_that_multiplied_shares_is_named():
++    """A new correction in notes.json whose words read like a split stops here until SHARE_CORRECTIONS says what it did to the shares."""
++    kept_apart = {("FEL", "2008-11-05"), ("GUJNRECOKE", "2010-05-06"), ("JISLJALEQS", "2011-11-08"),    # a bonus in another kind of share
++                  ("SUNCLAYLTD", "2023-03-24")}
++    listed = json.loads((ROOT / "data/nse_prices/notes.json").read_text(encoding="utf-8"))["corrections"]
++    for c in no.with_shares(listed):
++        ratio = re.search(r"split of|\bsplit\b|bonus|consolidation|new shares \(Rs 2\) for every 20|for every 2 shares held, 1", c["evidence"], re.I)
++        if ratio and "share_factor" not in c:
++            assert (c["symbol"], c["before"]) in kept_apart, c["symbol"]
++        if "share_factor" in c and c["symbol"] not in ("KIRLOSBROS", "ASIANHOTNR"):      # these two also handed out a new company
++            assert c["share_factor"] == c["factor"], c["symbol"]
++    assert set(no.SHARE_CORRECTIONS) <= {(c["symbol"], c["before"]) for c in listed}
++
++
++# ── one night and the next ───────────────────────────────────────────────────
++
++A, B = [500, 505, 510, 515, 520], [50, 51, 52, 53, 54]
++
++
++def test_a_night_that_only_adds_a_day_leaves_every_old_row_as_it_was():
++    before, _, _ = _make([_bars("SPLT", A[:4]), _bars("OTHR", B[:4])])
++    after, _, _ = _make([_bars("SPLT", A), _bars("OTHR", B)])
++    old = after[after["date"] < DAYS[4]].reset_index(drop=True)
++    pd.testing.assert_frame_equal(old, before, check_exact=True)
++    assert len(after) == len(before) + 2 and after["date"].max() == DAYS[4]
++
++
++def test_a_new_split_moves_the_whole_past_and_last_nights_closes_are_refused():
++    before, closes, _ = _make([_bars("SPLT", A[:3]), _bars("OTHR", B[:3])])
++    rows = [_bars("SPLT", [500, 505, 510, 102]), _bars("OTHR", B[:4])]
++    after, new, _ = _make(rows, [SPLIT])
++    old, now = _by_day(before).loc["SPLT"], _by_day(after).loc["SPLT"].iloc[:3]
++    for c in ("open", "high", "low", "close"):
++        np.testing.assert_allclose(now[c], old[c] * 0.2, rtol=2e-7)
++    assert now["volume"].tolist() == [5000] * 3 and now["value"].tolist() == old["value"].tolist() and now["raw_close"].tolist() == old["raw_close"].tolist()
++    pd.testing.assert_frame_equal(_by_day(after).loc["OTHR"].iloc[:3], _by_day(before).loc["OTHR"], check_exact=True)      # the other stock as it was
++    with pytest.raises(ValueError, match="3 adjusted closes are not the published ones, the first SPLT 2016-01-04"):
++        _make(rows, [], closes=new)                                            # the split is in the published closes and not in our list
++    with pytest.raises(ValueError, match="the rows hold 4 sessions to 2016-01-07, the published closes 3 to 2016-01-06"):
++        _make(rows, [SPLIT], closes=closes)                                    # the closes of the night before
++
++
++def test_one_changed_close_stops_the_build():
++    rows = [_bars("SPLT", A), _bars("OTHR", B)]
++    _, closes, _ = _make(rows)
++    for change, why in ((lambda x: np.nextafter(x, np.float32(1e9)), "1 adjusted closes are not the published ones, the first OTHR 2016-01-06"),
++                        (lambda x: np.float32(np.nan), "1 closes of the rows are not in the published file, the first OTHR 2016-01-06")):
++        other = closes.copy()
++        other.loc[DAYS[2], "OTHR"] = change(closes.loc[DAYS[2], "OTHR"])
++        with pytest.raises(ValueError, match=why):
++            _make(rows, closes=other)
++    short = [rows[0], rows[1].drop(index=2)]
++    with pytest.raises(ValueError, match="1 adjusted closes have no row of the day behind them"):
++        _make(short, closes=closes)
++
++
++# ── the guard, on the written file ───────────────────────────────────────────
++
++def _written(folder, bars, repeats=None):
++    folder.mkdir(exist_ok=True)
++    path = folder / no.OHLCV_FILE
++    no.write(bars, path)
++    (folder / no.REPORT_FILE).write_text(json.dumps({"file": path.name, **no.summary(bars), "repeats": repeats or {}, "sha256": b.sha256(path)}), encoding="utf-8")
++    return folder
++
++
++@pytest.fixture
++def night(tmp_path):
++    """A file and the closes it was made from, one of them under two names."""
++    old, new = _bars("OLDN", [10, 11, 10]), _bars("NEWN", [9, 10, 11, 12], days=DAYS[3:])
++    bars, closes, repeats = _make([old, new, _bars("SPLT", [500, 505, 510, 102, 103, 104, 105])], [SPLIT],
++                                  {"renames": {"OLDN": {"new_symbol": "NEWN"}}}, keep=["NEWN", "OLDN", "SPLT"])
++    site = tmp_path / "site"
++    site.mkdir()
++    closes.to_parquet(site / guard.CLOSE_FILE)
++    return SimpleNamespace(new=_written(tmp_path / "new", bars, repeats), site=site, bars=bars, closes=closes, repeats=repeats, tmp=tmp_path)
++
++
++def test_the_guard_lets_the_right_file_through(night, capsys):
++    assert night.repeats == {"OLDN": "NEWN"} and guard.problems(night.new, night.site) == []
++    assert guard.main(["--new", str(night.new), "--site", str(night.site), "--last", str(night.new)]) == 0
++    assert "Every published close stands in the file" in capsys.readouterr().out
++
++
++@pytest.mark.parametrize("name", ["SPLT", "OLDN"])
++@pytest.mark.parametrize("value", ["next", "gone", "more"])
++def test_the_guard_refuses_on_a_single_close(night, name, value, capsys):
++    """One unit of the last place, one close missing, one too many: under a stock's own name or its old ticker."""
++    c = night.closes.copy()
++    if value == "more":
++        c.loc[pd.Timestamp("2016-01-14"), name] = np.float32(1)
++    else:
++        c.loc[DAYS[1], name] = np.nextafter(c.loc[DAYS[1], name], np.float32(0)) if value == "next" else np.nan
++    c.to_parquet(night.site / guard.CLOSE_FILE)
++    found = guard.problems(night.new, night.site)
++    assert len(found) == 1 and "not the published ones" in found[0] and f"{name}: 1 closes" in found[0]
++    assert guard.main(["--new", str(night.new), "--site", str(night.site)]) == 1 and "not published, the file before stays" in capsys.readouterr().out
++
++
++def test_the_guard_refuses_closes_that_moved_on_while_the_file_was_made(night):
++    c = pd.concat([night.closes, night.closes.iloc[-1:].set_axis(pd.DatetimeIndex(["2016-01-14"]))])
++    c.to_parquet(night.site / guard.CLOSE_FILE)
++    assert "3 names" in guard.problems(night.new, night.site)[0]
++
++
++def test_the_guard_refuses_a_stock_nobody_published(night):
++    night.closes.drop(columns="SPLT").to_parquet(night.site / guard.CLOSE_FILE)
++    assert "stocks the published closes do not have: SPLT" in guard.problems(night.new, night.site)[0]
++
++
++def test_the_guard_refuses_a_file_that_is_not_whole(night):
++    def found(bars, repeats=night.repeats):
++        return " / ".join(guard.problems(_written(night.tmp / "x", bars, repeats), night.site, night.new))
++    bars = night.bars
++    assert found(bars) == ""
++    assert "too few opens, the first 2016" in found(bars.assign(open=np.nan))
++    assert "high under the low" in found(bars.assign(low=bars["high"] * 2))
++    assert "not above zero" in found(bars.assign(share_factor=0.0))
++    assert "by ticker and then by date" in found(bars.iloc[::-1])
++    assert "by ticker and then by date" in found(pd.concat([bars, bars.iloc[-1:]]))
++    assert "1 names: OLDN: 7 closes" in found(bars, {})                            # an old ticker the report does not tell of
++    assert "the last file 7 to 2016-01-12" in found(bars[bars["date"] < DAYS[5]])
++    assert "the columns are" in found(bars.assign(more=1.0))
++    last = json.loads((night.new / no.REPORT_FILE).read_text())
++    for what in ("rows", "tickers"):                                               # a hundredth fewer may be a rename that was joined
++        for more, word in ((1.005, ""), (1.02, "the last file")):
++            (night.tmp / no.REPORT_FILE).write_text(json.dumps({**last, what: last[what] * more}))
++            assert word in " / ".join(got := guard.problems(night.new, night.site, night.tmp)) and bool(got) == bool(word), (what, more)
++
++
++def test_the_guard_refuses_what_is_not_there(night):
++    (night.new / no.REPORT_FILE).write_text((night.new / no.REPORT_FILE).read_text().replace("2016-01-12", "2016-01-13"))
++    assert guard.problems(night.new, night.site) == ["the report is not this file's"]
++    assert "could not be downloaded again" in guard.problems(night.new, night.tmp)[0]
++    assert "was made" in guard.problems(night.tmp, night.site)[0]
++
++
++# ── the day's open, kept in a pack of its own ────────────────────────────────
++
++class _R2:
++    """R2 with a table a session; `refuse` names the days it does not give."""
++
++    def __init__(self, rows, refuse=()):
++        self.rows, self.refuse, self.asked = rows, set(refuse), []
++
++    def resolve_current(self, dataset, as_of):
++        return as_of
++
++    def read_parquet(self, day):
++        if day in self.refuse:
++            raise RuntimeError("ClientError")
++        self.asked.append(day)
++        return self.rows[self.rows["date"] == pd.Timestamp(day)].reset_index(drop=True)
++
++
++@pytest.fixture
++def packs(tmp_path, monkeypatch):
++    monkeypatch.setattr("scripts.nse_history_audit.RETRY_PAUSE_S", 0)
++    rows = pd.concat([_bars("SPLT", A), _bars("OTHR", B), _bars("NEXT", B)], ignore_index=True)
++    raw = tmp_path / "raw.parquet"
++
++    def have(n, rows=rows):                    # the raw pack with the first n sessions, as the price job writes it: no opens
++        rows[rows["date"] < DAYS[n]].drop(columns="open").to_parquet(raw, index=False)
++        return b.pack_marks(raw)
++
++    def ask(r2, marks, old="none.parquet", new="new.parquet", n=5):
++        return b.open_pack(r2, tmp_path / old, [d.date() for d in DAYS[:n]], marks, tmp_path / new, 2)
++    return SimpleNamespace(rows=rows, have=have, ask=ask, tmp=tmp_path)
++
++
++def test_the_first_run_reads_every_session_and_the_nights_after_only_what_is_new(packs):
++    r2 = _R2(packs.rows)
++    use, fresh, read = packs.ask(r2, packs.have(3))
++    assert sorted(r2.asked) == [str(d.date()) for d in DAYS[:5]] and read == {"newer_than_the_raw_pack": 2, "for_the_open_alone": 3}
++    kept = pd.read_parquet(use)
++    assert list(kept.columns) == no.OPEN_COLUMNS and len(kept) == 9 and set(fresh["date"]) == set(DAYS[3:5]) and fresh["open"].notna().all()
++    # the next night, a session more on R2: the raw pack is Saturday's, so its newer sessions are read for their rows and nothing else is
++    r2 = _R2(packs.rows)
++    use, fresh, _ = packs.ask(r2, packs.have(3), old="new.parquet", new="n2.parquet")
++    assert sorted(r2.asked) == [str(d.date()) for d in DAYS[3:5]] and use.name == "new.parquet" and not (packs.tmp / "n2.parquet").exists()
++    # Saturday: the raw pack has them now
++    r2 = _R2(packs.rows)
++    use, fresh, _ = packs.ask(r2, packs.have(5), old="new.parquet", new="n3.parquet")
++    assert sorted(r2.asked) == [str(d.date()) for d in DAYS[3:5]] and len(pd.read_parquet(use)) == 15 and fresh.empty
++    r2 = _R2(packs.rows)
++    packs.ask(r2, packs.have(5), old="n3.parquet", new="n4.parquet")
++    assert r2.asked == []
++
++
++def test_a_session_revised_since_is_read_again(packs):
++    packs.ask(_R2(packs.rows), packs.have(5))
++    later = packs.rows.copy()
++    later.loc[(later["date"] == DAYS[1]) & (later["symbol"] == "OTHR"), ["open", "high"]] = [99.0, 101.0]
++    r2 = _R2(later)
++    use, _, _ = packs.ask(r2, packs.have(5, later), old="new.parquet", new="n2.parquet")
++    assert r2.asked == [str(DAYS[1].date())]
++    kept = pd.read_parquet(use).set_index(["symbol", "date"])["open"]
++    assert kept["OTHR", DAYS[1]] == 99.0 and kept["OTHR", DAYS[2]] == B[2] * 0.99 and len(kept) == 15
++
++
++def test_a_session_r2_does_not_give_stops_the_run_and_what_was_read_is_kept(packs):
++    with pytest.raises(b.Stop, match=r"1 sessions on R2 could not be read \(2016-01-06\); what was read of the opens is kept"):
++        packs.ask(_R2(packs.rows, refuse=["2016-01-06"]), packs.have(5))
++    assert pd.read_parquet(packs.tmp / "new.parquet")["date"].nunique() == 4
++    r2 = _R2(packs.rows)
++    packs.ask(r2, packs.have(5), old="new.parquet", new="n2.parquet")
++    assert r2.asked == ["2016-01-06"]
++
++
++def test_a_sessions_mark_is_of_its_rows_and_not_of_their_order_or_how_they_are_cut(packs):
++    rows = packs.rows
++    want = no.day_marks(rows)
++    assert no.day_marks(rows.iloc[::-1]) == want and len(set(want.values())) == 5
++    a, c = no.day_marks(rows.iloc[:7]), no.day_marks(rows.iloc[7:])
++    assert {d: (a.get(d, 0) + c.get(d, 0)) % 2**64 for d in want} == want == packs.have(5)
++    for col in ("close", "high", "low", "volume", "series", "symbol"):
++        other = rows.copy()
++        other.loc[0, col] = "BE" if col in ("series", "symbol") else other.loc[0, col] + 0.01
++        assert no.day_marks(other)[DAYS[0]] != want[DAYS[0]], col
++
++
++# ── the whole run ────────────────────────────────────────────────────────────
++
++@pytest.fixture
++def house(tmp_path, monkeypatch):
++    """The release's files and R2, small: TCS and ITC, and a run of scripts/build_nse_long_ohlcv.py on them."""
++    monkeypatch.setattr("scripts.nse_history_audit.RETRY_PAUSE_S", 0)
++    rows = pd.concat([_bars("TCS", [2400, 2410, 2420, 2430, 2440, 2450]), _bars("ITC", [320, 321, 322, 323, 324, 325])], ignore_index=True)
++    bse = pd.DataFrame({"date": [DAYS[0]], "code": [1], "name": ["X"], "close": [1.0], "shares": [1], "isin": ["INE000A01010"], "open": [1.0], "high": [1.0],
++                        "low": [1.0], "value": [1.0]})
++    acts = pd.DataFrame([{**_action("TCS", DAYS[0], "dividend", "Dividend Rs 5 Per Share"), "r2_day": DAYS[0]}])
++    for d in ("site", "pack", "bse"):
++        (tmp_path / d).mkdir()
++    bse.to_parquet(tmp_path / "bse/bse_daily.parquet")
++    acts.to_parquet(tmp_path / "pack/nse_actions_pack.parquet")
++    h = SimpleNamespace(tmp=tmp_path, rows=rows, sessions=6, refuse=())
++
++    def publish(n, packed):
++        have = rows[rows["date"] < DAYS[n]].drop(columns="open")
++        rows[rows["date"] < DAYS[packed]].drop(columns="open").to_parquet(tmp_path / "pack/nse_raw_pack.parquet", index=False)
++        close, _v, rep = job.build(have, NONE, {}, {}, ["TCS", "ITC"])
++        close.to_parquet(tmp_path / "site/nse_long_close.parquet")
++        (tmp_path / "site/nse_long_report.json").write_text(json.dumps({**rep, "since": "2008-01-01", "until": str(DAYS[n - 1].date())}))
++
++    def run(out="out", opens="opens.parquet"):
++        h.r2 = _R2(rows, h.refuse)
++        real = h.r2.read_parquet
++        h.r2.read_parquet = lambda ref: acts.drop(columns="r2_day") if ref == "actions" else real(ref)
++        h.r2.resolve_current = lambda ds, as_of: as_of if ds == nh.R2_PRICES else "actions"
++        days = {nh.R2_PRICES: {d.date() for d in DAYS[:h.sessions]}, nh.R2_ACTIONS: {DAYS[0].date()}, nh.R2_ACTIONS_HISTORY: {DAYS[0].date()}}
++        monkeypatch.setattr(nh, "r2_days", lambda _a, ds=nh.R2_PRICES: days[ds])
++        monkeypatch.setattr("src.storage.r2.R2Config.from_env", staticmethod(lambda: None))
++        monkeypatch.setattr("src.storage.r2.R2Archive", lambda _c: None)
++        monkeypatch.setattr("src.storage.reader.R2DatasetReader", lambda _a: h.r2)
++        return b.main(["--site", str(tmp_path / "site"), "--pack", str(tmp_path / "pack"), "--bse", str(tmp_path / "bse/bse_daily.parquet"),
++                       "--opens", str(tmp_path / opens), "--out", str(tmp_path / out), "--workers", "2"])
++    h.publish, h.run = publish, run
++    return h
++
++
++def _report(h, out="out"):
++    return json.loads((h.tmp / out / no.REPORT_FILE).read_text(encoding="utf-8"))
++
++
++def test_two_nights_from_the_release_and_back(house):
++    house.publish(5, packed=4)
++    assert house.run() == 0
++    r = _report(house)
++    assert r["last_session"] == "2016-01-08" and r["rows"] == 10 and r["sessions_read_from_r2"] == {"newer_than_the_raw_pack": 1, "for_the_open_alone": 4}
++    assert set(r["made_from"]) == {"nse_long_close.parquet", "nse_raw_pack.parquet"} and r["sha256"] == b.sha256(house.tmp / "out" / no.OHLCV_FILE)
++    assert guard.problems(house.tmp / "out", house.tmp / "site") == []      # R2's sixth session, later than the closes, is not in it
++    (house.tmp / "opens.parquet").write_bytes((house.tmp / "out" / no.OPEN_PACK_FILE).read_bytes())
++    house.publish(6, packed=4)
++    assert house.run("out2") == 0 and sorted(house.r2.asked) == ["2016-01-08", "2016-01-11"] and not (house.tmp / "out2" / no.OPEN_PACK_FILE).exists()
++    assert _report(house, "out2")["rows"] == 12 and guard.problems(house.tmp / "out2", house.tmp / "site", house.tmp / "out") == []
++
++
++def test_what_is_missing_stops_the_run_and_leaves_no_file(house, capsys):
++    def stops(why, **change):
++        for k, v in change.items():
++            setattr(house, k, v)
++        assert house.run() == 1
++        said = capsys.readouterr().out
++        assert why in said and "the one before stays" in said, said
++        assert not (house.tmp / "out" / no.OHLCV_FILE).exists() and not (house.tmp / "out" / no.REPORT_FILE).exists()
++    stops("could not be read")                                                          # the long file was not downloaded
++    house.publish(6, packed=5)
++    stops("R2 lists 5 sessions to 2016-01-08; the published closes end 2016-01-11", sessions=5)
++    stops("1 sessions on R2 could not be read (2016-01-11)", sessions=6, refuse=["2016-01-11"])
++    assert (house.tmp / "out" / no.OPEN_PACK_FILE).exists()                              # the other five are kept
++    house.refuse = ()
++    site = house.tmp / "site/nse_long_report.json"
++    site.write_text(site.read_text().replace('"last_session": "2016-01-11"', '"last_session": "2016-01-08"'))
++    stops("are not of one build")
++    house.publish(6, packed=5)
++    (house.tmp / "bse/bse_daily.parquet").unlink()
++    stops("bse_daily.parquet could not be downloaded")
++
++
++def test_half_a_day_on_r2_when_the_closes_were_made_is_not_passed_over(house, capsys):
++    """The closes were made from a session's first part and R2 has all of it since: the bars would hold closes nobody published."""
++    house.publish(6, packed=5)
++    c = pd.read_parquet(house.tmp / "site/nse_long_close.parquet")
++    c.loc[DAYS[5], "ITC"] = np.nan
++    c.to_parquet(house.tmp / "site/nse_long_close.parquet")
++    assert house.run() == 1 and "1 closes of the rows are not in the published file, the first ITC 2016-01-11" in capsys.readouterr().out
++
++
++# ── the workflow ─────────────────────────────────────────────────────────────
++
++WORKFLOWS = ROOT / ".github" / "workflows"
++
++
++@pytest.fixture(scope="module")
++def flow():
++    return yaml.safe_load((WORKFLOWS / "nse_long_ohlcv.yml").read_text(encoding="utf-8"))
++
++
++def test_it_follows_the_price_job_and_touches_nothing_of_it(flow):
++    on, prices = flow[True], yaml.safe_load((WORKFLOWS / "nse_long_prices.yml").read_text(encoding="utf-8"))
++    assert on["workflow_run"] == {"workflows": [prices["name"]], "types": ["completed"], "branches": ["main"]} and "workflow_dispatch" in on
++    job_ = flow["jobs"]["build"]
++    assert "github.event.workflow_run.conclusion == 'success'" in job_["if"]
++    assert job_["steps"][0]["with"]["ref"] == "${{ github.event.workflow_run.head_sha || github.sha }}"       # the commit the closes were made on
++    # a run waiting in the price job's own group could push a waiting price job out of the queue
++    assert flow["concurrency"] == {"group": "nse-long-ohlcv", "cancel-in-progress": False} and prices["concurrency"]["group"] != "nse-long-ohlcv"
++    assert "ohlcv" not in (WORKFLOWS / "nse_long_prices.yml").read_text(encoding="utf-8")
++    watched = yaml.safe_load((WORKFLOWS / "scheduled_failure_alert.yml").read_text(encoding="utf-8"))[True]["workflow_run"]["workflows"]
++    assert flow["name"] in watched
++
++
++def test_nothing_goes_out_before_the_guard_and_the_report_goes_last(flow):
++    steps = flow["jobs"]["build"]["steps"]
++    runs = [s.get("run", "") for s in steps]
++    at = lambda word: next(i for i, r in enumerate(runs) if word in r)  # noqa: E731
++    build, keep, check, out = at("build_nse_long_ohlcv.py"), at("release upload data-latest data_cache/nse_ohlcv/nse_open_pack"), at("check_long_ohlcv.py"), \
++        at("nse_ohlcv/nse_long_ohlcv.parquet")
++    assert build < keep < check < out == len(steps) - 1
++    assert runs[check].index("gh release download") < runs[check].index("check_long_ohlcv.py") and "set -euo pipefail" in runs[check]
++    assert "--dir fresh --pattern nse_long_close.parquet" in runs[check] and "--site fresh --last last" in runs[check]
++    assert runs[out].index("nse_long_ohlcv.parquet") < runs[out].index("nse_long_ohlcv_report.json") and "!cancelled()" in steps[keep]["if"]
++    assert all("continue-on-error" not in s for s in steps) and "if" not in steps[0]
++    assert {s["if"] for s in steps[2:] if s is not steps[keep]} == {"steps.look.outputs.new == 'yes'"}
++    names = re.findall(r"upload data-latest (\S+)", "\n".join(runs))
++    assert [n.rsplit("/", 1)[1] for n in names] == [no.OPEN_PACK_FILE, no.OHLCV_FILE, no.REPORT_FILE]          # and nothing of the price job's
++    assert "r2_publish" not in "\n".join(runs)
++    fetch = steps[at("get opens")]                                                       # opens=yes by hand: the kept opens are left, so all are read
++    assert fetch["env"] == {"AGAIN": "${{ inputs.opens }}"} and '"$AGAIN" != "yes" ]; then' in fetch["run"]
++
++
++def test_a_run_with_nothing_new_ends_at_once(tmp_path, capsys):
++    made = {"file": no.OHLCV_FILE, "sha256": "f", "made_from": {"nse_long_close.parquet": "c", "nse_raw_pack.parquet": "p"}}
++    listed = {"nse_long_close.parquet": "sha256:c", "nse_raw_pack.parquet": "sha256:p", no.OHLCV_FILE: "sha256:f", "x.json": "none"}
++    tsv = lambda **k: "".join(f"{n}\t{d}\n" for n, d in {**listed, **k}.items())  # noqa: E731
++    assert ohlcv_same.same(tsv(), json.dumps(made))
++    for name in (n for n in listed if n != "x.json"):
++        assert not ohlcv_same.same(tsv(**{name: "sha256:z"}), json.dumps(made)) and not ohlcv_same.same(tsv(**{name: "none"}), json.dumps(made))
++    assert not ohlcv_same.same("", json.dumps(made)) and not ohlcv_same.same(tsv(), "{}") and not ohlcv_same.same(tsv(), "half a fil")
++    a, r = tmp_path / "a.tsv", tmp_path / "r.json"
++    a.write_text(tsv())
++    assert ohlcv_same.main([str(a), str(r)]) == 1                                         # the first file
++    r.write_text(json.dumps(made))
++    assert ohlcv_same.main([str(a), str(r)]) == 0 and "nothing to do" in capsys.readouterr().out
++
++
++def test_the_sessions_to_read():
++    d, t = [date(2016, 1, 4), date(2016, 1, 5), date(2016, 1, 6)], [pd.Timestamp(2016, 1, k) for k in (4, 5, 6)]
++    assert b.to_read(d, {t[0]: 1, t[1]: 2}, {t[0]: 1, t[1]: 9}) == ([d[2]], [d[1]])
+diff --git a/tests/test_workflow_sequence.py b/tests/test_workflow_sequence.py
+index 1c44b044..488d37e2 100644
+--- a/tests/test_workflow_sequence.py
++++ b/tests/test_workflow_sequence.py
+@@ -28,6 +28,7 @@ CHAINS = {
+     "daily_sync.yml": "Screener daily price sync (overnight)",          # re-rank the new store
+     "r2_observed_trading_sessions.yml": "Screener daily price sync (overnight)",
+     "nse_long_prices.yml": "Daily NSE Momentum Data Sync",              # tonight's session, then breadth
++    "nse_long_ohlcv.yml": "NSE long price file (backtests from 2010)",  # the rest of the day's bar on its closes (S338)
+ }
+ 
+ 

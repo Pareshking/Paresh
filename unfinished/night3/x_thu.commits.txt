@@ -1,0 +1,46 @@
+5404b7cc The Nifty 500's record file has its row before it is written; documents no longer say that no page names it (S446)
+b2ef700e Merge the Nifty 500's record job onto Wednesday's group (S446)
+ed7e5cbd The Backtest page's figures counted once more, with the prices they stand on (S457)
+148e4be8 Wednesday's group: the to-do list, the changelog and the catalogue say one thing
+1f970605 Merge the daily reading of each company's own share count (S461)
+5fe77e2f Merge the trial of one page as plain files (S394)
+bec24ebc The night says how many companies' filings of the newest quarter are still to come (S461)
+bc79f776 Merge the closed price findings of S331 and S334
+6aa8d0bd Merge the monthly job for the Backtest page's figures (S457)
+653fae8f Merge the opening prices for a reader's own test (S425)
+e44bb7ee The daily reference job keeps the companies' own share counts fresh: at most 300 filings a night (S461)
+8441fa0d Merge main at 4cc8dca9 (the same files as #936's head)
+10e12aba Merge main at 4cc8dca9 (the same files as #936's head)
+44f86171 Merge main at 4cc8dca9 (the same files as #936's head)
+c5c8016e Merge main at 4cc8dca9 (the same files as #936's head)
+9a1195ec Merge the version that opens (#936)
+67b58848 Merge the version that opens (#936)
+2ecd2db0 Merge remote-tracking branch 'origin/pr936' into b6/n5c
+81bc5390 Merge remote-tracking branch 'origin/pr936' into b6/x_left
+d364767a Market as plain files without Streamlit: the trial built and read (S394)
+0bc9f690 Merge branch 'b6/b-nifty500' into b6/x_s457
+2a8ef722 Merge branch 'b6/b-nifty500' into b6/x_left
+81d05322 S446: the test of the jobs' commands reads a quoted note as one argument
+34009791 S331 and S334: every open item closed or named (docs)
+e2a73d94 S457: the rehearsal's findings mended; the last three years after tax begin on a month's end
+bcebc2ac S446: the monthly job has the fourth list again on the record branch
+4c5e8fab Merge branch 'b6/b-own-test-prices' into b6/x_s425
+7bac5158 Merge branch 'b6/b-nifty500' into b6/n5c
+5f3558c8 S446: the record branch stands on the pages' branch again, with January 2027 as the first live month
+be18f81d Merge branch 'b6/b-nifty500' into b6/n5c
+d9671199 All-time high of MBECL and DOLPHIN counted from the day they came back (S331)
+d0a4986d Share counts: the eight doubtful counts settled from the companies' own reports (S331)
+5338da1d Merge branch 'b6/b-own-test-prices' into b6/x_s425
+d3e7020d Merge the fourth list and the newest to-do list into the opening prices (S425)
+33eb79ad S425: the test at the next day's open, joined to the newest code, on NSE's own opens to 2009
+84f65bee S457: the plan, the lists and the documents; an input that reads as empty is no input; purchases of the past are compared too
+8ab75504 fix(data): a first price beyond any price limit of its time stays blank: on a demerger's day it can still have the part in it (S425)
+4daa02dc feat(data): the first file of opening prices is held against NSE's second file on 200 days; catalogue, changelog, notes (S425)
+50dba6fa feat(data): own_test_opens.parquet, each day's first price as a part of its close, made by the nightly long-file job (S425)
+9db9017e feat(backtest): a reader's own test can deal at the next day's open once the file of opening prices is there (S425)
+5daa28e3 S457: a monthly job for the Backtest page's file, with its guards; not started anywhere
+464507ae Why the first write is made by hand, said as it is now (S446)
+5d560f63 The rehearsal on the code before the three stops fails on each fault; the first write's own lines are tested (S446)
+a1d06a56 How the Nifty 500's record begins, how January 2027 is rehearsed and the way back (S446)
+251d145e Tests of the Nifty 500's three stops, its first write and the rehearsal (S446)
+28a000c7 The Nifty 500's freeze stops without December's evidence, on a list changed late and on a missing close of the portfolio being formed; its 2026 is written once by hand; `fourth-list` rehearses it (S446), work in progress
