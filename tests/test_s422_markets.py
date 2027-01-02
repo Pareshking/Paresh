@@ -116,7 +116,7 @@ def test_the_thin_lines_of_a_phone_stand_at_a_round_number_the_bars_reach():
 
 def test_the_long_list_of_style_indices_opens_short_everywhere():
     """All 24 on a computer left its words half a screen above the picture."""
-    assert "let all24=false" in JS["indices"] and "[0,'A short list']" in JS["indices"]
+    assert "let all24=false" in JS["indices"] and "[0,'A few']" in JS["indices"]
 
 
 # ── Sectors ───────────────────────────────────────────────────────────────────
@@ -165,7 +165,7 @@ def test_the_size_that_led_over_both_times_is_named_once():
     sizes = {"SIZEN": {"Nifty 50": "the Nifty 50", "250 micro": "the 250 micro companies"}, "NA": "–"}
     got = said(piece, [{"a": ["Nifty 50"], "bs": ["Nifty 50"], "fr": "31 December", **sizes}, {"a": ["250 micro"], "bs": ["Nifty 50"], "fr": "30 September", **sizes},
                        {"a": ["Nifty 50"], "bs": None, "fr": None, **sizes}])
-    assert got == ["Over 12 months, and since 31 December too, the Nifty 50 led.", "Over 12 months the 250 micro companies led; since 30 September the Nifty 50.", "Over 12 months the Nifty 50 led."]
+    assert got == ["By index, over 12 months, and since 31 December too, the Nifty 50 led.", "By index, over 12 months the 250 micro companies led; since 30 September the Nifty 50.", "By index, over 12 months the Nifty 50 led."]
 
 
 def test_a_day_of_results_that_has_passed_is_not_still_to_come():

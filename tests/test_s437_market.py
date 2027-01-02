@@ -215,3 +215,11 @@ def test_no_finished_year_is_hatched():
     year = cut("market", "const yearOf=", "\n/* a year that is not over is drawn") + ";const out=OPENYEAR;"
     assert said(year, [dict(END=e) for e in ("2026-12-30", "2026-12-31", "2027-01-01", "2027-12-31")]) == [2026, 0, 2027, 0]
     assert "p[0]===OPENYEAR?`<rect" in JS and "PAIR.some(p=>p[0]===OPENYEAR)?'Hatched: the year is not over.':''" in JS
+
+
+def test_each_sentence_on_the_sizes_says_which_of_the_two_is_counted():
+    """"Only the large held up in 2026" and, a few screens on, "over twelve months the 250 micro led": the one counts the middle share, the other the index by weight. Both are true only with that word."""
+    heads = re.findall(r"`([^`]*(?:held up|did about the same|did better than)[^`]*)`", cut("market", "/* counted by the middle share", "\n"))
+    assert len(heads) >= 4 and sum(h.startswith("By the middle share, ") for h in heads) == len(heads), heads
+    for key in ("size2Head", "ledAnswer", "ledYear"):
+        assert "`By index, " in cut("market", f"put('{key}',!b3" if key == "size2Head" else f"put('{key}',", ");"), key
