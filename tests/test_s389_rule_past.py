@@ -232,4 +232,4 @@ def test_every_page_names_the_file_it_reads_and_says_what_is_missing_without_it(
 
 def test_the_past_is_a_test_on_past_prices_and_never_the_record():
     text = "".join((PAGES / n / "page.js").read_text(encoding="utf-8") for n in ("dashboard", "guide", "portfolio", "actions"))
-    assert text.count("on past prices") >= 5 and "nothing is added up across" in text
+    assert text.count("on past prices") >= 5 and "Every month and quarter is of one kind" in text
