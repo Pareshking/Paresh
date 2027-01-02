@@ -59,7 +59,7 @@ def test_the_names_at_the_foot_stand_in_two_rows_with_large_letters():
 
 # ---------- 2. a wide table is pushed by itself ----------
 def test_a_table_too_wide_is_pushed_in_its_own_box_and_not_the_page():
-    """Seven pages were pushed sideways for a table from 150% on, by 23 to 162 px: the words above and below it then ended outside the screen. A box that holds a
+    """At 150% six pages were pushed sideways by a table, at 200% nine, by 23 to 346 px: the words above and below it then ended outside the screen. A box that holds a
     table alone is pushed; a table among words stands in a box of its own, which does not exist at the usual size."""
     large = _below(THEME, 19.5)
     assert re.search(r"^\.push\{display:contents\}$", THEME, re.M)
