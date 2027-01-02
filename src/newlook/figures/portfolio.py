@@ -1,5 +1,5 @@
-"""Portfolio's figures: the whole record of the Total Market list, its live part and the part worked out afterwards never joined, and the
-two younger lists since their first purchase.
+"""Portfolio's figures: the whole record of the Total Market list, its live part and the part worked out afterwards never joined but in the
+total of 2026, which says so (`years`), and the two younger lists since their first purchase.
 
 figures(site) reads what app.py loaded, the site's own ledgers, series, trades and exposures (src/newlook/lib/record.py, book_figures.py). A
 recorded month is printed as the ledger holds it. Kept as the Dashboard's figures are (lib/kept.py).
@@ -12,6 +12,7 @@ import functools
 import re
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from src.core import once
@@ -133,6 +134,28 @@ def rebuilt(y: System, rows: list[dict]) -> list[list]:
     for r in rows:
         if r["k"] in (record.OUT, record.LIVE) and r["from"] in curve.index and r["to"] in curve.index:
             out.append([r["m"], number((float(curve[r["to"]]) / float(curve[r["from"]]) - 1) * 100 - r["a"], 4)])
+    return out
+
+
+def years(rows: list[dict], before: dict | None) -> list[dict]:
+    """Every calendar year, oldest first, the worked-out years before the record with it: {y, a the list, b its index, x points, n months, worked:
+    how many of them were worked out afterwards, live: how many are not, far: still running, parts: the same two figures over each kind of a year that
+    holds both}. A year's figure is its months multiplied, never added, from the figures before they are rounded; None where a month of it has none.
+    2026 is nine months worked out and three live (S441): the same list, its rules until December 2026 and costs on both sides, and its January begins
+    with the first purchase, at the close of the 1st."""
+    def chain(v: list) -> float | None:
+        return None if not v or any(x is None or pd.isna(x) for x in v) else (float(np.prod([1 + x / 100 for x in v])) - 1) * 100
+    whole = {r[0]: r for r in (before or {}).get("years") or []}
+    all_ = [{"m": r[0], "k": record.OUT, "a": r[1], "b": r[2]} for r in (before or {}).get("months") or []]
+    all_ = [r for r in all_ if not rows or r["m"] < rows[0]["m"]] + list(rows)
+    out = []
+    for y in sorted({r["m"][:4] for r in all_}):
+        part = [r for r in all_ if r["m"][:4] == y]
+        two = [[r for r in part if (r["k"] == record.OUT) == old] for old in (True, False)]
+        a, b = (chain([r[k] for r in part]) for k in "ab") if y not in whole or len(part) < 12 else whole[y][1:3]
+        out.append({"y": y, "a": number(a), "b": number(b), "x": None if a is None or b is None else number(a - b), "n": len(part), "worked": len(two[0]), "live": len(two[1]),
+                    "far": part[-1] is all_[-1] and (part[-1]["m"][5:] != "12" or part[-1]["k"] == record.RUNNING),
+                    "parts": [[number(chain([r[k] for r in p])) for k in "ab"] for p in two] if all(two) else None})
     return out
 
 
@@ -348,7 +371,7 @@ def make(site: Any) -> dict:
     fell, fell_old = record.fall(live, market), record.fall(old, market) if old else None
     gap = max(((r[2] or r[1]) - r[1], r[0]) for r in live)[1]
     out.update(start=iso(start), first=iso(first), live=live, old=old, below={"live": record.below(live), "old": record.below(old) if old else []},
-               months=record.shown(rows), quarters=record.quarters(rows), starts=record.starts(tm, market, start),
+               months=record.shown(rows), quarters=record.quarters(rows), years=years(rows, out["before"]), starts=record.starts(tm, market, start),
                made=made(tm, rows),
                falls={"live": fell, "old": fell_old}, worst={"live": record.worst(tm, market, start, day), "old": record.worst(tm, market, first, start) if old else None},
                last=record.last_days(tm, market, start), rebuilt=rebuilt(tm, rows), versions=versions(tm.ledger), restated=restated(tm))

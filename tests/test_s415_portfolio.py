@@ -41,11 +41,12 @@ def test_a_rise_too_small_to_print_is_still_a_rise():
 def test_two_lists_of_one_month_carry_their_days():
     got = said(cut("portfolio", "const lab3=", "\n") + "\nconst L=lab3(D),out=[L.map(x=>x.replace(/\\u00a0/g,' ')),L.map(lab1).map(x=>x.replace(/\\u00a0/g,' '))];",
                [dict(D=["2026-10-01", "2026-12-01", "2026-12-31", "2027-01-29"])], WORDS)
-    assert got == [[["Oct", "1 Dec", "31 Dec", "Jan"], ["O", "1 D", "31 D", "J"]]]
+    assert got == [[["Oct", "1 Dec", "31 Dec", "Jan \u201927"], ["O", "1 D", "31 D", "J"]]]          # the first list of another year names it (S441)
 
 
 def test_the_random_lists_say_to_which_day_they_reach():
-    assert "Too early to say. Live${B.live_to===END?'':`, to ${longDay(B.live_to)},`} it beat" in PAGE
+    """S441: and December, recorded since, is named with the reason why it is not in the count."""
+    assert "In its first ${LUCKN>1?num(LUCKN)+' live months'" in PAGE and "recorded too, but not in this count yet: the random lists are drawn again each Sunday" in PAGE
 
 
 def test_what_came_back_is_not_called_back_while_it_is_behind():
