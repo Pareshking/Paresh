@@ -345,7 +345,7 @@ def _too(x: dict, day_: str, one: dict) -> str:
     """What another list's rule does with a share the first one holds."""
     who = f" The rule{LIST[x['k']].format(n=x['of'])} "
     if x["since"] != day_:
-        return f"{who}holds it too, since {day(x['since'])}"
+        return f"{who}holds it too, since {day(x['since'], pd.Timestamp(x['since']).year != pd.Timestamp(day_).year)}"
     return who + ("bought it too, at the same close" if one["since"] == day_ else f"bought it at the close of {day(day_)}")
 
 
@@ -402,7 +402,7 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
     r, c = one["at"], p["close"]
     lines = sorted([("high", r["high"]), ("averages", r["averages"])], key=lambda x: -(x[1] or 0))
     lines = [(k, v) for k, v in lines if v]
-    say = {"high": "20% under its one-year high", "averages": "under both its averages, of 200 and 50 days"}
+    say = {"high": "20% under its one-year high", "averages": "below its 200-day average, unless it is above its 50-day average"}
     too_new = p["sessions"] < 126
     at_check = f.decided and one["plan"]
     if one["held"]:
@@ -447,7 +447,7 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
     sell = None
     if one["held"]:
         rows = {"high": ["Over 20% under its one-year high", lambda v: f"{pc((1 - v / c) * 100)} below the close" if c >= v else f"crossed: the close is {pc((1 - c / v * .8) * 100)} under the high"],
-                "averages": ["Below both averages, of 200 and 50 days", lambda v: f"{pc((1 - v / c) * 100)} below the close" if c >= v else "crossed: the close is below both"]}
+                "averages": ["Below its 200-day average and not above its 50-day one", lambda v: f"{pc((1 - v / c) * 100)} below the close" if c >= v else "crossed: the close is below both"]}
         sell = [[rows[k][0], line(v), rows[k][1](v)] for k, v in lines]
         sell.append([f"Past {nth(one['buffer'])} of those that pass", nth(one["buffer"]), (f"no place: no price of {day(f.day)}" if _mute(f) else "not among them now") if not one["among"] else f"{nth(one['among'])}, {one['buffer'] - one['among']} places away" if one["among"] <= one["buffer"] else f"crossed: it is {nth(one['among'])}"])
     elif f.left:
