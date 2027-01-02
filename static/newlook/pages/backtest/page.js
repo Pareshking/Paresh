@@ -216,7 +216,7 @@ function tf(sel,o){const host=$(sel),base=o.rest;let g=null;
   r.addEventListener('pointerup',own);r.addEventListener('pointerdown',()=>requestAnimationFrame(own));r.addEventListener('keyup',e=>e.key==='Escape'?hold(null):/Arrow|Home|End|Page/.test(e.key)&&own());
   if(host._t)timed.splice(timed.indexOf(host._t),1);host._t=()=>{mark();if(!$('.plot',host).classList.contains('live'))r.dispatchEvent(new Event('blur'))};timed.push(host._t)}
 $('#holdrow').innerHTML=`<p class="hq"><span id="holdask"><b>Mark a day:</b> ${touch?'touch':'press'} the line, or one of these: where its deepest fall began, when it held most cash, its low since 2010. Every picture below marks it.</span><span id="holdsay" class="off" aria-live="polite">${heldWords('2001-09-21')}</span></p><div class="hb">${[[G.deep.from,monL(G.deep.from)],(d=>[d,monL(d)])(D.lists.reduce((a,b)=>b[1]>a[1]?b:a)[0]),[G.deep10[1],monL(G.deep10[1])]].map(([d,t])=>`<button type="button" data-d="${d}" aria-pressed="false">${t}</button>`).join('')}<button type="button" id="letgo" class="off">Clear the mark</button></div>`;
-$('#holdrow').addEventListener('click',e=>{const b=e.target.closest('button');if(b)hold(b.id==='letgo'||b.dataset.d===HELD?null:b.dataset.d)});
+$('#holdrow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hold(b.id==='letgo'||b.dataset.d===HELD?null:b.dataset.d);/* this button goes: the keys go to the line it stood for (S464) */if(b.id==='letgo')$('#c-line .scrub')?.focus({preventScroll:true})});
 
 /* ============ the long line ============ */
 let first=true;

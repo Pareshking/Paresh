@@ -177,3 +177,22 @@ def test_how_many_changes_fit_a_word_is_said_once_the_typing_rests():
 waits=[];globalThis.setTimeout=(f,ms)=>waits.push([f,ms]);globalThis.clearTimeout=i=>{if(i)waits[i-1]=null};const type=w=>{for(let i=1;i<=w.length||i===1;i++)on({target:{value:w.slice(0,i)}});waits.splice(0).forEach(w=>w&&w[0]())};
 """ + code + ";type('stop');type('zzz');type('');console.log(JSON.stringify(said))")
     assert got == ["2 found", "No change by that word", "All 3 changes"]
+
+
+# ---------- 7. the keys are not lost with the button they pressed ----------
+def test_clear_the_mark_gives_the_keys_to_the_line():
+    """Backtest: the button goes as it is pressed, and the keys stood on nothing."""
+    got = _node("""let HELD='2008-01-08',on,keys='button';const hold=d=>{HELD=d;keys='nothing'},$=s=>s==='#holdrow'?{addEventListener:(_,f)=>on=f}:s==='#c-line .scrub'?{focus(){keys='the line'}}:null;
+""" + _line("backtest", "$('#holdrow').addEventListener('click'") + """
+const press=b=>{keys='button';on({target:{closest:()=>b}});return[HELD,keys]};console.log(JSON.stringify([press({id:'letgo',dataset:{}}),press({id:'',dataset:{d:'2009-03-09'}})]))""")
+    assert got == [[None, "the line"], ["2009-03-09", "nothing"]]      # another day's button stays, and so do its keys (hold moves nothing)
+
+
+def test_after_the_last_choice_is_taken_away_the_keys_stand_on_the_list():
+    """Screener: the chip goes with its choice. While others are left the keys go to the first of them, as before."""
+    code = re.sub(r"^else ", "", _line("screener", "else if(d.drop)"))
+    got = _node("""const body='nothing',document={activeElement:body,body},S={f:{ix:['n50'],size:['big']}},go=()=>{document.activeElement=body},
+refocus=()=>{if(Object.keys(S.f).length)document.activeElement='a chip'},$=s=>({focus(){document.activeElement=s}});const out=[];
+for(const k of ['ix','size']){const d={drop:k};""" + code + "out.push(document.activeElement)}console.log(JSON.stringify(out))")
+    assert got == ["a chip", "#list"]
+    assert re.search(r'<section id="list"[^>]* tabindex="-1"', _page("screener"))
