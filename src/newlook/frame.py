@@ -25,11 +25,10 @@ import streamlit as st
 from src.core import code_reload
 from src.core import startup_metrics as metrics
 from src.core.logger import logger
-from src.core.new_look import COOKIE
+from src.core.new_look import COOKIE, TODAY
 from src.newlook import pages, route
 from src.newlook.lib import ahead, systems
 
-_TODAY = "_newlook_today"       # this session last drew one of today's pages
 TODAY_PARAM = "look"            # ?look=today opens a page in today's form
 
 _COMPONENTS: dict[str, Any] = {}
@@ -87,11 +86,11 @@ def begin(mark: str = "") -> Look | None:
     have, lost = pages.built(), pages.lost()
     page = have.get(pages.asked())
     if page is None or st.query_params.get(TODAY_PARAM) == "today":
-        st.session_state[_TODAY] = True
+        st.session_state[TODAY] = True
         return None
     # From one of today's pages the browser opens this address afresh: their CSS and the new one never share a page.
     query = urlencode(st.query_params.to_dict())
-    afresh = pages.address(page.name) + (f"?{query}" if query else "") if st.session_state.pop(_TODAY, False) else ""
+    afresh = pages.address(page.name) + (f"?{query}" if query else "") if st.session_state.pop(TODAY, False) else ""
     _send("frame", {
         "page": page.name, "afresh": afresh, "keep": {"name": COOKIE, "mark": mark} if mark else None,
         "theme": {"css": pages.file_url(pages.STATIC / "theme.css"), "js": pages.file_url(pages.STATIC / "theme.js"),
