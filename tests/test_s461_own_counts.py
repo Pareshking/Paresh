@@ -175,6 +175,17 @@ def test_a_second_start_keeps_what_the_first_had_read(monkeypatch, tmp_path):
     assert len(pd.read_csv(out)) == 5 and [p.name for p in tmp_path.iterdir()] == ["shares_filed.csv"]
 
 
+def test_what_is_in_hand_goes_in_without_a_request(monkeypatch, tmp_path):
+    """The newest filings of the companies that file with BSE alone: on 1 January the list had 4.47 crore shares of Ashika, its own filing 7.39."""
+    had, more = ([[s, d, n, n, "2026-10-20"] for s, d, n in x] for x in ([("A", "2026-09-30", 10)], [("A", "2026-06-30", 9), ("ASHIKAG", "2026-09-30", 73925567)]))
+    out = tmp_path / "shares_filed.csv"
+    pd.DataFrame(had, columns=job.COLUMNS).to_csv(out, index=False)
+    monkeypatch.setattr("src.core.nse_web.session_for", lambda page: pytest.fail("nobody is asked"))
+    monkeypatch.setattr(job, "kept", lambda path: job.tidy(pd.DataFrame(more, columns=job.COLUMNS)))
+    assert job.main(["--kept", "x", "--ask-nothing", "--out", str(out)]) == 0
+    assert pd.read_csv(out)[["symbol", "date", "shares"]].values.tolist() == [["A", "2026-06-30", 9], ["A", "2026-09-30", 10], ["ASHIKAG", "2026-09-30", 73925567]]
+
+
 @pytest.mark.parametrize("answer,asked,whole", [(404, 5, True), (403, 3, False)])
 def test_a_file_that_is_not_there_is_no_refusal(monkeypatch, answer, asked, whole):
     """Three filings of June 2025 that the list names and that are not there ended the read at the same place each time, and the quarters before were never asked for."""
