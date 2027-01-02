@@ -1,0 +1,11 @@
+// odd ways: a page of the old look (own document), a part of a page (#), two steps at once, the scroll place after a reload
+const {real,chromium,H}=require('./real.js');(async()=>{const APP=process.argv[2];const b=await chromium.launch(),{c,p}=await real(b,APP,'');const fr=p.fr;
+const drawn=async(ms=600)=>{await p.waitForTimeout(ms);for(let i=0;i<60;i++){if(await fr().evaluate(()=>{const S=window.__newlook?.S;return !!S&&S.drawn===S.key&&document.querySelector('#nl main')?.innerText.length>300}).catch(()=>0))break;await p.waitForTimeout(250)}await p.waitForTimeout(600)};
+const say=async w=>{const a=new URL(p.url()),q=new URL(fr().url());const s=await fr().evaluate(()=>(window.__newlook?'new ':'OLD ')+history.length+' y'+Math.round(scrollY)+' '+(document.querySelector('h1')?.innerText||document.body.innerText).slice(0,34).replace(/\n/g,' '));console.log(a.pathname+a.search+a.hash===q.pathname.slice(4)+q.search+q.hash?'   ':'BAR',w.padEnd(28),'bar',a.pathname+a.search+a.hash,'| page',q.pathname.slice(4)+q.search+q.hash,s)};
+const go=async n=>{await p.evaluate(n=>history.go(n),n);await drawn(1200)};const menu=async x=>{await fr().evaluate(x=>[...document.querySelectorAll('#menu a,nav a')].find(a=>a.getAttribute('href')?.endsWith(x)).click(),x);await drawn()};
+await p.goto(H+'/market',{waitUntil:'domcontentloaded'});await drawn();await fr().evaluate(()=>scrollTo(0,2500));await p.waitForTimeout(600);await say('market, scrolled');await menu('sectors');await menu('indices');await say('indices');
+await go(-2);await say('two steps back');await go(2);await say('two forward');
+await fr().evaluate(()=>{const a=[...document.querySelectorAll('main a[href^="#"]')].find(x=>x.offsetParent&&x.hash.length>1);a.click()});await p.waitForTimeout(1200);await say('a part of the page');await go(-1);await say('Back from the part');await go(-1);await say('Back once more');
+await p.reload();await drawn();await go(-1);await say('reload, then Back');
+await fr().evaluate(()=>{const a=[...document.querySelectorAll('a')].find(x=>/config/.test(x.getAttribute('href')||''));if(a)a.click();else location.href='/~/+/config'});await p.waitForTimeout(9000);await say('a page of the old look');await go(-1);await p.waitForTimeout(3000);await drawn();await say('Back from it');
+await b.close()})().catch(e=>{console.log('ERR',e.message.slice(0,400));process.exit(1)})

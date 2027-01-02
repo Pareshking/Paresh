@@ -1,0 +1,1 @@
+const L=require('./lib.js');(async()=>{const b=await L.chromium.launch();const c=await b.newContext();const p=await c.newPage();const u=new Set();p.on('request',r=>{u.add(r.url())});await p.goto('http://127.0.0.1:8629/sectors');await L.frame(p);console.log([...u].join('\n'));await b.close()})()

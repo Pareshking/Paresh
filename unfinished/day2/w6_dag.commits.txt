@@ -1,0 +1,2 @@
+f08a309b S438: the test of a sale's reason reads the record's own words
+684bb1c9 S438: Dashboard, Actions and Guide tell the rule for selling in its order, and say what is so now before when it is decided

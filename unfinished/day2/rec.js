@@ -1,0 +1,12 @@
+// records every step of both pages: node rec.js HOST
+const {chromium,devices}=require('/opt/node22/lib/node_modules/playwright');(async()=>{const A=process.argv[2],b=await chromium.launch();console.log(b.version());const c=await b.newContext({...devices['Pixel 7']}),p=await c.newPage();const t0=Date.now();
+await c.exposeFunction('__say',(...a)=>console.log(((Date.now()-t0)/1000).toFixed(2),...a));
+await c.addInitScript(()=>{const w=top===window?'OUTER':'inner';if(w==='inner'&&!/\/~\//.test(location.pathname))return;for(const k of['pushState','replaceState']){const f=history[k];history[k]=function(s,t,u){const r=f.apply(this,arguments);if(k==='pushState'||w==='OUTER')__say(w,k,JSON.stringify(s)?.slice(0,60),String(u??''),'len',history.length,(new Error).stack.split('\n').slice(2,5).map(x=>x.trim().replace(/http:..127.0.0.1:[0-9]*/,'').slice(0,70)).join(' < '));return r}}
+ const bk=history.back;history.back=function(){__say(w,'back() called');return bk.apply(this,arguments)};addEventListener('popstate',e=>{if(e.isTrusted)__say(w,'POP',JSON.stringify(e.state)?.slice(0,60),location.pathname+location.search)},true)});
+const fr=()=>p.frames().find(f=>/\/~\/\+\//.test(f.url()))||p.mainFrame();
+await p.goto(A+'/screener');for(let i=0;i<60;i++){if(await fr().evaluate(()=>!!document.querySelector('main a[href*="stock?stock="]')).catch(()=>0))break;await p.waitForTimeout(500)}await p.waitForTimeout(2500);
+const go=async(w,f)=>{console.log('=== '+w);await f();await p.waitForTimeout(3000);console.log('    at',new URL(p.url()).pathname,'| inner',new URL(fr().url()).pathname)};
+const tap=s=>async()=>{const L=fr().locator(s);const k=await L.evaluateAll(a=>a.findIndex(x=>x.offsetParent&&x.getBoundingClientRect().height>5));await L.nth(k).evaluate(x=>x.scrollIntoView({block:'center'}));await p.waitForTimeout(400);await L.nth(k).tap()};
+await go('share',tap('a[href*="stock?stock="]'));await go('own way back',tap('#backto'));await go('share',tap('a[href*="stock?stock="]'));
+const menu=x=>()=>fr().evaluate(x=>[...document.querySelectorAll('#menu a,nav a')].find(a=>a.getAttribute('href')?.endsWith(x)).click(),x);
+await go('market',menu('market'));await go('sectors',menu('sectors'));for(let i=1;i<4;i++)await go('BACK '+i,()=>p.evaluate(()=>history.back()));await go('FORWARD',()=>p.evaluate(()=>history.forward()));await b.close()})().catch(e=>{console.log('ERR',e.message.slice(0,300));process.exit(1)})

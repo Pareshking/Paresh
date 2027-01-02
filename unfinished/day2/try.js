@@ -1,0 +1,1 @@
+const L=require('../lib.js');(async()=>{const b=await L.chromium.launch();const x=await L.open(b,'sectors',390);console.log(await x.f.evaluate(()=>document.body.innerText.length),x.p.said);await b.close()})()

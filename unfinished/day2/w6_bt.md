@@ -1,0 +1,1 @@
+- S447 (owner, 10:05 IST), for NEW sentences only: "the paper portfolio" first, then "the portfolio"; all shares in order of strength "the ranking"; the reader's shares "your watchlist". Old words stay, another account changes them.
