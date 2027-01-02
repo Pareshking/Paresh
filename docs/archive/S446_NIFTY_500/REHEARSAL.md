@@ -17,8 +17,8 @@ copy, on the real prices to 1 January and made-up ones after.
 
 ## The first write
 
-2026 is written once, by hand, because a first freeze by the schedule would call December "recorded" and ask nobody. The evidence files go to R2,
-whose keys only GitHub has, so it is a run of the monthly job with one word in a box.
+2026 is written once, by hand: the scheduled job would otherwise write it the first night the code is on `main` and ask nobody. The evidence files go
+to R2, whose keys only GitHub has, so it is a run of the monthly job with one word in a box.
 
 1. Look first; this writes nothing: `python scripts/update_track_record.py --system 500 --force --no-archive --dry-run`. Twelve months, as in `months_2026.csv`.
 2. Start it: GitHub, Actions, "Monthly Track Record Freeze", Run workflow, `2026` in the box of S446. Or `gh workflow run monthly_track_record.yml -f first_write_500=2026`.
