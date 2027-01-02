@@ -254,6 +254,7 @@ def test_nse_long_load_value(monkeypatch, tmp_path):
         return f
 
     monkeypatch.setattr(nl, "_fetch", fetch)
+    monkeypatch.setattr(_live("src.loaders.price_history"), "on", lambda: False)     # the file it goes back to (S402)
     got = nl.load_value("https://example.invalid/rel", str(tmp_path))
     assert asked == [("nse_long_value.parquet", "https://example.invalid/rel", tmp_path)]
     assert isinstance(got.index, pd.DatetimeIndex) and list(got.index) == [pd.Timestamp("2024-01-01"),
