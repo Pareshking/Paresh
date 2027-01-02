@@ -625,7 +625,23 @@ def test_the_job_runs_again_after_a_merge_that_changes_the_code():
     01:26 UTC, those held were of older code and nothing made new ones before the next night."""
     w = yaml.safe_load((ROOT / ".github" / "workflows" / "app_pack.yml").read_text(encoding="utf-8"))
     push = (w.get("on") or w[True])["push"]
-    assert push["branches"] == ["main"] and {"src/**", "requirements.txt"} <= set(push["paths"])
+    assert push["branches"] == ["main"] and {"src/**", "data/**", "requirements.txt"} <= set(push["paths"])
+
+
+def test_the_job_follows_every_workflow_that_writes_a_file_a_page_is_named_by():
+    """S430: the monthly sector job wrote data/reference/nse_classification.csv, which is in every page's name, and no night followed it: from the 3rd
+    of a month until the next listed job every page had to be made by the site. The three left out run by hand only and change no day of their own."""
+    import re
+    flows = {p.name: p.read_text(encoding="utf-8") for p in (ROOT / ".github" / "workflows").glob("*.yml")}
+    w = yaml.safe_load(flows["app_pack.yml"])
+    follows = set((w.get("on") or w[True])["workflow_run"]["workflows"])
+    by_hand = {"nse_closes_restore.yml", "nse_prices_backfill.yml", "nse-index-membership-rebuild.yml"}
+    writes = {f: yaml.safe_load(t)["name"] for f, t in flows.items() if re.search(r"^ +git add .*(\bdata/|files)", t, re.M)}
+    assert {"nse_classification.yml", "daily_sync.yml", "nse_reference_sync.yml", "screener_earnings.yml"} <= set(writes)
+    assert {n for f, n in writes.items() if f not in by_hand} <= follows
+    for f in by_hand & set(writes):
+        on = yaml.safe_load(flows[f])
+        assert "schedule" not in (on.get("on") or on[True]), f
 
 
 def test_every_page_there_is_has_its_place_in_the_job():
