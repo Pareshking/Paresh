@@ -88,17 +88,17 @@ def test_a_count_that_ends_in_a_five_is_a_whole_number():
 def _actions_says(now: str) -> dict:
     """What Actions says over the closes of 4 January 2027, read at `now` (Indian time)."""
     clock = f"const F_=Date.parse('{now}:00+05:30'),Date0=Date;Date=class extends Date0{{constructor(...a){{a.length?super(...a):super(F_)}}static now(){{return F_}}}};"
-    stub = "const NOW='2027-01-04',OVER='',AFTER=false,CHECK=false,PLAN={out:[],come:[],ins:Array(20).fill({})},L={check:'2027-01-28'},when=()=>'on 28 January',isPast=()=>false,nn=num,fn=x=>x;"
-    piece = clock + stub + cut("actions", "const EVE=", "\n") + cut("actions", "const headline=", "const intro=") + "const out=headline().replace(/<[^>]*>/g,'');Date=Date0;"
+    stub = "const AV='200-day average',RULE={place:90,price:20,average:200},NOW='2027-01-04',OVER='',AFTER=false,CHECK=false,PLAN={out:[],come:[],ins:Array(20).fill({})},L={check:'2027-01-28'},when=()=>'on 28 January',isPast=()=>false,nn=num,fn=x=>x;"
+    piece = clock + stub + cut("actions", "const EVE=", "\n") + cut("actions", "const headline=", "const intro=") + "const out=(headline()+' '+byRule()).replace(/<[^>]*>/g,'');Date=Date0;"
     return said(piece, [{}])[0].replace("\u00a0", " ")
 
 
 def test_tonight_is_only_said_in_the_evening_of_those_closes():
     """On the Monday night without Monday's closes, and on a Tuesday morning, the page spoke of "Fri 1 Jan, tonight" and of what is "decided tonight"."""
     for now in ("2027-01-04T21:30", "2027-01-05T00:20"):
-        assert _actions_says(now).startswith("If decided tonight, none of the 20 would leave.")
+        assert _actions_says(now).startswith("None of the 20 is past its selling limit. It is decided on 28 January. By the closes of 4 January, tonight’s.")
     for now in ("2027-01-05T08:30", "2027-01-05T23:59", "2027-01-09T12:00"):
-        assert _actions_says(now).startswith("On the prices of 4 January, none of the 20 would leave. To be decided on 28 January.")
+        assert _actions_says(now).startswith("None of the 20 is past its selling limit. It is decided on 28 January. By the closes of 4 January. A share leaves if")
     script = (PAGES / "actions" / "page.js").read_text(encoding="utf-8")
     bare = re.sub(r"/\*.*?\*/", "", script, flags=re.S)
     unasked = [bare[max(0, m.start() - 60):m.end() + 12] for m in re.finditer("[Tt]onight", bare) if "EVE" not in bare[max(0, m.start() - 90):m.start()]]
