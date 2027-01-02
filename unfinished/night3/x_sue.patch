@@ -1,0 +1,440 @@
+diff --git a/scripts/research/sue_trial.py b/scripts/research/sue_trial.py
+new file mode 100644
+index 00000000..7fcd70f3
+--- /dev/null
++++ b/scripts/research/sue_trial.py
+@@ -0,0 +1,434 @@
++"""S465, a trial of earnings momentum by SUE on the quarters to March, June and September 2026. Definitions, the checks of the figures and the result:
++docs/archive/S465_SUE_TRIAL_2027-01-03.md. Read-only research: nothing on the site imports it.
++
++    python scripts/research/sue_trial.py PRICES OUT            every table, in the order of the report
++    python scripts/research/sue_trial.py PRICES OUT figures    step a: the checks of the profits per share (failures.csv)
++    python scripts/research/sue_trial.py PRICES OUT score      step b: the score, its other reading, the yardsticks near nought (scores.csv)
++    python scripts/research/sue_trial.py PRICES OUT hand       step b: 20 companies drawn by chance, counted again from the filings
++    python scripts/research/sue_trial.py PRICES OUT known      step c: the session each result was known, and that no score is used before it
++
++PRICES: a folder with nse_long_close.parquet and nse_actions_pack.parquet. OUT: a scratch folder. No host is asked.
++
++The score: (profit per share less that of four quarters before) over the standard deviation (ddof 0) of that change in the 8 quarters before the one
++scored, 6 at least.
++"""
++from __future__ import annotations
++
++import logging
++import re
++import sys
++import warnings
++from itertools import pairwise
++from pathlib import Path
++
++import numpy as np
++import pandas as pd
++import pyarrow.parquet as pq
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT))
++
++from src.core.config import CRORE  # noqa: E402
++from src.loaders import result_parts, results_told, share_counts  # noqa: E402
++
++REF = ROOT / "data" / "reference"
++ENDS = pd.date_range("2023-09-30", "2026-09-30", freq="QE")          # the 13 quarters held
++SCORED = pd.DatetimeIndex(["2026-03-31", "2026-06-30", "2026-09-30"])
++DAY = pd.Timestamp("2027-01-01")                                     # the last close
++YEAR, BEFORE, LEAST = 4, 8, 6                                        # quarters
++LISTED_FROM = pd.Timestamp("2024-10-04")                             # the first day of data/nse_prices/actions.parquet; splits before: the day files
++SAME, LITTLE = .01, .10                                              # of the figure: the same profit; a profit restated by a little
++COUNT = .03                                                          # of the profit per share: how near profit over shares must come
++ROUND = 1.25                                                         # crore: the source gives whole crores
++NEAR_NOUGHT = .02                                                    # rupees: a yardstick no larger than the rounding of four figures to paise
++HUGE = 10
++
++
++def quiet() -> None:
++    logging.disable(logging.ERROR)
++    warnings.filterwarnings("ignore")
++
++
++# ── the score ────────────────────────────────────────────────────────────────────────────────────────────────────────
++def score(eps: pd.DataFrame, quarter, with_itself: bool = False) -> pd.DataFrame:
++    """One line a company of `eps` (companies x quarter ends, every quarter a column): change, n (changes behind the yardstick), yard, sue. `with_itself`:
++    the other reading, the last 8 changes with the one scored among them."""
++    q = pd.DatetimeIndex(eps.columns).get_loc(pd.Timestamp(quarter))
++    change = eps - eps.shift(YEAR, axis=1)
++    last = q + 1 if with_itself else q
++    behind = change.iloc[:, max(last - BEFORE, 0): last]
++    now, n, yard = change.iloc[:, q], behind.notna().sum(axis=1), behind.std(axis=1, ddof=0)
++    with np.errstate(divide="ignore", invalid="ignore"):
++        sue = now / yard.where(n >= LEAST)
++    return pd.DataFrame({"change": now, "n": n, "yard": yard, "sue": sue})
++
++
++# ── the figures ──────────────────────────────────────────────────────────────────────────────────────────────────────
++def quarters() -> pd.DataFrame:
++    q = pd.read_csv(REF / "screener_quarters.csv", parse_dates=["quarter_end", "fetched"], keep_default_na=False, na_values=[""])
++    return q.sort_values(["symbol", "quarter_end"], ignore_index=True)
++
++
++def steps(prices: str) -> dict[str, list[tuple[pd.Timestamp, float]]]:
++    """{today's ticker: [(ex-date, how many shares one became)]} since the first quarter: splits, free shares, consolidations. To October 2024 from the
++    exchange's day files, some of which write day and month the wrong way round: the reading nearer to the file's own day counts. Free PREFERENCE shares
++    are no split."""
++    from src.loaders.nse_identity import auto_renames
++    from src.newlook.lib.price_to_profit import split_steps
++    out = {s: [x for x in v if x[0] > ENDS[0]] for s, v in split_steps(DAY).items()}
++    a = pd.read_parquet(Path(prices) / "nse_actions_pack.parquet", columns=["date", "symbol", "ex_date", "purpose", "kind", "price_factor"])
++    a = a[a["kind"].isin(["split", "bonus", "consolidation"]) & a["price_factor"].notna() & a["ex_date"].notna() & ~a["purpose"].str.contains("NCRPS|PREF", na=False)].copy()
++    a["date"], a["ex_date"] = pd.to_datetime(a["date"]), pd.to_datetime(a["ex_date"])
++    other = pd.to_datetime(a["ex_date"].dt.strftime("%Y-%d-%m"), errors="coerce", format="%Y-%m-%d")
++    a["ex_date"] = a["ex_date"].where(~((other - a["date"]).abs() < (a["ex_date"] - a["date"]).abs()), other)
++    a = a[(a["ex_date"] > ENDS[0]) & (a["ex_date"] < LISTED_FROM)].drop_duplicates(["symbol", "ex_date", "kind"])
++    new = {old: v["new_symbol"] for old, v in auto_renames(set(a["symbol"])).items()}
++    for (s, d), g in a.assign(symbol=a["symbol"].map(lambda s: new.get(s, s))).groupby(["symbol", "ex_date"]):
++        out.setdefault(s, []).append((d, float(1 / g["price_factor"].prod())))
++    for v in out.values():          # one split announced for two days, a week apart at most places: the later day counts
++        v.sort()
++        v[:] = [x for i, x in enumerate(v) if not any(y[0] - x[0] < pd.Timedelta(days=20) and abs(y[1] / x[1] - 1) < .01 for y in v[i + 1:])]
++    return {s: v for s, v in out.items() if v}
++
++
++RIGHT = re.compile(r"(\d+)\s*:\s*(\d+)\s*@\s*(?:PREMIUM|PREM|PR)?\.?\s*(?:RS|RE)?\.?\s*([\d.]+)", re.I)
++
++
++def rights(prices: str) -> dict[str, list[tuple[pd.Timestamp, float]]]:
++    """{today's ticker: [(ex-date, k)]}: an offer of cheap new shares has a free part, as if one share became k: what the old shares and the new ones at
++    their price are worth together, against the last close before the offer. The source lowers its old quarters by it (check 3)."""
++    from src.loaders.nse_identity import auto_renames
++    a = pd.concat([pd.read_parquet(ROOT / "data" / "nse_prices" / "actions.parquet", columns=["symbol", "kind", "ex_date", "purpose"]),
++                   pd.read_parquet(Path(prices) / "nse_actions_pack.parquet", columns=["symbol", "kind", "ex_date", "purpose"]).query("ex_date < @LISTED_FROM")])
++    a = a[(a["kind"] == "rights") & a["ex_date"].notna()].assign(ex_date=lambda x: pd.to_datetime(x["ex_date"]))
++    a = a[(a["ex_date"] > ENDS[0]) & (a["ex_date"] <= DAY)]
++    new = {old: v["new_symbol"] for old, v in auto_renames(set(a["symbol"])).items()}
++    a = a.assign(symbol=a["symbol"].map(lambda s: new.get(s, s))).drop_duplicates(["symbol", "ex_date"])
++    face = pd.read_csv(REF / "nse" / "equity_l.csv", skipinitialspace=True, keep_default_na=False).set_index("SYMBOL")["FACE VALUE"]
++    at = Path(prices) / "nse_closes.parquet"
++    there = set(pq.read_schema(at).names)
++    px = pd.read_parquet(at, columns=sorted(set(a["symbol"]) & there))
++    px.index = pd.DatetimeIndex(px.index)
++    out: dict[str, list] = {}
++    for s, d, text in a[["symbol", "ex_date", "purpose"]].itertuples(index=False):
++        m = RIGHT.search(str(text))
++        p = px[s].loc[: d - pd.Timedelta(days=1)].dropna() if s in px else []
++        if m and len(p):
++            part, issue = int(m[1]) / int(m[2]), float(m[3].strip(".")) + float(face.get(s, 1) or 1)
++            out.setdefault(s, []).append((d, max((1 + part) / (1 + part * issue / p.iloc[-1]), 1.0)))
++    return out
++
++
++def unlisted(g: pd.DataFrame) -> list[tuple[pd.Timestamp, float]]:
++    """Splits our lists lack (most of companies that only BSE lists): our number of shares jumps between two quarters, and profit over eps does not
++    follow. Dated the day after the older quarter's end."""
++    g = g[g["eps"].notna() & g["net_profit"].notna() & g["shares"].notna()]
++    n, part, ends = g["shares"].to_numpy(float), g["eps"].abs().to_numpy(float), pd.DatetimeIndex(g["quarter_end"])
++    net, out = g["net_profit"].abs().to_numpy(float), []
++    for i in range(1, len(g)):
++        k = n[i] / n[i - 1]
++        if k < 1.19 and k > .84:
++            continue
++        a, b = slice(max(i - 4, 0), i), slice(i, i + 4)
++        if not net[a].sum() or not net[b].sum() or not (part[a] * n[a]).sum() or not (part[b] * n[b]).sum():
++            continue
++        jump = (part[b] * n[b]).sum() / net[b].sum() / ((part[a] * n[a]).sum() / net[a].sum())
++        if abs(np.log(jump / k)) < .25 * abs(np.log(k)):
++            out.append((ends[i - 1] + pd.Timedelta(days=1), float(k)))
++    return out
++
++
++def moved(n: float, since, until, acts) -> float:
++    """`n` shares of day `since` in the shares of day `until`."""
++    for ex, k in acts:
++        if pd.Timestamp(since) < ex <= pd.Timestamp(until):
++            n *= k
++    return n
++
++
++def shares_at(ends, held, filed, until, acts) -> list[float]:
++    """Crores of shares at each of `ends`, in the shares of day `until`: the ownership filing of that day or up to 20 days after it, else the number known
++    that day. `held`: [(from, crore)], `filed`: {day: crore}."""
++    out = []
++    for e in ends:
++        d = next((d for d in sorted(filed) if e <= d <= e + pd.Timedelta(days=20)), None)
++        n = filed[d] if d is not None else share_counts.on(held, e)
++        out.append(np.nan if n is None else moved(n, d or e, until, acts))
++    return out
++
++
++def near(a, b, part: float = SAME, by: float = ROUND):
++    return np.abs(a - b) <= np.maximum(by, part * np.abs(b))
++
++
++def table(prices: str) -> tuple[pd.DataFrame, dict]:
++    """Every quarter of every company with what its filing says (f_...) and the number of shares at its end, moved to the day the source was read; and
++    the steps they were moved by: splits, rights issues, splits our lists lack."""
++    q, f = quarters(), pd.read_csv(REF / "nse_result_parts.csv", parse_dates=["quarter_end"], keep_default_na=False, na_values=[""])
++    f = f[["symbol", "quarter_end", "group", "net", "owners", "assoc", "filed"]].rename(columns=lambda c: c if c in ("symbol", "quarter_end") else "f_" + c)
++    t = q.merge(f, on=["symbol", "quarter_end"], how="left")
++    acts, offers, held = steps(prices), rights(prices), share_counts.by_company()
++    filed = share_counts.filings()
++    whole = {s: dict(zip(g["date"], g["shares"] / CRORE)) for s, g in filed.groupby("symbol")}
++    paid = {s: dict(zip(g["date"], g["paid"] / CRORE)) for s, g in filed.groupby("symbol")}
++    t["shares"], t["paid"], t["by_filing"] = np.nan, np.nan, False
++    lacking = {}
++    for s, g in t.groupby("symbol"):
++        mine = [*acts.get(s, ()), *offers.get(s, ())]
++        for c, x in (("shares", whole), ("paid", paid)):
++            t.loc[g.index, c] = shares_at(g["quarter_end"], held.get(s), x.get(s, {}), g["fetched"].iloc[0], mine)
++        lacking[s] = unlisted(t.loc[g.index])
++        for ex, k in lacking[s]:
++            t.loc[g.index[g["quarter_end"] < ex], ["shares", "paid"]] *= k
++        t.loc[g.index, "by_filing"] = [any(e <= d <= e + pd.Timedelta(days=20) for d in whole.get(s, ())) for e in g["quarter_end"]]
++    return t, {"splits": acts, "rights": offers, "lacking": {s: v for s, v in lacking.items() if v}}
++
++
++# check 2: our net profit against the filing's, quarter by quarter. What a quarter can be:
++FINE = ("the same", "a little apart", "the filing holds more than the quarter", "the filing has another unit")
++OUT2 = ("company alone here, the filing is the group's", "ours holds more than the quarter", "another quarter's figure", "apart")
++
++
++def against_filing(g: pd.DataFrame) -> list[str]:
++    """One company's quarters (oldest first) -> what each is; "" without a filed profit."""
++    ours, f, own, assoc = (g[c].to_numpy(float) for c in ("net_profit", "f_net", "f_owners", "f_assoc"))
++    ends = pd.DatetimeIndex(g["quarter_end"])
++    alone = (g["basis"] == "standalone").to_numpy() & (g["f_group"].astype(str) == "True").to_numpy()
++    row = [all((a.to_period("Q") - b.to_period("Q")).n == 1 for b, a in pairwise(ends[max(i - 3, 0): i + 1])) for i in range(len(ends))]
++    out = []
++    for i, (a, b) in enumerate(zip(ours, f)):
++        if not np.isfinite(b) or not np.isfinite(a):
++            out.append("")
++            continue
++        # a bank files the part of its associates below its net profit; the owners' part has it
++        if near(a, b) or near(a, b + np.nan_to_num(assoc[i])) or (np.isfinite(own[i]) and own[i] != 0 and not alone[i] and near(a, own[i])):
++            out.append("the same")
++            continue
++        sums = [ours[i - k: i + 1].sum() for k in (1, 2, 3) if i - k >= 0 and row[i]]
++        theirs = [f[i - k: i + 1].sum() for k in (1, 2, 3) if i - k >= 0 and row[i]]
++        big = max(abs(a), abs(b)) >= 5
++        if any(np.isfinite(x) and abs(x - b) <= max(2, .03 * abs(b)) and abs(x - a) > .15 * abs(a) for x in sums) and big:
++            out.append("the filing holds more than the quarter")
++        elif any(near(a, b * k, .02, .6) for k in (.01, .1, 10, 100, 1e3, 1e5, 1e7)) and min(abs(a), abs(b)) > 0 and big:
++            out.append("the filing has another unit")
++        elif alone[i]:
++            out.append("company alone here, the filing is the group's")
++        elif any(np.isfinite(x) and near(a, x) and abs(x - b) > .15 * abs(b) for x in theirs) and big:
++            out.append("ours holds more than the quarter")
++        elif abs(a - b) <= LITTLE * max(abs(a), abs(b)):
++            out.append("a little apart")
++        elif big and any(np.isfinite(f[j]) and abs(f[j]) >= 5 and near(a, f[j], .005, .6) for j in range(len(f)) if j != i):
++            out.append("another quarter's figure")
++        else:
++            out.append("apart")
++    return out
++
++
++# check 4: profit over profit per share against the number of shares
++def against_shares(g: pd.DataFrame) -> list[str]:
++    """One company's quarters -> what profit over shares says of `eps`: "fits", "fits, paid-up shares", "others' part" (the group's profit has a part of
++    outside owners that the filing does not tell), "near", "does not fit"; "" without the numbers."""
++    out = []
++    for r in g.itertuples():
++        if not np.isfinite(r.eps) or not np.isfinite(r.net_profit) or not np.isfinite(r.shares):
++            out.append("")
++            continue
++        fine = lambda p, n, part=COUNT: np.isfinite(p) and abs(r.eps - p / n) <= max(part * abs(p / n), .006 + .5 / n * (p == r.net_profit))  # noqa: B023, E731
++        told = r.f_owners if np.isfinite(r.f_owners) and r.f_owners != 0 else np.nan
++        exact = r.f_net if np.isfinite(r.f_net) else np.nan
++        who = (told, exact, r.net_profit)
++        if any(fine(p, r.shares) for p in who):
++            out.append("fits")
++        elif np.isfinite(r.paid) and any(fine(p, r.paid) for p in who):
++            out.append("fits, paid-up shares")
++        elif any(fine(p, r.shares, LITTLE) for p in who):
++            out.append("near")
++        elif r.basis == "consolidated" and not np.isfinite(told) and abs(r.eps * r.shares - r.net_profit) <= .35 * abs(r.net_profit):
++            out.append("others' part")
++        else:
++            out.append("does not fit")
++    return out
++
++
++def over_splits(g: pd.DataFrame, acts) -> list[dict]:
++    """Each split, free share or consolidation between the first and the last quarter of a company: shares implied by the profit per share (profit over
++    eps, both added up over the quarters of each side, in the shares of the day of reading) after it over before it. 1: the source moved the old
++    quarters; 1/k: it did not. None where a side has no profit to count from."""
++    out = []
++    g = g[g["eps"].notna() & g["net_profit"].notna() & g["shares"].notna()]
++    for ex, k in acts:
++        a, b = g[g["quarter_end"] < ex].tail(4), g[g["quarter_end"] >= ex].head(4)
++        if ex > DAY or not len(a) or not len(b):
++            continue
++        part = [float((x["eps"].abs() * x["shares"]).sum() / x["net_profit"].abs().sum()) if x["net_profit"].abs().sum() >= 2 else np.nan for x in (a, b)]
++        ratio = part[0] / part[1] if all(np.isfinite(p) and p > 0 for p in part) else np.nan
++        out.append({"ex": ex, "k": k, "ratio": ratio, "says": "not measured" if not np.isfinite(ratio) else
++                    "restated" if abs(np.log(ratio)) < abs(np.log(k)) / 2 else "not restated" if abs(np.log(ratio / k)) < abs(np.log(k)) / 2 else "unclear",
++                    "read before": bool(ex > g["fetched"].iloc[0])})
++    return out
++
++
++def settled(g: pd.DataFrame, says: list[str]) -> list[str]:
++    """`against_shares` looked at again with the company's other quarters beside it. "does not fit" becomes
++    "others' part, not told": the group's filings fit to the owners' part and that part is not the whole, so a quarter without a filing cannot be held against its net profit;
++    "the same part all along": profit over eps is the same multiple of our number of shares in every quarter: one basis, and a score has no unit."""
++    out = list(says)
++    bad = [i for i, x in enumerate(says) if x == "does not fit"]
++    if not bad:
++        return out
++    r = (g["eps"] * g["shares"] / g["net_profit"]).replace([np.inf, -np.inf], np.nan).to_numpy(float)
++    big = g["net_profit"].abs().to_numpy() >= 5
++    told = (g["f_owners"].notna() & (g["f_owners"] != 0)).to_numpy()
++    fits = np.array([x.startswith("fits") or x == "near" for x in says])
++    shared = told & fits & (np.abs(g["f_owners"] - g["f_net"]).to_numpy(float) > np.maximum(.03 * g["f_net"].abs().to_numpy(float), .3))
++    if (g["basis"] == "consolidated").all() and shared.sum() >= 2:
++        for i in bad:
++            if not told[i]:
++                out[i] = "others' part, not told"
++    seen = r[big & np.isfinite(r)]
++    if len(seen) >= 6 and seen.min() > 0 and seen.max() / seen.min() < 1.35:
++        for i in bad:
++            out[i] = "the same part all along" if out[i] == "does not fit" else out[i]
++    return out
++
++
++# check 7: four quarters against the year's own accounts
++def against_years(q: pd.DataFrame) -> pd.DataFrame:
++    """The financial years to March 2025 and 2026 of each company: its four quarters added up (net profit, profit per share) and the year's figure, where both
++    stand on the same basis."""
++    y = pd.read_csv(REF / "screener_companies.csv", parse_dates=["period_end"], keep_default_na=False, na_values=[""])
++    y = y[(y["part"] == "accounts") & (y["months"] == 12)][["symbol", "period_end", "basis", "net_profit", "eps"]]
++    rows = []
++    for end in pd.DatetimeIndex(["2025-03-31", "2026-03-31"]):
++        four = q[q["quarter_end"].isin(pd.date_range(end=end, periods=4, freq="QE"))].groupby("symbol").agg(
++            n=("eps", "count"), net=("net_profit", "sum"), eps=("eps", "sum"), basis=("basis", "first"))
++        rows.append(four[four["n"] == 4].reset_index().merge(y[y["period_end"] == end], on=["symbol", "basis"], suffixes=("", "_year")))
++    d = pd.concat(rows, ignore_index=True)
++    d["fits"] = near(d["net"], d["net_profit"], .03, 2.5)
++    d["far"] = ~near(d["net"], d["net_profit"], LITTLE, 2.5)
++    return d
++
++
++def year_ends() -> dict[str, str]:
++    """{company: the month its newest full year ends in}, of those whose year does not end in March."""
++    y = pd.read_csv(REF / "screener_companies.csv", parse_dates=["period_end"], keep_default_na=False, na_values=[""])
++    y = y[(y["part"] == "accounts") & (y["period_end"] > pd.Timestamp("2023-06-30")) & y["months"].notna()].sort_values("period_end")
++    last = y.groupby("symbol").tail(3)
++    last = last[last["period_end"].dt.month != 3]
++    return last.groupby("symbol")["period_end"].apply(lambda x: ", ".join(f"{d:%b %Y}" for d in x)).to_dict()
++
++
++def split_offs() -> dict[str, list[pd.Timestamp]]:
++    """{ticker: the days a part of its business was split off}, since October 2024."""
++    a = pd.read_parquet(ROOT / "data" / "nse_prices" / "actions.parquet", columns=["symbol", "kind", "ex_date"])
++    a = a[(a["kind"] == "demerger") & (a["ex_date"] <= DAY)]
++    return a.groupby("symbol")["ex_date"].apply(lambda x: sorted(set(x))).to_dict()
++
++
++def figures(prices: str, out: Path) -> pd.DataFrame:
++    """Every check of step a: the counts printed, every failing company with its reason in failures.csv, and who is left out. Returns the quarters
++    with their verdicts."""
++    t, acts = table(prices)
++    t["by the filing"], t["by the shares"] = "", ""
++    splits, twice, gaps = [], [], []
++    for s, g in t.groupby("symbol"):
++        t.loc[g.index, "by the filing"] = against_filing(g)
++        t.loc[g.index, "by the shares"] = settled(g, against_shares(g))
++        splits += [{"symbol": s, **x} for x in over_splits(g, acts["splits"].get(s, ()))]
++        e = g.set_index("quarter_end")["eps"].reindex(ENDS)
++        gaps += [(s, d, "before its first quarter here" if d < g["quarter_end"].min() else "after its last quarter here" if d > g["quarter_end"].max() else "between two") for d in ENDS if d not in set(g["quarter_end"])]
++        gaps += [(s, d, "no profit per share") for d in g.loc[g["eps"].isna(), "quarter_end"]]
++        twice += [(s, b, e[b]) for a, b in pairwise(ENDS) if np.isfinite(e[a]) and e[a] == e[b]]
++    fails: list[tuple] = []
++
++    def fail(check, symbol, quarter, why, left_out):
++        fails.append((check, symbol, quarter if isinstance(quarter, str) else f"{quarter:%Y-%m}", why, "yes" if left_out else "no"))
++    who = t["symbol"].nunique()
++    full = t.groupby("symbol")["eps"].count()
++    print(f"companies {who}, of them with all 13 profits per share {int((full == len(ENDS)).sum())}")
++    # 1
++    bases = t.groupby("symbol")["basis"].nunique()
++    f = t[t["f_net"].notna()]
++    for r in f[f["by the filing"] == OUT2[0]].itertuples():
++        fail("1 basis", r.symbol, r.quarter_end, f"company alone here ({r.net_profit:g}), the group filed ({r.f_net:g})", True)
++    other = f[(f["basis"] == "consolidated") & (f["f_group"].astype(str) != "True")]
++    print(f"1 one basis in all quarters: {int((bases == 1).sum())} of {who}; the company alone where the group filed another profit: "
++          f"{f.loc[f['by the filing'] == OUT2[0], 'symbol'].nunique()} companies; the group here, the company alone in the filing: {other['symbol'].nunique()} companies, "
++          f"{int(other['by the filing'].isin(FINE).sum())} of {len(other)} quarters with the same profit")
++    # 2
++    print("2 net profit against the filing, quarters:", f["by the filing"].value_counts().to_dict())
++    print("  companies with a filing in any quarter", f["symbol"].nunique(), "; every quarter fine", int(f.groupby("symbol")["by the filing"].apply(lambda x: x.isin(FINE).all()).sum()),
++          "; none held", who - f["symbol"].nunique())
++    for r in f[f["by the filing"].isin(FINE[1:] + OUT2[1:])].itertuples():
++        fail("2 net profit", r.symbol, r.quarter_end, f"{r[t.columns.get_loc('by the filing') + 1]}: {r.net_profit:g} here, {r.f_net:g} filed", r[t.columns.get_loc("by the filing") + 1] in OUT2)
++    # 3
++    d = pd.DataFrame(splits)
++    print("3 splits, free shares, consolidations between two quarters of a company:", len(d), d["says"].value_counts().to_dict(), "; of those measured, the ratio after / before:",
++          {k: round(v, 3) for k, v in d["ratio"].describe(percentiles=[.05, .5, .95]).items() if k in ("min", "5%", "50%", "95%", "max")})
++    for r in d[~d["says"].isin(["restated"])].itertuples():
++        fail("3 splits", r.symbol, r.ex, f"1 share became {r.k:g}: {r.says}", r.says == "not restated")
++    print("  splits and other steps of the share number our lists lack:", sum(len(v) for v in acts["lacking"].values()), "in", len(acts["lacking"]), "companies")
++    for s, v in acts["lacking"].items():
++        for ex, k in v:
++            fail("3 splits", s, ex, f"our number of shares becomes {k:.3g} times as many, profit over profit per share does not: restated, the day is not in our lists", False)
++    # 4
++    print("4 profit over shares, quarters:", t["by the shares"].replace("", "no number of shares").value_counts().to_dict())
++    bad = t[t["by the shares"] == "does not fit"]
++    print("  companies with a quarter that does not fit:", bad["symbol"].nunique())
++    for r in bad.itertuples():
++        p = r.f_owners if np.isfinite(r.f_owners) and r.f_owners else r.net_profit
++        fail("4 shares", r.symbol, r.quarter_end, f"{r.eps:g} a share here; {p:g} crore over {r.shares:.4g} crore shares is {p / r.shares:.2f}", True)
++    near_ = t[t["by the shares"] == "near"]
++    print("  within 3 to 10%:", len(near_), "quarters of", near_["symbol"].nunique(), "companies")
++    # 5
++    zero, year = t[t["eps"] == 0], year_ends()
++    g = pd.DataFrame(gaps, columns=["symbol", "quarter", "why"])
++    print("5 quarters missing:", g["why"].value_counts().to_dict(), "; companies", g["symbol"].nunique(), "; nought", len(zero), "quarters of", zero["symbol"].nunique(),
++          "companies; the same profit per share twice in a row", len(twice), "times in", len({x[0] for x in twice}), "companies; another year's end than March in the last three years:", len(year))
++    for s, x in g.groupby("symbol"):
++        inside = x[x["why"].isin(["between two", "no profit per share"])]
++        fail("5 missing", s, f"{x['quarter'].min():%Y-%m}", f"{len(x)} of 13 missing" + (f", {len(inside)} of them in between" if len(inside) else ", before it was listed or after it ended"), False)
++    for r in zero.itertuples():
++        fail("5 nought", r.symbol, r.quarter_end, f"0 a share on a profit of {r.net_profit:g} crore", False)
++    for s, q, e in twice:
++        fail("5 twice", s, q, f"{e:g} a share, as in the quarter before", False)
++    for s, when in year.items():
++        if s in full.index:
++            fail("5 year's end", s, when.split(", ")[-1], f"years ended {when}", False)
++    # 6
++    days = t.groupby("symbol")["fetched"].nunique()
++    after = [(s, x[0]) for s, v in acts["splits"].items() for x in v if s in full.index and x[0] > t.loc[t["symbol"] == s, "fetched"].iloc[0]]
++    print(f"6 one day of reading for all quarters of a company: {int((days == 1).sum())} of {who}; a split after that day: {len(after)} companies, all 13 quarters before it: {[s for s, _ in after]}")
++    for s, d in after:
++        fail("6 read before a split", s, d, f"read {t.loc[t['symbol'] == s, 'fetched'].iloc[0]:%d %b %Y}: every quarter stands in the shares before it", False)
++    # 7
++    y = against_years(t)
++    print("7 four quarters against the year's accounts, years to March 2025 and 2026:", len(y), "years of", y["symbol"].nunique(), "companies; within 3%:", int(y["fits"].sum()),
++          "; over 10% apart:", int(y["far"].sum()), "in", y.loc[y["far"], "symbol"].nunique(), "companies")
++    for r in y[~y["fits"]].itertuples():
++        fail("7 the year", r.symbol, r.period_end, f"four quarters {r.net:g}, the year {r.net_profit:g} crore", bool(r.far))
++    off = split_offs()
++    for s, v in off.items():
++        for ex in v:
++            if s in full.index and ENDS[0] < ex <= ENDS[-1]:
++                fail("8 a part split off", s, ex, "the year before holds the part: no score until four quarters later", False)
++    d = pd.DataFrame(fails, columns=["check", "symbol", "quarter", "why", "left_out"]).sort_values(["check", "symbol", "quarter"])
++    d.to_csv(out / "failures.csv", index=False)
++    gone = sorted(set(d.loc[d["left_out"] == "yes", "symbol"]))
++    print("left out by name:", len(gone), "of", who, "; by check:", d[d["left_out"] == "yes"].groupby("check")["symbol"].nunique().to_dict())
++    t.attrs = {}
++    t.to_pickle(out / "quarters.pkl")
++    return t
++
++
++def main() -> None:
++    quiet()
++    prices, out = sys.argv[1], Path(sys.argv[2])
++    out.mkdir(parents=True, exist_ok=True)
++    step = sys.argv[3] if len(sys.argv) > 3 else "all"
++    if step in ("all", "figures"):
++        figures(prices, out)
++
++
++if __name__ == "__main__":
++    main()

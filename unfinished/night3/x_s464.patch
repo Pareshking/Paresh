@@ -1,5 +1,5 @@
 diff --git a/CHANGELOG.md b/CHANGELOG.md
-index cc4ec7e8..e0fec9b8 100644
+index cc4ec7e8..6e72ddf0 100644
 --- a/CHANGELOG.md
 +++ b/CHANGELOG.md
 @@ -3,7 +3,6 @@
@@ -10,6 +10,14 @@ index cc4ec7e8..e0fec9b8 100644
  - **The all-time high is one figure, with one day, on every page.** It is counted from every close since August 1997, on NSE and, before a company came to NSE, on BSE. Before, the pages took it from a list that began about ten years ago, so some old highs were missing: MMTC's is Rs 1,348 of January 2008, not Rs 121 of July 2024. 257 of the 1,467 ranked shares change by more than 1%. Where the figure is not certain, the page says why: our closes begin later, or a part was split off since and the price before it rests on our own measure. No rank, list or record uses it, and none changes (S368).
  - **Backtest: the index with its dividends is shown beside the index without them.** From January 2010 the Nifty 500 made 10.8% a year, 12.0% with dividends, so the live rule's lead is 12.7 points a year against it and not 13.9. It is on the first three tiles, the growth chart, the table and in section 4; before, the page gave an estimate. The other universes show their own index the same way (S331).
  - **Two index levels that NSE's files printed too low are right now**: Nifty100 Low Volatility 30 from 6 October 2016 to 3 May 2017 (about 4%) and Nifty100 Equal Weight on 29 May and 1 June 2015. They come from the index company's own history. Low Volatility's year 2017 is 2.9 points behind the Nifty 100, not 1.7 ahead (F113, S461).
+@@ -12,6 +11,7 @@
+ - Stock page: the split of GNRL (5 November) and of Bnagrochem (16 November) and Evonile's rights issue (11 November) are named; the page said there was none. The list now keeps the actions of every share on our lists (S426).
+ - Stock page: splits, bonuses and rights issues are named up to the latest session, and under a company's present name. Eleven companies that stopped consolidating show their latest results after the next results run (S331).
+ - New pages for readers with large letters, a keyboard or a screen reader: on a phone with letters at 150% to 200% the figures of Indices and Portfolio no longer lie on each other, and Sectors cuts none; the links "to the content" lead to the first part of the page; Back gives the keys back to the link the reader left by; a count in the Screener is read apart from its choice (S461).
++- New pages on a phone with letters at 125% to 200%: no page is pushed sideways any more (at 200% nine of twelve were, and all with every fold open); a wide table is pushed by itself. "Close of" no longer lies on the page's name, and the names at the foot stand in two rows. For who listens, the Screener's own weights and two answers of the Backtest are said when they change, and the keys are no longer lost after "Clear the mark" and after the Screener's last choice (S464).
+ - Dashboard on a phone: no empty band stays under a chart after the phone is turned, or when the page loads slowly (up to 300 px before).
+ - The Backtest opens on the newest live rules by itself when they change (S334).
+ - Backtest: after a past price is corrected, a reader's own test is counted again from the new prices. Before, the same settings could show the earlier result until the site was started again (S456).
 diff --git a/docs/BACKTEST_RECORD.md b/docs/BACKTEST_RECORD.md
 index 6818b167..8babe900 100644
 --- a/docs/BACKTEST_RECORD.md
@@ -81,7 +89,7 @@ index 6adc033f..a5030c0c 100644
  ## Decisions in force: the full text of the long ones
  
 diff --git a/docs/TODO.md b/docs/TODO.md
-index 81840ba1..03a5ee74 100644
+index 81840ba1..420e45eb 100644
 --- a/docs/TODO.md
 +++ b/docs/TODO.md
 @@ -10,7 +10,7 @@ with the date and the PR or run that proves it; move it to
@@ -110,8 +118,9 @@ index 81840ba1..03a5ee74 100644
 +| S461 | **Four places where the new pages disagree with the outside world** (all pages' figures against NSE, BSE, NSDL and filings, 2 Jan, 22:07 IST; every close, change and portfolio result agreed) | Before the opening: (1) who holds more or fewer shares, and (2) a company's value, by the company's own count where NSE's list lags (Granules 27.28 crore shares, not 24.78); (3) style indices by NSE's own levels with dividends (Value 50: +5.3, not +7.8); (4) Foseco's 55 times says "the company alone"; each seen on the page | [~] Begun 2 Jan, 22:10 IST: (3) and (4) built; (1) and (2) need the filed totals: 26 companies differ, UEL by a slip in NSE's list (2,389 Cr, not 5,970). Joins by Sunday 15:00 |
  | S462 | **A share without a close on the evening of a check** (found in the rehearsal of 28 Jan to 2 Feb, 2 Jan): (1) of the 750 or the 1000, when the first price source misses it and NSE has it, Actions sells what the record keeps; (2) one smaller company without a close holds its whole list's ranking back a day | To the user by 20 Jan, as it moves places: NSE's close where the first source has none, as the user settled it for the smaller companies (S324) | [ ] [The rehearsal](https://github.com/Pareshking/Paresh/blob/claude/a-left-month/docs/archive/S458_LEFT/END_OF_JANUARY.md). A third fault, a held share missing from the plan, is mended there; joins 9 Jan. Tried on S402's file, 2 Jan: both stay, for the ranking does not read it |
  | S463 | **The user's own filings project has read the ownership and results filings since March 2025** (user, 2 Jan, 23:30 IST: "Our other repo already have it"): look there before any new reading | Its figures beside ours for quarters, group accounts and owners (S421, 8 and 9); what may be published is the user's word | [ ] After the opening. Share totals compared on 2 Jan (S461) |
- | S464 | **Eleven places hard for readers with large letters, keys only or a screen reader** (account B, 3 Jan; what they could not use at all is mended, `tests/test_s461_access.py`) | Each of [the list](https://github.com/Pareshking/Paresh/blob/claude/b-unfinished/unfinished/evening2/access.md) mended, or why not | [ ] After the opening; the phone at 200% first |
+-| S464 | **Eleven places hard for readers with large letters, keys only or a screen reader** (account B, 3 Jan; what they could not use at all is mended, `tests/test_s461_access.py`) | Each of [the list](https://github.com/Pareshking/Paresh/blob/claude/b-unfinished/unfinished/evening2/access.md) mended, or why not | [ ] After the opening; the phone at 200% first |
 -| S465 | **Earnings momentum by SUE, alone and with our price momentum** (the user, 3 Jan: "correct one uses SUE scores"; "One more test is EM + Price momentum"). S360 tried only the price's move around the result | First the last three quarters, "check data first": every profit per share seen in two sources, units, group or company alone, splits. Then quarters back to 2016, from the filings; rule and pass mark before the run; ranks change only with a yes | [ ] March, June and September 2026 can be scored from what we hold (1,259 to 1,298 companies); cleaning rules from the user's two filing projects |
++| S464 | **Eleven places hard for readers with large letters, keys only or a screen reader** (account B, 3 Jan; what they could not use at all is mended, `tests/test_s461_access.py`) | Each of [the list](https://github.com/Pareshking/Paresh/blob/claude/b-unfinished/unfinished/evening2/access.md) mended, or why not | [ ] Mended 2 Jan (`tests/test_s464_large_letters.py`): header, names at the foot, wide tables, Dashboard's marks, what is said, keys lost. Stock's switch was said already. Left: letters in the pictures do not grow; the Watchlist's card is read whole at each step; the Screener's dot "in the portfolio" in high-contrast colours |
  | S386 | **What to expect from the rules, in odds** (user, 31 Dec) | Checked by a second statistician [x] 31 Dec; live with the new Backtest page | [~] [Answer](archive/S386_ODDS/README.md); drawn, approved 31 Dec |
  | S387 | One count of price to profit on Dashboard, Screener, Stock, Guide (31 Dec: Greaves 21, 51, 142) | One function, four pages equal, ten shares by hand | [~] [Rows 1-3, 21](archive/S353_PAGES/final_round/together_figures.md) |
  | S388 | **The new pages built sooner** (user, 31 Dec: "yes to both") | All 12 live together when S422 is done: **Tuesday 5 Jan, morning** (the user's yes, 2 Jan, 20:21 IST: "we can open it as soon as you finish everything"); [rules](PAGE_MOVES.md) | [~] All [built](archive/S388_BUILD/README.md); on main 1 Jan, 19:58 IST (#917, #918, #919), switch off. Left: `"owner"` on the live site, 3 Jan; Monday evening's prices through the last version; then `"on"`, the user's own hand |
@@ -1169,7 +1178,7 @@ index 18f749eb..dcd2c242 100644
  
  /* ---------- 4. the model's plan, and the ones that stay in their three lines ---------- */
 diff --git a/static/newlook/pages/backtest/page.css b/static/newlook/pages/backtest/page.css
-index 0e1e4cb4..2efab85a 100644
+index 0e1e4cb4..9bfb3d14 100644
 --- a/static/newlook/pages/backtest/page.css
 +++ b/static/newlook/pages/backtest/page.css
 @@ -331,3 +331,7 @@ html:has(#sheet[open]){overflow:hidden;scrollbar-gutter:stable}
@@ -1178,8 +1187,8 @@ index 0e1e4cb4..2efab85a 100644
  #c-luck .rd i.ring{background:none!important;box-shadow:inset 0 0 0 2.25px var(--ink)}
 +/* letters up to twice as large on a phone (S464): a word stands over its ten squares; the keys of a picture take two lines */
 +@media (max-width:16em){.exten{grid-template-columns:repeat(10,.8rem)}.exten em,.exten>.exb{grid-column:1/-1}.exkeys span{white-space:normal}.asof b{font-stretch:80%}}
-+/* the foot of the sheet of one's own test: the changes, what state they are in, and the button, one below the other */
-+@media (max-width:16.9em){.ofoot{grid-template:"c c" 2.9rem "s s" auto "b g" auto/minmax(0,1fr) 5.6rem;gap:.1rem .6rem}#o-go{inline-size:100%}.ochips{line-height:1.2}.ochips button{white-space:nowrap;flex:none;max-inline-size:none}.oback{max-inline-size:none;line-height:1.2}}
++/* the foot of the sheet of one's own test: the changes, what state they are in, and the button, one below the other. The room under the last setting was higher than the sheet and lay under the foot */
++@media (max-width:16.9em){.own .oset{padding-block-end:3rem}.ofoot{grid-template:"c c" 2.9rem "s s" auto "b g" auto/minmax(0,1fr) 5.6rem;gap:.1rem .6rem}#o-go{inline-size:100%}.ochips{line-height:1.2}.ochips button{white-space:nowrap;flex:none;max-inline-size:none}.oback{max-inline-size:none;line-height:1.2}}
 diff --git a/static/newlook/pages/backtest/page.html b/static/newlook/pages/backtest/page.html
 index 7cfdff9c..d0bd868c 100644
 --- a/static/newlook/pages/backtest/page.html
@@ -1212,9 +1221,36 @@ index 7cfdff9c..d0bd868c 100644
  </div></section>
  
 diff --git a/static/newlook/pages/backtest/page.js b/static/newlook/pages/backtest/page.js
-index 09a19f99..f24e4061 100644
+index 09a19f99..aa5a91ed 100644
 --- a/static/newlook/pages/backtest/page.js
 +++ b/static/newlook/pages/backtest/page.js
+@@ -216,7 +216,7 @@ function tf(sel,o){const host=$(sel),base=o.rest;let g=null;
+   r.addEventListener('pointerup',own);r.addEventListener('pointerdown',()=>requestAnimationFrame(own));r.addEventListener('keyup',e=>e.key==='Escape'?hold(null):/Arrow|Home|End|Page/.test(e.key)&&own());
+   if(host._t)timed.splice(timed.indexOf(host._t),1);host._t=()=>{mark();if(!$('.plot',host).classList.contains('live'))r.dispatchEvent(new Event('blur'))};timed.push(host._t)}
+ $('#holdrow').innerHTML=`<p class="hq"><span id="holdask"><b>Mark a day:</b> ${touch?'touch':'press'} the line, or one of these: where its deepest fall began, when it held most cash, its low since 2010. Every picture below marks it.</span><span id="holdsay" class="off" aria-live="polite">${heldWords('2001-09-21')}</span></p><div class="hb">${[[G.deep.from,monL(G.deep.from)],(d=>[d,monL(d)])(D.lists.reduce((a,b)=>b[1]>a[1]?b:a)[0]),[G.deep10[1],monL(G.deep10[1])]].map(([d,t])=>`<button type="button" data-d="${d}" aria-pressed="false">${t}</button>`).join('')}<button type="button" id="letgo" class="off">Clear the mark</button></div>`;
+-$('#holdrow').addEventListener('click',e=>{const b=e.target.closest('button');if(b)hold(b.id==='letgo'||b.dataset.d===HELD?null:b.dataset.d)});
++$('#holdrow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hold(b.id==='letgo'||b.dataset.d===HELD?null:b.dataset.d);/* this button goes: the keys go to the line it stood for (S464) */if(b.id==='letgo')$('#c-line .scrub')?.focus({preventScroll:true})});
+ 
+ /* ============ the long line ============ */
+ let first=true;
+@@ -493,7 +493,7 @@ frame($('#c-sell'),{label:'Change in the three months after a sale. '+D.sell.map
+ {const ly=$('#ly'),lm=$('#lm');for(let y=LASTY;y>1998;y--)ly.append(new Option(y,y));MON.forEach((m,i)=>lm.append(new Option(m,i+1)));ly.value=LASTY;lm.value=+F.last.slice(5,7);let own=false;
+ const show=()=>{const k=ly.value+'-'+String(lm.value).padStart(2,'0'),r=D.lists.find(q=>q[0].startsWith(k));if(!r){$('#lhead').textContent=`The test runs from June 1999 to ${monL(F.last)}.`;$('#lst').innerHTML='';$('#ltail').hidden=true;return}
+   $('#ltail').hidden=!UNTRADED||r[0]!==F.last;
+-  $('#lhead').innerHTML=`<b>${r[2].length} shares</b>${r[1]>=.5?', '+r[1].toFixed(0)+'% in cash':''}, with their part of the money`;$('#lst').innerHTML=r[2].map(x=>`<li><span>${D.names[x[0]]}</span><b>${f1(x[1])}%</b></li>`).join('')};ly.onchange=lm.onchange=()=>{own=true;show()};show();/* a day held at the top opens that month here, until a month is chosen here */onHold=d=>{if(own)return;const m=D.w[weekAt(d)].slice(0,7),r=D.lists.find(q=>q[0]>=d)||D.lists.at(-1);ly.value=+r[0].slice(0,4);lm.value=+r[0].slice(5,7);show()}}
++  $('#lhead').innerHTML=`<b>${r[2].length} shares</b>${r[1]>=.5?', '+r[1].toFixed(0)+'% in cash':''}, with their part of the money`;$('#lst').innerHTML=r[2].map(x=>`<li><span>${D.names[x[0]]}</span><b>${f1(x[1])}%</b></li>`).join('')};ly.onchange=lm.onchange=()=>{own=true;show();$('#say').textContent=$('#lhead').textContent/* the list below changes without a word (S464) */};show();/* a day held at the top opens that month here, until a month is chosen here */onHold=d=>{if(own)return;const m=D.w[weekAt(d)].slice(0,7),r=D.lists.find(q=>q[0]>=d)||D.lists.at(-1);ly.value=+r[0].slice(0,4);lm.value=+r[0].slice(5,7);show()}}
+ /* every sentence and picture of the page: when it opens, and when the width of a phone is crossed */
+ function whole1(){say();theLine();theFall();sum();theYears();theMonths();theLead();theNear();theHalves();theCal();theTables();theStart();goStart();theRoll();theByStart();theBlocks();theTax();marked();theExpect()}
+ 
+@@ -739,7 +739,7 @@ frame($('#c-chg'),{n:K.length,near:true,rest:{h:K.length+' changes',r:[[INK,J.ch
+     const mi=K.map((c,i)=>i).filter(i=>K[i][5]).reduce((a,b)=>K[b][1]<K[a][1]?b:a);s+=T(pts[mi][0]+12,pts[mi][1]+5,p?'the twenty worst':'the twenty that looked worst','n');
+     return{h,svg:s+'<g class="cur"></g>',pts,top:20,bot:h-20,x:i=>pts[i][0],cur:i=>`<circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="9.5" style="fill:none;stroke:var(--ink);stroke-width:2.5"/>`}}});
+ const r=$('#c-chg .scrub');['pointerup','keyup','pointerdown'].forEach(e=>r.addEventListener(e,()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{DOT=+r.value;btn()}))));btn();$('#tothis').addEventListener('click',e=>DOT!=null&&take(K[DOT][0],e.currentTarget));
+-const tab=q=>{const H=K.map(c=>[PL[c[0]],cap(VW(c[3])),c[7],c[8]]).filter(x=>!q||x[0].toLowerCase().includes(q));$('#t-tries').innerHTML=!H.length?'<tbody><tr><td style="white-space:normal;text-align:start">No change by that word. Try another, such as “stop” or “sector”.</td></tr></tbody>':'<thead><tr>'+['Change','Verdict','Before 2010<small>ahead, of 100 pasts</small>','Since 2010<small>ahead, of 100 pasts</small>'].map(h=>`<th scope="col">${h}</th>`).join('')+'</tr></thead><tbody>'+H.map(x=>'<tr>'+x.map((v,i)=>i?`<td>${v}</td>`:`<th scope="row">${v}</th>`).join('')+'</tr>').join('')+'</tbody>'};tab('');sideways($$('.scroll.tall'));$('#find2').addEventListener('input',e=>tab(e.target.value.trim().toLowerCase()))}
++const tab=q=>{const H=K.map(c=>[PL[c[0]],cap(VW(c[3])),c[7],c[8]]).filter(x=>!q||x[0].toLowerCase().includes(q));$('#t-tries').innerHTML=!H.length?'<tbody><tr><td style="white-space:normal;text-align:start">No change by that word. Try another, such as “stop” or “sector”.</td></tr></tbody>':'<thead><tr>'+['Change','Verdict','Before 2010<small>ahead, of 100 pasts</small>','Since 2010<small>ahead, of 100 pasts</small>'].map(h=>`<th scope="col">${h}</th>`).join('')+'</tr></thead><tbody>'+H.map(x=>'<tr>'+x.map((v,i)=>i?`<td>${v}</td>`:`<th scope="row">${v}</th>`).join('')+'</tr>').join('')+'</tbody>';return H.length};tab('');sideways($$('.scroll.tall'));/* how many fit is said once the typing rests */let rest=0;$('#find2').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase(),n=tab(q);clearTimeout(rest);rest=setTimeout(()=>{const s=$('#say');if(s)s.textContent=!n?'No change by that word':q?n+' found':`All ${n} changes`},500)})}
+ 
+ /* ============ from Configuration and the Guide ============ */
+ $('#found-n').innerHTML='Tested on 28 November 2026 on the Nifty 500 from January 2010, 20 shares, against the rule of that day, which sold sooner and made 18.8% a year there. Each idea was found on this same history, so each figure flatters it. Only months to come can test them.'+(D.practice?` ${cap(num(D.practice.n))} portfolios are followed on paper for practice: <a href="portfolio#four">Portfolio</a>.`:'');
 @@ -1154,7 +1154,7 @@ function rangePic(h,L,more=''){const v=L.flatMap(r=>r.slice(3,6)),a=Math.min(0,.
         +T(l-7,c+5,pm(r[4]),'','end',hal())+T(u+7,c+5,pm(r[5]),'','start',hal())+T(clampf(x0,m,x1),c-13,pm(r[3]),'n','middle',hal())});
      const e=L.length*rh+18,an=z<w*.2?'start':z>w*.8?'end':'middle';return{h:e+6,svg:s+T(z,e,'no gap','st',an)+(z>96?T(0,e,w-z>180||z<180?'behind':'behind, points a year'):'')+(w-z>96?T(w,e,w-z>180?'ahead, points a year':'ahead','','end'):'')}}})}
@@ -1225,7 +1261,7 @@ index 09a19f99..f24e4061 100644
  const dealt=(h,L)=>phone.matches?figs([h,'Bought, sold','It made'],L.map(([n,b,s,m])=>[n,b+'<br>'+s,m])):figs([h,'Bought','Sold','It made'],L);
  /* of what was tried, the best looks good by luck alone: in how many of 100 it would look this good if none of n changes were truly better (each tried for itself) */
 diff --git a/static/newlook/pages/dashboard/page.css b/static/newlook/pages/dashboard/page.css
-index c9ef407a..86d419a2 100644
+index c9ef407a..5852d715 100644
 --- a/static/newlook/pages/dashboard/page.css
 +++ b/static/newlook/pages/dashboard/page.css
 @@ -96,7 +96,7 @@
@@ -1246,7 +1282,16 @@ index c9ef407a..86d419a2 100644
  @media (min-width:22.5em){.rg{white-space:nowrap}}
  @media (max-width:47.99em){
    .res .s{display:none}.res .under-row{display:table-row;border:0}.res .under-row td{padding:0 0 .7rem}
-@@ -345,3 +345,7 @@
+@@ -311,6 +311,8 @@
+ .fall{background:var(--z4);box-shadow:0 1px 0 var(--z4);color:var(--ink);padding-inline:max(var(--gut),(100vw - 90rem)/2 + var(--gut))}
+ .fall .rd{--ink:var(--page-ink);--ink2:var(--page-ink2);--mkt:var(--page-mkt);--yours:var(--page-yours);color:var(--ink2);background:var(--z3);box-shadow:0 0 0 100vmax var(--z3);clip-path:inset(-1px -100vmax 0);margin:0;padding-block:.2rem .55rem}
+ @media (max-width:47.99em){.fall{padding-inline:0}.fall .rd,.fall .under{padding-inline:var(--gut)}#slot-phone{margin-block-start:var(--s8)}#slot-phone #fall-words{display:grid;gap:var(--s3)}#long-run{margin-block-start:var(--s3)}}
++/* a wide screen with letters twice as large has the phone's layout and the wide pictures: the marks of their scale stand left of them, and need a margin there (S464) */
++@media (min-width:1000px) and (max-width:47.99em){#c-dots{margin-inline:calc(2.5rem - var(--gut)) 0}#c-fall{padding-inline:2.5rem var(--gut)}:is(#c-dots,#c-fall)>:is(.rd,.under){padding-inline:0}}
+ 
+ /* ---------- the long run ---------- */
+ .stand{display:grid;grid-template-columns:var(--split);column-gap:var(--cgap);margin-block-start:var(--s5);align-items:start}
+@@ -345,3 +347,7 @@
  
  /* what is drawn here keeps its colours where the reader has set his own */
  @media (forced-colors:active){.lol i,.lol u,.twins i,.strip i,.mv i,.dia,.tk,.rule4 span,.rule4 .at,.months i,.ut::before{forced-color-adjust:none}}
@@ -1277,7 +1322,7 @@ index 270d341e..6a897a94 100644
        </div>
        <div class="then">
 diff --git a/static/newlook/pages/dashboard/page.js b/static/newlook/pages/dashboard/page.js
-index 76b34dca..b6846cac 100644
+index 76b34dca..9ad8091d 100644
 --- a/static/newlook/pages/dashboard/page.js
 +++ b/static/newlook/pages/dashboard/page.js
 @@ -137,9 +137,9 @@ function hero(v,k,L){
@@ -1332,6 +1377,15 @@ index 76b34dca..b6846cac 100644
      ${capt(`half of the shares did better than the middle one, half worse.${gap?` ${NA}: the index\u2019s close is missing.`:''}`)}`;
  }
  /* ---------- price against profit: said once, here ---------- */
+@@ -736,7 +736,7 @@ function hang(v,k,L){
+         s+=`<rect x="${(ix-z).toFixed(1)}" y="${(iy-z).toFixed(1)}" width="${2*z}" height="${2*z}" transform="rotate(45 ${ix.toFixed(1)} ${iy.toFixed(1)})" style="fill:var(--ink)"/>`+(wide?T(ix+17,iy+5,'the index','n'):sm?T(ix-11,iy+5,'index','n','end',`style="${HALO(3)}"`):'')}
+       s+='<g class="cur"></g>';
+       return{h,svg:s,pts,top:0,bot:h,S,y,end,cur:i=>`<circle cx="${pts[i][0].toFixed(1)}" cy="${pts[i][1].toFixed(1)}" r="${(r+3).toFixed(1)}" style="fill:none;stroke:var(--ink);stroke-width:2.5"/>`}},
+-    painted(svg,g){const b=$('#bargain'),box=svg.parentNode;b.classList.toggle('in',g.S.wide);if(g.S.wide){/* beside the longest row it stands next to */const M=g.S.heap;b.style.left=(Math.max(...Object.keys(M).filter(j=>+j>=g.S.per*8-1).map(j=>g.end(+j)),g.end(g.S.per*8))+40)+'px';b.style.top=(box.offsetTop+g.y(40)+16)+'px'}else b.style.left=b.style.top=''}});
++    painted(svg,g){const b=$('#bargain'),box=svg.parentNode,on=g.S.wide&&!matchMedia('(max-width:70em)').matches/* with larger letters it is higher than its place, and lay on the words under the picture (S464) */;b.classList.toggle('in',on);if(on){/* beside the longest row it stands next to */const M=g.S.heap;b.style.left=(Math.max(...Object.keys(M).filter(j=>+j>=g.S.per*8-1).map(j=>g.end(+j)),g.end(g.S.per*8))+40)+'px';b.style.top=(box.offsetTop+g.y(40)+16)+'px'}else b.style.left=b.style.top=''}});
+ }
+ 
+ /* ================= the fall: the pale page hangs into the dark in the shape of the market's own fall, on the scale of the dots above.
 diff --git a/static/newlook/pages/data/page.css b/static/newlook/pages/data/page.css
 index af8e31b6..1609c5d5 100644
 --- a/static/newlook/pages/data/page.css
@@ -1552,7 +1606,7 @@ index a051424d..6f7d6b02 100644
  </div></section>
  
 diff --git a/static/newlook/pages/screener/page.js b/static/newlook/pages/screener/page.js
-index 385cdb2a..4a169965 100644
+index 385cdb2a..64e33471 100644
 --- a/static/newlook/pages/screener/page.js
 +++ b/static/newlook/pages/screener/page.js
 @@ -588,7 +588,7 @@ const NEWS=()=>{const h=L.rows.filter(r=>r.high),l=L.rows.filter(r=>r.low);retur
@@ -1582,6 +1636,37 @@ index 385cdb2a..4a169965 100644
     <dl class="set"><div><dt>Dates</dt><dd>Prices to the close of ${longDay(M.asof)}; the next are those of ${longDay(M.next)}. The rule looks once a month${CHK?`, next on ${CHK}`:''}.</dd></div><div><dt>Prices</dt><dd>Closing prices of the National Stock Exchange: splits, free shares, rights and split-offs taken out. Dividends are in no change. Money traded counts both exchanges, the National and the Bombay Stock Exchange.</dd></div><div><dt>Two filters</dt><dd>At most ${RULE.high}% below the one-year high, and above the ${D50}.</dd></div><div><dt>What is held</dt><dd>${RULE.places} shares; a new one gets at most ${100/RULE.places}% of what the portfolio was worth when its shares were last made equal, in ${monthsAre(RN.back)}; at each check at most ${RULE.sector}% in one sector.</dd></div><div><dt>What is sold</dt><dd>Past ${RULE.keep}th of those the rule counts (they pass both filters, or the portfolio holds them); more than ${RULE.high}% below the high; or below its ${D200}.</dd></div><div><dt>No line drawn</dt><dd>For money traded: a share that trades little can stand here. The filter <button type="button" class="tx in" data-g="traded">Traded a day</button> is yours to set.</dd></div></dl>
     <p class="fine">You choose the companies above every table; a size of company is the filter <button type="button" class="tx in" data-g="size">Size</button>. There a share keeps its place among all ${N}. What the rules earned on past prices stands on <a href="backtest">Backtest</a>, since when each portfolio has a record on <a href="portfolio">Portfolio</a>.</p>`);
    put('absent0',`${nk(M.listed)} companies are on the exchange’s main list. ${nk(listOf('tm').N)} stand in Total Market${DATA.lists.small?`, ${nk(listOf('small').N)} in the smaller companies${inTm('small')?` (${num(inTm('small'))} in both)`:''}${DATA.lists.n1000?`, ${nk(listOf('n1000').rows.filter(r=>!listOf('tm').by.has(r.s)&&!listOf('small').by.has(r.s)).length)} only in Nifty 1000`:''}, ${M.wait} more are too young for a place, ${nk(M.nowhere)} in none of our groups`:'; who stands in the other groups cannot be read now'}.`);
+@@ -656,7 +656,9 @@ function own(){
+ }
+ /* the five periods come when they are wanted: the fold is opened (by a touch, a link, the address), a weight is touched, a weighting was kept. Who touched a weight before they were here gets his answer when they are, in its place */
+ let MISSED=0,ASKING=0;
+-const months=()=>{if(periods()||ASKING)return;ASKING=1;MISSED=0;const w=FIGURES._take?.(['~months']),end=()=>{ASKING=0;if(!document.getElementById('bd'))return;MISSED=periods()?0:1;if(!same(TRY,SITE())){const f=document.activeElement?.closest?.('#f-order button'),k=f&&['pre','step','do'].find(k=>f.dataset[k]);steady('#f-order summary',own);if(k)refocus(document,`#f-order [data-${k}="${f.dataset[k]}"]`)}};w?w.then(end):end()};
++/* what the chosen weights change is said once (S464) */
++const sayOrder=()=>{$('#say').textContent=($('#f-order .own2')?.textContent??'').replace(' instead of the open dots','')};
++const months=()=>{if(periods()||ASKING)return;ASKING=1;MISSED=0;const w=FIGURES._take?.(['~months']),end=()=>{ASKING=0;if(!document.getElementById('bd'))return;MISSED=periods()?0:1;if(!same(TRY,SITE())){const f=document.activeElement?.closest?.('#f-order button'),k=f&&['pre','step','do'].find(k=>f.dataset[k]);steady('#f-order summary',own);if(k){refocus(document,`#f-order [data-${k}="${f.dataset[k]}"]`);sayOrder()}}};w?w.then(end):end()};
+ $('#f-order').addEventListener('toggle',e=>{if(e.target.open)months()});
+ function useOrder(w){
+   if(w&&!periods()){want(['~months'],()=>{if(!periods())return;TRY=[...w];useOrder(w);KEPT=kept();MAPPED=MAPPED?'x':MAPPED;notices();draw();own()});return}
+@@ -795,7 +797,7 @@ document.addEventListener('click',e=>{
+   if(d.k){inPlace(t,`[data-k="${d.k}"][data-v="${CSS.escape(d.v)}"]`,()=>{set(d.k,d.v);go()});refocus(inSheet?$('#sheet'):$('#fb'),`[data-k="${d.k}"][data-v="${CSS.escape(d.v)}"]`)}
+   else if(d.r){const w=READY()[+d.r],on=onReady(w);Object.keys(w.f).forEach(k=>delete S.f[k]);if(on){if(w.sort&&S.sort===w.sort){S.sort='place';S.dir=1}}else{Object.assign(S.f,JSON.parse(JSON.stringify(w.f)));if(w.sort){S.sort=w.sort;S.dir=1}}inPlace(t,`[data-r="${d.r}"]`,()=>go());refocus(inSheet?$('#sheet'):$('#fb'),`[data-r="${d.r}"]`)}
+   else if(d.tab){S.group=d.tab;fbar();refocus(document,'#fa-'+d.tab)}
+-  else if(d.drop){delete S.f[d.drop];if(d.drop==='mix'){S.sort='place';S.dir=1}go();refocus(document,'#chosen button')}
++  else if(d.drop){delete S.f[d.drop];if(d.drop==='mix'){S.sort='place';S.dir=1}go();refocus(document,'#chosen button');/* the last one is gone: the keys go to the list (S464) */if(document.activeElement===document.body)$('#list').focus({preventScroll:true})}
+   else if(d.g){if(d.g==='more')d.g=G.find(g=>KS.some(k=>has(k)&&K[k].g===g.id))?.id||'ready';if(d.g==='order'){if(!barQ.matches)openSheet('order');else{const h=$(`#th [data-sort="${S.sort}"]`);if(h)pop(h,'<b>The order.</b> Press the head of a column to change it. Press it again to turn it round.','order')}}else if(!barQ.matches)openSheet(d.g);else{S.group=d.g;fbar();if(t.closest('details'))$('#list').scrollIntoView({block:'start',behavior:'instant'});$('#fb button')?.focus({preventScroll:true})}}
+   else if(d.sort){const k=d.sort;if(d.first!=null){S.sort=k;S.dir=C[k].d;S.shown=50;inPlace(t,`[data-sort="${k}"]`,draw);refocus($('#sheet'),`[data-sort="${k}"]`)}else{reSort(k);S.shown=50;S.open=null;const y=$('#tb').getBoundingClientRect().top;draw();if(y<-40)$('#rows').scrollIntoView({block:'start',behavior:'instant'});const h=$(`#th [data-sort="${k}"]`);if(h){h.focus({preventScroll:true});if(e.detail===0||touch||lastTouch)pop(h,headNote(k),k)}$('#say').textContent=orderWords()}}
+   else if(d.more){const n=S.shown;S.shown=d.more==='all'?FIT.length:S.shown+50;const y=scrollY;table();save();scrollTo({top:y,behavior:'instant'});const r=$$('#bd tr.r')[n];if(r&&e.detail===0){roving(r.dataset.s);r.focus()}}
+@@ -803,8 +805,8 @@ document.addEventListener('click',e=>{
+   else if(d.hit)take(HITS[+d.hit]);
+   else if(d.sheet)openSheet(d.sheet);
+   else if(d.wish){const[k,v]=d.wish.split('=');clear();S.f[k]=[v];S.view='table'/* the button promises the table */;go();$('#list').scrollIntoView({block:'start',behavior:'instant'})}
+-  else if(d.pre){TRY=[...(PRE[+d.pre][1]||SITE())];months();steady(`[data-pre="${d.pre}"]`,own);refocus(document,`[data-pre="${d.pre}"]`)}
+-  else if(d.step){const[i,v]=d.step.split(',').map(Number);shift(i,v);months();steady(`[data-step="${d.step}"]`,own);refocus(document,`[data-step="${d.step}"]`)}
++  else if(d.pre){TRY=[...(PRE[+d.pre][1]||SITE())];months();steady(`[data-pre="${d.pre}"]`,own);refocus(document,`[data-pre="${d.pre}"]`);sayOrder()}
++  else if(d.step){const[i,v]=d.step.split(',').map(Number);shift(i,v);months();steady(`[data-step="${d.step}"]`,own);refocus(document,`[data-step="${d.step}"]`);sayOrder()}
+   else if(d.do==='lists')jump('f-lists');
+   else if(d.do==='mapfirst'){S.view=S.view==='map'?'table':'map';if(MAPPED===null)MAPPED=0;draw();if(DIRTY)drawMap(1);if(S.view==='map')$('#list').scrollIntoView({block:'start',behavior:'instant'});else $('#map').scrollIntoView({block:'start',behavior:'instant'});$('#mapfirst').focus({preventScroll:true});here();$('#say').textContent=S.view==='map'?'The map stands first now':'The table stands first now'}
+   else if(d.do==='find'){$('#list').scrollIntoView({block:'start',behavior:'instant'});$('#find').focus({preventScroll:true})}
 diff --git a/static/newlook/pages/sectors/page.css b/static/newlook/pages/sectors/page.css
 index eae1c6b5..bc3bc0c6 100644
 --- a/static/newlook/pages/sectors/page.css
@@ -1748,10 +1833,10 @@ index cab06e8f..7432268d 100644
      """Three filings of June 2025 that the list names and that are not there ended the read at the same place each time, and the quarters before were never asked for."""
 diff --git a/tests/test_s464_large_letters.py b/tests/test_s464_large_letters.py
 new file mode 100644
-index 00000000..3f1f7519
+index 00000000..d0da0c41
 --- /dev/null
 +++ b/tests/test_s464_large_letters.py
-@@ -0,0 +1,121 @@
+@@ -0,0 +1,198 @@
 +"""The new pages for who reads with large letters or by ear (S464): what the audit of 2 January 2027 found hard. Each was measured in a browser first, on a phone
 +390 px wide with the browser's letters at 125, 150, 175 and 200%.
 +
@@ -1865,6 +1950,12 @@ index 00000000..3f1f7519
 +    assert _node(code) == [[20, 50, 300, 100, 1], [20, 350, 300, 100, 1]]
 +
 +
++def test_the_sheet_of_one_s_own_test_keeps_its_button_in_sight():
++    """At 150% and more the button Apply ended outside the screen, and the last settings lay under the foot of the sheet, where no push brought them out."""
++    large = _below(_page("backtest", "css"), 16.25)
++    assert '"b g" auto/minmax(0,1fr) 5.6rem' in large and ".own .oset{padding-block-end:3rem}" in large
++
++
 +@pytest.mark.parametrize("name,rule", [
 +    ("dashboard", ".fourfig{grid-template-columns:auto}"), ("actions", ".plan div{grid-template-columns:minmax(0,1fr)}"), ("screener", ".tw{columns:1}"),
 +    ("portfolio", ".beneath{grid-template-columns:minmax(0,1fr)}"), ("indices", ".yt{min-inline-size:19rem}"), ("sectors", ".rd strong{white-space:normal;flex:initial}"),
@@ -1873,3 +1964,74 @@ index 00000000..3f1f7519
 +def test_what_is_no_table_gives_way_by_itself(name, rule):
 +    """Figures side by side, lists in columns and squares were as wide as the tables: they stand below each other or break."""
 +    assert rule in _below(_page(name, "css"), 12.2)
++
++
++# ---------- 4. the Dashboard on a wide screen with large letters ----------
++def test_the_marks_of_the_scale_of_two_pictures_stand_on_the_screen():
++    """On a screen of 1440 px with letters at 200% the page has the phone's layout and the wide pictures: "-10%" to "-60%" stood 46 to 48 px left of the screen.
++    The two pictures share one scale, so they get one margin. At the usual size the rule never holds: 47.99 letters are 768 px."""
++    css = _page("dashboard", "css")
++    wide, letters, rule = re.search(r"@media \(min-width:(\d+)px\) and \(max-width:([\d.]+)em\)\{(#c-dots.*)\}\n", css).groups()
++    assert float(letters) * 16 < int(wide)
++    dots, fall = re.search(r"#c-dots\{margin-inline:calc\(([\d.]+)rem - var\(--gut\)\) 0\}#c-fall\{padding-inline:([\d.]+)rem var\(--gut\)\}", rule).groups()
++    assert dots == fall and float(dots) * int(wide) / float(letters) >= 48      # the widest mark, and the 14 px between it and the picture
++
++
++def test_the_answer_beside_the_dots_lies_on_no_words_when_the_letters_are_larger():
++    """"Is a share this far down a bargain?" stands in the empty corner of the picture. At 150 and 175% it was higher than the corner and covered how to read the
++    picture; it then stands below it, as on a smaller screen."""
++    on = re.search(r"const b=\$\('#bargain'\),box=svg\.parentNode,on=([^;]*?)/\*", _page("dashboard", "js"))[1]
++    got = _node("const out=[];for(const em of [90,72,60,51]){const g={S:{wide:true}},matchMedia=q=>({matches:em<=+q.match(/max-width:([\\d.]+)em/)[1]});out.push(" + on + ")}console.log(JSON.stringify(out))")
++    assert got == [True, True, False, False]       # 1440 px with letters at 100, 125, 150 and 175%
++
++
++# ---------- 6. an answer that changes is said ----------
++def _line(name: str, start: str) -> str:
++    return re.search(rf"^ *{re.escape(start)}.*$", _page(name, "js"), re.M)[0].strip()
++
++
++def test_what_other_weights_change_is_said_once():
++    """Screener, "What if the months counted otherwise?": a ready set or a step changed the twenty names below it, and who listens heard only the button."""
++    got = _node("""const say={},own={textContent:'2 of the strongest 20 would be others: A and B instead of the open dots.'},$=s=>s==='#say'?say:s==='#f-order .own2'?own:null;
++""" + _line("screener", "const sayOrder=") + "sayOrder();console.log(JSON.stringify(say.textContent))")
++    assert got == "2 of the strongest 20 would be others: A and B."      # the dots are for the eye
++    for press in ("else if(d.pre)", "else if(d.step)"):
++        assert _line("screener", press).count("sayOrder()") == 1
++    assert "`);sayOrder()}}};w?w.then(end):end()};" in _line("screener", "const months=")     # the five periods came later: their answer is said then
++
++
++def test_what_was_held_on_a_date_is_said_when_the_date_changes():
++    """Backtest, "What did it hold on my date?": month and year changed the list without a word. A day marked in the picture above sets them too; that is said there."""
++    js = _page("backtest", "js")
++    code = re.search(r"ly\.onchange=lm\.onchange=\(\)=>\{.*?\};show\(\);", js)[0]
++    got = _node("""let own=false,n=19;const ly={},lm={},say={textContent:''},head={},$=s=>s==='#say'?say:head,show=()=>{head.textContent=`${++n} shares, with their part of the money`};const out=[];
++""" + code + "out.push(say.textContent);lm.onchange();out.push(say.textContent);ly.onchange();out.push(say.textContent);console.log(JSON.stringify(out))")
++    assert got == ["", "21 shares, with their part of the money", "22 shares, with their part of the money"]
++
++
++def test_how_many_changes_fit_a_word_is_said_once_the_typing_rests():
++    """Backtest, "Find a change": the list grew shorter at every letter, in silence."""
++    code = re.search(r"let rest=0;\$\('#find2'\)\.addEventListener\('input',.*?\},500\)\}\)", _page("backtest", "js"))[0]
++    got = _node("""let on;const say={set textContent(t){said.push(t)}},said=[],$=s=>s==='#say'?say:{addEventListener:(_,f)=>on=f},tab=q=>['stop loss','stop 10%','sector'].filter(x=>x.includes(q)).length,
++waits=[];globalThis.setTimeout=(f,ms)=>waits.push([f,ms]);globalThis.clearTimeout=i=>{if(i)waits[i-1]=null};const type=w=>{for(let i=1;i<=w.length||i===1;i++)on({target:{value:w.slice(0,i)}});waits.splice(0).forEach(w=>w&&w[0]())};
++""" + code + ";type('stop');type('zzz');type('');console.log(JSON.stringify(said))")
++    assert got == ["2 found", "No change by that word", "All 3 changes"]
++
++
++# ---------- 7. the keys are not lost with the button they pressed ----------
++def test_clear_the_mark_gives_the_keys_to_the_line():
++    """Backtest: the button goes as it is pressed, and the keys stood on nothing."""
++    got = _node("""let HELD='2008-01-08',on,keys='button';const hold=d=>{HELD=d;keys='nothing'},$=s=>s==='#holdrow'?{addEventListener:(_,f)=>on=f}:s==='#c-line .scrub'?{focus(){keys='the line'}}:null;
++""" + _line("backtest", "$('#holdrow').addEventListener('click'") + """
++const press=b=>{keys='button';on({target:{closest:()=>b}});return[HELD,keys]};console.log(JSON.stringify([press({id:'letgo',dataset:{}}),press({id:'',dataset:{d:'2009-03-09'}})]))""")
++    assert got == [[None, "the line"], ["2009-03-09", "nothing"]]      # another day's button stays, and so do its keys (hold moves nothing)
++
++
++def test_after_the_last_choice_is_taken_away_the_keys_stand_on_the_list():
++    """Screener: the chip goes with its choice. While others are left the keys go to the first of them, as before."""
++    code = re.sub(r"^else ", "", _line("screener", "else if(d.drop)"))
++    got = _node("""const body='nothing',document={activeElement:body,body},S={f:{ix:['n50'],size:['big']}},go=()=>{document.activeElement=body},
++refocus=()=>{if(Object.keys(S.f).length)document.activeElement='a chip'},$=s=>({focus(){document.activeElement=s}});const out=[];
++for(const k of ['ix','size']){const d={drop:k};""" + code + "out.push(document.activeElement)}console.log(JSON.stringify(out))")
++    assert got == ["a chip", "#list"]
++    assert re.search(r'<section id="list"[^>]* tabindex="-1"', _page("screener"))

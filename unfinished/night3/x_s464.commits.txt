@@ -1,0 +1,5 @@
+fa452032 The keys are not lost with the button they pressed: Backtest's "Clear the mark" and Screener's last choice (S464)
+e694660d For the ear: what other weights change, what was held on a date and how many changes fit a word is said once (S464)
+ee063ad8 Large letters on a wide screen: the marks of the Dashboard's fall stand on the screen again (S464)
+423a2af0 Large letters on a phone: a wide table is pushed in its own box, and the page stays as wide as the phone (S464)
+e1dd9114 Large letters on a phone: the day of the prices no longer lies on the page's name, and the names at the foot stand in two rows (S464)

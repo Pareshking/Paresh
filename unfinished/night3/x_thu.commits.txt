@@ -1,3 +1,7 @@
+c2f3ff71 Merge claude/a-sunday (b2e7e628) into the Nifty 500's record branch
+414832f9 The guard for a late share file has its own number (S466)
+bf2751d0 The Nifty 500's first write: 7 or 8 January, at the latest the 14th (S446)
+6495ad2c A month waits while some members' closes do not reach its last session (S446)
 3ec6a6ba The Nifty 500's first write and January's month end, played in a copy on the joined branch (S446)
 322f8e58 A month of the Nifty 500 that nobody recorded is not called recorded (S446)
 5404b7cc The Nifty 500's record file has its row before it is written; documents no longer say that no page names it (S446)
