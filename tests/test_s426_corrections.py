@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import inspect
+import json
 
 import pandas as pd
 
@@ -33,3 +34,28 @@ def test_the_stock_page_names_the_split(monkeypatch):
     sv._nse_action_list_read.clear()
     acts, _ = sv._nse_action_list_read()
     assert [x.kind for x in sl.nse_actions(acts, "GNRL", pd.Timestamp("2027-01-01"))] == ["split"]
+
+
+def test_a_new_correction_has_the_highs_counted_the_same_night(monkeypatch, tmp_path):
+    """Genus Power's high stood at Rs 465.80 of 29 Aug 2024, before its demerger. The weekly count would have kept it for a week more, and the
+    table of highs counted once (highs_to_2026.csv), which wins when it is higher, for good."""
+    from scripts import build_closes_beside as job
+
+    known = pd.read_csv(job.KNOWN, index_col="symbol")
+    assert known.at["GENUSPOWER", "high"] == round(465.8 * 0.98, 2)
+    day, f = pd.Timestamp("2027-01-01"), tmp_path / "highest_close.json"
+    long = pd.DataFrame({"A": range(1, 21)}, index=pd.bdate_range(end=day, periods=20), dtype="float64")
+    long.to_parquet(tmp_path / "long.parquet")
+    table = pd.DataFrame({"high": 2.0, "day": day, "since": day, "whole": True, "sure": True, "last": 2.0}, index=[f"S{i}" for i in range(1_200)])
+    counted = []
+    monkeypatch.setattr(job, "read_pack", lambda *a, **k: None)
+    monkeypatch.setattr(job, "lately", lambda *a: pd.DataFrame(1.0, index=range(900), columns=[day]))
+    monkeypatch.setattr(job, "highest", lambda *a: counted.append(1) or table)
+    run = lambda: job.main(["--pack", "x", "--long", str(tmp_path / "long.parquet"), "--early", str(tmp_path / "long.parquet"), "--out", str(tmp_path)])  # noqa: E731
+    job.write_highest(table, day, f)                                    # the file held today: no word of its corrections
+    assert run() == 0 and len(counted) == 1 and json.loads(f.read_text())["by"] == job.corrections()
+    assert run() == 0 and len(counted) == 1                             # nothing changed: it waits for its week
+    other = tmp_path / "notes.json"
+    other.write_text("{}")
+    monkeypatch.setattr(job, "CORRECTED", (other, *job.CORRECTED[1:]))
+    assert run() == 0 and len(counted) == 2

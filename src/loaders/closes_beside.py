@@ -5,7 +5,7 @@
                              Watchlist and Data
   data/highest_close.json    a line a ranked share: its highest close since August 1997, the day, the month its closes here begin, whether they reach back to
                              its first day of trading, whether the high is certain, its newest close, and the day it was counted to where that is not the
-                             file's own. Once a week. How it is counted: src/engine/highest_close.py
+                             file's own. Once a week, and the night a correction changes. How it is counted: src/engine/highest_close.py
 
 The one source of the all-time high for every page, old and new (S368): `carried` carries the week's file on with the closes since, and the live table
 (src/engine/momentum.py), the Screener and the Stock page all take its answer. No rank, list or record rests on it.
