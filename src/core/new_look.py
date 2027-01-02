@@ -29,6 +29,7 @@ OFF, OWNER, ON = "off", "owner", "on"
 COOKIE = "newlook"             # holds owner_mark(), never the key
 EARLIER = ("look", "today")    # ?look=today: this tab shows the site in its earlier form (S452)
 _EARLIER = "new_look_earlier"  # the same in the session: a page chosen in the menu comes without an address of its own
+TODAY = "_newlook_today"       # in the session: it last drew one of today's pages, so a new one is loaded afresh
 _SAID = "_paresh_new_look_said"   # on `sys`: the log line is written once a process, and again when the switch moves
 
 
@@ -90,6 +91,12 @@ def _is_owner(owner_mode: Callable[[], bool]) -> bool:
     return bool(mark) and hmac.compare_digest(kept.encode(), mark.encode())
 
 
+def _todays() -> None:
+    """Today's page is due. The switch may move to "on" while this tab is open: without this mark the new page starts
+    while the address bar still names the page the reader came from, draws nothing, and only a reload helps."""
+    st.session_state[TODAY] = True
+
+
 def begin(owner_mode: Callable[[], bool]) -> Any | None:
     """The new look of the page now asked for, already showing its loading picture; None when today's page is due.
 
@@ -97,7 +104,7 @@ def begin(owner_mode: Callable[[], bool]) -> Any | None:
     where = position()
     _say(where)
     if where == OFF or (where == OWNER and not _is_owner(owner_mode)):
-        return None
+        return _todays()
     try:
         from src.core.code_reload import app_import_guard, mark_loaded
 
@@ -107,4 +114,4 @@ def begin(owner_mode: Callable[[], bool]) -> Any | None:
         return frame.begin(owner_mark() if where == OWNER else "")
     except Exception:  # noqa: BLE001 - today's page is always there
         logger.exception("The new look could not start; today's page is shown.")
-        return None
+        return _todays()

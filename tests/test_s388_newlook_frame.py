@@ -296,6 +296,21 @@ def test_the_frame_is_sent_first_and_starts_afresh_after_todays_page(frame):
     assert frame.sent[2][1] == {**data, "keep": None}
 
 
+@pytest.mark.parametrize("before", ["off", "owner", "a fault"])
+def test_a_tab_left_open_while_the_switch_moves_to_on_is_loaded_afresh(frame, monkeypatch, before):
+    """Without it the page at the launch stayed on its loading picture for every reader who had the site open."""
+    real = new_look.importlib.import_module
+    if before == "a fault":
+        monkeypatch.setattr(new_look.importlib, "import_module", lambda name: 1 / 0)
+    monkeypatch.setenv(new_look.NAME, "on" if before == "a fault" else before)
+    assert new_look.begin(lambda: False) is None and not frame.sent
+    monkeypatch.setenv(new_look.NAME, "on")
+    monkeypatch.setattr(new_look.importlib, "import_module", lambda name: frame if name == "src.newlook.frame" else real(name))
+    assert new_look.begin(lambda: False).page.name == "market"
+    assert new_look.begin(lambda: False).page.name == "market"
+    assert [data["afresh"] for _, data in frame.sent] == ["market", ""]      # once, not at every press
+
+
 # ── 4. The figures ───────────────────────────────────────────────────────────
 def test_the_same_figures_are_the_same_bytes(frame):
     frame.mount("market", {"a": 1.5, "as_of": "2026-12-24"})
