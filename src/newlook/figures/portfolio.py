@@ -16,10 +16,10 @@ import numpy as np
 import pandas as pd
 
 from src.core import once
+from src.core.config import DEFAULT_SECTOR_CAP
 from src.core.logger import logger
 from src.engine.track_record import SHADOWS
 from src.newlook.figures import dashboard
-from src.newlook.figures.actions import in_order
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import limit_trades, listed, names, past_prices, record, version, yardstick
 from src.newlook.lib.kept import Kept
@@ -160,6 +160,18 @@ def years(rows: list[dict], before: dict | None) -> list[dict]:
     return out
 
 
+def in_short(why: str) -> str:
+    """The reason for a sale below the averages by the one that decides (the owner, 2 January 2027): the other one only keeps a share, so it is told beside
+    the share that it keeps (`kept` of holdings)."""
+    return re.sub(r"both its averages, of (\d+) and \d+ days|its (\d+)-day average and not above its \d+-day one", lambda m: f"its {m[1] or m[2]}-day average", why)
+
+
+def kept_by(row, rules) -> int | None:
+    """The shorter average, where it is what keeps a share that stands below the rule's own one (exit_watch.assess); the room and the distance are then to it."""
+    line = re.match(r"\d+", str(row.get("EMA line") or ""))
+    return int(line[0]) if line and int(line[0]) != rules.exit_ema and row.get("status") != "sell" else None
+
+
 # ── what it holds ─────────────────────────────────────────────────────────────
 
 def size_groups(symbols, day, history: dict) -> dict[str, str]:
@@ -193,7 +205,7 @@ def holdings(y: System, px: pd.DataFrame, start: pd.Timestamp, sessions: pd.Date
             "t": number(r.get("Day P&L %")) if fresh else None, "q": int(r["Shares"]), "v": number(r["Current Value (\u20b9)"], 0),
             "k": 0 if pd.Timestamp(y.record["live_meta"]["fill_date"]) == y.as_of else number(r["P&L since Rebalance (\u20b9)"], 0), "x": group[s], "h": int(((sessions > bought) & (sessions <= y.as_of)).sum()),
             "hi": number(high, 4) if high is not None and pd.notna(high) else high_of(px, s, y.as_of), "e": number(avg) if avg is not None and pd.notna(avg) else None,
-            "o": trail.get(s) or [None] * 3, "rule": rule, "room": room, "st": "off" if s in off and a.get("status") != "sell" else a.get("status"),
+            "o": trail.get(s) or [None] * 3, "rule": rule, "room": room, "kept": kept_by(a, y.rules), "st": "off" if s in off and a.get("status") != "sell" else a.get("status"),
             "off": off.get(s), "last": None if fresh or last is None else iso(last), "none": last is None})
     return sorted(out, key=lambda h: (h["d"], -(h["g"] or 0))), days
 
@@ -272,6 +284,13 @@ def together(px: pd.DataFrame, prices: pd.DataFrame, members: set, syms: list[st
 
 # ── the two young lists ───────────────────────────────────────────────────────
 
+def standing(y: System, index: pd.Series, start: pd.Timestamp) -> dict:
+    """Where a list stands at the last close, beside its result since the start: {last: [the day, the list, its index] or None when no day has gone by yet,
+    high: [the day of its highest close, how far below it]}."""
+    day, worth = record.last_days(y, index, start, 1)["rows"], y.series.equity[start:]
+    return {"last": day[-1][:3] if day else None, "high": [iso(worth.idxmax()), number(float(worth.iloc[-1] / worth.max() - 1) * 100, 4)] if len(worth) else None}
+
+
 def young(y: System, beside: yardstick.Yardstick, market: pd.Series, mom: pd.Series, n500: pd.Series, tm: System, volume) -> dict:
     start, index = bf.live_start(y)[0], beside.levels
     rows = record.months(y, index, mom, n500)
@@ -292,7 +311,7 @@ def young(y: System, beside: yardstick.Yardstick, market: pd.Series, mom: pd.Ser
     carry = [record.one_day(now, px, volume, y.as_of, k) for k in (20, 60)]
     could = [min(c.values()) for c in carry if c and len(c) == len(now)]
     return {**beside.words(start), "start": iso(start), "a": number((y.series.equity.iloc[-1] / bf.live_start(y)[1] - 1) * 100), "b": number(grown(index, start, y.as_of)),
-            "market": number(grown(market, start, y.as_of)), "months": record.shown(rows), "firsts": iso(rows[0]["from"]) if rows else None,
+            **standing(y, index, start), "market": number(grown(market, start, y.as_of)), "months": record.shown(rows), "firsts": iso(rows[0]["from"]) if rows else None,
             "fill": iso(fill), "empty": y.emptied, "shares": sorted(held, key=lambda h: -(h["g"] if h["g"] is not None else -999)), "same": None if tm.unread or not len(tm.book) else len(set(now.index) & set(tm.book["Symbol"])),
             "sell": number(min(could), 6) if could else None, "recorded": [[r["m"], iso(r["on"])] for r in rows if r["k"] == record.LIVE],
             "line": round((1 - y.rules.high_pct) * 100), "buffer": y.rules.buffer_n, "whole": bf.whole_shares(pd.Series({h["s"]: h["b"] for h in held}, dtype=float)),
@@ -352,7 +371,7 @@ def make(site: Any) -> dict:
         return known[s]
     check, fill = next_rebalance(day)
     out: dict[str, Any] = {"as_of": iso(day), "check": [iso(check), iso(fill)], "days": {**dashboard.calendar(day), "new_rules": None}, "next": iso(next_rebalance(pd.Timestamp(fill) + pd.Timedelta(days=1))[0]), "rules": {
-        "place": tm.rules.buffer_n, "price": round((1 - tm.rules.high_pct) * 100), "average": tm.rules.exit_ema},
+        "place": tm.rules.buffer_n, "price": round((1 - tm.rules.high_pct) * 100), "average": tm.rules.exit_ema, "sector": round(DEFAULT_SECTOR_CAP * 100)},
         "cost": number(float(RECORD_CONFIG["cost_bps"]) / 100, 2), "tax": number(after_tax.ST_RATE * 100), "before": before(day), "practice": practice(None if tm.unread or not len(tm.book) else tm.series.equity)}
     if tm.unread or not len(tm.book) or not tm.record.get("live_meta"):
         # the page says so, and keeps the way to the two other lists (S411)
@@ -438,7 +457,7 @@ def make(site: Any) -> dict:
         out["fall"], out["together"] = None, together(px, prices, pool(day), [h["s"] for h in held], None, None)
 
     # its trades, and how much money it could carry
-    out["trades"] = [[*r[:7], in_order(r[7]), r[8]] for r in record.trades(tm, start, sessions)]
+    out["trades"] = [[*r[:7], in_short(r[7]), r[8]] for r in record.trades(tm, start, sessions)]
     limits = price_limits.AtLimit(day, sessions)
     out["at_limit"] = limit_trades.count(tm, out["trades"], start, limits, tm.deep)
     out["limited"] = limit_trades.limited(limits, [h["s"] for h in held])
