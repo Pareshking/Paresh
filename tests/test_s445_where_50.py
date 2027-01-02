@@ -83,18 +83,19 @@ def says(*cases: dict) -> list:
 def test_the_sentence_is_worked_out_from_the_figures():
     (sectors, sizes), alone, same = says(dict(S=SECTORS, I=SIZES, of=50, on="on 1 Jan"), dict(S=[["Finance", [3, 3, 2]]], I=None, of=2, on="today"),
                                          dict(S=SECTORS[:1] + [["Finance", [21, 7, 3]]], I=None, of=16, on="today"))
-    assert sectors == "The 50 on 1 Jan are in 3 sectors; a year ago they were in as many. Healthcare, automobiles and consumer services have 29 of them; a year ago the three largest had 35."
-    assert sizes == ("The Nifty 50 and the Nifty Next 50 together have 5 of the 50 on 1 Jan and had 13 a year ago; an even spread over the 750 companies would give about 7. "
+    assert sectors == "The 50 strongest shares are in 3 sectors on 1 Jan; a year ago they were in as many. Healthcare, automobiles and consumer services have 29 of them; a year ago the three largest had 35."
+    assert sizes == ("The Nifty 50 and the Nifty Next 50 together have 5 of the 50 strongest shares on 1 Jan and had 13 a year ago; an even spread over the 750 companies would give about 7. "
                      "The Smallcap 250 has the most, 22; an even spread would give about 17.")
-    assert alone[0].startswith("The 2 today are in 1 sector; a year ago they were in as many. Finance has 2 of them;")
+    assert alone[0].startswith("The 2 strongest shares are in 1 sector today; a year ago they were in as many. Finance has 2 of them;")
     assert " Healthcare and finance have 16 of them;" in same[0]
 
 
-def test_the_table_stands_open_under_the_picture_with_its_two_positions():
+def test_the_table_of_all_sectors_stands_first_and_open_with_its_two_positions():
+    """The user, 2 January 2027, 17:19, before the picture of three sectors: "It still shows 3 sectors". The whole stood one screen below it."""
     html, js = ((PAGES / "dashboard" / f).read_text(encoding="utf-8") for f in ("page.html", "page.js"))
     part = html[html.index('id="p-lead"'):html.index('id="p-lead"') + 2600]
-    assert part.index('id="c-lead"') < part.index('id="where"') < part.index("<details")          # not in a fold
-    assert 'value="sectors" checked><span>Sectors</span>' in part and 'value="sizes"><span>Size</span>' in part
+    assert part.index('id="where-by"') < part.index('id="where"') < part.index('id="c-lead"') < part.index("<details")          # not in a fold
+    assert 'value="sectors" checked><span>Sectors</span>' in part and 'value="sizes"><span>Indices</span>' in part
     assert '<th scope="row">All</th>${A.n.map(' in js and "leaders(cur,L);where50(cur);" in js      # the sum is the day's own; drawn again with every list
 
 

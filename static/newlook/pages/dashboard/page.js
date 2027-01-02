@@ -516,7 +516,7 @@ function leaders(k,L){
   put('dotsHead',L.h.length===1?'Its one share':`The ${L.h.length||20} shares`);
   put('sector',S?`${sn} is the portfolio\u2019s largest sector: <b>${un(S[1],0)}</b> of its money${S[2]==null?'':`, against ${un(S[2],0)} of ${k==='total_market'?'the market':`the ${L.from} it can choose from`}`}. At the check no sector may pass ${D.limit}%.`:'');
   const A2=D.led_again;put('leadNo',`${A2?`In ${A2.years} years since ${A2.from_year} the best sector index of a year led again ${A2.times?A2.times===1?'once':A2.times===2?'twice':num(A2.times)+' times':'not once'}; chance alone would give about ${Math.round(A2.by_chance)}.`:`${LATER}in how many years the year\u2019s best sector led again.`}${sm?' The 50 are counted among the 750 larger companies, so none of this portfolio\u2019s shares can be one of them.':''}`);
-  $('#c-lead').hidden=!G;if(!G){put('leadHead','Which sectors lead?');put('leadOne',`${LATER}the closes of past months could not be read.`);return}
+  $('#c-lead').hidden=$('#three-h').hidden=!G;if(!G){put('leadHead','Which sectors lead?');put('leadOne',`${LATER}the closes of past months could not be read.`);return}
   const[a,b,c]=G.sectors,hi=b.n.indexOf(Math.max(...b.n)),R=G.days.map((d,i)=>[d,...G.sectors.map(s=>s.n[i])]),n=R.length,P=G.sectors.map((s,i)=>[s.name,i+1]),mm=s=>MON[+s.slice(5,7)-1].slice(0,3)+' '+s.slice(0,4),low=s=>s==='IT'?s:s[0].toLowerCase()+s.slice(1);
   put('leadHead',G.leads_now===a.name?`${a.name} leads, as it did a year ago.`:'The leaders keep changing.');
   put('leadOne',`Of the 50 strongest shares, <b>${a.n[0]}</b> were in ${low(a.name)} a year ago, <b>${b.n[hi]}</b> in ${low(b.name)} ${hi===n-1?on:`in ${MON[+G.days[hi].slice(5,7)-1]}${G.days[hi].slice(0,4)===V.asOf.slice(0,4)?'':' '+G.days[hi].slice(0,4)}`}${V.late?';':', and'} <b>${c.n[n-1]}</b> are in ${low(c.name)} ${on}. This is no guide to what leads next.`);
@@ -537,19 +537,19 @@ function leaders(k,L){
       return{h,svg:s,top:0,bot:h-20,pts,cur:i=>P.map((_,g)=>`<rect x="${(at(g)+i*p-.5).toFixed(1)}" y="${t-6}" width="${(p+1).toFixed(1)}" height="${(base-t+8).toFixed(1)}" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>`).join('')}}});
 }
 
-/* ---------- where all 50 are, by sector or by index, on the days of the picture (S445) ---------- */
+/* ---------- where all 50 are, by sector or by index, month by month: first of all, before the picture of three (the user, 2 January, 17:19: “It still shows 3 sectors”; S445) ---------- */
 let parted='sectors';
 /* what the reader sees, from the figures alone. S, I: [name, a count for each day, the count of an even spread]; of: how many on the last day */
 function whereSays(S,I,of,on){
   const z=S[0][1].length-1,low=s=>s[0].toLowerCase()+s.slice(1),had=i=>S.filter(r=>r[1][i]).length,top=i=>S.map(r=>r[1][i]).sort((a,b)=>b-a).slice(0,3).reduce((a,b)=>a+b,0),three=S.slice(0,3).filter(r=>r[1][z]),a=had(z),b=had(0);
   const even=(v,w='')=>`an even spread${w} would give about ${Math.round(v)}`,most=I&&I.filter(r=>r[2]!=null).sort((p,q)=>q[1][z]-p[1][z])[0],two=i=>I[0][1][i]+I[1][1][i];
-  return[`The ${of} ${on} are in <b>${a}</b> sector${a===1?'':'s'}; a year ago they were in ${b===a?'as many':b}. ${cap(and(three.map(r=>low(r[0]))))} ${three.length===1?'has':'have'} <b>${top(z)}</b> of them; a year ago the three largest had ${top(0)}.`,
-    ...I?[`The ${I[0][0]} and the ${I[1][0]} together have <b>${two(z)}</b> of the ${of} ${on} and had ${two(0)} a year ago; ${even(I[0][2]+I[1][2],' over the 750 companies')}. The ${most[0]} has the most, <b>${most[1][z]}</b>; ${even(most[2])}.`]:[]];
+  return[`The ${of} strongest shares are in <b>${a}</b> sector${a===1?'':'s'} ${on}; a year ago they were in ${b===a?'as many':b}. ${cap(and(three.map(r=>low(r[0]))))} ${three.length===1?'has':'have'} <b>${top(z)}</b> of them; a year ago the three largest had ${top(0)}.`,
+    ...I?[`The ${I[0][0]} and the ${I[1][0]} together have <b>${two(z)}</b> of the ${of} strongest shares ${on} and had ${two(0)} a year ago; ${even(I[0][2]+I[1][2],' over the 750 companies')}. The ${most[0]} has the most, <b>${most[1][z]}</b>; ${even(most[2])}.`]:[]];
 }
 function where50(k){
-  const A=D.lead?.all;$('#where').hidden=!A;if(!A)return;
+  const A=D.lead?.all;for(const e of ['#where','#where-by','#where-one'])$(e).hidden=!A;if(!A)return;
   const Z=D.lead.days,z=Z.length-1,of=D.lead.of,S=A.sectors,I=A.sizes,bySize=parted==='sizes'&&!!I,R=bySize?I:S,at=bySize?1:0,whole=d=>longDay(d)+'\u00a0'+d.slice(0,4),max=Math.max(...R.flatMap(r=>r[1]));
-  put('whereN',of);$('#where-by').hidden=!I;turns($('#where-one'),whereSays(S,I,of,V.old?'on '+day(V.asOf):'today'),at);
+  $('#where-by').hidden=!I;turns($('#where-one'),whereSays(S,I,of,V.old?'on '+day(V.asOf):'today'),at);
   /* a phone names every second month (with letters half as large again it shows no other); each column keeps its whole date for the ear */
   const peak=Math.max(...[...Array(z).keys()].slice(3).filter(i=>R.some(r=>r[1][i]===max)),-9)/* the column of the largest figure: its month is named, and the two beside it give way */,kind=i=>i===z?'now':!i?'first':i===peak?'':i<3||Math.abs(i-peak)===1||(z-i)%2?'alt':'',head=(d,i)=>`<th scope="col" aria-label="${whole(d)}" class="${kind(i)}"><span>${i===z&&!V.late?'now':`<i>${dt(d).getUTCDate()}</i> ${MON[dt(d).getUTCMonth()].slice(0,3)}${i?'':`<em> \u2019${d.slice(2,4)}</em>`}`}</span></th>`;
   const cell=(v,i)=>`<td class="${kind(i)}"${v?` style="--v:${(v/max).toFixed(2)}"`:' data-o'}>${v}</td>`,even=(t,h='td')=>bySize?`<${h} class="even">${t}</${h}>`:'';
