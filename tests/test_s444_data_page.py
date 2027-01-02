@@ -64,4 +64,4 @@ def test_only_ranked_shares_are_counted_at_their_lowest_price():
     assert "for s in all_.ranked.columns if s in group} if limits.known" in code
     page = open("static/newlook/pages/data/page.js", encoding="utf-8").read()
     assert "shares ranked here" in page and "shares of our lists" not in page
-    assert "The days round the change, not today" in page
+    assert "rest:{h:'Not today: the days round the change',r:[" in page
