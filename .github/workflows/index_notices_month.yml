@@ -1,0 +1,37 @@
+name: Index notices, once a month
+
+# S197 (b) (owner, 22 Nov 2026: the notices "at 25 of every month", all lists). The month's changes in our eight index lists against
+# NSE's notices, every notice fetched and read once more. Writes nothing: the log and its warnings are the reader.
+# Started by hand only. Not switched on: for that, add `schedule: [{cron: '20 5 25 * *'}]` under `on` and this name to the list in
+# scheduled_failure_alert.yml. The daily readings in nse_reference_sync.yml and daily_sync.yml stay whatever happens here: since S309
+# and S330 they decide which list is ranked on a signal night.
+
+on:
+  workflow_dispatch:
+    inputs:
+      since:
+        description: The day before the month begins (YYYY-MM-DD; empty = the 25th of the month before)
+        default: ""
+      today:
+        description: The day it ends at (YYYY-MM-DD; empty = today)
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+      - run: pip install -r requirements.txt
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null
+      - name: The month's changes against NSE's notices
+        env:
+          SINCE: ${{ inputs.since }}
+          TODAY: ${{ inputs.today }}
+        run: python scripts/index_notices_month.py --again ${SINCE:+--since "$SINCE"} ${TODAY:+--today "$TODAY"}

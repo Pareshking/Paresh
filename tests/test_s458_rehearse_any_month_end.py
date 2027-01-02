@@ -40,6 +40,17 @@ def test_the_rehearsal_saves_every_record_the_workflow_saves_and_there_are_no_ot
     assert ["--shadow", "best_mix"] in runs and ["--system", "nano"] in runs
 
 
+def test_a_step_a_person_asks_for_is_not_part_of_a_freeze_night(tmp_path):
+    f = tmp_path / "w.yml"
+    f.write_text("jobs:\n  freeze:\n    steps:\n"
+                 "      - run: python scripts/update_track_record.py\n"
+                 "      - if: success() && inputs.first_write == '2026'\n"
+                 "        run: python scripts/update_track_record.py --system 1000 --force\n"
+                 "      - run: |\n          for S in nano 1000; do\n            python scripts/update_track_record.py --system \"$S\" || {\n"
+                 "              echo no\n            }\n          done\n          python scripts/update_track_record.py --shadow\n")
+    assert rj.freeze_runs(f) == [[], ["--system", "nano"], ["--system", "1000"], ["--shadow"]]
+
+
 def test_who_gains_nothing_at_a_freeze():
     keys = [rj.record_key(a) for a in rj.freeze_runs(WORKFLOW)]
     begin = {"track_record_shadow_mid25.json", "track_record_shadow_long20.json", "track_record_shadow_best_mix.json"}
