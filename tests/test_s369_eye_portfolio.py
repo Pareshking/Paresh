@@ -190,3 +190,19 @@ def test_what_ahead_and_lost_mean_stands_above_the_sectors():
     js = (ROOT / "static/newlook/pages/portfolio/page.js").read_text(encoding="utf-8")
     fold = js.split("ask('sectors',")[1].split("'full')")[0]
     assert fold.index("the first word is for six months, the second for the last one") < fold.index('id="t-str"')
+
+
+def test_a_recorded_month_says_on_which_sunday_it_joins_the_count():
+    """ "Not in this count yet" stood beside "three finished months", and nobody knew until when."""
+    piece = "const out=days.map(END=>{const SUNDAY=" + cut("portfolio", "const SUNDAY=", ";\n").removeprefix("const SUNDAY=") + ";return SUNDAY});"
+    dt = "const dt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};"
+    assert said(piece, [dict(days=["2027-01-01", "2027-01-02", "2027-01-04", "2027-01-31", "2026-12-31"])], dt) == [["2027-01-03", "2027-01-03", "2027-01-10", "2027-02-07", "2027-01-03"]]
+
+
+def test_a_place_is_passed_and_the_falls_begin_with_the_rules_in_use():
+    """ "Below 90th place" was read as 1st to 89th."""
+    js = (ROOT / "static/newlook/pages/portfolio/page.js").read_text(encoding="utf-8")
+    assert "below ${ord(" not in js and js.count("past ${ord(") >= 4
+    rows = js.split("FALLS=(()=>{")[1].split("return R})()")[0]
+    assert rows.index("From Jan 2027, in use now") < rows.index("Until Dec 2026") < rows.index("No rules: the market")
+    assert "Momentum 50: '+POINT" not in js
