@@ -222,7 +222,7 @@ def week_ago(y: systems.System, day: pd.Timestamp) -> pd.Series:
 
 def among_passing(y: systems.System) -> dict[str, int]:
     """Each share's place among those that pass the filters, as the Screener counts it (src/engine/exit_watch.py): a share on the list keeps its place until
-    the rule's own selling line. A share that does not pass is not in it."""
+    the rule's own selling limit. A share that does not pass is not in it."""
     from src.engine.exit_watch import qualified_ranks
     try:
         held = set() if getattr(y, "unread", None) or getattr(y, "emptied", None) else set(y.book["Symbol"])

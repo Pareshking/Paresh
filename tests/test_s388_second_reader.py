@@ -136,7 +136,7 @@ def _placed(among: int, passing: int, fails=(), ranked=None) -> dict:
 def test_a_held_share_that_fails_a_filter_is_not_said_to_pass():
     """One sentence for every state (S448): Shyam Metalics, 124th, failed the 50-day filter and was past the 90th place, and the page said neither."""
     w = _placed(25, 460)
-    assert w["h5"] == "25th of the 460 shares the rule counts." and w["s5"].startswith("It counts the 460 that pass both filters. The selling line at 90th is a place among these; among all 750 it is 1st.")
+    assert w["h5"] == "25th of the 460 shares the rule counts." and w["s5"].startswith("It counts the 460 that pass both filters. The selling limit at 90th is a place among these; among all 750 it is 1st.")
     w = _placed(124, 217, ["average"], 219)
     assert w["h5"] == "124th of the 219 shares the rule counts." and w["s5"].startswith("It counts the 217 that pass both filters, and two more that the portfolio holds: this share is one of them.")
     assert "pass both filters, and one more that the portfolio holds: this share." in _placed(6, 5, ["average"])["s5"] and _placed(1, 1)["h5"] == "The only share the rule counts."

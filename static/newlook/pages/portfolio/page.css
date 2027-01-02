@@ -72,7 +72,7 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
 .withlink>.out{margin-block-start:0}
 @media (min-width:75em){.withlink{position:relative}.withlink>.out{position:absolute;inset-inline-end:3rem;inset-block-start:.35rem}.withlink details>summary>span{padding-inline-end:24rem}}
 .csv{align-items:center;column-gap:1.3rem}.csv>span{color:var(--ink2);font-size:var(--f-note)}
-/* ---- a share past a selling line: words in an outlined label, never a colour ---- */
+/* ---- a share past a selling limit: words in an outlined label, never a colour ---- */
 .lbl{display:inline-block;border:1.5px solid var(--ink);border-radius:var(--r-small);padding:.12rem .45rem 0;font-weight:var(--w-name);font-size:var(--f-small);line-height:1.35;white-space:nowrap}
 .plot .lblbox{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
 /* ---- sectors ---- */

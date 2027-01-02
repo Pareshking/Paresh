@@ -131,7 +131,7 @@ def why_leaves(row: pd.Series, off: str | None, rules) -> str:
     if not bool(row.get("High ok", True)) and pd.notna(high):
         return f"{abs(number(high, 1 if abs(high) >= line + .05 else 2))}% below its one-year high"
     place = row.get("Qualified rank")
-    return f"place {int(place)}, past the {rules.buffer_n}th" if pd.notna(place) and int(place) > rules.buffer_n else str(row.get("why") or "past a line")
+    return f"place {int(place)}, past the {rules.buffer_n}th" if pd.notna(place) and int(place) > rules.buffer_n else str(row.get("why") or "past a selling limit")
 
 
 def changed(now: pd.Series, after: pd.Series) -> list[list]:

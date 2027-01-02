@@ -61,7 +61,7 @@ def test_a_share_of_another_list_has_its_name_and_its_place_there():
 
 def test_one_share_alone_is_not_one_of_one():
     got = said(cut("actions", "const oneOf=", "\n") + "\nconst out=[0,1,2,7,8,9].map(x=>oneOf({x}).replace(/<[^>]+>/g,'').replace(/\\u00a0/g,' '));", [dict(NOW="2027-01-01")])[0]
-    assert got == ["Inside all three lines", "Past a line", "Past two lines", "No answer yet: it is too young for a one-year high", "No close of 1 January", "Not ranked here: it is not among the 750"]
+    assert got == ["Inside all three limits", "Past a limit", "Past two limits", "No answer yet: it is too young for a one-year high", "No close of 1 January", "Not ranked here: it is not among the 750"]
 
 
 def since(left: float, came: float, index: float) -> list[str]:
@@ -87,7 +87,7 @@ def test_the_headline_does_not_make_two_shares_of_one():
 
 def test_the_words_say_what_a_place_counts():
     assert "A place counts only the shares that pass both filters" not in PAGE
-    assert "A place here counts the shares that pass both filters, and shares of the portfolio that are past no other selling line." in PAGE
+    assert "A place here counts the shares that pass both filters, and shares of the portfolio that are past no other selling limit." in PAGE
 
 
 def test_the_step_of_the_order_file_speaks_of_the_paper_list_alone():
