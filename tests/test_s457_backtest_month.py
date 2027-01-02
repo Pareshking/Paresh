@@ -22,6 +22,13 @@ NEW = json.loads((ROOT / "data" / "backtest_page.json").read_text(encoding="utf-
 LAST = pd.Timestamp(NEW["F"]["last"])
 
 
+@pytest.fixture(autouse=True)
+def _made_elsewhere(monkeypatch, tmp_path_factory):
+    """The page's reader writes the purchases and lists as files for the browser."""
+    from src.newlook import pages
+    monkeypatch.setattr(pages, "STATIC", tmp_path_factory.mktemp("static"))
+
+
 def at(text: str) -> datetime:
     return datetime.fromisoformat(text).replace(tzinfo=INDIA_TZ)
 
@@ -138,6 +145,15 @@ def test_a_price_file_cut_off_is_named(tmp_path, monkeypatch):
         bm.inputs(pd.Timestamp("2027-01-29"))
 
 
+def test_an_input_without_a_day_is_no_input(tmp_path, monkeypatch):
+    """A file of the checkout that is missing or broken reads as empty (benchmark_store.read, nse_indices.read_compact)."""
+    folder(tmp_path, monkeypatch)
+    there = bm.ends()
+    monkeypatch.setattr(bm, "ends", lambda: [*there[:3], ("The closes of the Nifty 500", lambda: bm._last(pd.Series(dtype=float, index=pd.DatetimeIndex([])))), *there[4:]])
+    with pytest.raises(bm.No, match="The closes of the Nifty 500 could not be read"):
+        bm.inputs(pd.Timestamp("2027-01-29"))
+
+
 def test_a_last_day_with_few_shares_is_not_a_days_closes(tmp_path, monkeypatch):
     folder(tmp_path, monkeypatch, thin=20)
     with pytest.raises(bm.No, match="a close for 20 shares on 29 January 2027, where 50 are usual"):
@@ -226,6 +242,14 @@ def test_a_past_that_moved_for_another_reason_is_refused_and_can_be_accepted(of,
     with pytest.raises(bm.No, match=says):
         bm.check(old, NEW, LAST, now)
     assert "Accepted by hand: the list of 2015 was mended" in bm.check(old, NEW, LAST, now, "the list of 2015 was mended")[-1]
+
+
+def test_purchases_of_the_past_cannot_change_while_its_months_stand():
+    new = copy.deepcopy(NEW)
+    k = next(i for i, b in enumerate(new["buys"]) if b[2] and b[2] < "2020")
+    new["buys"][k][3] += 5
+    with pytest.raises(bm.No, match="no month before moved, and of the .* purchases finished by then 1 have"):
+        bm.check(month_before(), new, LAST, None)
 
 
 def test_a_past_that_moved_and_a_file_that_does_not_say_with_what_it_was_counted():

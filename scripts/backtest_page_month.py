@@ -37,7 +37,7 @@ FILE = ROOT / "data" / "backtest_page.json"
 HOLD = "nse_long_hold.json"
 EARLY = ("The prices before 2010", "The traded value before 2010")        # two files no job writes: they only have to be there
 RULES = (("the rule", 1), ("the rule until December 2026", 2), ("the Nifty 500", 3))           # their place in a row of `months`
-SAME_MONTH, SAME_YEAR = 0.005, 0.01        # points: the page shows one decimal
+SAME_MONTH, SAME_YEAR, SAME_BUY = 0.005, 0.01, 0.2        # points: the page shows one decimal; a purchase is a twentieth of the whole
 YEAR_MOST, ALL_MOST = 5.0, 0.3             # a correction of 2 January 2027 moved one year by 1.7 points and all years together by 0.07 a year
 MONTH_MOST = 40.0                          # no month of the rule or the index since 1999 came near it
 GROWS = ("w", "years", "months", "me", "ixme", "near", "starts", "lists", "ord")
@@ -117,6 +117,8 @@ def inputs(last: pd.Timestamp) -> list[str]:
         early = name in EARLY
         try:
             end = ask()
+            if pd.isna(end):
+                raise ValueError("it holds no day")
         except Exception as bad:  # noqa: BLE001  whatever is wrong with a file, it is named and the rest are looked at too
             wrong.append(f"{name} could not be read ({type(bad).__name__}).")
             continue
@@ -168,7 +170,7 @@ def counted_with(p, last) -> dict:
     with np.errstate(divide="ignore", invalid="ignore"):
         move = np.nan_to_num(np.diff(np.log(p.ff[:n][:, who]), axis=0, prepend=np.nan))
     by = p.dates[:n].year
-    years = {str(y): [round(float(np.abs(move[by == y]).sum()), 3), round(float(move[by == y].sum()), 3), int(lock[by == y][:, who].sum())] for y in np.unique(by)}
+    years = {str(y): [round(float(np.abs(move[by == y]).sum()), 4), round(float(move[by == y].sum()), 4), int(lock[by == y][:, who].sum())] for y in np.unique(by)}
     index = {k: _line(x[:last].to_numpy("float64")) for k in ("nifty_500", "nifty_50", "nifty_total_market") if (x := files.level(k)) is not None}
     return {"to": f"{last:%Y-%m-%d}", "shares": shares, "sectors": names, "years": years, "index": index, "program": program()}
 
@@ -191,7 +193,7 @@ def other_inputs(old: dict, now: dict) -> dict:
     out["sectors"] = [c for c in both if old["sectors"][a[c][5]] != now["sectors"][b[c][5]]]
     out["index"] = sorted(k for k in {*old["index"], *now["index"]} if k not in old["index"] or k not in now["index"] or not near(old["index"][k], now["index"][k]))
     years = sorted({*old["years"], *now["years"]})
-    moved = [y for y in years if y not in old["years"] or y not in now["years"] or any(abs(q - r) > 0.01 for q, r in zip(old["years"][y], now["years"][y], strict=True))]
+    moved = [y for y in years if y not in old["years"] or y not in now["years"] or any(abs(q - r) > 0.001 for q, r in zip(old["years"][y], now["years"][y], strict=True))]
     out["since"] = int(moved[0]) if moved else None
     out["program"] = old.get("program") != now["program"]
     return out
@@ -200,13 +202,11 @@ def other_inputs(old: dict, now: dict) -> dict:
 # ── may the new file take the place ───────────────────────────────────────────
 
 def _lost(a: Any, b: Any, path: str = "") -> list[str]:
-    """Where the old file has a figure and the new one has nothing."""
+    """Where the old file has a figure and the new one has nothing. `whole`, the day a fall was made good, may go: another fall can be the deepest."""
     if isinstance(a, dict):
         if not isinstance(b, dict):
             return [path]
-        return [x for k, v in a.items() if k not in ("seconds", "about") for x in ([f"{path}.{k}".strip(".")] if k not in b and v is not None else _lost(v, b.get(k), f"{path}.{k}".strip(".")))]
-    if isinstance(a, list):
-        return [path] if not isinstance(b, list) or (a and not b) else []
+        return [x for k, v in a.items() if k not in ("seconds", "about", "whole") for x in _lost(v, b.get(k), f"{path}.{k}".strip("."))]
     return [path] if a is not None and b is None else []
 
 
@@ -264,7 +264,8 @@ def agrees(new: dict, old: dict) -> None:
 
 
 def moved(old: dict, new: dict) -> dict:
-    """The closed months that are others now: {months: [(month, whose, points)], years: [(year, whose, before, now)], all: [(whose, before, now)], buys}."""
+    """The closed months that are others now: {months: [(month, whose, points)], years: [(year, whose, before, now)], all: [(whose, before, now)],
+    buys: how many of the purchases finished by then are not in the new file with the same days and result, of: how many there were}."""
     now = {m[0]: m for m in new["months"]}
     months = [(m[0], name, now[m[0]][k] - m[k]) for m in old["months"] for name, k in RULES if m[0] in now and abs(now[m[0]][k] - m[k]) > SAME_MONTH]
     n, years_now = {y[0]: y[1] for y in old["years"]}, {y[0]: y for y in new["years"]}
@@ -272,9 +273,12 @@ def moved(old: dict, new: dict) -> dict:
              if years_now[y[0]][1] == n[y[0]] and abs(years_now[y[0]][k + 1] - y[k + 1]) > SAME_YEAR]
     to = old["months"][-1][0]
     rate = lambda d, k: (lambda v: 100 * (math.prod(1 + x / 100 for x in v) ** (12 / len(v)) - 1))([m[k] for m in d["months"] if m[0] <= to])
-    last = old["F"]["last"]
-    done = lambda d: {(b[1], b[2], round(b[3], 1)) for b in d["buys"] if b[2] and b[2] <= last}
-    return {"months": months, "years": years, "all": [(name, rate(old, k), rate(new, k)) for name, k in RULES], "buys": len(done(old) ^ done(new))}
+    finished = [b for b in old["buys"] if b[2] and b[2] <= old["F"]["last"]]
+    there: dict[tuple, list[float]] = {}
+    for b in new["buys"]:                       # by its days and not its code: a code can change
+        there.setdefault((b[1], b[2]), []).append(b[3])
+    others = sum(not any(abs(b[3] - v) <= SAME_BUY for v in there.get((b[1], b[2]), [])) for b in finished)
+    return {"months": months, "years": years, "all": [(name, rate(old, k), rate(new, k)) for name, k in RULES], "buys": others, "of": len(finished)}
 
 
 def past(old: dict, new: dict, now: dict | None, accept: str = "") -> list[str]:
@@ -290,6 +294,8 @@ def past(old: dict, new: dict, now: dict | None, accept: str = "") -> list[str]:
         told.append(f"The closes or the days at a price limit before {say(old['F']['last'])} are others now for {len(shares)} {'share' if len(shares) == 1 else 'shares'}"
                     f"{f', from {than["since"]} on' if than['since'] else ''}: {many(shares, 12)}.")
     if not m["months"] and not m["years"]:
+        if m["buys"]:
+            raise No(f"The new file does not agree with itself: no month before moved, and of the {m['of']:,} purchases finished by then {m['buys']} have other days or another result.")
         told.append(f"Every month to {say(old['F']['last'])} is as it was ({len(old['months'])} months).")
         return told
     first = m["months"][0][0] if m["months"] else f"{m['years'][0][0]}-01"
@@ -298,6 +304,8 @@ def past(old: dict, new: dict, now: dict | None, accept: str = "") -> list[str]:
     if far:
         what += f"; the year that moved most is {far[0]}, {far[1]}: {far[2]:.1f}% before, {far[3]:.1f}% now"
     what += ". " + " ".join(f"All those years together, {name}: {a:.2f}% a year before, {b:.2f}% now." for name, a, b in m["all"] if abs(b - a) > 0.005)
+    if m["buys"]:
+        what += f" Of the {m['of']:,} purchases finished by then {m['buys']} {'has' if m['buys'] == 1 else 'have'} other days or another result."
     told.append(what.strip())
     why = []
     if than is None:
@@ -308,7 +316,8 @@ def past(old: dict, new: dict, now: dict | None, accept: str = "") -> list[str]:
         if not (than["prices"] or than["limits"]):
             why.append("no price of a share on the list before was corrected" + ("; the program that counts is another" if than["program"] else ""))
         elif than["since"] is None or int(first[:4]) < than["since"]:
-            why.append(f"the first price that is another is of {than['since'] or 'no year'}, and the figures move before it")
+            why.append(f"the first price that is another is of {than['since']}, and the figures move before it" if than["since"] else
+                       "what was corrected is too small to show in any year's prices")
     if far and abs(far[3] - far[2]) > YEAR_MOST:
         why.append(f"a year moved by more than {YEAR_MOST:g} points")
     if any(abs(b - a) > ALL_MOST for _, a, b in m["all"]):
