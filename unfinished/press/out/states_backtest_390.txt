@@ -1,0 +1,66 @@
+# backtest 390: switches whose (Today’s rule / Rule until Dec 2026), tax (Before tax / After tax), by (By its own result / By what it gave the list), sale (Newest first / Most wrong / Most right), grp (Rule that sold / Place / Size / Sector / From its high)
+
+## whose
+  rule: P1F0C0R0B9 in Today’s rule  |  P1F0C0R0B7 in Rule until Dec 2026
+  heights Today’s rule 38963, Rule until Dec 2026 39563
+
+## tax
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights Before tax 38963, After tax 38966
+
+## by
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights By its own result 38963, By what it gave the list 38984
+
+## sale
+  every part has the same picture, figures, caption, rows and controls in all 3 states
+  heights Newest first 38963, Most wrong 38985, Most right 38985
+
+## grp
+  every part has the same picture, figures, caption, rows and controls in all 5 states
+  heights Rule that sold 38963, Place 38834, Size 38834, Sector 39484, From its high 38888
+
+## whose x tax
+  rule: P1F0C0R0B9 in Today’s rule + Before tax, Today’s rule + After tax  |  P1F0C0R0B7 in Rule until Dec 2026 + Before tax, Rule until Dec 2026 + After tax
+  heights Today’s rule + Before tax 38963, Today’s rule + After tax 38966, Rule until Dec 2026 + Before tax 39586, Rule until Dec 2026 + After tax 39590
+
+## whose x by
+  rule: P1F0C0R0B9 in Today’s rule + By its own result, Today’s rule + By what it gave the list  |  P1F0C0R0B7 in Rule until Dec 2026 + By its own result, Rule until Dec 2026 + By what it gave the list
+  heights Today’s rule + By its own result 38986, Today’s rule + By what it gave the list 39007, Rule until Dec 2026 + By its own result 39563, Rule until Dec 2026 + By what it gave the list 39584
+
+## whose x sale
+  rule: P1F0C0R0B9 in Today’s rule + Newest first, Today’s rule + Most wrong, Today’s rule + Most right  |  P1F0C0R0B7 in Rule until Dec 2026 + Newest first, Rule until Dec 2026 + Most wrong, Rule until Dec 2026 + Most right
+  heights Today’s rule + Newest first 38963, Today’s rule + Most wrong 38985, Today’s rule + Most right 38985, Rule until Dec 2026 + Newest first 39563, Rule until Dec 2026 + Most wrong 39586, Rule until Dec 2026 + Most right 39586
+
+## whose x grp
+  rule: P1F0C0R0B9 in Today’s rule + Rule that sold, Today’s rule + Place, Today’s rule + Size, Today’s rule + Sector, Today’s rule + From its high  |  P1F0C0R0B7 in Rule until Dec 2026 + Rule that sold, Rule until Dec 2026 + Place, Rule until Dec 2026 + Size, Rule until Dec 2026 + Sector, Rule until Dec 2026 + From its high
+  heights Today’s rule + Rule that sold 38963, Today’s rule + Place 38834, Today’s rule + Size 38834, Today’s rule + Sector 39484, Today’s rule + From its high 38888, Rule until Dec 2026 + Rule that sold 39563, Rule until Dec 2026 + Place 39435, Rule until Dec 2026 + Size 39435, Rule until Dec 2026 + Sector 40084, Rule until Dec 2026 + From its high 39489
+
+## tax x by
+  every part has the same picture, figures, caption, rows and controls in all 4 states
+  heights Before tax + By its own result 38963, Before tax + By what it gave the list 38984, After tax + By its own result 38966, After tax + By what it gave the list 38987
+
+## tax x sale
+  every part has the same picture, figures, caption, rows and controls in all 6 states
+  heights Before tax + Newest first 38963, Before tax + Most wrong 38985, Before tax + Most right 38985, After tax + Newest first 38966, After tax + Most wrong 38989, After tax + Most right 38989
+
+## tax x grp
+  every part has the same picture, figures, caption, rows and controls in all 10 states
+  heights Before tax + Rule that sold 38963, Before tax + Place 38834, Before tax + Size 38834, Before tax + Sector 39484, Before tax + From its high 38888, After tax + Rule that sold 38966, After tax + Place 38838, After tax + Size 38838, After tax + Sector 39488, After tax + From its high 38892
+
+## by x sale
+  every part has the same picture, figures, caption, rows and controls in all 6 states
+  heights By its own result + Newest first 38963, By its own result + Most wrong 38985, By its own result + Most right 38985, By what it gave the list + Newest first 38984, By what it gave the list + Most wrong 39006, By what it gave the list + Most right 39006
+
+## by x grp
+  every part has the same picture, figures, caption, rows and controls in all 10 states
+  heights By its own result + Rule that sold 38963, By its own result + Place 38834, By its own result + Size 38834, By its own result + Sector 39484, By its own result + From its high 38888, By what it gave the list + Rule that sold 38984, By what it gave the list + Place 38855, By what it gave the list + Size 38855, By what it gave the list + Sector 39505, By what it gave the list + From its high 38909
+
+## sale x grp
+  every part has the same picture, figures, caption, rows and controls in all 15 states
+  heights Newest first + Rule that sold 38963, Newest first + Place 38834, Newest first + Size 38834, Newest first + Sector 39484, Newest first + From its high 38888, Most wrong + Rule that sold 38985, Most wrong + Place 38857, Most wrong + Size 38857, Most wrong + Sector 39506, Most wrong + From its high 38911, Most right + Rule that sold 38985, Most right + Place 38857, Most right + Size 38857, Most right + Sector 39506, Most right + From its high 38911
+
+## light x dark
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights light 38963, dark 38963
+done

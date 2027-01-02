@@ -1,3 +1,4 @@
+bc33bc9b The two lists of workflows that publish and push have the new one (S420)
 df2b1019 The note of S420 tells the last trial
 4310069f A page counts as a company's only under the same name or nearly the same, and never under the code of a listed one (S420)
 284ccd5a Where the accounts of the missing companies will be kept, and how the read is started (S420)

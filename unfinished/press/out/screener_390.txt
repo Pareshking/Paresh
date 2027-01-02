@@ -1,0 +1,16 @@
+# screener 390: 10 controls in 6 kinds; height 2945
+  KIND - a .skip x1: Skip to the table
+  KIND site button .menu-btn x1: Screener
+  KIND bar input:radio . x3: Total Market | Nifty 1000 | Smaller
+  KIND stops a . x3: List | Map | More
+  KIND ages summary . x1: How old each figure is
+  KIND kinds summary . x1: What the marks mean Blue: 
+001 bar input:radio list "Total Market": no part changed
+002 bar input:radio "Nifty 1000": CANNOT PRESS TimeoutError: elementHandle.tap: Timeout 4000ms exceeded. </div> intercepts pointer events[22m
+003 bar input:radio "Smaller": CANNOT PRESS TimeoutError: elementHandle.tap: Timeout 4000ms exceeded. 
+004 stops a "List": no part changed
+005 stops a "Map": no part changed
+006 stops a "More": no part changed
+007 ages summary "How old each figure is": ages: Tw→w || page 19988→19271
+008 kinds summary "What the marks mean Blue: the market’s share": kinds: 270→61px || JUMP 18px ; page 19988→19779
+pressed 8; done

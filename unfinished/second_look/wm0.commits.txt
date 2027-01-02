@@ -1,12 +1,12 @@
+cd713ae5 The owner's two photos: nothing to press under the host's marks; after tax every part has its picture and figures (S431, S432); S430, rows 7, 11 and 13
+433299e3 Merge remote-tracking branch 'origin/claude/s415-mends' into third
+b45f7781 S430, rows 1, 9 and 12: the count of highs named by its own day, the daily check reads where the figures came from, no promise past its date
 e7de2e17 Sectors: on a crowded day no name leaves the map, and the map's own words make room for the names (S423)
 d8266b0b Market: the lead of the strongest shares is not told twice when both are at their best (S423)
+0b583f63 S430: the first month's jobs, thirteen rows found, none that breaks a page
+b0e26cc2 The real host read: twelve pages, a test of one's own, seconds; the trials with readers and updates (S427, S429)
 5c28c9d6 What is missing all day is not asked for every five minutes: the wait doubles, an hour at most (S427)
 142c2c41 Merge remote-tracking branch 'origin/claude/s415-mends' into second
 b80f6ffa The first January night read: every price, label and list right; three more finished rows closed
 04eadc4d Merge remote-tracking branch 'origin/claude/a-mend' into b5/s415
 7ce7ab33 A pull with readers on the site: no page is kept without a part of it, and no reader loses the page he asked for (S427)
-897a6862 To-do list: nine finished rows closed, seven promises without a date get one, two questions added for the user; a stored task that would have deleted a file too early is paused
-5bd3da9c Security check, step 2: no fault; a word every object knows is no list and no set, and the server's refusal is printed as text (S424)
-939432c4 Dashboard is drawn without the file of results; each Figures button says which picture it belongs to (S415)
-3a3cae70 Merge branch 'claude/s415-mends' of https://github.com/Pareshking/Paresh into second
-be2124a2 Backtest's figures counted anew on the corrected prices; no word on another on days of big moves; the night's figures are made again after each merge (S423, S426, S428)

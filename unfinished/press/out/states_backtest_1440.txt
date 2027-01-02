@@ -1,0 +1,25 @@
+# backtest 1440: switches whose (Rules from January 2027 / Rules until December 2026), tax (Before tax / After tax), by (By its own result / By what it gave the list), sale (Newest first / Most wrong / Most right), grp (Rule that sold / Place / Size / Sector / From its high)
+
+## whose
+  rule: P1F0C0R0B9 in Rules from January 2027  |  P1F0C0R0B7 in Rules until December 2026
+  heights Rules from January 2027 24066, Rules until December 2026 24615
+
+## tax
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights Before tax 24066, After tax 24066
+
+## by
+  every part has the same picture, figures, caption, rows and controls in all 2 states
+  heights By its own result 24066, By what it gave the list 24066
+
+## sale
+  every part has the same picture, figures, caption, rows and controls in all 3 states
+  heights Newest first 24066, Most wrong 24027, Most right 24027
+
+## grp
+  every part has the same picture, figures, caption, rows and controls in all 5 states
+  heights Rule that sold 24066, Place 23986, Size 23986, Sector 24466, From its high 24026
+
+## whose x tax
+  rule: P1F0C0R0B9 in Rules from January 2027 + Before tax, Rules from January 2027 + After tax  |  P1F0C0R0B7 in Rules until December 2026 + Before tax, Rules until December 2026 + After tax
+  heights Rules from January 2027 + Before tax 24066, Rules from January 2027 + After tax 24066, Rules until December 2026 + Before tax 24617, Rules until December 2026 + After tax 24617

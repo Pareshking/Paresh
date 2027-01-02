@@ -1,2 +1,5 @@
+1797263e docs(record): S390 built and off: where it is, both tables, how it was checked, what comes before switching it on
+c02a7b71 fix(record): the tables of S390 read a stored later evening too
+d338e983 feat(record): the two tables of S390 from the program's own record run (read only)
 670b559a feat(record): the record's run, the freeze, its bundle and the month books know a book that changes between two reviews (S390, off)
 70609a06 feat(record): a new share is bought only for an old one really sold, built behind a switch that is off (S390)

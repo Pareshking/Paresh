@@ -1,3 +1,74 @@
+diff --git a/docs/archive/S390_LIVE_2027-01-02.md b/docs/archive/S390_LIVE_2027-01-02.md
+new file mode 100644
+index 00000000..46770d11
+--- /dev/null
++++ b/docs/archive/S390_LIVE_2027-01-02.md
+@@ -0,0 +1,65 @@
++# S390, built on 2 January 2027 and switched off: a new share is bought only for an old one really sold
++
++**For the user, in two sentences.** The record can now follow your rule (1 January: "New buy only after existing shares sold ... once 3rd sell finished we will buy remaining 1"), but it is switched off and every figure is what it was.
++With your yes before the evening of **29 January 2027** it starts with February's book; every month to January 2027 stays as it is, whatever the switch says.
++
++The rule and how it was counted: S390_LOCKED_SHARES_2027-01-01.md (branch `claude/b-locked-shares`). Built is its reading R1: the waiting buy stays the share of the plan, unless on that evening it stands under a selling rule or at its upper limit; then the next of that day's list.
++
++## Where it is
++| What | Where |
++|---|---|
++| The switch and its first month | `BUY_AFTER_SALE = False`, `BUY_AFTER_SALE_FROM = "2027-02"` in `src/core/config.py` |
++| The rule itself: who waits, who is sold, who is bought for it, at what size | `src/engine/buy_after_sale.py`, a file of its own |
++| The record's run, which can now change a book between two reviews | `src/engine/backtester.py`: `run_backtest(_after_sale=...)`; None is every run of today |
++| Who closed at a limit | the exchange's own lists, `data/at_limit.csv` (S389), read by `price_limits.AtLimit.sides` |
++| The pages' run, the monthly freeze, its evidence, the month books, the daily check | `model_record.py`, `scripts/update_track_record.py`, `freeze_bundle.py` (`after_sale.json`, version 5, only under the rule), `rank_history.py`, `scripts/canonical_parity_check.py` |
++| Tests | `tests/test_s390_buy_after_sale.py` (44) |
++| The two tables below | `python scripts/research/after_sale_tables.py [store]` |
++
++Not under the switch: the practice books (the Recommendation too), the Portfolio page's history since 2010, and the Backtest, whose own rule (S349) goes by money and not one for one.
++
++## 1. The past, as it would have been (told by the built code; the same as counted, to the last digit)
++| Month, % | As it is | With the rule | What waited |
++|---|---|---|---|
++| 750, August | 14.79 | 14.76 | HONASA for THANGAMAYL, 2 sessions |
++| 750, September | 0.17 | 0.16 | nothing; the book before it was another one |
++| 750, October | -4.02 | -4.21 | SIGMAADV, at its upper limit, 1 |
++| 750, November | 8.47 | 8.31 | MBAPL for STLTECH, ACUTAAS for HFCL, 1 |
++| 750, December | -1.11 | -1.24 | SIGMAADV, at its upper limit, 1 |
++| **750, 12 months** | **48.7** | **47.9** | |
++| Nifty 1000, December; 2 months | -6.76; 0.9 | -6.89; 0.7 | SIGMAADV, 1 |
++| Ultra Nano, November | -1.86 | -2.37 | BLUSPRING for MOREPENLAB, 2 |
++| Ultra Nano, December | -7.85 | -10.02 | KDDL for PASHUPATI, 17; then STYLEBAAZA in its place |
++| **Ultra Nano, 3 months** | **-15.6** | **-18.1** | |
++| Combined, October, November, December | -3.02, 5.10, -11.70 | -3.42, 4.67, -11.73 | SIGMAADV, STLTECH; ATHERENERG, ANANDRATHI; nothing |
++| Combined, 3 months | -10.0 | -10.8 | |
++| Recommendation, December; 2 months | -0.35; 4.5 | -0.43; 4.4 | SIGMAADV, 1 |
++
++October of the 750 and of Combined is this count's; the record holds -4.25 and -2.31 (F43, S261). Months not named are the same. All are frozen and stay.
++
++## 2. January's book, from the books really held in December
++| | Sales locked on 31 December | Bought that evening | Waiting | 1 January | Still waiting | The book on 1 January, as it is -> with the rule |
++|---|---|---|---|---|---|---|
++| 750 | SHREEJISPG, 1 of 2 | GLENMARK | CRAFTSMAN | CRAFTSMAN for SHREEJISPG | nothing | -0.47% -> -0.33% |
++| Nifty 1000 | SHREEJISPG, TFCILTD, 2 of 5 | SAILIFE, GLENMARK, CRAFTSMAN | SANSERA, SETL | SANSERA for SHREEJISPG | SETL, for TFCILTD | 0.42% -> 0.09% |
++| Ultra Nano | TFCILTD, RATNAVEER, SETL, GCSL, AEROPLANE, 5 of 17 | 11 | AJAXENGG, FREDUN, SYNCOMF, EIMCOELECO, SANATHAN; BAFNAPH at its upper limit | AJAXENGG for SETL | the other five | 0.31% -> -0.99% |
++| Recommendation | SHREEJISPG, 1 of 3 | GLENMARK, CRAFTSMAN | ETERNAL | ETERNAL for SHREEJISPG | nothing | -0.80% -> -0.74% |
++
++January itself does not follow the rule: this is what it would have done.
++
++## How it was checked
++- **Switched off, nothing differs, byte for byte:** 75 outputs of the old and the new code (five records to 31 December and 1 January with their books, evidence files and live month, eight practice settings, six research runs, every fingerprint), and a whole freeze of January in a sandbox: ledgers, stored books, evidence files.
++- **Months to January 2027, switch on and off:** the same to the last bit in the tests (every month end from October on, every share locked every day), and in the sandbox: January frozen on a made-up 1 February gives the same figures and the same stored book.
++- **The first use, rehearsed on made-up prices to 1 March:** two of the 750's sales locked on 29 January, sold on 4 and 18 February, each freeing one buy; February frozen for three records, its evidence replayed to the last digit, its later evenings held as stored, nothing written by a second run. With one day's list of limits missing the freeze refuses. On the made-up 1 February the daily check (`canonical_parity_check`) passes all nine.
++- The money is counted a second time in the tests, in shares and cash from the trades alone: every day agrees to 1e-12. 23 deliberate faults put into the code, one at a time, are all caught.
++
++## What was decided on the way
++1. **No month is frozen on a guess.** In the evening the exchange's list comes after the prices; until then the pages work it out from the closes and its limits (35 of 45 found, none wrongly). A freeze with a day missing or worked out stops and says which.
++2. A waiting buy with no room under the 40% sector limit gives way to the next of the list, as one at its upper limit does.
++3. A locked share that is not traded at all by the next review is booked there at its last price, as the record does today.
++4. The sector limit of a review is applied to the book it chose; a locked share stands beside it until it is sold.
++
++## Before it is switched on
++1. The user's yes, before the evening of 29 January 2027 (February's book). Later than that: the next month in `BUY_AFTER_SALE_FROM`, or February's freeze finds another book than January's evidence holds and stops.
++2. The pages must say who waits. Tried on the made-up 1 February, both open, and both would mislead: **Actions** shows the waiting buys as new entries for 25 February and the locked sales as leaving then, and "nothing bought, nothing sold" for 29 January; after a later sale it takes that evening for the last review and names only its two trades. **Portfolio** names the locked shares already (`stuck`), but not what waits for them.
++3. The Backtest's own rule (S349) then has to follow, or the two differ: about the same a year when counted, but with up to 23 shares held.
 diff --git a/scripts/canonical_parity_check.py b/scripts/canonical_parity_check.py
 index f86dc6d9..4e8ff65a 100644
 --- a/scripts/canonical_parity_check.py
@@ -53,10 +124,10 @@ index f86dc6d9..4e8ff65a 100644
      cfg, keep = live_config_at(signal), rules_at(signal)
 diff --git a/scripts/research/after_sale_tables.py b/scripts/research/after_sale_tables.py
 new file mode 100644
-index 00000000..f08f9cc8
+index 00000000..0786cab2
 --- /dev/null
 +++ b/scripts/research/after_sale_tables.py
-@@ -0,0 +1,124 @@
+@@ -0,0 +1,125 @@
 +"""S390: "New buy only after existing shares sold": what it changes, told by the program's own record run (model_record.record_run_uncached), each record
 +run twice, as it is and with the rule (engine/buy_after_sale.py, whose switch is off). Read only; two tables:
 +
@@ -125,9 +196,10 @@ index 00000000..f08f9cc8
 +    for d in review["deals"]:
 +        sold = list(d["sold"])
 +        for b in d["bought"]:
-+            instead = "" if b["share"] == b["planned"] else f", and {b['share']} was bought in its place ({b['why']})"
++            planned = b["planned"] or b["share"]                  # a stored evening keeps what was bought, not what was planned
++            instead = "" if b["share"] == planned else f", and {b['share']} was bought in its place ({b['why']})"
 +            whom = f"for {sold.pop(0)}" if sold else "at its upper limit"
-+            out.append(f"{b['planned']} waited {late(d['day'])}, {whom}{instead}")
++            out.append(f"{planned} waited {late(d['day'])}, {whom}{instead}")
 +        out += [f"{s} sold {late(d['day'])} later" for s in sold]
 +    return out + [f"{b['share']} still waits" for b in review["still"]["waiting"]] + [f"{s} still locked" for s in review["still"]["locked"]]
 +
@@ -1361,10 +1433,10 @@ index 72a4b526..65027f50 100644
  
 diff --git a/tests/test_s390_buy_after_sale.py b/tests/test_s390_buy_after_sale.py
 new file mode 100644
-index 00000000..840e47c2
+index 00000000..731e20e5
 --- /dev/null
 +++ b/tests/test_s390_buy_after_sale.py
-@@ -0,0 +1,610 @@
+@@ -0,0 +1,612 @@
 +"""S390: a new share is bought only for an old one that could really be sold (src/engine/buy_after_sale.py; user, 1 January 2027). OFF until the user says
 +yes: with the switch off nothing differs, and whatever it says no month to January 2027 does. Then the rule itself, on made-up prices."""
 +from __future__ import annotations
@@ -1974,4 +2046,6 @@ index 00000000..840e47c2
 +    assert told(r["waits"][0], px.index) == [f"{bought[0]} waited 2 sessions, at its upper limit", f"{bought[1]} waited 3 sessions, for {sold[1]}",
 +                                             f"{bought[2]} waited 13 sessions, for {sold[0]}"]
 +    still = run(px.loc[:"2027-02-01"], bench, waits_twice)["waits"][0]
++    held = dict(r["waits"][0], deals=[dict(d, bought=[dict(b, planned=None, why="stored") for b in d["bought"]]) for d in r["waits"][0]["deals"]])
++    assert told(held, px.index) == told(r["waits"][0], px.index), "a stored month keeps what was bought, not what was planned"
 +    assert told(still, px.index) == [*(f"{s} still waits" for s in bought), f"{sold[0]} still locked", f"{sold[1]} still locked"]

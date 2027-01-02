@@ -1,0 +1,22 @@
+# screener 390: switches list (Total Market / Nifty 1000 / Smaller), cols (Overview / Returns / Rules / Growth), map (Size / Price and profit / Sales and profit)
+
+## list
+  every part has the same picture, figures, caption, rows and controls in all 3 states
+  heights Total Market 19988, Nifty 1000 16342, Smaller 15923
+
+## cols
+  every part has the same picture, figures, caption, rows and controls in all 4 states
+  [Returns] OVER bd 7x16 "Consumer services" | "₹787.5"
+  heights Overview 15988, Returns 16132, Rules 15945, Growth 15945
+
+## map
+  every part has the same picture, figures, caption, rows and controls in all 3 states
+  heights Size 15988, Price and profit 16013, Sales and profit 15944
+
+## list x cols
+  every part has the same picture, figures, caption, rows and controls in all 12 states
+  [Total Market + Returns] OVER bd 7x16 "Consumer services" | "₹787.5"
+  [Nifty 1000 + Returns] OVER bd 7x16 "Consumer services" | "₹787.5"
+  [Smaller + Returns] OVER bd 6x16 "Metals and mining" | "₹211.6"
+  [Smaller + Returns] OVER bd 6x16 "Metals and mining" | "₹138.5"
+  heights Total Market + Overview 15988, Total Market + Returns 16132, Total Market + Rules 15945, Total Market + Growth 15945, Nifty 1000 + Overview 16342, Nifty 1000 + Returns 16496, Nifty 1000 + Rules 16299, Nifty 1000 + Growth 16299, Smaller + Overview 15923, Smaller + Returns 16105, Smaller + Rules 15831, Smaller + Growth 15831

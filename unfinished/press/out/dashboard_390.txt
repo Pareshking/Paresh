@@ -1,0 +1,18 @@
+# dashboard 390: 10 controls in 6 kinds; height 7009
+  KIND - a .skip x1: Skip to today's answer
+  KIND site button .menu-btn x1: Dashboard
+  KIND bar input:radio . x3: Total Market | Nifty 1000 | Smaller
+  KIND stops a . x3: Today | The list | The market
+  KIND ages summary . x1: How old each figure is
+  KIND kinds summary . x1: What the marks mean Solid:
+001 bar input:radio list "Total Market": no part changed
+002 bar input:radio list "Nifty 1000": today: -→w; ages: s→-; kinds: w→- || JUMP 44px ; page 7009→844
+     NOT BACK after undoing: today: -→PFTw; c-live: -→PFw; list: -→P4F4Tw; c-steps: -→PFw; c-beads: -→PFw; c-back: -→PFw; c-lead: -→PFw; market: -→P3F2Tw
+003 bar input:radio list "Smaller": today: PFTw→w; c-live: PFw→-; list: P4F4Tw→-; c-steps: PFw→-; c-beads: PFw→-; c-back: PFw→-; c-lead: PFw→-; market: P4F3Tw→-; c-invest: Pw→-; c-usual: w→-; c-lift: PFw→-; c-ways: Tw→-; p-pe: PFw→-; c-pe: PFw→- || page 21815→844
+004 stops a "Today": no part changed
+005 stops a "The list": no part changed
+006 stops a "The market": no part changed
+007 ages summary "How old each figure is": ages: Tw→w || JUMP 286px ; page 21815→21379
+008 kinds summary "What the marks mean Solid: live. Dashed: wor": kinds: 301→61px || JUMP 66px ; page 21815→21575
+     NOT BACK after undoing: list: 7521→7786px; market: 6325→6595px; bargain: -→w; c-bet: -→Pw; c-jumpy: -→PFw; c-b1: -→Pw; c-b2: -→Pw; c-b3: -→Pw
+pressed 8; done

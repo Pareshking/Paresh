@@ -1,0 +1,94 @@
+# backtest 1440: 96 controls in 65 kinds; height 24066
+  AT REST OVER h1 207x6 "Far ahead" | "The last three years: too close to call."
+  AT REST OVER h1 180x6 "on paper" | "The last three years: too close to call."
+  AT REST OVER h1 23x6 "since 1999." | "The last three years: too close to call."
+  KIND - a .skip x1: Skip to the long line
+  KIND site a . x11: Dashboard | Actions | Screener | Portfolio
+  KIND bar input:radio . x2: Rules from January 2027 | Rules until December 2026
+  KIND stops a . x3: Result | Doubts | Trades
+  KIND stops a .go x1: Change a rule
+  KIND bar a . x1: Tested on prices to 31 Dec
+  KIND c-line input:radio . x2: Before tax | After tax
+  KIND c-line button .figs x1: Figures: Growth of the sam
+  KIND line button . x3: March 2000 | October 2008 | March 2020
+  KIND c-expect button .figs x1: Figures: Chances in 100 of
+  KIND f-expect summary . x1: How we worked it out Made-
+  KIND rule button .w x2: 20 shares | 1 to 12 months
+  KIND rule button .w x1: place 90
+  KIND rule button .w x2: every month | 0.3%
+  KIND rule button .btn x1: Your own test
+  KIND rule button .btn x2: Twelve ready sets | My tests
+  KIND f-rest summary . x1: The rest of the rule: limi
+  KIND c-fall button .figs x1: Figures: How far below the
+  KIND falls input:text . x1: A sum in rupees
+  KIND f-nine summary . x1: Its own eleven falls of 20
+  KIND f-cash summary . x1: Does it leave the market w
+  KIND falls a . x1: Portfolio
+  KIND f-months summary . x1: And month by month? The ru
+  KIND c-lead button .figs x1: Figures: The rule divided 
+  KIND f-near summary . x1: When have strong shares le
+  KIND f-halves summary . x1: Did it hold in each part o
+  KIND f-cal summary . x1: Is there a month that is a
+  KIND c-cal button .figs x1: Figures: Average change in
+  KIND f-meas summary . x1: The usual measures of risk
+  KIND still select:select-one . x1: Month
+  KIND still select:select-one . x1: Year
+  KIND c-start button .figs x1: Figures: For each start mo
+  KIND f-roll summary . x1: And after one, three and f
+  KIND c-bystart button .figs x1: Figures: Lead of the rule 
+  KIND luck a . x1: Portfolio
+  KIND c-luck button .figs x1: Figures: Three clouds of r
+  KIND self a . x1: The long line after tax
+  KIND f-stair summary . x1: When is there most to do? 
+  KIND f-lock summary . x1: Could these shares really 
+  KIND f-yard summary . x1: With dividends, or against
+  KIND buys input:radio . x2: By its own result | By what it gave the list
+  KIND buys button .on-link x3: Every purchase, as a file | Every month-end list, as a | The rule, as a file
+  KIND buys a .on-link x1: The live trades since Octo
+  KIND f-all summary . x1: Every purchase, with a sea
+  KIND f-all input:search . x1: Find a share
+  KIND f-all input:radio . x3: Newest first | Most wrong | Most right
+  KIND f-all div .scroll x1: Purchases
+  KIND f-groups summary . x1: Which rule closed each pur
+  KIND f-groups input:radio . x5: Rule that sold | Place | Size | Sector
+  KIND f-sell summary . x1: Did selling help? It canno
+  KIND buys a . x1: What if January’s list had
+  KIND f-list summary . x1: What was on the list on my
+  KIND f-list select:select-one . x1: Month
+  KIND f-list select:select-one . x1: Year
+  KIND f-chg summary . x1: All 165 changes in one pic
+  KIND f-chg button .on-link x1: Point at a dot to try it i
+  KIND f-tries summary . x1: Every change we show here,
+  KIND f-tries input:search . x1: Find a change
+  KIND f-tries div .scroll x1: Changes
+  KIND f-found summary . x1: What earlier tests found, 
+  KIND f-weights summary . x1: Whose weights are these, a
+  KIND f-weights button .lk x3: cannot tell | cannot tell | Cannot tell
+  KIND f-ten summary . x1: How each was checked Five 
+  KIND f-blind summary . x1: What can this test not see
+  KIND trust a . x2: How the list does live: Po | How the rule works: Guide
+001 bar input:radio whose "Rules from January 2027": no part changed
+002 bar input:radio whose "Rules until December 2026": expect: 1155→1230px; falls: 4207→4258px; f-nine: 672→721px; c-years: 973→994px; still: 4003→4026px; c-start: 406→429px; c-bystart: 236→257px; luck: 621→669px; self: 2681→2767px; buys: 3230→3407px; f-groups: 544→573px; f-sell: 446→475px; before: 3003→3094px; f-tries: 882→912px || page 24066→24615
+003 stops a "Result": no part changed
+004 stops a "Doubts": no part changed
+005 stops a "Trades": no part changed
+006 stops a "Change a rule": no part changed
+007 bar a "Tested on prices to 31 December 2026": no part changed
+008 c-line input:radio tax "Before tax": no part changed || JUMP 152px
+009 c-line input:radio tax "After tax": no part changed
+010 c-line button "Figures: Growth of the same sum since July 1": line: PFw→PFTw; c-line: PFw→PFTw || page 24066→24270
+011 line button "March 2000": buys: 3230→3203px; f-list: 460→433px || page 24066→24040
+     NOT BACK after undoing: buys: 3230→3203px; f-list: 460→433px
+012 line button "October 2008": buys: 3230→3036px; f-list: 460→265px || page 24066→23873
+     NOT BACK after undoing: buys: 3230→3036px; f-list: 460→265px
+013 line button "March 2020": buys: 3230→3103px; f-list: 460→332px || page 24066→23940
+     NOT BACK after undoing: buys: 3230→3103px; f-list: 460→332px
+014 c-expect button "Figures: Chances in 100 of the rules from Ja": expect: PFw→PFTw; c-expect: PFw→PFTw || page 24066→24270
+015 f-expect summary "How we worked it out Made-up futures from re": expect: 1155→764px; f-expect: 452→61px || page 24066→23675
+016 rule button "20 shares": no part changed || OVER cht 163x22 ": the strongest of the Nifty 500 over" | "How many shares?" ; OVER choose 9x18 ": the strongest of the Nifty 500 over" | "5" ; OVER choose 16x18 ": the strongest of the Nifty 500 over" | "10" ; OVER choose 15x18 "1 to 12 months" | "15" ; OVER choose 19x18 "1 to 12 months" | "20" ; OVER choose 62x16 "1 to 12 months" | "in the rule" ; OVER choose 17x18 "1 to 12 months" | "25" ; OVER choose 18x18 "1 to 12 months" | "30"
+017 rule button "1 to 12 months": CANNOT PRESS TimeoutError: elementHandle.click: Timeout 4000ms exceeded. </button> from <div id="choose" role="group" class="choose" aria-labelledby="cht">…</div> subtree intercepts pointer events[22m
+018 rule button "place 90": no part changed || OVER cht 170x9 "more than 20% below its one-year high, b" | "Sell past which place?"
+019 rule button "every month": no part changed
+020 rule button "0.3%": CANNOT PRESS TimeoutError: elementHandle.click: Timeout 4000ms exceeded. </div> intercepts pointer events[22m
+021 rule button "Your own test": still: 4003→4031px; c-start: 406→434px; trust: 1925→1949px; f-ten: 883→907px; sheet: -→PTw; o-set: -→w; o-sets: -→w; o-res: -→PTw; o-line: -→Pw || page 24066→24120 [opens sheet]
+     sheet holds 430: button x1 Close ; input:radio x2 Result/My tests ; input:search x1 Find a setting ; summary x1 Start from a ready ; input:radio x12 Rules from January/Rules until Decemb/Best mix without t ; summary x9 Today’s rule 14 se/Ask more before bu/Leave out 9 settin ; summary x67 List of shares Nif/First month July 1/Last month Decembe ; input:radio x8 Nifty 500 Today’s /Nifty 50 From July/Nifty 100 From Feb ; input:radio x4 July 1999 Today’s /January 2010/January 2020 ; input:radio x1 First month: a mon ; select:select-one x4 First month: month/First month: year/Last month: month ; input:radio x1 December 2026 Toda ; input:radio x1 Last month: a mont ; input:radio x7 20 Today’s rule 66/5 Worse, bef

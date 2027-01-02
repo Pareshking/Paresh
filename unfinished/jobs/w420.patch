@@ -158,128 +158,6 @@ index 00000000..246f30dc
 +            echo "::error::$(cat "$RUNNER_TEMP/missing/refused.txt"). What was read is kept; start again with go_on only when you know why"
 +            exit 1
 +          fi
-diff --git a/data/membership_history.json b/data/membership_history.json
-index 68d5c421..3fd5cfb6 100644
---- a/data/membership_history.json
-+++ b/data/membership_history.json
-@@ -2171,6 +2171,35 @@
-             "HEGAM",
-             "INDIAGLYCO"
-           ]
-+        },
-+        {
-+          "date": "2027-01-27",
-+          "added": [
-+            "HEGAM",
-+            "INDIAGLYCO"
-+          ],
-+          "removed": [
-+            "DHOOTTRANS",
-+            "MILKYMIST"
-+          ]
-+        },
-+        {
-+          "date": "2027-01-29",
-+          "added": [
-+            "ZNEWCO"
-+          ],
-+          "removed": [
-+            "ACI"
-+          ]
-+        },
-+        {
-+          "date": "2027-01-28",
-+          "added": [
-+            "ACI"
-+          ],
-+          "removed": [
-+            "ZNEWCO"
-+          ]
-         }
-       ]
-     },
-@@ -6647,6 +6676,15 @@
-           "removed": [
-             "HEGAM"
-           ]
-+        },
-+        {
-+          "date": "2027-01-27",
-+          "added": [
-+            "HEGAM"
-+          ],
-+          "removed": [
-+            "DHOOTTRANS"
-+          ]
-         }
-       ]
-     },
-@@ -8353,6 +8391,33 @@
-           "removed": [
-             "INDIAGLYCO"
-           ]
-+        },
-+        {
-+          "date": "2027-01-27",
-+          "added": [
-+            "INDIAGLYCO"
-+          ],
-+          "removed": [
-+            "MILKYMIST"
-+          ]
-+        },
-+        {
-+          "date": "2027-01-29",
-+          "added": [
-+            "ZNEWCO"
-+          ],
-+          "removed": [
-+            "ACI"
-+          ]
-+        },
-+        {
-+          "date": "2027-01-28",
-+          "added": [
-+            "ACI"
-+          ],
-+          "removed": [
-+            "ZNEWCO"
-+          ]
-         }
-       ]
-     },
-@@ -11744,6 +11809,15 @@
-           "removed": [
-             "HEGAM"
-           ]
-+        },
-+        {
-+          "date": "2027-01-27",
-+          "added": [
-+            "HEGAM"
-+          ],
-+          "removed": [
-+            "DHOOTTRANS"
-+          ]
-         }
-       ]
-     },
-@@ -12771,6 +12845,15 @@
-           "removed": [
-             "INDIAGLYCO"
-           ]
-+        },
-+        {
-+          "date": "2027-01-27",
-+          "added": [
-+            "INDIAGLYCO"
-+          ],
-+          "removed": [
-+            "MILKYMIST"
-+          ]
-         }
-       ],
-       "note": "Reconstructed from 2026-10-30 (the close that signals November) until the first list recorded here (2026-11-22): NSE launched the Nifty 1000 on 2026-11-12 (ind_prs12112026.pdf; base date 24 Sep 2007, reviewed each March and September) and first lists it in the daily index archive on 2026-11-16. Members on each earlier day are NSE's Nifty Total Market of that day plus the 250 NSE's first recorded list adds to it; that the 250 were the same then is an assumption no published list confirms. The Nov 2026 book, signalled at the 30 Oct close, uses a list not public until 16 Nov: label that month reconstructed, not recorded. Names the Total Market took in meanwhile that NSE's own notices place outside the Nifty 1000 are not carried (not_carried, with the notice). Owner, 21 Nov 2026 (S175); S196.",
 diff --git a/docs/DATA_CATALOGUE.md b/docs/DATA_CATALOGUE.md
 index 796080e3..70acf108 100644
 --- a/docs/DATA_CATALOGUE.md
@@ -1067,6 +945,32 @@ index 4c7d591d..34f14b84 100644
      return file
  
  
+diff --git a/tests/test_s264_c12_015_manifest_release.py b/tests/test_s264_c12_015_manifest_release.py
+index 4dcfeefb..cb929795 100644
+--- a/tests/test_s264_c12_015_manifest_release.py
++++ b/tests/test_s264_c12_015_manifest_release.py
+@@ -180,7 +180,7 @@ NAMED[".github/workflows/nse_long_prices.yml"].append("own_test_tables.parquet")
+ NAMED[".github/workflows/own_test_tables.yml"] = ["own_test_tables.parquet"]
+ # Callers whose file is no release asset when the manifest is written.
+ UNNAMED = [
+-    ".github/workflows/nse_indices.yml", ".github/workflows/screener_earnings.yml",
++    ".github/workflows/nse_indices.yml", ".github/workflows/screener_earnings.yml", ".github/workflows/screener_missing.yml",
+     ".github/workflows/r2_observed_trading_sessions.yml", "scripts/publish_nse_closes.sh",
+     "scripts/app_pack.py", "scripts/track_record_r2_copy.py", "src/engine/freeze_bundle.py",
+     "scripts/import_nse_history.py", "scripts/nse_collect.py", "scripts/history_archive.py",
+diff --git a/tests/test_s264_r23_commit_and_push.py b/tests/test_s264_r23_commit_and_push.py
+index 3ec45aec..1c357878 100644
+--- a/tests/test_s264_r23_commit_and_push.py
++++ b/tests/test_s264_r23_commit_and_push.py
+@@ -17,7 +17,7 @@ SCRIPTS = ("commit_and_push.sh", "resolve_rebase_conflict.sh", "merge_actions_lo
+ WORKFLOWS = ROOT / ".github" / "workflows"
+ CALLERS = ["backtest_reference", "daily_sync", "fii_dii", "momentum_health", "monthly_track_record", "nsdl_fpi",
+            "nse_classification", "nse_closes_restore", "nse_indices", "nse_long_prices", "nse_prices_backfill",
+-           "nse_reference_sync", "results_calendar", "screener_earnings", "screener_sync"]   # weekly_full_sync retired 4 Dec 2026 (T04-018)
++           "nse_reference_sync", "results_calendar", "screener_earnings", "screener_missing", "screener_sync"]   # weekly_full_sync retired 4 Dec 2026 (T04-018)
+ 
+ 
+ def _git(repo: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
 diff --git a/tests/test_s420_missing.py b/tests/test_s420_missing.py
 new file mode 100644
 index 00000000..095a064a

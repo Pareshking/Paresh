@@ -1,0 +1,57 @@
+# screener 1440: 497 controls in 53 kinds; height 12890
+  KIND - a .skip x1: Skip to the table
+  KIND site a . x11: Dashboard | Actions | Screener | Portfolio
+  KIND bar input:radio . x3: Total Market 750 | Nifty 1000 | Smaller companies 469
+  KIND stops a . x3: List | Map | More
+  KIND bar a . x1: Prices to the close of Fri
+  KIND list em .mk x1: 750
+  KIND list span .w x2: shares, | strongest first.
+  KIND list input:search . x1: Find a share, a sector or 
+  KIND list button .tx x3: Keep this choice | Save as a file | Copy the link : it opens t
+  KIND list button . x1: Ready choices
+  KIND list button . x1: Size
+  KIND list button . x1: Sector
+  KIND list button . x1: Place
+  KIND list button . x1: From its high
+  KIND list button . x1: Change
+  KIND list button . x1: Ahead of the market
+  KIND list button . x1: Growth
+  KIND list button . x1: Price to profit
+  KIND list button . x1: Traded a day
+  KIND list button . x1: Rules and flags
+  KIND list button .ch x6: Passes the rule’s filters2 | New high127 | New low149 | Sales and profit up 20%227
+  KIND list a . x1: Who came into the stronges
+  KIND list a . x1: How it is made
+  KIND list input:radio . x4: Overview | Returns | The rules | Growth
+  KIND rows button . x10: Price ₹ 1 Jan | Place of 750 | A month ago 1 Dec | Sector
+  KIND rows tr .r x1: Divi’s Laboratories, 1st, 
+  KIND rows a .nl x50: Divi’s Laboratories On the | Glenmark Pharmaceuticals O | Sona BLW Precision Forging | Laurus Labs On the list
+  KIND rows button .fl x9: Eternal: read one of its f | Ather Energy: read one of  | Indo Count Industries: rea | Piramal Pharma: read one o
+  KIND rows button .btn x2: 50 more | All 750
+  KIND map input:radio . x3: Size | Price and profit | Sales and profit
+  KIND map button .tx x1: Put the map under the filt
+  KIND f-moved summary . x1: Who came into the stronges
+  KIND f-moved a . x44: Force Motors | Honasa Consumer | Piramal Pharma | Lumax Auto Technologies
+  KIND f-moved button .tx x2: Show these 22 in the table | Show these 22 in the table
+  KIND f-highs summary . x1: Who made a new high or a n
+  KIND f-highs summary . x20: Healthcare 1 30 | Automobiles 4 17 | Textiles 1 6 | Services 4 6
+  KIND f-highs a . x276: Divi’s Laboratories | Glenmark Pharmaceuticals | Laurus Labs | Sai Life Sciences
+  KIND f-highs button .tx x2: Show the 127 new highs in  | Show the 149 new lows
+  KIND f-worth summary . x1: What is a place worth, and
+  KIND f-made summary . x1: How is a place made? A sco
+  KIND f-made a . x1: What if the months counted
+  KIND f-order summary . x1: What if the months counted
+  KIND f-order button .ch x3: The site’s own | All equal | Only 12 months
+  KIND f-order button . x10: 1 month: 5 less | 1 month: 5 more | 3 months: 5 less | 3 months: 5 more
+  KIND f-order button .btn x1: Use this order here
+  KIND f-order button .btn x1: Back to the site’s own
+  KIND f-marks summary . x1: What does the flag beside 
+  KIND f-marks button .tx x1: Show the 570 without a fla
+  KIND f-lists summary . x1: What are the three lists, 
+  KIND f-absent summary . x1: My share is not here. Why?
+  KIND f-absent button .tx x1: Find a name
+  KIND more a . x1: What the rule would do: Ac
+  KIND more a . x1: Which sectors lead: Sector
+001 bar input:radio list "Total Market 750": no part changed
+002 bar input:radio list "Nifty 1000": map: 1110→1169px; more: 8101→5762px; f-moved: 1142→1331px; f-highs: 3321→772px; f-order: 714→737px || page 12890→10610
+     NOT BACK after undoing: more: 8101→5555px; f-highs: 3321→775px
