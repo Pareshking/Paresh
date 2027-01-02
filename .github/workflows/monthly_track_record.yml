@@ -20,6 +20,10 @@ on:
         description: "Replay every month frozen since this commit (default: the commit this run starts from)"
         required: false
         default: ""
+      first_write_500:
+        description: "S446, once, in January 2027: type 2026 to write the Nifty 500's twelve months of 2026 with their evidence files"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -152,6 +156,28 @@ jobs:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
         run: python scripts/update_track_record.py
+
+      # S446: the Nifty 500's 2026, worked out, written once by a run a person starts with "2026" in the box above; a
+      # scheduled run has no such word. Until it is there the loop below refuses the Nifty 500 and says so. Only in January
+      # 2027 (from February, --force would write January too), and never over a record that exists.
+      # docs/archive/S446_NIFTY_500/REHEARSAL.md
+      - name: Write the Nifty 500's 2026, once, when a person asks for it
+        if: inputs.first_write_500 == '2026'
+        env:
+          PYTHONPATH: .
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          if [ -e data/track_record_500.json ]; then
+            echo "::error::data/track_record_500.json exists: the first write is done once."; exit 1
+          fi
+          if [ "$(TZ=Asia/Kolkata date +%Y-%m)" != 2027-01 ]; then
+            echo "::error::The first write is for January 2027: later it would write January's month as well."; exit 1
+          fi
+          python scripts/update_track_record.py --system 500 --force --note "2026 worked out in January 2027, none of it recorded as it happened (S446, docs/archive/S446_NIFTY_500)"
 
       # Nano Cap and Combined keep their own records from October 2026 (owner,
       # 2026-09-27), each on its own point-in-time membership, priced from

@@ -15,6 +15,8 @@ Plan, inputs and pass rules: docs/archive/S278_REHEARSAL_PLAN_2026-12-05.md.
         --url http://127.0.0.1:8765 --out on.csv
     python scripts/rehearse_january.py late-list --sandbox DIR --cache CACHE --url http://127.0.0.1:8765 \
         --signal 2027-01-28 [--effective 2027-01-29]
+    python scripts/rehearse_january.py fourth-list --sandbox DIR --cache CACHE --url http://127.0.0.1:8765 \
+        --store screener_prices.parquet --closes nse_closes.parquet [--fault NAME]
     python scripts/rehearse_january.py off --sandbox DIR --change s245 --dest OFF_DIR
     python scripts/rehearse_january.py diff --on on.csv --off off.csv
 
@@ -54,13 +56,13 @@ Plan, inputs and pass rules: docs/archive/S278_REHEARSAL_PLAN_2026-12-05.md.
 order: the month-end Nano list (scripts/build_extra_universe.py, on the sandbox's caps
 instead of R2's: `nano_list`; it builds January's Ultra Nano list on the 30 Dec night),
 the 750's precompute (scripts/sync_data.py's step 8, from the sandbox's store,
-caps and lists), scripts/precompute_systems.py for the other three systems, the 750's own
+caps and lists), scripts/precompute_systems.py for the other four systems, the 750's own
 timeline (scripts/build_membership_history.py, then its --check-copies), the former-member
 prices (scripts/sync_former_member_prices.py --only-if-out-of-date, as the daily sync runs it after
 the list: the 30 Dec night prices the names the new list drops), then
 scripts/build_breadth_history.py (breadth, the signal tests, qualified_now.json) and,
 with --momentum (days 2-6 of a month), scripts/build_momentum_health.py. The ranking
-tables are copied to DIR/serve/, where the app reads all four through UMIYA_RANKINGS_URL
+tables are copied to DIR/serve/, where the app reads all five through UMIYA_RANKINGS_URL
 (ranking_store.snapshot_url), so the pages show whether they use the night's tables. R2
 and AWS keys are dropped from its environment: nothing is read from or written to R2.
 
@@ -84,6 +86,16 @@ member day (rebalance_calendar.member_day) are run twice: NSE's files changed by
 effective day, and only after it. The list, the ranking, the Actions plan and the record's trades must be the same both
 ways, and the record must trade what the plan said. The same two runs without the notice show the fault the notice
 closes (S278, case "A-late"); they must differ, or the case proves nothing.
+
+`fourth-list` (S446; a sandbox fresh from `init`, not under faketime: it calls `faketime` itself) goes through January 2027
+for the Nifty 500 beside the others: the closes made up to 12 January and the first write of 2026 (--force --note), then the
+nights of 28 and 29 January and 1 February and January's freeze, as the workflow's two freeze steps run it. 2026 must read
+"backfill", with an evidence file a month; on the real store its December evidence must hold the 20 shares of
+docs/archive/S446_NIFTY_500/january_2027.json; every list that still has a record must get its January. Then the same freeze
+again with one fault at a time (FAULTS): a member of the Nifty 500 without a close on the signal day, NSE's files changed
+after the signal night with no notice, the evidence file of December gone. Each must stop the Nifty 500 alone and say why,
+with its ledger as it was, and the others' January the same to the last digit as without the fault. The steps, their logs
+and the evidence files are in CACHE/fourth_list.
 
 `books` writes each system's current model book as the pages show it: the record's book
 (`canonical_book.current_book`, on the deep frame the app passes, corporate actions applied) and
@@ -187,7 +199,7 @@ CHANGES = {
 # them by the off rule (the Nano list is built once a month and is not rebuilt while its month is on file).
 REBUILT_BY_NIGHT = {"s198e": ("data/nanocap_membership.json", "data/indices/ind_nanocap_list.csv")}
 OFF_YEAR = "2099"
-SYSTEM_KEYS = ("750", "nano", "1000", "combined")
+SYSTEM_KEYS = ("750", "nano", "1000", "combined", "500")
 LEDGER_FILES = ("track_record*.json", "record_books.json")
 FREEZE_WORKFLOW = Path(".github/workflows/monthly_track_record.yml")
 # Each system's current book as the pages show it, run inside a sandbox (its own code and data): the record's book
@@ -668,14 +680,14 @@ def night_env(cache: Path, url: str) -> dict[str, str]:
 
 def night_steps(momentum: bool, reference_long: Path | None = None) -> list[tuple[str, list[str]]]:
     """(label, python arguments) in the night's order: the month-end Nano list (`nano_list`), the notices due that
-    night (`MEMBERSHIP`, the daily sync's step 2b), the daily sync's precompute (the 750's, then the other three),
+    night (`MEMBERSHIP`, the daily sync's step 2b), the daily sync's precompute (the 750's, then the other four),
     the 750's own timeline and the check that both Total Market timelines agree, its former-member prices (offline, NSE's tail on R2 is not read: a leaver keeps the sandbox store's closes), the
     long file's breadth, momentum's record on days 2-6, and the Backtest's weekly reference from `reference_long`
     (the long file as the last Sunday's run read it)."""
     steps = [("nano list", ["-c", NANO_LIST]),
              ("membership history", ["-c", MEMBERSHIP]),
              ("precompute 750", ["-c", PRECOMPUTE_750]),
-             ("precompute nano, combined, 1000", ["scripts/precompute_systems.py"]),
+             ("precompute nano, combined, 1000, 500", ["scripts/precompute_systems.py"]),
              # The daily sync's "Record index membership" and "The two Total Market timelines agree": the 750's own
              # timeline (the top level of data/membership_history.json), which the 750's record, Actions' sells and
              # Portfolio read. Without them (r7 and r8, 24-25 Dec) a Total Market list that follows NSE's notice moved
@@ -752,10 +764,11 @@ def _ledgers(root: Path) -> dict[str, bytes]:
     return {p.name: p.read_bytes() for pattern in LEDGER_FILES for p in sorted((root / "data").glob(pattern))}
 
 
-def _freeze(root: Path, env: dict[str, str], archive: Path, log: Path) -> int:
-    """The 750's freeze as the workflow's first freeze step runs it, its bundles in `archive` instead of R2."""
-    run = subprocess.run([sys.executable, "scripts/update_track_record.py", "--archive-dir", str(archive)],
-                         cwd=root, env=env, capture_output=True, text=True)
+def _freeze(root: Path, env: dict[str, str], archive: Path, log: Path, more: tuple[str, ...] = (), clock: str = "") -> int:
+    """The 750's freeze as the workflow's first freeze step runs it, its bundles in `archive` instead of R2; `more`: another
+    system's arguments, `clock`: the time it is told."""
+    run = subprocess.run([*(["faketime", clock] if clock else []), sys.executable, "scripts/update_track_record.py",
+                          "--archive-dir", str(archive), *more], cwd=root, env=env, capture_output=True, text=True)
     log.write_text(run.stdout + run.stderr, encoding="utf-8")
     return run.returncode
 
@@ -1059,6 +1072,207 @@ def late_list(sandbox: Path, cache: Path, url: str, signal: str, effective: str 
     return 1 if bad else 0
 
 
+# `fourth-list` (S446). The days are India's, the clocks UTC: the daily sync's evening, the freeze of 00:30 IST.
+FOURTH = "500"
+FIRST_WRITE = ("2027-01-12", "2027-01-13 08:00:00")          # the closes reach, the clock
+NIGHTS = ("2027-01-28", "2027-01-29", "2027-02-01")          # the signal, the purchase, January's first session after it
+FREEZE_CLOCK = "2027-02-01 19:01:00"
+STRUCK = "2027-01"
+FREEZES = ("750", "nano", "combined", "1000", FOURTH)        # the workflow's two freeze steps, in their order
+FIRST_NOTE = "rehearsal of the first write (S446)"
+PORTFOLIO = Path("docs/archive/S446_NIFTY_500/january_2027.json")
+NIGHT_FILES = ("nano list", "membership history", "precompute 750", "precompute nano, combined, 1000, 500", "750 timeline",
+               "the two Total Market timelines agree", "former-member prices")
+FAULTS = {  # the fault -> what the Nifty 500's freeze must say
+    "no close": "without a close",
+    "late list": "changed after the signal night",
+    "no evidence": "evidence file of 2026-12",
+}
+
+
+def blank_close(sandbox: Path, name: str, day: str) -> None:
+    """Take the close of `name` on `day` out of both files a freeze prices it from."""
+    store = sandbox / "serve" / "screener_prices.parquet"
+    for path_, column in ((store, (name, "Close")), (sandbox / "data" / "nse_prices" / "closes.parquet", name)):
+        frame = pd.read_parquet(path_)
+        if column in frame.columns:
+            frame.loc[pd.DatetimeIndex(frame.index).normalize() == pd.Timestamp(day), [column]] = np.nan
+            frame.to_parquet(path_)
+
+
+def swap_sizes(lists: dict[str, str], big: str, small: str) -> dict[str, str]:
+    """NSE's files with `big` out of the Nifty 500 and the Smallcap 250 and `small`, of the Microcap 250, in its place: a
+    change inside the Total Market, so no other list of ours moves and NSE's own sums still hold."""
+    def row(key: str, name: str) -> str:
+        at = [c.strip() for c in lists[key].splitlines()[0].split(",")].index("Symbol")
+        return next(line for line in lists[key].splitlines() if line.split(",")[at].strip() == name)
+    down, up = row("nifty_smallcap_250", big), row("nifty_microcap_250", small)
+    return {"nifty_500": swap_row(lists["nifty_500"], big, up),
+            "nifty_smallcap_250": swap_row(lists["nifty_smallcap_250"], big, up),
+            "nifty_microcap_250": swap_row(lists["nifty_microcap_250"], small, down)}
+
+
+def judge_fault(name: str, rcs: dict[str, int], said: str, before: dict, after: dict, clean: dict) -> list[str]:
+    """What went wrong with a fault's freeze: it must stop the Nifty 500 alone, say why, leave its ledger, and give every
+    other list the January it has without the fault. `before`, `after`, `clean`: {system: its ledger's months}."""
+    bad = []
+    if rcs[FOURTH] == 0:
+        bad.append("the Nifty 500 froze all the same")
+    elif FAULTS[name] not in said:
+        bad.append(f"the Nifty 500 stopped for another reason than \"{FAULTS[name]}\"")
+    if after[FOURTH] != before[FOURTH]:
+        bad.append("its ledger changed")
+    for s in (s for s in FREEZES if s != FOURTH):
+        if rcs[s]:
+            bad.append(f"{s} did not freeze (rc {rcs[s]})")
+        elif _returns(after[s]) != _returns(clean[s]):
+            bad.append(f"{s}'s months are not those without the fault")
+    return bad
+
+
+def _returns(months: dict) -> dict:
+    return {k: (m["strategy"], m["benchmark"], m["origin"]) for k, m in months.items()}
+
+
+def fourth_list(sandbox: Path, cache: Path, url: str, store: Path, closes: Path, faults: list[str],
+                sigma: float = SIGMA) -> int:
+    """January 2027 for five records, the Nifty 500's first write in it: see the top of this file."""
+    import time
+
+    sandbox = _require_sandbox(sandbox)
+    if shutil.which("faketime") is None:
+        raise SystemExit("fourth-list runs its nights under `faketime`; it is not on PATH")
+    sys.path.insert(0, str(ROOT))
+    from scripts.update_membership_history import INDEX_KEYS, RECORDED
+    from src.engine import freeze_bundle
+
+    work = cache.resolve() / "fourth_list"
+    if work.exists():
+        raise SystemExit(f"{work} exists; give a new --cache")
+    work.mkdir(parents=True)
+    env = {**night_env(work / "cache", url), "APP_PACK_OFF": "1", "INDICES_LOCAL_MAX_AGE_S": "100000000"}
+    (work / "cache").mkdir()
+    serve, data = sandbox / "serve", sandbox / "data"
+    steps = {label: args for label, args in night_steps(False)}
+    bad: list[str] = []
+    began = time.monotonic()
+
+    def say(text: str) -> None:
+        print(f"  [{time.monotonic() - began:5.0f} s] {text}", flush=True)
+
+    def months(system: str) -> dict:
+        held = data / ("track_record.json" if system == "750" else f"track_record_{system}.json")
+        return json.loads(held.read_text(encoding="utf-8"))["months"] if held.exists() else {}
+
+    def run(label: str, when: str) -> None:
+        out = subprocess.run(["faketime", when, sys.executable, *steps[label]], cwd=sandbox, env=env, capture_output=True, text=True)
+        log = work / f"{when[:10]}_{label.split(',')[0].replace(' ', '_')}.log"
+        log.write_text(out.stdout + out.stderr, encoding="utf-8")
+        if out.returncode or "precompute skipped" in out.stdout:
+            bad.append(f"{when[:10]}: {label} failed (rc {out.returncode}; {log})")
+
+    def freeze(name: str) -> tuple[dict[str, int], str]:
+        """Each record's freeze, in the workflow's order, its evidence beside December's; (rc by system, the 500's words)."""
+        box = work / f"evidence_{name.replace(' ', '_')}"
+        box.mkdir()
+        if name != "no evidence":
+            shutil.copy2(first / f"freeze_{FOURTH}_2026-12.zip", box)
+        rcs = {}
+        for s in FREEZES:
+            log = work / f"freeze_{name.replace(' ', '_')}_{s}.log"
+            rcs[s] = _freeze(sandbox, env, box, log, () if s == "750" else ("--system", s), FREEZE_CLOCK)
+        words = log.read_text(encoding="utf-8")
+        say(f"freeze, {name}: " + ", ".join(f"{s} rc {rc}" for s, rc in rcs.items()))
+        for line in (x for x in words.splitlines() if x.startswith("✗")):
+            print(f"      500: {line}")
+        return rcs, words
+
+    def start(folder: Path) -> None:
+        for part in ("data", "serve"):      # written over, not removed: serve/ is the running file server's folder
+            shutil.copytree(folder / part, sandbox / part, dirs_exist_ok=True)
+
+    # 1. The first write.
+    prepare(sandbox, store, closes, FIRST_WRITE[0], sigma)
+    if not _served(url):
+        raise SystemExit(f"nothing serves {url}: run `python -m http.server` in {serve} first.")
+    first, held = work / "evidence_first", _ledgers(sandbox)
+    first.mkdir()
+    rc = _freeze(sandbox, env, first, work / "first_write.log", ("--system", FOURTH, "--force", "--note", FIRST_NOTE), FIRST_WRITE[1])
+    wrote = months(FOURTH)
+    made = sorted(first.glob("*.zip"))
+    say(f"first write: rc {rc}, {len(wrote)} months, {len(made)} evidence files, {sum(z.stat().st_size for z in made) / 1e6:.0f} MB")
+    if rc or sorted(wrote) != [f"2026-{m:02d}" for m in range(1, 13)] or len(made) != 12:
+        bad.append(f"the first write did not make 2026's twelve months and their evidence ({work / 'first_write.log'})")
+        print("\n".join("  " + b for b in bad))
+        return 1
+    bad += [f"the first write calls {k} {m['origin']}" for k, m in wrote.items() if m["origin"] != "backfill"]
+    others = [n for n, content in _ledgers(sandbox).items() if n not in ("track_record_500.json", "record_books.json") and content != held.get(n)]
+    bad += [f"the first write changed {n}" for n in others]
+    before, now = (json.loads(x["record_books.json"]) for x in (held, _ledgers(sandbox)))
+    if {k: v for k, v in now.items() if k != FOURTH} != before:
+        bad.append("the first write changed another list's stored portfolios")
+    told = json.loads((sandbox / PORTFOLIO).read_text(encoding="utf-8"))
+    bundle = freeze_bundle.read((first / f"freeze_{FOURTH}_2026-12.zip").read_bytes())
+    book = freeze_bundle.replay(bundle)["books"].get(STRUCK) or {}
+    want = {s["symbol"]: float(s["weight_pct"]) / 100 for s in told["shares"]}
+    moves = freeze_bundle.book_moves(want, book, tol=freeze_bundle.GATE_WEIGHT_TOL)
+    say(f"December's evidence forms January's {len(book)} shares; against {PORTFOLIO.name}: {', '.join(moves) or 'the same'}")
+    if moves:
+        bad.append(f"December's evidence does not hold the shares and weights of {PORTFOLIO.name}")
+
+    # 2. The three nights.
+    for night_ in NIGHTS:
+        prepare(sandbox, serve / "screener_prices.parquet", data / "nse_prices" / "closes.parquet", night_, sigma)
+        for label in NIGHT_FILES:
+            run(label, f"{night_} {LATE_CLOCK}")
+        tables = sorted((work / "cache").glob("rankings*.parquet"))
+        for table in tables:
+            shutil.copy2(table, serve / table.name)
+        say(f"night of {night_}: {len(tables)} ranking tables, " + ("ok" if not bad else "; ".join(bad)))
+    for part in ("data", "serve"):
+        shutil.copytree(sandbox / part, work / "start" / part)
+
+    # 3. January's freeze, then once more with each fault.
+    held_500, ledgers = months(FOURTH), {s: months(s) for s in FREEZES}
+    rcs, _ = freeze("clean")
+    clean = {s: months(s) for s in FREEZES}
+    bad += [f"{s} did not freeze (rc {rc}; {work}/freeze_clean_{s}.log)" for s, rc in rcs.items() if rc]
+    for s in FREEZES:
+        new = sorted(set(clean[s]) - set(ledgers[s]))
+        say(f"{s}: " + (", ".join(f"{k} {clean[s][k]['strategy']:+.2%} {clean[s][k]['origin']}" for k in new) or "no new month"))
+        if new != ([] if s == "combined" else [STRUCK]):
+            bad.append(f"{s} got {', '.join(new) or 'no month'}, not {STRUCK}")
+    books_ = json.loads((data / "record_books.json").read_text(encoding="utf-8"))
+    bought = {r["Symbol"] for s in FREEZES for m in (books_.get(s) or {}).values() for r in m["book"]}
+    rank = pd.read_parquet(serve / "rankings_500.parquet")
+    last = rank[~rank["Symbol"].astype(str).isin(bought)].sort_values("Rank")["Symbol"].astype(str)
+    for name in faults:
+        start(work / "start")
+        if name == "no close":
+            blank_close(sandbox, last.iloc[-1], NIGHTS[0])
+            say(f"fault, no close: {last.iloc[-1]} on {NIGHTS[0]}")
+        elif name == "late list":
+            files = {INDEX_KEYS[n]: sandbox / os.path.relpath(path_, ROOT) for n, path_ in RECORDED.items()}
+            lists = {k: f.read_bytes().decode("utf-8-sig") for k, f in files.items()}
+            import io
+            named = {k: list(pd.read_csv(io.StringIO(lists[k]))["Symbol"].astype(str).str.strip()) for k in ("nifty_smallcap_250", "nifty_microcap_250")}
+            big = [s for s in last if s in set(named["nifty_smallcap_250"])][-1]
+            small = next(s for s in named["nifty_microcap_250"] if s not in bought)
+            for k, text in swap_sizes(lists, big, small).items():
+                files[k].write_bytes(text.encode("utf-8"))
+            run("membership history", f"{NIGHTS[1]} {LATE_CLOCK}")
+            say(f"fault, late list: {big} out and {small} in, in NSE's files of {NIGHTS[1]}")
+        else:
+            say("fault, no evidence: the file of December is not there")
+        rcs, words = freeze(name)
+        wrong = judge_fault(name, rcs, words, {FOURTH: held_500}, {s: months(s) for s in FREEZES}, clean)
+        say(f"fault, {name}: " + ("FAILED: " + "; ".join(wrong) if wrong else "the Nifty 500 alone stopped, the others as without it"))
+        bad += [f"{name}: {w}" for w in wrong]
+    start(work / "start")
+    say("fourth list: " + ("FAILED\n    " + "\n    ".join(bad) if bad else "ok"))
+    return 1 if bad else 0
+
+
 def moved(line: str) -> str:
     """`line` with its year (the first 20xx in it) moved to OFF_YEAR: S211's rule starts at the 30 Dec 2026 signal."""
     return re.sub(r"\b20\d\d\b", OFF_YEAR, line, count=1)
@@ -1249,12 +1463,20 @@ def main(argv: list[str] | None = None) -> int:
     la.add_argument("--signal", required=True, help="the signal session, e.g. 2027-01-28")
     la.add_argument("--effective", help="the made-up notice's day; default the fill's session")
     la.add_argument("--sigma", type=float, default=SIGMA, help="as `prepare` was given")
+    fl = sub.add_parser("fourth-list")
+    fl.add_argument("--sandbox", type=Path, required=True, help="fresh from `init`")
+    fl.add_argument("--cache", type=Path, required=True, help="a folder for its logs, tables and evidence files")
+    fl.add_argument("--url", required=True, help="where DIR/serve is served")
+    fl.add_argument("--store", type=Path, required=True, help="screener_prices.parquet (the release asset)")
+    fl.add_argument("--closes", type=Path, required=True, help="nse_closes.parquet (the release asset)")
+    fl.add_argument("--fault", action="append", choices=sorted(FAULTS), help="one fault (repeat); default all three")
+    fl.add_argument("--sigma", type=float, default=SIGMA, help="the made-up daily price step")
     b = sub.add_parser("books")
     b.add_argument("--sandbox", type=Path, required=True)
     b.add_argument("--cache", type=Path, required=True, help="the sandbox's UMIYA_DATA_DIR")
     b.add_argument("--url", required=True, help="where DIR/serve is served")
     b.add_argument("--out", type=Path, required=True, help="the CSV to write")
-    b.add_argument("--system", action="append", choices=SYSTEM_KEYS, help="one system (repeat); default all four")
+    b.add_argument("--system", action="append", choices=SYSTEM_KEYS, help="one system (repeat); default all five")
     o = sub.add_parser("off")
     o.add_argument("--sandbox", type=Path, required=True, help="the 'all on' sandbox, prepared")
     o.add_argument("--change", required=True, choices=sorted(CHANGES))
@@ -1267,6 +1489,8 @@ def main(argv: list[str] | None = None) -> int:
         return freeze_faults(args.sandbox, args.cache, args.url)
     if args.cmd == "late-list":
         return late_list(args.sandbox, args.cache, args.url, args.signal, args.effective, args.sigma)
+    if args.cmd == "fourth-list":
+        return fourth_list(args.sandbox, args.cache, args.url, args.store, args.closes, args.fault or list(FAULTS), args.sigma)
     if args.cmd == "books":
         return books(args.sandbox, args.cache, args.url, args.out, args.system or list(SYSTEM_KEYS))
     if args.cmd == "off":
