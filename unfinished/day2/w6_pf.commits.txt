@@ -1,3 +1,32 @@
+acfbb9ec Portfolio: the year's figure wins by its selector; the test looks for the open table of months
+0ccc4504 Merge commit 'c3ffa82a' into b6/b-portfolio (account A's base)
 6ccd4b79 Portfolio: every word that sends the reader elsewhere is a link that lands there (S442)
+c3ffa82a Join claude/b-sst (account B)
+d4d44e34 Join claude/b-dag (account B)
+581ca813 Join claude/b-back (account B)
+505b233b Screener: the ring of a share one holds stays as it was and stands beside the first word of the name (S437)
 dcb44f01 Portfolio: every month in one open table, with a switch for the portfolio, the market and the difference (S443)
+7d2a6059 Screener: the last word of a flagged name keeps its underline
+be189462 Screener: 'No shares that you hold' without its comma
+3d4b8453 Watchlist: the pressed span button stays in its place, spans and words kept together; Screener: ring and spans drawn plain
+c3a4a8dd S441: the Guide says the year of the first live day
+30a1ef9e Screener: smaller finds (S2, S7, S10, S12, S17 to S19), the ring on the map has its word; Stock: 'a year before' said once, chips by year stand still
 6f7649a8 Portfolio: 2026 is a year of its own beside 2022 to 2025, 2027 has begun (S441)
+c1ed881c Actions and Dashboard: what is typed and not kept is said, what one opened stays open (A3, A4, A6 and two small finds); S441 for the limits
+7d38daa2 Screener and Watchlist: a span or day of all rows stands once in the head, the mark of 'I hold it' has its words, readings and links; Back after a change of list
+eab8186a S437 to S442 on Dashboard, Actions and Guide, and the finds D2, D3, D4, D6, A1, A2, A5
+cd76ee5b S438: the ring on the Screener stays as it is (to do)
+4880f79c After a reload Back still brings the page before: the steps of a visit stand in the outer page's history (S433)
+a49b389e S438: marks, too, say what they mean (to do)
+a3fb6dd4 Stock page: spans as figures, readings that say what they count, the selling rule's words, links, and a week's money no longer told as one day's
+f3723ba2 S437: a date, too, stands once in the head (to do)
+cf1d1bc8 Back works on the real host: the outer page's own step no longer lands on top of the reader's (S433)
+6700349d S446: approved, with the same purchase date as the other systems
+12d8d2a6 To-do list: the clock times of three remarks set right
+b37c32fa S447: the user's yes to portfolio instead of list
+f21499da S446 set right: the Nifty 500 as a fourth system (to do)
+f0976fc5 S447: portfolio instead of list, proposed (to do)
+a81c0021 S446: the Nifty 500 in one line under the Dashboard's first table (to do)
+f08a309b S438: the test of a sale's reason reads the record's own words
+684bb1c9 S438: Dashboard, Actions and Guide tell the rule for selling in its order, and say what is so now before when it is decided
+f01a87e5 S445: where the 50 strongest shares come from, all sectors and sizes (to do)

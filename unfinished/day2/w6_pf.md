@@ -20,3 +20,6 @@ Pictures: press/w6_pf/final_*.png
 19 places. Already links and landing right (8): See the 20; What the rule would change: Actions (3); How the rule did in other years: Backtest (3); How old each figure is. Gone with S441/S443 (2): "2026: see Record", "the picture above" (random lists). Mended now (9): "the buttons above lead to the two other lists" (two links), "only the Total Market list has worked-out months" (2, one on each younger list), "as on the Dashboard", "that stands in the table of months", "the calendar years above", "the five of the line above" (now "the first five of each"), "the other sectors are under Figures" (a button that opens them), "the falls below".
 Pressed all 13 links of main at 390 px with the folds shut (press390.txt): each lands 64 px under the top on its part, folds open. Left: "point at the picture" in two readings, it speaks of the picture it stands in.
 Test: tests/test_s442_portfolio.py (2).
+
+## READY 1
+READY 1: acfbb9ec (merge 0ccc4504 of c3ffa82a without a conflict; page.css without the !important, same sizes at 360, 800, 1100, 1440; the test looks for id="months"). nptests.sh: 1734 passed, 1 skipped. Dashboard's and Guide's links portfolio#months pressed at 390 and 1440: the open table, part 64/72 px under the top.
