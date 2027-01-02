@@ -29,8 +29,6 @@ def test_the_first_table_has_the_whole_time_and_its_two_parts():
     assert [" ".join(q[0].split()) for q in got] == [f"Since July 1999 without 1999: {r['pairs'][1][0]:.1f}%", "Before 2010 best, least checked", f"without 1999 ({r['six']:.0f}%)", "Since 2010 used to set the rule", f"Last three years {page('G.either')} points may be luck", "Deepest fall since 1999; since 2010"]
     deep = lambda a: f"\u2212{-min(x[3] for x in a):.0f}%; \u2212{-min(x[3] for x in a if x[0] >= '2010'):.0f}%"
     assert got[5][1:] == [deep(r["own"]), deep(WHOLE["F"]["ixfall"]["own"])] == ["\u221266%; \u221233%", "\u221268%; \u221238%"]
-    old = rows(page(f"(OLD=true,say(),{TABLE})"), False)
-    assert old[1][1:] == one(WHOLE["R"]["old"]["bl"]["before 2010"]) and old[2][1] == f"{WHOLE['R']['old']['b10'][0]:.1f}%"
 
 
 def test_the_years_before_2010_are_called_the_strongest_only_while_they_are():
@@ -44,10 +42,10 @@ def test_the_years_2022_to_2025_on_the_750_stand_near_the_top_and_turn_with_the_
     held = past_prices.counted("record_rule")
     four = backtest.older_rules_on_the_750("2026-12-31")["four"]
     assert four == {"from": int(held["years"][0][0]), "to": int(held["years"][-1][0]), "rule": held["four_years"][0], "index": held["four_years"][1]}
-    told = lambda w, old=False: sentences(w, old)["deep"].replace("\u00a0", " ")
+    told = lambda w: sentences(w)["deep"].replace("\u00a0", " ")
     whole = lambda a, b: {**WHOLE, "R": {**WHOLE["R"], "old": {**WHOLE["R"]["old"], "wider": {"n": 750, "fall": -41.0, "year": [2025, -27.9], "luck": [61, "2021-11"], "four": {"from": 2022, "to": 2025, "rule": a, "index": b}}}}}
-    assert "the rule until December 2026 was behind: from 2022 to 2025 it made 28% in all, their own index 61%." in told(whole(27.8, 60.6))
-    assert "this rule was behind: from 2022 to 2025 it made 28% in all" in told(whole(27.8, 60.6), True) and " was ahead: " in told(whole(70, 60.6)) and "made \u22125% in all" in told(whole(-5, 60.6))
+    assert "the same ranking, but sold sooner, was behind: from 2022 to 2025 it made 28% in all, 2025 alone \u221227.9%; their own index 61%." in told(whole(27.8, 60.6))
+    assert "sold sooner, was ahead: " in told(whole(70, 60.6)) and "made \u22125% in all" in told(whole(-5, 60.6))
     monkeypatch.setattr(past_prices, "counted", lambda *_: {**held, "four_years": None})
     assert backtest.older_rules_on_the_750("2026-12-31")["four"] is None
     gone = whole(1, 2)

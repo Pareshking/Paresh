@@ -58,7 +58,7 @@
 .fam .z1:has(+.fall){padding-block-end:0}
 .fall{background:var(--z1)}.fam .fall>.rd{padding-block-end:.3rem;margin:0}
 .onground{background:var(--z4);color:var(--ink)}.fam .fall>.under{padding-block:.7rem 0;margin:0}.fall>svg{display:block}
-.fall .ground{fill:var(--z4)}.fall .owner{fill:none;stroke:var(--ink);stroke-width:4;stroke-linejoin:round}.fall .owner.dash{stroke-dasharray:9 6}
+.fall .ground{fill:var(--z4)}.fall .owner{fill:none;stroke:var(--ink);stroke-width:4;stroke-linejoin:round}
 .fall .big1{fill:var(--ink);font-size:var(--pic-big);font-weight:var(--w-big);font-stretch:88%}.fall .on4{fill:var(--ink)}
 .sum{padding-block:var(--s5) var(--s7)}.steps{display:grid;margin-block:var(--s3) var(--s4)}
 .divi{margin-block-start:var(--s4)}.paid1{min-block-size:4.5em}.steps li{display:grid;align-content:space-between;gap:.2rem;line-height:1.25;padding-block:.6rem .5rem;border-block-start:1px solid var(--hair)}.steps span{color:var(--ink2)}.steps b{font-size:var(--f-h3);font-weight:var(--w-h2)}.steps li:last-child b{font-size:var(--f-fig)}

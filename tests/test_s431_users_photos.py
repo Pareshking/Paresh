@@ -92,7 +92,7 @@ def test_the_deepest_fall_after_tax_is_read_off_the_line_that_is_drawn():
 
 def test_the_box_draws_them_and_its_switch_stays_under_the_finger():
     page = (pages.STATIC / "pages/backtest/page.js").read_text(encoding="utf-8")
-    assert "Z=AFTER?o.map(k=>[Y3.jan,Y3.old,Y3.ix][k]" in page and "if(AFTER&&!Y3&&G.fresh3)" in page
+    assert "Z=AFTER?[Y3.jan,Y3.ix].map(" in page and "if(AFTER&&!Y3&&G.fresh3)" in page
     assert "host.insertBefore(sw,$('.under',host))" in page, "under the picture, over the words: these may be longer or shorter"
 
 

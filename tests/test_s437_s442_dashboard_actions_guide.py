@@ -75,7 +75,7 @@ def test_the_months_before_say_their_year_when_it_is_over():
 
 
 def test_the_guide_says_the_year_of_the_first_live_day():
-    assert "day(D.record.since)" not in script("guide") and "day(D.record.since,{y:1})" in script("guide")
+    assert "day(D.record.since)" not in script("guide") and "BEGAN=D.record.since?firstM(D.record.since):" in script("guide") and "s0=`since ${BEGAN}`" in script("guide")      # firstM: the month with its year
 
 
 # ── S442: links ───────────────────────────────────────────────────────────────

@@ -105,9 +105,9 @@ def test_the_years_before_are_said_to_be_missing_until_the_file_has_them(monkeyp
 
 
 def test_the_page_joins_nothing_across_the_start_of_the_live_record():
-    """But the one year of both kinds, 2026: its total is its months multiplied, and says so (S441)."""
+    """But the one year that holds both, 2026: its total is its months multiplied, and says so (S441). The lines of the two parts each begin at zero (S453)."""
     js = (PAGE / "page.js").read_text(encoding="utf-8")
-    assert "its twelve months multiplied" in js and "never added" in js and not re.search(r"per year|p\.a\.|annuali", js)          # no yearly rate before October 2027
+    assert "A year is its months multiplied, never added" in js and "Each of the two parts begins at 0%" in js and not re.search(r"per year|p\.a\.|annuali", js)          # no yearly rate before October 2027
 
 
 @pytest.mark.parametrize("how", ["sold", "unread", "held"])

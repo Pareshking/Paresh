@@ -51,10 +51,10 @@ const clear1=()=>Object.keys(DREW).forEach(k=>delete DREW[k]);"""
 
 
 def test_a_mark_stands_only_beside_what_the_picture_draws():
-    """Six pictures had one that nothing in them answers to: the years (the other rules, dashed), the orders (the index), the lead by start year (in ink, drawn in grey), the cash of the
-    older rules, and in the reader's own Result the years and the months (today's rule)."""
-    n, jan, old = page("[N1,A1,(OLD=true,G=RO,whose(),all())]", LOOK + "const N1=Object.values(DREW).filter(o=>o.n).length,A1=all();")
-    assert n >= 15 and jan == [] and old == []
+    """Six pictures had one that nothing in them answers to: among them the orders (the index), the lead by start year (in ink, drawn in grey), and in the reader's own Result the years
+    and the months (today's rule)."""
+    n, now, taxed = page("[N1,A1,(AFTER=true,whole1(),all())]", LOOK + "const N1=Object.values(DREW).filter(o=>o.n).length,A1=all();")
+    assert n >= 15 and now == [] and taxed == []
 
 
 def test_a_mark_in_the_result_as_well():
@@ -68,8 +68,8 @@ def test_a_mark_in_the_result_as_well():
 
 # ── figures of one set of rules under the other ───────────────────────────────
 
-def test_the_lead_that_is_halved_is_the_one_of_the_rules_chosen():
-    """“8.7 points a year since 2022” stood under the rules until December 2026 as well: theirs are 3.6, and 2.4 behind since July 2024."""
+def test_the_lead_that_is_halved_is_the_one_of_the_rule():
+    """“8.7 points a year since 2022” stood under the rules until December 2026 as well: theirs are 3.6. Those are in the reader's own test since (S453)."""
     def lead(k, first):
         m = [r for r in WHOLE["months"] if r[0] >= first]
         a = []
@@ -79,16 +79,15 @@ def test_the_lead_that_is_halved_is_the_one_of_the_rules_chosen():
                 v *= 1 + r[j] / 100
             a.append(100 * (v ** (12 / len(m)) - 1))
         return a[0] - a[1]
-    jan, old = (sentences(WHOLE, old=o)["why-half"] for o in (False, True))
     for first, name in (("2022-01", "2022"), ("2024-07", "2024-07")):
         assert abs(lead(1, first) - WHOLE["J"]["since"][name]) < .05                      # the page's own count, for the rules it holds one of
     say = lambda v, only="only ": f"{abs(v):.1f} points a year behind" if v < 0 else f"{only}{v:.1f} points a year"
-    assert jan == f"{lead(1, '2022-01'):.1f} points a year since 2022 and {say(lead(1, '2024-07'))} since July 2024"
-    assert old == f"{lead(2, '2022-01'):.1f} points a year since 2022 and {say(lead(2, '2024-07'))} since July 2024, with the rules until December 2026"
+    assert sentences(WHOLE)["why-half"] == f"{lead(1, '2022-01'):.1f} points a year since 2022 and {say(lead(1, '2024-07'))} since July 2024"
+    assert abs(lead(2, "2022-01") - lead(1, "2022-01")) > 1                                # the other rules' figure would be seen
 
 
-def test_the_shares_with_another_sector_are_named_as_januarys():
-    assert "shares it held that" in sentences(WHOLE)["sec-other"] and "shares the rules from January 2027 held that" in sentences(WHOLE, old=True)["sec-other"]
+def test_the_shares_with_another_sector_are_those_the_rule_held():
+    assert "shares it held that" in sentences(WHOLE)["sec-other"]
 
 
 def test_the_depth_beside_a_choice_goes_with_its_words():
@@ -141,7 +140,7 @@ def test_tax_costs_and_idle_settings_are_no_tries():
 
 
 def test_a_ready_set_has_its_average_of_five_buying_days():
-    """The page itself prints it: 23.6% for the rules until December 2026; the Result had no such row."""
+    """23.6% for the old rules; the Result had no such row."""
     want = next(s for s in WHOLE["sets"] if "y5" in s)["y5"]
     row = page("rowsOf(R1,[R1.you]).find(r=>/five buying days/.test(r[0]))", "const R1=solve({set:'december',ch:{}});")
     assert row[1] == [f"{want:.1f}%"] and row[2] == f"{WHOLE['own']['base5']:.1f}%"
@@ -186,10 +185,10 @@ def test_the_unseen_line_of_a_marked_day_follows_the_tax():
     assert ", before tax" in page("$('#holdsay').innerHTML", "AFTER=true;marked();") and ", before tax" not in page("$('#holdsay').innerHTML", "AFTER=false;marked();")
 
 
-def test_the_fall_of_the_older_rules_has_no_empty_strip():
-    jan, old = page("[F1,(OLD=true,G=RO,theFall(),f1a())]", "const f1a=()=>{const o=DREW['#c-fall'];return[700,358].map(w=>{const g=o.draw(w,0);return[g.h,/In cash/.test(g.svg)]}).concat([o.tip(5).r.length,o.tip(5).r[2][1]])},F1=f1a();")
-    assert [x[0] for x in jan[:2]] == [x[0] for x in old[:2]]                                 # the page below does not move
-    assert [x[1] for x in jan[:2]] == [True, True] and [x[1] for x in old[:2]] == [False, False] and old[3] == "" and jan[3].endswith("%")
+def test_the_fall_draws_the_cash_it_names():
+    """The strip stood empty under the older rules, whose cash was never counted; with the one rule of the page it is always drawn."""
+    got = page("f1a()", "const f1a=()=>{const o=DREW['#c-fall'];return[700,358].map(w=>/In cash/.test(o.draw(w,0).svg)).concat([o.tip(5).r.length,o.tip(5).r[2][1]])};")
+    assert got[:3] == [True, True, 3] and got[3].endswith("%")
 
 
 def test_no_figure_of_the_cash_lies_on_a_taller_column():
@@ -238,10 +237,10 @@ def test_the_selling_rule_is_below_its_200_day_average():
                              "sell 200-day off + trail 25%": "no longer sold below an average", **{f"sell: below {n}-day": f"below its {n}-day average" for n in (50, 100, 150, 250)}}
 
 
-@pytest.mark.parametrize("old", [False, True])
-def test_every_reading_says_what_it_counts(old):
+@pytest.mark.parametrize("taxed", [False, True])
+def test_every_reading_says_what_it_counts(taxed):
     """“+4.8 points · rule against index”, “46 months · in the Nifty 500”, “50 · none left”, “18 of 27 · times it did better”: who did, of what, over which time."""
-    told = page(ALL, "OLD=true;G=RO;whose();" if old else "")
+    told = page(ALL, "AFTER=true;whole1();" if taxed else "")
     words = {}
     for k, h, r in told:
         words.setdefault(k, set())
@@ -254,7 +253,7 @@ def test_every_reading_says_what_it_counts(old):
     assert any(w.startswith("Below the last high") for w in words["#c-fall"]) and "to the rule’s result" in words["#c-buys"]
     assert all("% a year" in v for k, h, r in told if k == "#c-luck" for _, v, w, *_ in r if w in ("usually", "the luckiest"))
     expect = [(h, r) for k, h, r in told if k == "#c-expect" and r]
-    assert expect[0][0] == "Held for 1 year: ahead of the Nifty 500 after tax" and expect[0][1][1][2] == ("in 100: the rules from January 2027 ahead of these" if old else "if none of the lead stays")
+    assert expect[0][0] == "Held for 1 year: ahead of the Nifty 500 after tax" and expect[0][1][1][2] == "if none of the lead stays"
 
 
 def test_what_is_the_same_in_every_row_stands_once():

@@ -161,7 +161,7 @@ def test_a_limit_past_the_last_share_that_is_counted_says_that_it_sells_none():
     """Aryaman Financial: "past 90th of the 85 shares it counts" can never come."""
     from tests.test_s388_stock import said
     few, many = (json.dumps(said(list__ranked=85, list__among=13, list__buffer=b), ensure_ascii=False) for b in (90, 40))
-    assert "but counts only 85 shares now, so that limit sells none" in few and "13th of only 85: it sells none now" in few
+    assert "Past 90th place it is sold too, but only 85 shares are counted now, so that limit sells none" in few and "13th of only 85: it sells none now" in few
     assert "sells none" not in many and "27 places away" in many
 
 

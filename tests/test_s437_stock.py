@@ -43,8 +43,8 @@ def test_the_rule_that_sells_has_the_words_of_every_page():
 
 
 def test_another_list_s_first_day_of_an_older_year_has_its_year():
-    one, x = {"since": "2026-11-02"}, {"k": "small", "of": 469, "since": "2026-11-02"}
-    assert stock_words._too(x, "2027-01-28", one).endswith("since 2 November 2026") and stock_words._too(x, "2026-12-31", one).endswith("since 2 November")
+    x = {"k": "small", "of": 469, "since": "2026-11-02"}
+    assert "smaller companies since 2 November 2026.</b>" in stock_words._held(x, "2027-01-28") and "smaller companies since 2 November.</b>" in stock_words._held(x, "2026-12-31")
 
 
 def test_readings_say_what_they_count():

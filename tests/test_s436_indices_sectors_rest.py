@@ -22,9 +22,13 @@ def test_a_name_that_stands_apart_from_its_square_gets_a_line():
 
 
 def test_stripes_mean_one_thing_on_a_page():
+    """They said "worked out afterwards" too; since S453 words say that where it matters, and a box is filled or empty. What is left on
+    Indices is the year that is not over, and its picture says so."""
     for page in ("sectors", "indices"):
-        assert "Hatched:" not in JS[page], page
-    assert "Stripes, because all of it is worked out afterwards" in JS["sectors"] and "<b>Dashed or hatched:</b> worked out afterwards" in HTML["sectors"]
+        assert "Hatched:" not in JS[page] and "Dashed" not in HTML[page] and "atched" not in HTML[page], page
+    assert "url(#hat" not in JS["sectors"] and JS["indices"].count("url(#hat") == 1 == JS["indices"].count("yr===OPEN?'url(#hatB)':I2")
+    assert "`The last column, ${OPEN}, is not over" in JS["indices"] or "` The last column, ${OPEN}, is not over" in JS["indices"]
+    assert "Filled: the three leaders stayed ahead; empty: they did not." in JS["sectors"] and "Counted on past prices, from the middle company" in JS["sectors"]
     assert "Black and grey: the sectors." in HTML["sectors"]
 
 

@@ -48,9 +48,9 @@ def test_the_reasons_of_the_trades_name_the_same_average():
     source = (PAGES.parents[2] / "src/newlook/figures/portfolio.py").read_text(encoding="utf-8")
     assert 'out["trades"] = [[*r[:7], in_short(r[7]), r[8]]' in source
     # and the sentence that counts them speaks of their averages, both times
-    piece = "const by=(a,k,v)=>{const m=new Map;a.forEach(r=>m.set(k(r),(m.get(k(r))||0)+v(r)));return[...m].sort((x,y)=>y[1]-x[1])},why=r=>r[7],LD=d=>d;" + cut("portfolio", "const rulesLine=", "const recordPart=") + ";const out=rulesLine();"
+    piece = "const by=(a,k,v)=>{const m=new Map;a.forEach(r=>m.set(k(r),(m.get(k(r))||0)+v(r)));return[...m].sort((x,y)=>y[1]-x[1])},why=r=>r[7],LD=d=>d,many=(n,a)=>n+' '+a+'s';" + cut("portfolio", "const rulesLine=", "const recordPart=") + ";const NEWDAY='2026-12-31',out=rulesLine();"
     row = [0, 0, "2027-01-29", 0, 0, 0, 0, "below its 200-day average, its own one"]
-    assert said(piece, [dict(OLDS=[], NEWS=[row] * 2)]) == [" 2 by the rules from January 2027, both below their 200-day average, their own one."]
+    assert said(piece, [dict(OLDS=[], NEWS=[row] * 2)]) == ["Since 2026-12-31 2 sales, both below their 200-day average, their own one."]
 
 
 def test_the_shorter_average_is_told_beside_the_share_that_it_keeps():
@@ -76,7 +76,7 @@ def test_the_reading_of_a_day_says_points_and_of_how_many_days():
                    ["Tue: level", "+0.1% the portfolio", "+0.1% the market"]]
 
 
-@pytest.mark.parametrize("words", ["'points since '+LD(LIVE0),'ful'", "'points before costs','ful'", "'costs of buying and selling'", "'points to '+day(GAP),'pal'", "its largest sectors',r:", "'back at its old high']",
+@pytest.mark.parametrize("words", ["'points '+SO,'ful'", "'points before costs','ful'", "'costs of buying and selling'", "'points to '+day(GAP),'pal'", "its largest sectors',r:", "'back at its old high']",
                                    "', from the high so far',r:", "' random portfolios'),r:", "'the middle random one'", "'90 of 100 of them'", "'January’s shares, left alone'", "[r[3],'m',OWN[L](r[0])]"])
 def test_figures_of_readings_have_words(words):
     assert words in PAGE
@@ -87,11 +87,11 @@ def test_what_a_day_of_trading_carries_is_said_in_every_reading():
 
 
 def test_the_strip_of_a_year_gives_the_rule_its_own_figure():
-    """The readings of 2022 to 2025 gave the middle list and the range, but not what the rule made."""
-    piece = "const o={" + cut("portfolio", "const read=i=>({h:NMS[i]", "\n  fr('c-luck'").replace("const read=", "read:").rstrip().rstrip(";") + "};const t=o.read(0),out=[t.h,...t.r.map(r=>r[1]+' '+r[2]),t.r[0][3]];"
+    """The readings of 2022 to 2025 gave the middle list and the range, but not what the portfolio made."""
+    piece = "const o={" + cut("portfolio", "const read=i=>({h:short3(NMS[i])", "\n  fr('c-luck'").replace("const read=", "read:").rstrip().rstrip(";") + "};const t=o.read(0),out=[t.h,...t.r.map(r=>r[1]+' '+r[2]),t.r[0][3]];"
     row = [0, 0, -1.7, -6, 0, 6.2, 0, 19.9]
-    assert said(piece, [dict(NMS=["2022"], BT=["beat 15 of 100"], R=[row], K=["B"], B=dict(live_to="a"), END="a")], SMALL) == [
-        ["2022, worked out: beat 15 of 100 random portfolios", "-1.7% the rule", "+6.2% the middle random one", "-6.0% to +19.9% 90 of 100 of them", "hol"]]
+    assert said(piece, [dict(NMS=["2022"], BT=["beat 15 of 100"], R=[row], B=dict(live_to="a"), END="a")], SMALL + "const " + cut("portfolio", "short3=", ";/*") + ";") == [
+        ["2022: beat 15 of 100 random portfolios", "-1.7% the portfolio", "+6.2% the middle random one", "-6.0% to +19.9% 90 of 100 of them", "ful"]]
 
 
 # ── S439: nothing stands out by a fixed rule ──────────────────────────────────
