@@ -928,7 +928,7 @@ let cur='total_market',V=null;
 function render(){
   const L=LISTS[cur];V=look(cur);hero(V,cur,L);if(V.none)return;
   /* the two ways on open the list being read; the young lists have no picture of moves and no table of months there: they open at the top part */
-  $('#to-actions').href=toList('actions',cur,LISTS[cur].sys?'tonight':'moves');put('toActions',LISTS[cur].sys?'<span class="wide">What the rules would change, on Actions</span><span class="slim">Actions: the plan</span>':'<span class="wide">How the best 20 places changed, on Actions</span><span class="slim">Actions: the best 20 places</span>');$('#to-trades').href=toList('portfolio',cur,'trades');$('#to-portfolio').href=toList('portfolio',cur,LISTS[cur].sys?'result':'months');
+  $('#to-actions').href=toList('actions',cur,LISTS[cur].sys?'tonight':'moves');put('toActions',LISTS[cur].sys?'<span class="wide">What the rules would change, on Actions</span><span class="slim">Actions: the plan</span>':'<span class="wide">How the best 20 places changed, on Actions</span><span class="slim">Actions: the best 20 places</span>');$('#to-trades').hidden=!!LISTS[cur].sys;/* Portfolio lists the purchases and sales of the Total Market alone */$('#to-trades').href=toList('portfolio',cur,'trades');$('#to-portfolio').href=toList('portfolio',cur,LISTS[cur].sys?'result':'months');
   results(V,cur,L);know(cur,L);steps(V,cur,L);next(V,cur,L);beads(V,cur,L);rows(cur,L);dates(V,cur,L);back(cur,L);leaders(cur,L);where50(cur);market(V,cur,L);fall(V,cur,L);longRun(V,cur,L);ages(V,L);
 }
 /* the list the address names, by the word every page writes (total, nifty1000, small), by the older ones or by today's site's (?sys=); else the one chosen last, on any page */
