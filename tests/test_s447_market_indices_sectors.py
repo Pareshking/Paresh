@@ -1,5 +1,5 @@
 """S447 on Market, Indices and Sectors: one word for one thing. The 20 shares held on paper are "the portfolio", the shares counted "the 750", 20 shares picked blind
-"a chance portfolio"; "list" stays only in its plain sense, and in the legal words at the foot. And what a page counts says of how many and since when."""
+"a random portfolio"; "list" stays only in its plain sense, and in the legal words at the foot. And what a page counts says of how many and since when."""
 from __future__ import annotations
 
 import html
