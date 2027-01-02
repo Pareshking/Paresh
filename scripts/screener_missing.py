@@ -320,9 +320,12 @@ def name_on(page: str) -> str:
 
 
 def same_company(said: str, names: list[str]) -> bool:
-    """A page is that of a company where its name is one of those it had: the same letters, or nearly ("Gruh Finance Ltd" and "GRUH Finance Limited.")."""
+    """A page is that of a company where its name is one of those it had: the same letters, or the same first word and nearly the same letters ("HSBC
+    InvestDirect" and "HSBC Invest Direct"; "Andhra Bank" is not "Bandhan Bank", nor "Tata Steel BSL" "Tata Steel"). In doubt it is not."""
+    def first(name: str) -> str:
+        return _key(name.split()[0]) if name.split() else ""
     a = _key(said)
-    return any(a == (b := _key(n)) or min(len(a), len(b)) >= 6 and (a.startswith(b) or b.startswith(a) or difflib.SequenceMatcher(None, a, b).ratio() >= .85) for n in names)
+    return any(a == (b := _key(n)) or first(said) == first(n) and difflib.SequenceMatcher(None, a, b).ratio() >= .9 for n in names if a)
 
 
 def faults(page: str) -> list[str]:
@@ -369,8 +372,9 @@ def _pages(cache: str, code: str) -> list[str]:
     return out
 
 
-def judge(cache: str, who: dict[str, Missing], have: set[str], today: date) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """(a line for each company asked for, the rows of its yearly tables, those of its quarters), the rows of sound pages only."""
+def judge(cache: str, who: dict[str, Missing], have: set[str], today: date, on_nse: set[str] = frozenset()) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """(a line for each company asked for, the rows of its yearly tables, those of its quarters), the rows of sound pages only. A page under the code
+    of a company we have (`have`), or of one on NSE's list today (`on_nse`), is never that of another."""
     newest, manifest = weekly.filed_quarter(today), read_manifest(cache)
     tables, told = companies.rows_of(cache, newest, today.isoformat())
     for (table, row), n in told["unknown"].most_common(20):
@@ -390,7 +394,7 @@ def judge(cache: str, who: dict[str, Missing], have: set[str], today: date) -> t
             line["why_not"] = "the site has no page under " + " or ".join(m.tries or [code]) + (f", nor by the name {m.names[0]}" if m.names else "; we have no name to search by")
         elif not texts:
             line["why_not"] = f"{NO_ANSWER} (HTTP {status}): asked for again"
-        elif page != code and (page in have or page in manifest or page in seen):
+        elif page != code and (page in have or page in on_nse or page in manifest or page in seen):
             line["why_not"] = f"its page is that of {seen.get(page, page)}, " + ("whose accounts we have" if page in have else "read in its own line")
         elif m.part != "b" and m.names and not same_company(said, m.names):
             line["why_not"] = f"the page found is another company's, or its name could not be read: '{said}'"
@@ -431,7 +435,7 @@ def build(cache: str, quarters: str, tables: str, from_r2: bool, who: dict[str, 
     if not os.path.exists(os.path.join(cache, "manifest.json")) or not read_manifest(cache):
         print("No page is kept; nothing written")
         return 0
-    told, years, qs = judge(cache, who, set(with_accounts()) if have is None else have, day)
+    told, years, qs = judge(cache, who, set(with_accounts()) if have is None else have, day, set(listed()))
     say(told)
     pages = told[~told["why_not"].str.startswith(("the site has no page", NO_ANSWER))]
     if len(pages) >= 5 and pages["years"].isna().mean() > .5:

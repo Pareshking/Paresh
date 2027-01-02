@@ -327,9 +327,9 @@ def test_an_older_page_does_not_take_the_place_of_a_newer_reading(tmp_path):
 
 # ── what a page must be ───────────────────────────────────────────────────────
 
-def line(tmp_path, text, part="a", names=("Aaa Works Limited",), have=frozenset(), **entry) -> dict:
+def line(tmp_path, text, part="a", names=("Aaa Works Limited",), have=frozenset(), on_nse=frozenset(), **entry) -> dict:
     cache = kept(tmp_path, {"AAA": text}, name=f"k{len(list(tmp_path.iterdir()))}", AAA=entry)
-    told, years, quarters = job.judge(cache, {"AAA": job.Missing("AAA", part, "", list(names), ["AAA"])}, set(have), TODAY)
+    told, years, quarters = job.judge(cache, {"AAA": job.Missing("AAA", part, "", list(names), ["AAA"])}, set(have), TODAY, on_nse)
     assert told["years"].notna().all() or years.empty and quarters.empty                     # no figure of a page with a fault is taken
     return told.iloc[0].fillna("").to_dict()
 
@@ -358,12 +358,14 @@ def test_the_page_of_another_company_gives_no_figure(tmp_path):
     other = {"consolidated_url": "https://example.test/company/BIGBANK/consolidated/"}
     assert line(tmp_path, whole("Big Bank Ltd"), **other)["why_not"] == "the page found is another company's, or its name could not be read: 'Big Bank Ltd'"
     assert line(tmp_path, whole("Big Bank Ltd"), have={"BIGBANK"}, **other)["why_not"] == "its page is that of BIGBANK, whose accounts we have"
+    assert line(tmp_path, whole("Aaa Works Ltd"), on_nse={"BIGBANK"}, **other)["why_not"] == "its page is that of BIGBANK, read in its own line"       # a later company of the same name
     assert line(tmp_path, whole("AAA Works Ltd.", **{"profit-loss": "", "cash-flow": "", "ratios": ""}))["why_not"] == "its page has no yearly accounts"
     assert line(tmp_path, whole("Aaa Works Ltd"), names=[])["note"] == "no name of ours to compare the page's with: Aaa Works Ltd"
 
 
 @pytest.mark.parametrize(("said", "ours", "same"), [
     ("GRUH Finance Ltd", "Gruh Finance Limited.", True), ("Alstom India Ltd(Merged)", "Alstom India Ltd.", True), ("Techno Electric & Engineering Company Ltd", "Techno Electric and Engineering Co. Ltd.", True),
+    ("HSBC Invest Direct (India) Ltd", "HSBC InvestDirect (India) Limited", True), ("Bandhan Bank Ltd", "Andhra Bank", False), ("Tata Steel Ltd", "Tata Steel Bsl Limited", False),
     ("Indian Bank", "Allahabad Bank", False), ("State Bank of India", "State Bank of Travancore", False), ("ITC Ltd", "ITC Hotels Ltd.", False), ("", "Allahabad Bank", False)])
 def test_a_page_is_known_by_its_name(said, ours, same):
     assert job.same_company(said, [ours]) is same
