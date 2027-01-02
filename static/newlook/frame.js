@@ -366,7 +366,7 @@ function named(view) {
 /* On paresh.streamlit.app the site stands in a frame (/~/+/market) inside the page whose address the reader sees and copies (/market). Page and
    question reach that address by the app's own messages; the part does not, so it is written there, and read from there when the reader arrives. */
 const outer = () => {try {return top !== window && location.pathname.startsWith('/~/+/') && top.location.origin === location.origin ? top : null} catch {return null}};
-const shown = () => {const u = here(); u.searchParams.delete('owner'); return u.pathname.slice(4) + u.search + u.hash};
+const shown = (at = location.href) => {const u = new URL(at, location.href); u.searchParams.delete('owner'); return u.pathname.slice(4) + u.search + u.hash};
 function bar() {
   const o = outer(), to = shown(); if (!o) return;
   try {if (o.location.pathname + o.location.search + o.location.hash !== to) o.history.replaceState(o.history.state, '', to)} catch {}
@@ -377,9 +377,10 @@ function bar() {
    replace) keeps what stands there. Back is the outer page's in any case: a frame like this one may not undo a step of the page around it (S433) */
 const native = (w, how) => w.History.prototype[how].bind(w.history);
 function steps(o) {
-  const put = native(window, 'replaceState'), push = native(o, 'pushState'), replace = native(o, 'replaceState'), nl = s => {const n = {u: shown(), s}; try {sessionStorage.setItem('newlook-step', JSON.stringify(n))} catch {} return n};
-  history.pushState = (s, t, u) => {put(s, '', u ?? location.href); push({idx: (o.history.state?.idx ?? 0) + 1, nl: nl(s)}, '', shown())};
-  history.replaceState = (s, t, u) => {put(s, '', u ?? location.href); replace({...o.history.state, nl: nl(s)}, '', shown())};
+  const put = native(window, 'replaceState'), push = native(o, 'pushState'), replace = native(o, 'replaceState'), nl = (s, u) => {const n = {u, s}; try {sessionStorage.setItem('newlook-step', JSON.stringify(n))} catch {} return n};
+  /* the new step first, then this frame's own address: the other way round Firefox kept the new address with the step before, and after a reload Back led there (2 January 2027) */
+  history.pushState = (s, t, u) => {const to = shown(u ?? location.href); push({idx: (o.history.state?.idx ?? 0) + 1, nl: nl(s, to)}, '', to); put(s, '', u ?? location.href)};
+  history.replaceState = (s, t, u) => {put(s, '', u ?? location.href); replace({...o.history.state, nl: nl(s, shown())}, '', shown())};
   history.back = () => o.history.back();
   o.history.replaceState = (s, t, u) => {const to = window.__newlook?.shown?.(); return to ? replace({...s, nl: o.history.state?.nl}, '', to) : replace(s, t, u)};
   /* after a reload. The app names its page to the outer one before this runs, and that page's answer wipes the note off the step: then the copy in this tab counts */

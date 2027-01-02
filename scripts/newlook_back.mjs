@@ -24,4 +24,5 @@ await fr().evaluate(()=>{const a=[...document.querySelectorAll('#menu a,nav a')]
 await back();await see('Back 1','/market');await back();await see('Back 2','/stock?*');await back();await see('Back 3','/screener');
 await fr().evaluate(()=>{const a=[...document.querySelectorAll('#menu a,nav a')].find(x=>/market$/.test(x.getAttribute('href')||''));a.click()});await see('menu to Market','/market');
 await p.reload({waitUntil:'domcontentloaded'});await see('a reload','/market');await back();await see('Back after the reload','/screener');
+await p.evaluate(()=>history.forward());await see('Forward after it','/market');await back();await see('Back once more','/screener');
 say(bad?'FAULTS '+bad:'all well');await b.close();process.exit(bad?1:0)})().catch(e=>{console.log('ERR',e.message.slice(0,400));process.exit(1)});
