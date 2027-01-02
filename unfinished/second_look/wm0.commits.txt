@@ -1,3 +1,8 @@
+f1277db5 One name for one thing: the highest close ever, a share's size, price to profit; the Watchlist keeps a share at once (S422)
+5c018906 What a search says aloud leaves the helpful list uncounted; the test finds its file (S426, S422)
+87e71380 Merge remote-tracking branch 'origin/main' into mend
+36a79d4e Merge remote-tracking branch 'origin/claude/s415-mends' into mend
+9f1cd56c Genus Power's demerger of 6 Feb 2026 is taken out of the older prices; the action list keeps every listed stock (S426, F108)
 009f2ae5 Screener, Data and Stock keep inside a screen of 260 px: letters at 150% on a phone (S422)
 c673ca72 Merge branch 'b5/s422-wm4' into b5/s415
 3d041f70 Screener, Watchlist, Data and Guide: one name for one thing, room for every letter, and no figure missing (S422)
@@ -5,8 +10,3 @@ c673ca72 Merge branch 'b5/s422-wm4' into b5/s415
 1ccbec77 Merge branch 'b5/s422-wm5' into b5/s415
 b77b7b44 Stock page: the reviews' rows mended (S422), and the first results of a new listing are not called late
 55213454 Data is drawn without a counted record too (S423)
-86c50fcb Merge branch 'b5/s422-wm3' into b5/s415
-23deff77 S422: Market, Indices and Sectors, the agreed rows of the four lists
-5fe3305e S415: four rare faults in what the pages share
-8bce3242 Speed report: the right clock time
-72443bd0 Where things stand on Backtest and Portfolio after tonight's mends (shapes)
