@@ -69,3 +69,5 @@ Nifty 1000 and Smaller companies on Portfolio beyond the shares held and their r
 | Nine shares touched by the two faults | the nine found on the Screener above | the same nine |
 
 Not counted again: the line of the Nifty 500 with the members of the time (about 11% a year) and with today's (about 21%): only the yearly rate from its first and last point; the 73 copied holidays; October's -4.02% (counted on the Portfolio above).
+
+**Smaller companies, October (-5.7% recorded, -6.6% by its own shares; the page said "we do not know why"):** STL Networks had no prices when the month was recorded and was left out (F110). First guess, closes of the other exchange: wrong, tested with BSE's files.

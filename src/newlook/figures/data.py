@@ -306,6 +306,7 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
     from src.engine.systems import membership_for
     from src.loaders import app_pack, benchmark_store, closes_beside, nse_long, nse_prices, price_limits
     from src.newlook.figures import watchlist
+    from src.newlook.figures.dashboard import restated
     from src.loaders.nse_calendar import not_a_session
 
     all_ = everybody.read(site, "the Data page", first)
@@ -413,7 +414,8 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
                 "one": next(([s, *paid_of[s][:3]] for s in ("ITC", *ranking["Symbol"]) if s in paid_of and paid_of[s][1] is not None), None)},
         "ages": {"looked": None if looked is None else str(looked)[:10], "quarter": iso(quarter), "results": int(q[(q["quarter_end"] == quarter) & q["symbol"].isin(tm.ranking["Symbol"])]["symbol"].nunique()),
                  "base": iso(price_to_profit.BASE)},
-        "history": history, "elsewhere": [len(new), new[:2]], "halves": halves, "again": recounted(tm) if past_prices.trades_as_recorded(membership_for(tm.system)) else None, "codes": shares.code_changes,
+        "history": history, "elsewhere": [len(new), new[:2]], "halves": halves, "again": recounted(tm) if past_prices.trades_as_recorded(membership_for(tm.system)) else None,
+        "again_small": None if lists["smaller_companies"] is None else restated(lists["smaller_companies"]), "codes": shares.code_changes,
         "began": {**({"later": int((began > pd.Timestamp("2021-12-31")).sum()), "year": past_prices.under_a_year(all_.ranked[began.index], day)} if len(exchange) else {"later": None, "year": None}), "n500": iso(benchmark_store.read()["nifty500"].first_valid_index()),
                   "market": iso(all_.index.index[0]) if len(all_.index) and all_.index.index[0] < mf.SINCE else None, "m750": (membership_for(tm.system) or {}).get("baseline", {}).get("date"), "m1000": since_1000,
                   "m500": (index_history("nifty_500") or {}).get("baseline", {}).get("date")},
