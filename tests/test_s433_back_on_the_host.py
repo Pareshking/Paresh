@@ -78,14 +78,16 @@ def _address(case: str):
     if NODE is None:
         pytest.skip("node is not installed")
     piece = re.search(r"const asked = .*?\n}\n", FRAME, re.S).group(0)
-    done = subprocess.run([NODE, "--input-type=module", "-e", "const S = {plain: [['pick q', 'q'], ['from pick', 'pick']]}; let at; const here = () => new URL(at);" + piece + case], capture_output=True, text=True)
+    done = subprocess.run([NODE, "--input-type=module", "-e", "const S = {plain: [['pick q', 'q'], ['from pick', 'pick']]}; let at, history = {}; const here = () => new URL(at);" + piece + case], capture_output=True, text=True)
     assert done.returncode == 0, done.stderr[-900:]
     return json.loads(done.stdout)
 
 
 def test_the_switches_one_sees_stand_in_the_address_and_nothing_else():
     out = _address("""at = 'https://x.app/sectors?list=small#map'; const a = named({'pick q': 'most', 'fold months': true}).href; at = a; const again = named({'pick q': 'most'}), got = asked(), b = named({}).href;
-      console.log(JSON.stringify({a, again, got, b, same: bare('?list=small&q=most') === bare('?list=small'), other: bare('?list=small&q=most') === bare('?q=most')}))""")
+      history.state = {list: 'tm'}; at = 'https://x.app/'; const first = named({'pick q': 'did'}).href;
+      console.log(JSON.stringify({first, a, again, got, b, same: bare('?list=small&q=most') === bare('?list=small'), other: bare('?list=small&q=most') === bare('?q=most')}))""")
+    assert out.pop("first") == "https://x.app/?q=did&list=total"           # who gets the link may have another list kept in his browser
     assert out == {"a": "https://x.app/sectors?list=small&q=most#map", "again": None, "got": {"pick q": "most"}, "b": "https://x.app/sectors?list=small#map", "same": True, "other": False}
 
 

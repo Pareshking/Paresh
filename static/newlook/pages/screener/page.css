@@ -208,7 +208,7 @@
   .chosen .ch{flex:auto;padding-inline:.4rem;font-stretch:84%}.wishrow .under1.has{margin-block-end:.15rem}
   
   .tb th,.tb td{padding-inline-start:.3rem}.tb thead button{font-size:var(--f-small);font-stretch:82%}.tb thead small{font-size:var(--f-min);font-stretch:80%}.tb th small .dk{inline-size:.55rem;block-size:.55rem;margin:0 .3rem 0 0;vertical-align:.02em}
-  .tb tbody td,.tb tbody th{block-size:2.95rem}.tb tbody th{padding-block-end:.25rem}.st .hb{inline-size:min(88%,3.2rem)}.st .lw a{font-stretch:76%}.st .then{font-stretch:82%;white-space:normal;text-wrap:balance}.st .k-value,.st .k-close{font-stretch:82%}.tb thead th{padding-block-end:.15rem}
+  .tb tbody td,.tb tbody th{block-size:2.95rem}.tb tbody th{padding-block-end:.25rem}.st .hb{inline-size:min(88%,3.2rem)}.st .lw a{font-stretch:76%}.st .then{font-stretch:82%;white-space:normal;text-wrap:balance}.st .k-value,.st .k-close{font-stretch:82%}.st .k-size{white-space:normal;font-size:var(--f-small);font-stretch:82%;line-height:1.15}.tb thead th{padding-block-end:.15rem}
   .nm{line-height:1.12}.nm a{font-stretch:90%}
   /* the arrow at the row's end stands inside the page's margin, as every other thing */
   .tb tr.r>td:last-child,.tb thead tr>*:last-child,.n5 td:last-child{padding-inline-end:.85rem}.tb tr.r>td:last-child::after{inset-inline-end:.1rem}.tb tbody th small{font-stretch:90%}

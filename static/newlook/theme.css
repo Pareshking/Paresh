@@ -452,7 +452,7 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
 .under .read{padding-block-start:.25rem}
 .figs{grid-column:2;align-self:start;min-block-size:2.75rem;min-inline-size:2.75rem;margin-block-start:-.4rem;border:0;background:none;font-size:var(--f-note);color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-color:var(--ink2);text-decoration-thickness:1.5px;text-underline-offset:.25em}
 .figs:hover{text-decoration-color:currentColor}.figs[aria-expanded=true]{font-weight:var(--w-strong)}
-.under .scroll{grid-column:1/-1;margin-block:.35rem .5rem}
+.under .scroll{grid-column:1/-1;margin-block:.35rem .5rem}.under>.fine{grid-column:1/-1}
 /* two forms of one line in one place, one of them unseen: nothing below moves when the question changes */
 .turns{display:grid}.turns>*{grid-area:1/1}.turns>.off{visibility:hidden}
 @media (max-width:47.99em){

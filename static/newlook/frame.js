@@ -315,7 +315,7 @@ const KINDS = {
   word: typed => $$(typed ? 'main :is(input[type=search],input[type=text],textarea)[id]' : 'main input[type=search][id]').map(e => [e, e.id, e.value, v => (e.value = v, e.matches('[role=combobox]') || hear(e))]),
   sort: () => $$('main table').filter(t => t.querySelector('th[aria-sort]')).map(t => {const H = $$('th', t), i = H.findIndex(h => /cending/.test(h.getAttribute('aria-sort'))); return [t, called(t), i < 0 ? '' : `${i} ${H[i].getAttribute('aria-sort')}`, v => {const h = H[parseInt(v)]; return !!h && ((h.querySelector('button') || h).click(), true)}]}),
   tell: () => $$('main button[aria-pressed]:not([id])').map(e => [e, called(e), says(e, 'pressed'), v => press(e, 'pressed', v)]),
-  fold: () => $$('main details').map(e => [e, called(e), e.open, v => (e.open = v, true)]),
+  fold: () => $$('main details,.foot details').map(e => [e, called(e), e.open, v => (e.open = v, true)]),
   open: () => $$(ITSELF[S.page] ? 'main .figs' : 'main button[aria-expanded]').map(e => [e, called(e), says(e, 'expanded'), v => press(e, 'expanded', v)])};
 /* every control of a kind; those of one name are told apart by their number */
 const controls = (kind, typed) => {
@@ -352,9 +352,11 @@ function asItCame() {
 }
 /* what the address says of them; an address without them; the address of what is chosen, or null when it stands there already */
 const asked = () => {const q = here().searchParams; return Object.fromEntries((S.plain || []).filter(([, n]) => q.has(n)).map(([k, n]) => [k, q.get(n)]))};
-const bare = search => {const q = new URLSearchParams(search); S.plain?.forEach(([, n]) => q.delete(n)); return q.toString()};
+const bare = search => {const q = new URLSearchParams(search); S.plain?.forEach(([, n]) => q.delete(n)); if (q.get('list') === 'total') q.delete('list'); return q.toString()};
 function named(view) {
   const u = here(); let other = false; for (const [k, n] of S.plain || []) {const v = view[k] ?? null; if (u.searchParams.get(n) !== v) {other = true; v == null ? u.searchParams.delete(n) : u.searchParams.set(n, v)}}
+  /* a page with three lists: who gets the link may have another one kept in his browser */
+  const l = history.state?.list; if (other && l && !u.searchParams.has('list')) u.searchParams.set('list', {tm: 'total', n1000: 'nifty1000'}[l] || l);
   return other ? u : null;
 }
 
