@@ -97,7 +97,7 @@
 @media (min-width:48em) and (max-width:84em){.res .s{display:none}.res .under-row{display:table-row;border:0}.res .under-row td{padding:0 0 .6rem}.res tbody tr:not(.under-row)>*{padding-block-end:.15rem}}
 /* the months as they were recorded, against the Nifty 500: the last line of the table */
 .res tfoot td{text-align:start;font-size:var(--fx-145);color:var(--ink2);padding:.5rem 0 0;line-height:1.35;border-block-start:1px solid var(--hair)}
-.res+.read{margin-block-start:.6rem}
+.res+.read,#res .read+.fine{margin-block-start:.6rem}
 .strip{display:block;position:relative;block-size:1.75rem;background:linear-gradient(var(--hair),var(--hair)) 0 50%/100% 1px no-repeat}
 .strip i{position:absolute;inset-block-start:50%;translate:-50% -50%}
 .strip .zero{inline-size:1.5px;block-size:100%;background:var(--ink)}
@@ -117,6 +117,7 @@
   .res .s{display:none}.res .under-row{display:table-row;border:0}.res .under-row td{padding:0 0 .7rem}
   .res th,.res td{padding:.6rem 0 .15rem .4rem;font-size:var(--f-body)}.res thead th{font-size:var(--fx-145);padding-block:0 .3rem}.res thead .key{display:block;margin:0 0 .3rem auto}.res thead th:not(:last-of-type){white-space:nowrap}
   .res th[scope=row]{max-inline-size:7rem}
+  @media (max-width:26em){.res :is(th,td):not(:first-child){padding-inline-start:.25rem}.stops a{padding-inline:.1rem}}/* "Portfolio" and "Holdings" are wider than "List" was */
   .under-row .strip{margin-inline:calc(-1*var(--gut));block-size:2rem}
   .twins{max-inline-size:none;gap:.6rem}
 }
