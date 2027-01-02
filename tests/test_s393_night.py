@@ -630,12 +630,12 @@ def test_the_job_runs_again_after_a_merge_that_changes_the_code():
 
 def test_the_job_follows_every_workflow_that_writes_a_file_a_page_is_named_by():
     """S430: the monthly sector job wrote data/reference/nse_classification.csv, which is in every page's name, and no night followed it: from the 3rd
-    of a month until the next listed job every page had to be made by the site. The three left out run by hand only and change no day of their own."""
+    of a month until the next listed job every page had to be made by the site. The two left out run by hand only."""
     import re
     flows = {p.name: p.read_text(encoding="utf-8") for p in (ROOT / ".github" / "workflows").glob("*.yml")}
     w = yaml.safe_load(flows["app_pack.yml"])
     follows = set((w.get("on") or w[True])["workflow_run"]["workflows"])
-    by_hand = {"nse_closes_restore.yml", "nse_prices_backfill.yml", "nse-index-membership-rebuild.yml"}
+    by_hand = {"nse_closes_restore.yml", "nse_prices_backfill.yml"}
     writes = {f: yaml.safe_load(t)["name"] for f, t in flows.items() if re.search(r"^ +git add .*(\bdata/|files)", t, re.M)}
     assert {"nse_classification.yml", "daily_sync.yml", "nse_reference_sync.yml", "screener_earnings.yml"} <= set(writes)
     assert {n for f, n in writes.items() if f not in by_hand} <= follows

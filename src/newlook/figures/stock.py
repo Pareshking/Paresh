@@ -992,7 +992,8 @@ AT_LIMIT = 10                           # so many sessions back a close at a pri
 def _at_limit(g: Ground, code: str, p: pd.Series) -> dict:
     """The closes at a price limit of its last ten sessions: {"L": [[day, one price all day]], "H": the same at the highest, "of": how many sessions,
     "run": the last of each side running, "now": "L", "H", "" (at neither) or None while nobody knows it of the last day}. Of a day whose own list is not here yet its close
-    and the limit the exchange named the evening before tell it (price_limits.by_close); whether it had one price all day is then not known (None)."""
+    and the limit the exchange named the evening before tell it (price_limits.by_close); whether it had one price all day is then not known (None). A
+    limit named on an earlier evening tells nothing of it (S430)."""
     x, days = g.limits, pd.DatetimeIndex(g.all.sessions)
     days = days[days <= g.all.day]
     last = days[-AT_LIMIT:].intersection(p.index)
@@ -1003,7 +1004,7 @@ def _at_limit(g: Ground, code: str, p: pd.Series) -> dict:
     if len(p) > 1 and p.index[-1] == g.all.day:
         if x.known:
             now = (x.on(code, g.all.day) or ("", 0))[0]
-        elif x.as_of is not None and x.as_of == days[-2] == p.index[-2] and code in x.shares:
+        elif x.limits_of is not None and x.limits_of == x.as_of == days[-2] == p.index[-2] and code in x.shares:
             now = price_limits.by_close(float(p.iloc[-2]), float(p.iloc[-1]), x.shares[code]["band"])
             if now:
                 out[now].append([iso(g.all.day), None])
