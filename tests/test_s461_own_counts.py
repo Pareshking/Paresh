@@ -89,6 +89,17 @@ def test_without_the_file_the_list_counts_alone(files, tmp_path, caplog):
     assert sc.by_company(**files)["GRANULES"][-1][1] == 24.78 and sc.times_the_list("2027-01-01", **files) == {} and sc.totals(files["filed"]) == {}
 
 
+def test_a_filing_whose_own_note_takes_it_back_counts_for_nothing(files):
+    """HMT files 120.41 crore shares and says beside it that the cut of 84.85 crore is not in them: its value would be two and a half times too large."""
+    with open(files["by_hand"], "a", encoding="utf-8") as f:
+        f.write("HMT,2025-09-30,470670740,2025-08-29,nse_daily\n")
+    with open(files["filed"], "a", encoding="utf-8") as f:
+        f.write("HMT,2026-09-30,1204091640,1204091640,2026-10-16\n")
+    assert sc.by_company(**files)["HMT"][-1][1] == pytest.approx(47.067074)
+    assert "HMT" not in sc.totals(files["filed"]) and "HMT" not in sc.times_the_list("2027-01-01", **files)
+    assert sc.by_company(**files)["GRANULES"][-1][1] == 27.28
+
+
 def test_a_list_has_each_value_by_the_company_s_own_number(monkeypatch):
     from src.newlook.lib import systems
     monkeypatch.setattr(sc, "times_the_list", lambda day: {"GRANULES": 1.1})
@@ -162,6 +173,17 @@ def test_a_second_start_keeps_what_the_first_had_read(monkeypatch, tmp_path):
     assert job.main(["--kept", "x", "--since", "2026-06-30", "--out", str(out)]) == 0
     assert asked == [T("2025-10-01"), T("2027-01-01"), T("2026-10-01"), T("2026-07-01")], "the year-ago quarter is that of the kept filings, whatever the file has most of"
     assert len(pd.read_csv(out)) == 5 and [p.name for p in tmp_path.iterdir()] == ["shares_filed.csv"]
+
+
+@pytest.mark.parametrize("answer,asked,whole", [(404, 5, True), (403, 3, False)])
+def test_a_file_that_is_not_there_is_no_refusal(monkeypatch, answer, asked, whole):
+    """Three filings of June 2025 that the list names and that are not there ended the read at the same place each time, and the quarters before were never asked for."""
+    seen = []
+    monkeypatch.setattr(job.time, "sleep", lambda n: None)
+    monkeypatch.setattr(job.files, "lines", lambda content: [("NumberOfShares", "", "", job.ALL, "10")])
+    site = SimpleNamespace(get=lambda url, timeout: seen.append(url) or SimpleNamespace(status_code=200 if url == "E" else answer, content=b""))
+    got, all_asked = job.read(site, [{"symbol": x, "quarter": "2025-06-30", "sent": "2025-07-20", "url": x} for x in "ABCDE"], 5)
+    assert (len(seen), all_asked) == (asked, whole) and list(got["symbol"]) == (["E"] if whole else [])
 
 
 def test_whose_filings_between_are_worth_reading():

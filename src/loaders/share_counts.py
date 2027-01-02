@@ -65,6 +65,11 @@ def rows(by_hand: Path = BY_HAND, changes: Path = CHANGES) -> pd.DataFrame:
     return d.drop_duplicates(["symbol", "date"], keep="last").sort_values(["symbol", "date"], kind="stable").reset_index(drop=True)
 
 
+# A company whose filings give a total that its own notes take back: the list counts. HMT files 120.41 crore shares and says beside it that the cut of
+# the President's 84.85 crore is not in them (its filings of 2025).
+TAKEN_BACK = {"HMT"}
+
+
 def filings(path: Path | None = FILED) -> pd.DataFrame:
     """date, symbol (today's code), shares (all), paid (those fully paid), one row for each filing, oldest first; empty without the file: the pages then
     count with the exchange's list alone."""
@@ -82,7 +87,7 @@ def filings(path: Path | None = FILED) -> pd.DataFrame:
         logger.warning("shares_filed.csv: the companies' own numbers of shares could not be read (%s); the exchange's list counts alone.", type(exc).__name__)
         return none
     d["symbol"] = d["symbol"].replace(later_codes())
-    return d.loc[d["date"].notna() & (d["shares"] > 0) & (d["paid"] > 0), ["date", "symbol", "shares", "paid"]].sort_values(["symbol", "date"], kind="stable").reset_index(drop=True)
+    return d.loc[d["date"].notna() & (d["shares"] > 0) & (d["paid"] > 0) & ~d["symbol"].isin(TAKEN_BACK), ["date", "symbol", "shares", "paid"]].sort_values(["symbol", "date"], kind="stable").reset_index(drop=True)
 
 
 SAME = .003         # two numbers of shares are one: a page shows no difference of this size

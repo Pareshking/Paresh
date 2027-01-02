@@ -107,6 +107,11 @@ def read(s, todo: list[dict], minutes: float) -> tuple[pd.DataFrame, bool]:
         time.sleep(files.PAUSE)
         try:
             a = s.get(r["url"], timeout=90)
+            if a.status_code == 404:        # the list names it, the file is not there: no refusal, and a later run would stop at the same one
+                print(f"{r['symbol']} {r['quarter']}: no such file", flush=True)
+                continue
+            if a.status_code != 200:
+                print(f"{r['symbol']} {r['quarter']}: HTTP {a.status_code}", flush=True)
             got = files.lines(a.content) if a.status_code == 200 else None
         except (OSError, ET.ParseError) as exc:
             print(f"{r['symbol']} {r['quarter']}: {type(exc).__name__}", flush=True)
