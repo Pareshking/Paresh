@@ -38,8 +38,9 @@ sys.path.insert(0, str(ROOT))
 # the pages in the order they are made: the slow ones first, so that the last process does not wait alone
 PAGES = ("screener", "guide", "market", "dashboard", "data", "sectors", "portfolio", "actions", "watchlist", "indices")
 STOCK = "stock"
-# what the site's loaders keep in their own folder of what R2 or the release holds; the closes and the long file stand in every name by their revision
-OWN = {f"nse_{f}{end}" for f in ("long_close.parquet", "prices_closes.parquet") for end in ("", ".revision", ".part")}
+# what the site's loaders keep in their own folder of what R2 or the release holds; the closes and the long file (or the one price file, S402)
+# stand in every name by their revision
+OWN = {f"nse_{f}{end}" for f in ("history_close.parquet", "long_close.parquet", "prices_closes.parquet") for end in ("", ".revision", ".part")}
 OPENED: set[str] = set()
 PACK = os.path.join("src", "loaders", "app_pack.py")
 

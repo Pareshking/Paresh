@@ -189,6 +189,15 @@ def test_the_names_on_disk_are_those_of_the_file_the_site_reads(both, published,
     assert nse_long.held_closes(published) == nse_long.CLOSE_FILE
 
 
+def test_the_night_takes_the_one_file_for_a_file_its_page_names_hold(published, monkeypatch):
+    """S402: a page that opens a file the night does not know is left out, and the site would make every page itself (scripts/newlook_night.py)."""
+    from scripts import newlook_night as night
+
+    for on in (True, False):
+        _set(monkeypatch, on)
+        assert nse_long.held_closes(published) in night.OWN
+
+
 def test_the_run_is_the_same_on_the_one_file_as_on_the_two(both, monkeypatch):
     _set(monkeypatch, False)
     old = _frames()
