@@ -1099,6 +1099,8 @@ def _placed(g: Ground, s: str, at: dict, d: dict) -> None:
     w = _weeks(g, x["k"])
     row = w["place"].get(s)
     if row:
+        if begun := stock_past.since(w, s, g.have[next(n for n, v in SHORT.items() if v == x["k"])]):
+            d["begun"] = begun
         d["week"] = [[a, v if v > 0 else None, n, "" if v > 0 else stock_past.WHY[-v - 1]] for a, v, n in zip(w["days"], row, w["of"])]
         if d["week"] and d["week"][-1][0] == iso(g.all.day):           # today's place is the list's own
             d["week"][-1][1:3] = [x["among"], x["ranked"]]
