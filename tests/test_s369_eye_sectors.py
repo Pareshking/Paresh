@@ -53,6 +53,16 @@ def test_a_month_of_one_day_is_not_drawn_and_a_repeated_day_stands_once():
     assert said(piece, [{"NOW": d, "MONTHEND": e} for d, e in (("2027-01-01", False), ("2027-01-22", False), ("2027-01-29", True))], "const dt=s=>new Date(s+'T00:00Z');") == [True, False, False]
 
 
+def test_every_square_of_the_months_has_its_own_name_and_figure():
+    """The squares of a month left out were still drawn: thirteen points to a row against twelve names, so a finger read another month."""
+    piece = cut("sectors", "const WHOLE=15,young=", "\nlater('c-mon'") + ";" + cut("sectors", "later('c-mon',", "\n/* falls: how deep")
+    stubs = """const dt=s=>new Date(s+'T00:00Z'),K=['A','B'],SEC={A:'A',B:'B'},MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),SE=0,SF='',NA='',
+      HELD={months:['2026-11-30','2026-12-31',NOW]},SX=k=>({mm:k==='A'?[1,2,3]:[-4,-5,-6]}),ptw=v=>v,against=()=>'',pt0=v=>v,ord=n=>n+'th',T=()=>'',H=()=>'',named=()=>'',around=()=>'';
+      let out;const later=(id,f)=>f(0),picks=(f,o,at)=>{const d=o.draw(358,60,0);out=[o.n,d.pts.length,(d.svg.match(/<rect/g)||[]).length,o.table.head.length,...o.table.rows.map(r=>r.length),o.tip(at).h,o.tip(o.n-1).r[0][1]]};"""
+    days = [{"NOW": d, "MONTHEND": e} for d, e in (("2027-01-01", False), ("2027-01-22", False), ("2027-01-29", True))]
+    assert said(piece, days, stubs) == [[4, 4, 4, 3, 3, 3, "A, Dec 2026", -5], [6, 6, 6, 4, 4, 4, "A, Dec 2026", -6], [6, 6, 6, 4, 4, 4, "A, Jan 2027", -6]]
+
+
 def test_sizes_have_the_exchanges_names_and_price_to_profit_its_kind():
     for old in ("largest 50", "next 50 large", "150 middle-sized", "250 small", "250 micro"):
         assert old not in HTML + JS, f"{old!r}: the size has the exchange's own name"
