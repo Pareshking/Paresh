@@ -127,3 +127,50 @@ def test_no_score_before_it_was_known_and_none_that_is_too_old():
 def test_fifths_are_even_and_ties_go_by_name():
     f = st.fifth(pd.Series({"E": 5, "A": 1, "C": 1, "B": 2, "D": 9, "X": np.nan}))
     assert f.to_dict() == {"A": 1, "C": 2, "B": 3, "E": 4, "D": 5}
+
+
+NAN = np.nan
+
+
+def test_the_groups_of_a_month(monkeypatch):
+    monkeypatch.setattr(st, "TOP", 6)
+    monkeypatch.setattr(st, "BOOK", 2)
+    v = np.array([5, 1, NAN, 4, 3, 2, 8, 7, 6, 9, 0.0])       # eleven members by name, the third without a score
+    order = np.array([1, 2, 10, 3, 4, 0, 9])                  # those our rule may buy, best first
+    b = {k: list(x) for k, x in st.books(v, order).items()}
+    assert b["fifth 1"] == [1, 10] and b["fifth 5"] == [6, 9]
+    assert sorted(j for k in range(1, 6) for j in b[f"fifth {k}"]) == [0, 1, 3, 4, 5, 6, 7, 8, 9, 10]      # no score, no fifth
+    assert b["the list"] == list(range(11)) and b["the 90"] == [0, 1, 2, 3, 4, 10]
+    assert b["lower half"] == [1, 10] and b["upper half"] == [0, 3, 4]                                     # five scores: two and three
+    assert b["the 20"] == [1, 2]
+    assert b["20 after the drop"] == [2, 0]                   # 1, 10, 4 and 3 stand in the lower half of the list; no score keeps its place
+    assert b["20 of the upper half"] == [3, 4]
+
+
+def month(r, v, order, fresh=False, counts=True):
+    n = len(r)
+    return {"cols": np.arange(n), "r": np.array(r, float), "v": np.array(v, float), "order": np.array(order), "fresh": fresh, "counts": counts}
+
+
+def test_returns_costs_and_drift_by_hand(monkeypatch):
+    monkeypatch.setattr(st, "TOP", 4)
+    monkeypatch.setattr(st, "BOOK", 2)
+    a = month([.10, .30, 0, 0, -.10], [1, 2, 3, 4, 5], [0, 1, 2, 3, 4], fresh=True)
+    b = month([.02, .04, .06, 0, 0], [1, 2, 3, 4, 5], [1, 2, 0, 3, 4])
+    gain, turn = st.run([a, b], [a["v"], b["v"]], 5)
+    at = {k: i for i, k in enumerate(st.BOOKS)}
+    assert gain[at["the 20"]] == pytest.approx([.20, .05])                                 # shares 0 and 1, then 1 and 2
+    assert turn[at["the 20"], 0] == .5                                                     # bought from cash: half of a round trip
+    grown = np.array([.55, .65, 0]) / 1.2
+    assert turn[at["the 20"], 1] == pytest.approx(np.abs(np.array([0, .5, .5]) - grown).sum() / 2)
+    assert gain[at["the list"]] == pytest.approx([.06, .024])
+    g, paid = st.gaps(gain, turn, False), st.gaps(gain, turn, True)
+    assert g[0] == pytest.approx([-.20, -.02])                                             # fifth 5 (share 4) less fifth 1 (share 0)
+    assert paid[0, 0] == pytest.approx(-.20 - .003 * .5 * 2)                               # one side sold: the costs of both
+    assert paid[1, 0] == pytest.approx(g[1, 0])                                            # against the list: each its own, the same here
+
+
+def test_a_chance_place_and_the_order_beside_ours():
+    assert "beats  500 of 1000" in st.beside(.5, np.arange(1000) / 1000)
+    x = {"ours": np.array([2, 0, 1, 3]), "v": np.array([5.0, NAN, 9.0, 1.0])}
+    assert st.with_ours(x) == pytest.approx(1)

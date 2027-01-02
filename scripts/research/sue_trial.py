@@ -8,6 +8,7 @@ docs/archive/S465_SUE_TRIAL_2027-01-03.md. Read-only research: nothing on the si
     python scripts/research/sue_trial.py PRICES OUT look       step b: the 25 largest scores up and down, with their figures
     python scripts/research/sue_trial.py PRICES OUT filed      step b: the same score from the profit as filed, where the filing says another one
     python scripts/research/sue_trial.py PRICES OUT known      step c: the session each result was known, and that no score is used before it
+    python scripts/research/sue_trial.py PRICES OUT returns    step d: both tests, month by month, each beside 1,000 random cuts
 
 PRICES: a folder with nse_long_close.parquet and nse_actions_pack.parquet. OUT: a scratch folder. No host is asked.
 
@@ -713,6 +714,146 @@ def step_known(d: pd.DataFrame, prices: str, out: Path) -> None:
     print(f"scores used {uses:,}; used before their hour: {early}")
 
 
+# ── the returns ──────────────────────────────────────────────────────────────────────────────────────────────────────
+COST, TOP, BOOK, DRAWS, HALF = .003, 90, 20, 1000, .5                # a round trip; the first of our order; a book; random cuts; so much of a list must have a score
+BOOKS = ("fifth 1", "fifth 2", "fifth 3", "fifth 4", "fifth 5", "the list", "the 90", "lower half", "upper half", "the 20", "20 after the drop", "20 of the upper half")
+GAPS = (("highest less lowest fifth", "fifth 5", "fifth 1", True), ("highest fifth less the list", "fifth 5", "the list", False),
+        ("the 90: upper less lower half", "upper half", "lower half", True), ("the 90: upper half less all", "upper half", "the 90", False),
+        ("20 after the drop less the 20", "20 after the drop", "the 20", False), ("20 of the upper half less the 20", "20 of the upper half", "the 20", False))
+
+
+def cut(v: np.ndarray, parts: int) -> np.ndarray:
+    """1 (lowest) to `parts` for each value, 0 where there is none: place times parts over how many, rounded up. Equal values in the order they stand (by name)."""
+    out = np.zeros(len(v), int)
+    has = np.flatnonzero(np.isfinite(v))
+    order = has[np.argsort(v[has], kind="stable")]
+    out[order] = -(-parts * np.arange(1, len(order) + 1) // max(len(order), 1))
+    return out
+
+
+def books(v: np.ndarray, order: np.ndarray) -> dict[str, np.ndarray]:
+    """The twelve groups of one month, as places in the list. v: each member's score, nan for none, members by name; order: those our rule may buy, best first."""
+    fifths, halves, top = cut(v, 5), cut(v, 2), np.sort(order[:TOP])
+    of_top = cut(v[top], 2)
+    out = {f"fifth {k}": np.flatnonzero(fifths == k) for k in range(1, 6)}
+    out |= {"the list": np.arange(len(v)), "the 90": top, "lower half": top[of_top == 1], "upper half": top[of_top == 2], "the 20": order[:BOOK],
+            "20 after the drop": order[halves[order] != 1][:BOOK]}
+    out["20 of the upper half"] = order[np.isin(order, out["upper half"])][:BOOK]
+    return out
+
+
+def turned(book: np.ndarray, before: np.ndarray | None, n: int) -> tuple[np.ndarray, float]:
+    """Equal weights over `book` (columns of n) and half the sum of all changes in weight against the weights that stood before."""
+    w = np.zeros(n)
+    w[book] = 1 / max(len(book), 1)
+    return w, float(np.abs(w - (0 if before is None else before)).sum() / 2)
+
+
+def run(months: list[dict], values: list[np.ndarray], n: int) -> tuple[np.ndarray, np.ndarray]:
+    """Return and turnover, groups x months. A month marked `fresh` is bought from cash; else the weights before are last month's as its prices left them."""
+    gain, turn, stood = np.full((len(BOOKS), len(months)), np.nan), np.full((len(BOOKS), len(months)), np.nan), [None] * len(BOOKS)
+    for m, (x, v) in enumerate(zip(months, values, strict=True)):
+        b = books(v, x["order"])
+        for k, name in enumerate(BOOKS):
+            if not len(b[name]):
+                stood[k] = None
+                continue
+            at = x["cols"][b[name]]
+            w, turn[k, m] = turned(at, None if x["fresh"] else stood[k], n)
+            gain[k, m] = x["r"][b[name]].mean()
+            grown = np.zeros(n)
+            grown[at] = w[at] * (1 + x["r"][b[name]])
+            stood[k] = grown / grown.sum()
+    return gain, turn
+
+
+def gaps(gain: np.ndarray, turn: np.ndarray, after: bool) -> np.ndarray:
+    """The six gaps x months. After costs: each group bears its own; where one side is sold against the other, the costs of both are taken off."""
+    at, cost = {b: k for k, b in enumerate(BOOKS)}, COST * turn * after
+    return np.array([gain[at[a]] - gain[at[b]] - cost[at[a]] + (-1 if sold else 1) * cost[at[b]] for _, a, b, sold in GAPS])
+
+
+def ground(d: pd.DataFrame, prices: str, key: str) -> tuple[list[dict], list[str], pd.DatetimeIndex]:
+    """Each rank day from April to December 2026: members with a close on the day of purchase, their newest known score, our order, the return to the next purchase."""
+    from scripts.research import earnings_momentum as em
+    s, h = em.page_inputs(prices, key, "2024-01")
+    px, days = h["close"], sessions(prices)
+    k, rows = known(days), rank_rows(days)
+    q = em.Quick(None, s, h, signals=[int(i) for i in px.index.get_indexer(days[rows])])
+    out, n = [], len(rows)
+    for m, (i, (at, _month, order, buy, _hold, _sector)) in enumerate(zip(rows, q.months, strict=True)):
+        who = members(key, days[i + 1] + pd.Timedelta(days=1))
+        close = px.iloc[at + 1]
+        names = sorted(c for c in who if c in q.at and np.isfinite(close[c]))
+        cols = np.array([q.at[c] for c in names])
+        end = q.months[m + 1][0] + 1 if m + 1 < n else len(px) - 1
+        new = latest(d, k, days, i).reindex(names)
+        place = {c: j for j, c in enumerate(cols)}
+        ours = np.array([place[j] for j in order if j in place])
+        out.append({"rank": px.index[at], "bought": px.index[at + 1], "end": px.index[end], "cols": cols, "names": names, "v": new["sue"].to_numpy(float), "quarter": new["quarter"].to_numpy(),
+                    "ours": ours, "order": ours[buy[cols[ours]]], "r": q.ff[end, cols] / q.ff[at + 1, cols] - 1})
+        out[-1]["counts"] = np.isfinite(out[-1]["v"]).mean() >= HALF and m + 1 < n
+    first = next(m for m, x in enumerate(out) if x["counts"])
+    for m, x in enumerate(out):
+        x["fresh"] = m <= first
+    return out, q.cols, days
+
+
+def beside(real: float, chance: np.ndarray) -> str:
+    low, middle, high = np.percentile(chance, [5, 50, 95])
+    return f"{100 * real:6.2f} (chance {100 * low:6.2f} {100 * middle:6.2f} {100 * high:6.2f}; beats {int((chance < real).sum()):4d} of {len(chance)})"
+
+
+def step_returns(d: pd.DataFrame, prices: str, out: Path) -> None:
+    for key, name in LISTS.items():
+        months, cols, _ = ground(d, prices, key)
+        n, count = len(cols), np.array([x["counts"] for x in months])
+        values = [x["v"] for x in months]
+        gain, turn = run(months, values, n)
+        line = {}                                                      # a random number for each company's quarter, kept until the next result
+        ids = [np.array([line.setdefault((a, b), len(line)) if np.isfinite(v) else -1 for a, b, v in zip(x["names"], x["quarter"], x["v"], strict=True)]) for x in months]
+        rng, draws, both = np.random.default_rng(DRAW), [], []
+        for _ in range(DRAWS):
+            number = np.append(rng.random(len(line)), np.nan)
+            w = [number[i] for i in ids]
+            g, t = run(months, w, n)
+            draws.append((gaps(g, t, False), gaps(g, t, True)))
+            both.append([shared(x, v) for x, v in zip(months, w, strict=True)])
+        before, after, both = np.array([a for a, _ in draws]), np.array([b for _, b in draws]), np.array(both)
+        print(f"\n{name}: months that count {int(count.sum())}: {', '.join(f'{x['end']:%b}' for x in months if x['counts'])}; purchased {months[0]['bought']:%d %b %Y} to {months[-1]['bought']:%d %b %Y}, last close {months[-1]['end']:%d %b %Y}")
+        print(" return of each group, in 100: " + " | ".join(BOOKS))
+        for m, x in enumerate(months):
+            b = books(x["v"], x["order"])
+            print(f"  {x['bought']:%d %b} to {x['end']:%d %b}{' ' if x['counts'] else '*'} " + " ".join(f"{100 * v:6.2f}" for v in gain[:, m]) + "; shares " + " ".join(str(len(b[k])) for k in BOOKS))
+        print("  average        " + " ".join(f"{100 * v:6.2f}" for v in gain[:, count].mean(axis=1)))
+        print("  after costs    " + " ".join(f"{100 * v:6.2f}" for v in (gain - COST * turn)[:, count].mean(axis=1)))
+        late = count & ~np.array([x["fresh"] for x in months])
+        print("  changed a month" + " ".join(f"{100 * v:6.1f}" for v in turn[:, late].mean(axis=1)))
+        for g, (title, *_rest) in enumerate(GAPS):
+            real, paid = gaps(gain, turn, False)[g], gaps(gain, turn, True)[g]
+            print(f" {title}: average {beside(real[count].mean(), before[:, g, count].mean(axis=1))}; after costs {beside(paid[count].mean(), after[:, g, count].mean(axis=1))}; months above nought {int((real[count] > 0).sum())} of {int(count.sum())}")
+            for m, x in enumerate(months):
+                print(f"   {x['bought']:%d %b} to {x['end']:%d %b}{' ' if x['counts'] else '*'} {beside(real[m], before[:, g, m])}")
+        print(" how alike, each month: names in common of the 20 and the 20 after the drop, of the 20 and the 20 of the upper half, highest fifth among the 90 (by chance, the middle); rank correlation of SUE with our order")
+        for m, x in enumerate(months):
+            a = shared(x, x["v"])
+            print(f"   {x['bought']:%d %b}{' ' if x['counts'] else '*'} {a[0]} ({np.median(both[:, m, 0]):.0f}), {a[1]} ({np.median(both[:, m, 1]):.0f}), {a[2]} ({np.median(both[:, m, 2]):.0f}) of {len(books(x['v'], x['order'])['fifth 5'])}; {with_ours(x):.2f}")
+        pd.DataFrame(gain.T, columns=BOOKS, index=[f"{x['bought']:%Y-%m-%d}" for x in months]).to_csv(out / f"returns_{key}.csv")
+        pd.to_pickle(months, out / f"months_{key}.pkl")
+
+
+def shared(x: dict, v: np.ndarray) -> tuple[int, int, int]:
+    b = books(v, x["order"])
+    return tuple(len(np.intersect1d(b[p], b[q])) for p, q in (("the 20", "20 after the drop"), ("the 20", "20 of the upper half"), ("fifth 5", "the 90")))
+
+
+def with_ours(x: dict) -> float:
+    """The rank correlation of SUE with our order over the members that have both: 1, the same order; best first is the highest."""
+    best = pd.Series(-np.arange(len(x["ours"]), dtype=float), index=x["ours"])
+    v = pd.Series(x["v"]).reindex(best.index)
+    return alike(v[v.notna()], best[v.notna()])
+
+
 def main() -> None:
     quiet()
     prices, out = sys.argv[1], Path(sys.argv[2])
@@ -739,6 +880,9 @@ def main() -> None:
     if step in ("all", "known"):
         said("c. the day it was known")
         step_known(d, prices, out)
+    if step in ("all", "returns"):
+        said("d. the returns")
+        step_returns(d, prices, out)
 
 
 if __name__ == "__main__":
