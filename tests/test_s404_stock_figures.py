@@ -139,6 +139,21 @@ def test_the_sites_inputs_know_the_listing(tmp_path, monkeypatch):
     assert x.counts["NEWCO"] == [(T("2026-03-31"), .006), (T("2026-12-18"), 54.0)] and x.listed["NEWCO"] == T("2026-12-18")
 
 
+def test_a_company_that_moved_to_the_main_board_is_no_new_one():
+    """Swaraj Suiting came from NSE's small platform on 13 August 2026, traded there since 2022: 18.1 times its filed profit was 15.8. The quarters before a
+    first listing are spread over today's shares, because what a company earned before it is bought on those; before a move nothing of the kind happened."""
+    closes = pd.DataFrame({"AAA": 100.0, "NEWCO": 50.0, "OLD": 20.0}, index=pd.bdate_range("2024-09-30", DAY))
+    closes.loc[:"2026-08-12", "NEWCO"] = float("nan")
+    listed = {"AAA": T("2026-08-13"), "NEWCO": T("2026-08-13"), "OLD": T("2001-01-01"), "GONE": T("2026-03-02"), "NODAY": pd.NaT}
+    days = price_to_profit.first_days(listed, DAY, closes)
+    assert days == {"AAA": T("2024-09-30"), "NEWCO": T("2026-08-13"), "OLD": T("2001-01-01"), "GONE": T("2026-03-02")}
+    assert price_to_profit.first_days(listed, DAY, None) == {k: v for k, v in listed.items() if k != "NODAY"}
+    q = results([(120.0, 0.0, 160.0, 1.0)] * 3 + [(160.0, 0.0, 213.3, 1.0)])           # 120 crore shares, then 160
+    of = lambda first: price_to_profit.table(["AAA"], inputs(q, listed={"AAA": first}))["filed"]["AAA"]  # noqa: E731
+    assert of(days["AAA"]) == pytest.approx(25.0)
+    assert of(days["NEWCO"]) == pytest.approx(100 / 3.25)
+
+
 # ── words that were not true of a share on a list ─────────────────────────────
 
 def said(**k) -> dict:
