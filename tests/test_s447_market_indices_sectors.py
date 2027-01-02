@@ -59,4 +59,4 @@ def test_the_two_filters_are_told_with_the_rules_own_numbers():
 
 def test_what_a_study_found_says_since_when():
     assert "`Since ${a.first} a sector index ahead in one year was ahead the next in ${n} of 100: no better than a coin toss.`" in JS["sectors"]
-    assert "Since 1999 the Nifty 500 showed a loss on ${D.loss.day} of 100 days" in JS["market"] and "`In years since 2010 in which the Nifty 500 moved by less than 5%," in JS["market"]
+    assert "Since 1999 the Nifty 500 showed a loss on ${D.loss.day} of 100 days" in JS["market"] and "`In ${D.flat.spans} stretches of twelve months since 2010, one to each month’s end, the Nifty 500 moved by less than 5%:" in JS["market"]
