@@ -30,25 +30,40 @@ def test_a_share_without_a_place_that_day_is_new_unless_it_was_held_then():
         ["new", "new"], ["new", "no place"], ["no place", "no place"], ["new", "new"]]
 
 
-# ── S438: the selling rule in the order it is used ────────────────────────────
+# ── the selling rule (the owner, 10:55): the 200-day average alone, the 50-day one beside the share that it keeps ────────────────────────────
 
-def test_the_rule_is_told_in_its_order():
+def test_the_rule_is_told_by_the_average_that_decides():
     got = said(cut("portfolio", "const RULE=", "/* the same rule") + ";const out=[RULE(),UNDER];", [dict(F=dict(rules=dict(place=90, price=20, average=200)))], "const ord=n=>n+'th';")
-    assert got == [["below 90th place; more than 20% below its one-year high; or below its 200-day average, unless it is above its 50-day average",
-                    "below its 200-day average and not above its 50-day one"]]
-    assert not re.search(r"both (its|their) averages|averages, of", PAGE)
+    assert got == [["below 90th place; more than 20% below its one-year high; or below its 200-day average",
+                    "below its 200-day average"]]
+    assert not re.search(r"both (its|their) averages|averages, of|unless it is above|not above its", PAGE)
 
 
-def test_the_reasons_of_the_trades_come_in_the_same_order():
+def test_the_reasons_of_the_trades_name_the_same_average():
     from src.newlook.figures import portfolio
     from src.newlook.lib import record
-    assert portfolio.in_order(record.because("Trend Breakdown (< 200 EMA)")) == "below its 200-day average and not above its 50-day one"
+    assert portfolio.in_short(record.because("Trend Breakdown (< 200 EMA)")) == "below its 200-day average"
+    assert portfolio.in_short("below its 200-day average and not above its 50-day one") == "below its 200-day average"
+    assert portfolio.in_short("below its 50-day average") == "below its 50-day average" and portfolio.in_short("out of the best 40, place 83") == "out of the best 40, place 83"
     source = (PAGES.parents[2] / "src/newlook/figures/portfolio.py").read_text(encoding="utf-8")
-    assert 'out["trades"] = [[*r[:7], in_order(r[7]), r[8]]' in source
+    assert 'out["trades"] = [[*r[:7], in_short(r[7]), r[8]]' in source
     # and the sentence that counts them speaks of their averages, both times
     piece = "const by=(a,k,v)=>{const m=new Map;a.forEach(r=>m.set(k(r),(m.get(k(r))||0)+v(r)));return[...m].sort((x,y)=>y[1]-x[1])},why=r=>r[7],LD=d=>d;" + cut("portfolio", "const rulesLine=", "const recordPart=") + ";const out=rulesLine();"
-    row = [0, 0, "2027-01-29", 0, 0, 0, 0, "below its 200-day average and not above its 50-day one"]
-    assert said(piece, [dict(OLDS=[], NEWS=[row] * 2)]) == [" 2 by the rules from January 2027, both below their 200-day average and not above their 50-day one."]
+    row = [0, 0, "2027-01-29", 0, 0, 0, 0, "below its 200-day average, its own one"]
+    assert said(piece, [dict(OLDS=[], NEWS=[row] * 2)]) == [" 2 by the rules from January 2027, both below their 200-day average, their own one."]
+
+
+def test_the_shorter_average_is_told_beside_the_share_that_it_keeps():
+    """Below the 200-day average and above the 50-day one a share stays (exit_watch.assess); its distance is then to the 50-day one, and stood under "Above its 200-day average"."""
+    from types import SimpleNamespace as NS
+
+    from src.newlook.figures import portfolio
+    rules = NS(exit_ema=200)
+    assert [portfolio.kept_by({"EMA line": line, "status": st}, rules) for line, st in (("50D EMA", "clear"), ("200D EMA", "clear"), ("50D EMA", "sell"), (None, None))] == [50, None, None, None]
+    near = "const PAST=[],UNDER='below its 200-day average'," + cut("portfolio", "NEAR=F.held?", ";\n") + ";const out=NEAR[2];"
+    held = lambda **k: dict(F=dict(rules=dict(price=20), held=[dict(s="A", hi=-2, rule="average", room=3.1, **k)]))  # noqa: E731
+    assert said(near, [held(kept=50), held(kept=None)]) == ["below its 50-day average, which keeps it now", "below its 200-day average"]
+    assert "-day one, which keeps it</small>`" in PAGE and "`Above its ${F.rules.average}-day average`" in PAGE
 
 
 # ── S438: every figure of a reading has its words ─────────────────────────────
