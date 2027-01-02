@@ -1,6 +1,0 @@
-68d5b80b Changelog: large letters, keys and screen readers on the new pages (S461)
-5fec251a Indices and Portfolio stay as wide as the phone until figures really touch (access)
-670388a7 Indices, Portfolio, Screener: figures do not lie on each other with letters twice as large on a phone (S461)
-88113642 Sectors: no figure is cut with letters twice as large on a phone (S461)
-be64fdd7 New pages: Back gives the keys back to the link they left by; the Screener's day of the prices takes them along (S461)
-e6da4858 New pages for keys and ears: skip links lead to the first part, Backtest begins at its heading, counts apart from their choices (S461)

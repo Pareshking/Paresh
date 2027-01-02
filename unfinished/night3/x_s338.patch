@@ -137,7 +137,7 @@ index b61ea2a1..102e6c45 100644
        - NSE classification (monthly)
        - NSE reference feeds sync
 diff --git a/CHANGELOG.md b/CHANGELOG.md
-index 6e918320..be9aee5d 100644
+index e0fec9b8..be9aee5d 100644
 --- a/CHANGELOG.md
 +++ b/CHANGELOG.md
 @@ -1,5 +1,8 @@
@@ -149,11 +149,27 @@ index 6e918320..be9aee5d 100644
  ## 2027-01-02
  - **A fourth paper portfolio, the Nifty 500, for the new pages.** A button beside the Total Market, the Nifty 1000 and the smaller companies: its own 20 shares by the same rule and on the same days, beside the Nifty 500 itself. From the close of 30 September 2026 to 1 January 2027 it is up 6.5%, its index 7.0%. Its months of January to September 2026 are calculated from past prices and stand on a card of their own. No figure of the other three changes (S446).
  - **The Nifty 750's list now follows NSE's notices of who joins and leaves, as the Nifty 1000's does.** NSE changes its own file during the night before a change takes effect. On a review night our run could come before it, and Actions could then name one trade too few or too many. Both lists now take a change that reaches the new month's book on the review night itself. No list, rank, book or recorded month of today changes (S330).
+@@ -10,7 +13,6 @@
+ - **About sixty more old splits of companies, bonuses and rights issues are taken out of the Backtest's prices and the all-time highs.** The live rule on the Nifty 500 since July 1999, with a locked share waiting: 27.24% a year, not 27.17%; since January 2010 23.46%, not 23.35%. Shankara's all-time high is Rs 350, not Rs 555. No rank, record or book moves ([old and new, each one](docs/archive/S426_CORRECTIONS_LIVE_2027-01-02.md), S426).
+ - Stock page: the split of GNRL (5 November) and of Bnagrochem (16 November) and Evonile's rights issue (11 November) are named; the page said there was none. The list now keeps the actions of every share on our lists (S426).
+ - Stock page: splits, bonuses and rights issues are named up to the latest session, and under a company's present name. Eleven companies that stopped consolidating show their latest results after the next results run (S331).
+-- New pages for readers with large letters, a keyboard or a screen reader: on a phone with letters at 150% to 200% the figures of Indices and Portfolio no longer lie on each other, and Sectors cuts none; the links "to the content" lead to the first part of the page; Back gives the keys back to the link the reader left by; a count in the Screener is read apart from its choice (S461).
+ - Dashboard on a phone: no empty band stays under a chart after the phone is turned, or when the page loads slowly (up to 300 px before).
+ - The Backtest opens on the newest live rules by itself when they change (S334).
+ - Backtest: after a past price is corrected, a reader's own test is counted again from the new prices. Before, the same settings could show the earlier result until the site was started again (S456).
 diff --git a/docs/DATA_CATALOGUE.md b/docs/DATA_CATALOGUE.md
-index 945c6fa9..03619ec0 100644
+index f9c969d8..03619ec0 100644
 --- a/docs/DATA_CATALOGUE.md
 +++ b/docs/DATA_CATALOGUE.md
-@@ -127,6 +127,8 @@ Each file's date, rule and writer are also in `src/core/datasets.py` (S248), whi
+@@ -119,7 +119,6 @@ Each file's date, rule and writer are also in `src/core/datasets.py` (S248), whi
+ | `results_told.csv` | The hour each company's quarterly results became known, a line a result, since 2019 (S397; `src/loaders/results_told.py`). 61,381 results, 2 MB. From NSE's announcements: the years behind once (R2 `events/nse_announcements`, `--all`), each night the last days. A bare "Outcome of Board Meeting" counts where the list of filed results or `results_calendar.csv` says the meeting was on results. Read by the new stock page, "What did the price do after each result?" | `results_calendar`, nightly, after its own file (`scripts/collect_results_told.py`) |
+ | `index_funds.json` | The exchange-traded funds of each NSE index by the exchange's own list, and ₹ crore traded in each on a usual day (S389, 7 KB). Read by Indices | `nse_long_prices`, first evening of a month (`scripts/build_index_funds.py`) |
+ | `reference/nse/index_weights.csv`, `founders.csv` | The weight of each sector and of the ten largest companies in the Nifty 50, 500 and Total Market at each month's end from Dec 2026, from the index company's sheets (~4.6 KB a month), read by `src/loaders/index_weights.py` for Indices, and for how much of the market is the Nifty 50 and the 250 micro companies (Market, Dashboard, Portfolio); the part of each company its founders hold as filed since 23 Dec 2026 (rows on a change), read with `promoters.csv` by `src/loaders/founders.py` for Sectors' "who lifted the market" (S389) | `nse_reference_sync` (`scripts/collect_index_weights.py`, `collect_founders_part.py`) |
+-| `reference/nse/shares_filed.csv` | How many shares each company says it has, from its ownership filings at NSE since June 2025, a line a filing: the day it counts, all shares, those fully paid, the day it was filed (S461, 397 KB). Companies that file only at BSE are not in it. Read by `src/loaders/share_counts.py`: a company's value, its owners' shares a year ago, "more shares in a year" | read once, 3 Jan 2027 (`scripts/collect_filed_shares.py`); each night from 6 Jan |
+ | `reference/nse/owner_kinds.csv` | What kind of owner each company has, a line a company (S400, about 155 KB): the Government (of India or a state, through which company), a parent company by its name, a family, people, a trust; its part and all promoters' part in %; the day of the count, the day it was filed, and what in the filing said so. No private person's name. Rules: [`S359_COMPANIES/rules.md`](archive/S359_COMPANIES/rules.md) O10 to O19. Read by `src/loaders/owner_kinds.py` for the stock page, "Who holds it?" | `nse_reference_sync`, nightly (`scripts/build_owner_kinds.py renew`): a filing is opened only where the promoters' part changed, a company is new, or after a year. The first filling from R2 `fundamentals/nse_owner_files` and, for 65 companies NSE has no filing of, from BSE (`collect_owner_files.py read-bse`) |
+ | `reference/nse/holidays.csv`, `special_sessions.csv` | NSE's published trading holidays (its holiday-master API; 2025 from its circular of 13 Dec 2024, added 11 Dec 2026; 2027 from its circular NSE/CMTR/78111 of 22 Dec 2026) and the weekend sessions it announced (Muhurat, Budget days, special Saturdays), for the calendar check `src/loaders/nse_calendar.py` | by hand / audit (3 Oct 2026); also the Actions session count (`nse_calendar.sessions`) |
+ | `results_calendar.csv`, `results_calendar_meta.json` | NSE's board meetings: announced ahead (`api/event-calendar`, about four weeks) and held in the last 60 days (`api/corporate-board-meetings`); one row per company and day, `results` = 1 when the purpose includes financial results; the meta file holds the fetch date. Read by the Dashboard's "Coming up for the book" | `results_calendar` 16:23 daily (`scripts/collect_results_calendar.py`; refuses an empty or halved forward calendar) |
+@@ -128,6 +127,8 @@ Each file's date, rule and writer are also in `src/core/datasets.py` (S248), whi
  | `reference/nse_classification.csv` | NSE's four-level classification (Macro, Sector, Industry, Basic_Industry) for every stock the site lists (the 750, the Nifty 1000, the > ₹2,000 Cr list, every symbol in `nse_tv_classification.csv`), read from Screener.in's company page, with the page read (`Source`) and the date (`Checked`). Read by the Screener's Sector column on Nano, Combined and the Nifty 1000, the Screener's search and the Sectors page's grouping (all four levels, S226) (`src/loaders/nse_classification.py`; display only, NSE's own lists first); `scripts/s226_measure.py` for the sector cap's switch; next reader S190 | `nse_classification.yml`, 2nd of the month (missing rows, then rows older than 90 days, 900 a run; `all=true` by hand for the full sweep) (`scripts/nse_classification.py`, S189 6 (a), 24 Nov 2026); and nightly in `daily_sync` for a list stock or its price ticker with no row (`--lists-missing`, S283) and, after them, for the stocks due on the next Ultra Nano list (`--with-band`, S311: 43 of 470 had none on 24 Dec) |
  | Release `nse_long_close.parquet`, `nse_long_value.parquet`, `nse_long_report.json` | The long NSE price file, 2008 to date: adjusted closes and traded value (Rs Cr) for every stock any index ever listed; the Backtest page's "History from 2010". NSE-only gaps filled from BSE's raw closes (S38, `bse_fill_*.csv` in the audit zip) | `nse_long_prices.yml` every night after the daily sync's night run, from the packs (owner, 21 Nov 2026: breadth daily), and Saturdays 03:30 UTC; every scheduled (Saturday) build re-reads every session and action day from R2, ignoring the packs (S47; owner, 13 Oct: every Saturday) (`scripts/build_nse_long_prices.py`; ~2.5 min since S54) |
  | Release `nse_raw_pack.parquet`, `nse_actions_pack.parquet` | What the last long-file build read from R2: NSE's raw rows (170 MB) and the daily corporate-action rows, each tagged with its R2 day (~4 MB). The next build reads only the sessions and action days these lack (plus the newest 10 action days); `full=yes` and every scheduled (Saturday) build read everything again. Never replaced by a smaller pack: `check_long_publish.py` compares both packs and the close and value files with the published ones, and stops the publish when one could not be downloaded (S264 C10-043) | `nse_long_prices.yml` |
@@ -162,6 +178,42 @@ index 945c6fa9..03619ec0 100644
  | Release `bse_daily.parquet`; R2 `bse/daily` (protected) | BSE's bhavcopy for every equity, 2008 to date (15.4M rows, 4,628 sessions on 7 Oct 2026): close, shares, ISIN (from Jul 2024). Read by the long-file build to fill NSE-only gaps | `bse_daily.yml`, Fridays 20:30 UTC (only new sessions; R2 copy monthly, the newest three kept, each first held against R2's last one) |
  | Release `nse_early_*.parquet`, `nse_early_report.json` | The same bytes as R2 `prices/nse_early_*` (S334) | `nse_early_prices.yml` |
  | `reference/weekly_fill_extra.parquet` | Daily closes, Oct 2024 - Sep 2025, for the seven stocks NSE's committed file lacks over Screener's weekly stretch (BIRET, EMBASSY, JSLL from the long file; SGMART, SHILCTECH, TIMEX, PICCADIL from BSE, SHILCTECH's 1:2 bonus applied) | `scripts/build_weekly_fill_extra.py`, once (history) |
+diff --git a/docs/DATA_DICTIONARY.md b/docs/DATA_DICTIONARY.md
+index e9a824a9..2b61e569 100644
+--- a/docs/DATA_DICTIONARY.md
++++ b/docs/DATA_DICTIONARY.md
+@@ -79,7 +79,6 @@ change, from a clone with that history; do not edit by hand. What each dataset m
+ | `data/reference/nse/nifty1000_notices.json` | 5 keys | index, source, since, notices, parser |  | nse_reference_sync |
+ | `data/reference/nse/owner_kinds.csv` | 1,520 | ticker, kind, name, through, part, all, day, filed, why | `day` 2026-09-30 to 2026-12-30 | nse_reference_sync (`scripts/build_owner_kinds.py`, S400); the first filling by hand from the filings read once, 1 Jan 2027 |
+ | `data/reference/nse/results_filed.parquet` | 57,857 | symbol, quarter, filed |  | read once, 28 Dec 2026, for `scripts/build_results_day_study.py` (S389) |
+-| `data/reference/nse/shares_filed.csv` | 8,018 | symbol, date, shares, paid, filed | `date` 2025-06-30 to 2026-12-27 | read once, 3 Jan 2027, by `scripts/collect_filed_shares.py` from R2 and NSE (S461); each night by nse_reference_sync from 6 Jan |
+ | `data/reference/nse/special_sessions.csv` | 20 | date, description, evidence | `date` 2009-10-17 to 2026-02-01 | nse_reference_sync |
+ | `data/reference/nse/symbolchange.csv` | 1,096 | NAME OF THE COMPANY, OLD SYMBOL, NEW SYMBOL, EFFECTIVE DATE | `EFFECTIVE DATE` 1999-09-15 to 2026-12-30 | nse_reference_sync |
+ | `data/reference/nse_classification.csv` | 2,492 | Symbol, Macro, Sector, Industry, Basic_Industry, Source, Checked |  | nse_classification |
+diff --git a/docs/HANDOVER.md b/docs/HANDOVER.md
+index 5d1dd711..49dfc95d 100644
+--- a/docs/HANDOVER.md
++++ b/docs/HANDOVER.md
+@@ -7,7 +7,7 @@ The full text up to 24 Dec 2026, with every closed approval, its evidence and th
+ [`archive/HANDOVER_2026-12-24.md`](archive/HANDOVER_2026-12-24.md). Search it for an S-number or a finding ID (such as C09-006); do not read
+ it whole. Earlier ones are in git at `c16bb2b`.
+ 
+-_Last updated: 3 Jan 2027, 01:45 IST. **A new session starts at "Start here".**_
++_Last updated: 2 Jan 2027, 22:20 IST. **A new session starts at "Start here".**_
+ 
+ **Everything pending, in one list:** [`PENDING_ALL.md`](PENDING_ALL.md) (temporary; user, 24 Dec 2026). It gathers every open TODO row, audit lead,
+ issue and scheduled check. Strike a line there when it closes.
+@@ -28,8 +28,8 @@ For a session that takes over from "Paresh's six PRs" (user, 31 Dec: "if this ch
+    [questions in one table](archive/S421_QUESTIONS_2027-01-02.md), [what was taken out](archive/S448/TAKEN_OUT.md). **The opening: yes** (the user, 2 Jan, 20:21: "as soon as you finish everything"). "Everything" is: `"owner"` on the live site on Sunday evening
+    (the first time the pages read R2 there); Monday evening's prices through the last version, read after midnight. Then Tuesday 5 January, morning. Way back: `"off"`. Work counted ahead for the pages can be stopped by `NEW_LOOK_AHEAD = "off"`.
+    **Not in it:** parts 3, 4 and 6 of `claude/vibrant-shannon-i0iq0d` (the user's yes, 2 Jan, 20:57, with S375: [old and new](archive/S402_S375_S390_OLD_AND_NEW_2027-01-02.md); being built on `claude/a-one-file`, live after the opening), new versions of Streamlit and numpy (#915), S390 on the live record, any deletion.
+-   **S338 before all of it** (the user's yes, 3 Jan): a job of its own after the price job writes the full file of highs and lows each night; one start by hand on Sunday, first night Mon 4 Jan. **After the opening, one group a day** (agreed with account B, 2 Jan, 21:30 IST; S460): Wed 6 Jan S425, S457 with its `backtest_page.json`, S331 and S334, the trial as plain files (`claude/b-own-test-opens`, `b-backtest-monthly`, `b-prices-closed`, `a-left-plain`);
+-   Thu 7 or Fri 8 Jan the Nifty 500's record and its first write by hand, told to the user (`b-nifty500-record`); Sat 9 Jan the engine's leftovers (`a-left-engine`), then S390 with the month's end (`b-s390-february` `baa594ed`, both joined, their clashes settled; read by A on 3 Jan, engine and join: sound; `a-left-month` never alone: a sentence on the stock page is missing there); they touch the same files as the one price file; from Mon 11 Jan that file with S375 (`a-one-file` with B's mend, `b-one-file-mends` `f22ab42d`); by 24 Jan the month's end rehearsed with all of it. Beside them one audit a day (S449); S450 if the user says yes.
++   **After the opening, one group a day** (agreed with account B, 2 Jan, 21:30 IST; S460): Wed 6 Jan S425, S457 with its `backtest_page.json`, S331 and S334, the trial as plain files (`claude/b-own-test-opens`, `b-backtest-monthly`, `b-prices-closed`, `a-left-plain`);
++   Thu 7 or Fri 8 Jan the Nifty 500's record and its first write by hand, told to the user (`b-nifty500-record`); Sat 9 Jan the engine's leftovers (`a-left-engine`), then S390 with the month's end (`b-s390-february` `baa594ed`, both joined, their clashes settled; A has read the engine of S390, not yet the join; `a-left-month` never alone: a sentence on the stock page is missing there); they touch the same files as the one price file; from Mon 11 Jan that file with S375 (`a-one-file`); by 24 Jan the month's end rehearsed with all of it. Beside them one audit a day (S449); S450 if the user says yes.
+ 3. **Two accounts work here by one timetable to Monday 4 January** (S408; user, 1 Jan): [issue #914](https://github.com/Pareshking/Paresh/issues/914)'s first post is the board: who does what, both five-hour
+    limits, what has a fixed time. Helpers' branches pushed as backups (user, 1 Jan), not merged: `claude/a-eyes`, `a-days` (S401), `a-filings` (S398), `a-owners` (S400), `a-sandbox` (how another day is played).
+ 4. **Nothing saved is deleted until three days live and clean** (user, 1 Jan; S405, S406: tax numbers in two saved files on R2 and two GitHub downloads; check 5 Jan, 19:07).
 diff --git a/docs/PRICE_PIPELINE.md b/docs/PRICE_PIPELINE.md
 index 461c0aa9..c7bd8911 100644
 --- a/docs/PRICE_PIPELINE.md
@@ -176,6 +228,51 @@ index 461c0aa9..c7bd8911 100644
  ### Audit: how it is checked, and what fails it (S47)
  
  | When (IST) | Workflow | What |
+diff --git a/docs/TODO.md b/docs/TODO.md
+index 03a5ee74..6486ddfb 100644
+--- a/docs/TODO.md
++++ b/docs/TODO.md
+@@ -8,9 +8,9 @@ The one list of what is still open. Tick an item when it is done and verified,
+ with the date and the PR or run that proves it; move it to
+ `docs/archive/TODO_DONE.md`. Add anything promised in a conversation here the same day.
+ 
+-_Last updated: 2027-01-03_
++_Last updated: 2027-01-02_
+ 
+-**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S465.
++**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S427.
+ 
+ ## Now
+ 
+@@ -112,17 +112,16 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
+ | S449 | **Audits after the opening, each with its mends** (the user, 2 Jan, 11:01: "once we go live you do different audits and fix everything") | Seven, one a day from the opening: figures against outside sources; speed and memory under real readers (S393); security on the live site (S424, step 3); text against code again (S448); phone and computer by a reader who never saw it; readers who cannot see; the evening jobs of the first five nights. Each: a dated report, every find mended or named | [ ] From the opening day |
+ | S450 | **What changed since the evening before** (the blind reader, 2 Jan: "my first question every evening"; proposed by account A, the user to say yes) | One line on the Dashboard and on Actions: which shares crossed a line or came within reach, which places moved most, against the trading day before | [ ] Proposed for the days after the opening |
+ | S452 | **A link at the foot to the site as it was** (the user, 2 Jan, 17:56 IST: "opens in new tab", "must not preload") | Nothing asked for before the press; menu, shares and a reload stay in the earlier form; the new pages as fast beside it | [~] On `main` since 2 Jan, 19:59 (#935, `tests/test_s452_earlier_form.py`), tried on the real host 19:22. Left: on 31 Jan the user says whether the earlier pages stay |
+-| S453 | **"Live", "worked out", "old rules" leave all pages** (the user, 2 Jan, 18:01 to 18:08 IST; [full row](archive/TODO_DONE.md)) | None left of 124 places but one plain line on Portfolio; Backtest in one piece, the old rule a ready set by that name | [~] On `main` 2 Jan (#935). What left each page: [Backtest](archive/S453/BACKTEST.md), [Portfolio](archive/S453/PORTFOLIO.md), [the other nine](archive/S453/OTHER_PAGES.md). Left: the user's look on the test app |
++| S453 | **"Live", "worked out", "old rules" leave all pages** (the user, 2 Jan, 18:01 to 18:08 IST: "not required in any pages, my family members will get confused ... Share preview here"); Backtest: "Why two tabs? Let's have single one"; "Add old rules in ready set" | 124 places seen on a phone: none left but one plain line on Portfolio (that the record begins in October 2026 and earlier months were calculated); a list of each figure that goes; Backtest shows today's rule only, the old one is a ready set by that name | [~] The user's yes to the preview 2 Jan, 18:20 IST; on `main` the same evening (#935, `tests/test_s453_*.py`). What left each page and where it still stands: [Backtest](archive/S453/BACKTEST.md), [Portfolio](archive/S453/PORTFOLIO.md), [the other nine](archive/S453/OTHER_PAGES.md). Left: the user's look on the test app |
+ | S454 | **Nifty 1000 in the own test** (the user, 2 Jan, 18:08 IST: "Nifty 1000 missing") | NSE launched it on 12 Nov 2026 and names nobody of the days before 30 Oct. In the list now ("in future one can do Backtest", the user, 18:20); a test opens by itself with its twelfth month, in November 2027 | [~] On `main` since 2 Jan (#935): engine (`long_enough`) and the grey row with its date. Left: a look in November 2027, when it opens. Offered: a copy from the official size lists since 2017, if the user wants it |
+ | S456 | **A reader's own test keeps its old result after a past price was corrected**, until the server starts again (account B, 2 Jan, 19:37 IST) | A corrected price file in place: the same settings count anew; a test | [~] Mended 2 Jan, and the prices the bench holds, which stayed old too (`tests/test_s456_own_test_prices.py`; tried with a corrected file of the real prices); on `main` 2 Jan (#936). Left: seen after the next corrected price |
+ | S457 | **No job makes `data/backtest_page.json` each month**, though the data list promises one (account B, 2 Jan, 19:37 IST): Backtest would stay at 31 Dec 2026 | January stands on Backtest by 2 Feb, made by a job that was rehearsed before 28 Jan | [ ] After the opening |
+ | S458 | **The whole to-do list, as far as it can be done, before the opening** (the user, 2 Jan, 20:31 IST: "I suggest fixing everything plus our to do list") | [All 103 open rows in six groups](archive/S458_TODO_BEFORE_OPENING_2027-01-02.md): each row of groups 1 and 2 closed, or named with what it waits for | [~] 31 rows at work in both accounts from 20:50; what touches a page joins by Sunday 15:00 IST or waits for the day after the opening |
+-| S459 | **One tax rule for the times of profit and the charts** (question 3; the user, 2 Jan, 20:57 IST: "You decide logically"; [full row](archive/TODO_DONE.md)) | Old and new figures, ten counted by hand | [~] On `main` 2 Jan (#936): 131 of 1,211 figures move. Left: seen on the test app |
++| S459 | **One tax rule for the times of profit and the charts** (question 3; the user, 2 Jan, 20:57 IST: "You decide logically") | A quarter taxed below 0 or over 60 of 100 counts with 25 in both (NTPC 10.9 to 12.7); old and new figures, ten counted by hand, the pages compared | [ ] Built 2 Jan, 21:20 IST (`claude/a-oddtax`, `docs/archive/S459_ONE_TAX_RULE`): 131 of 1,211 figures move, nine say "not clear", two come; twelve by hand agree. Symphony's chart mended beside it. On `main` 2 Jan, 21:57 IST (#936). Left: seen on the test app |
+ | S460 | **What is built and waits joins after the opening, one group a day** (both accounts, 2 Jan, 21:30 IST) | Each group of [the handover's list](HANDOVER.md) on `main` by its day, or its row says why not | [ ] First: Wednesday 6 January |
+ | S461 | **Four places where the new pages disagree with the outside world** (all pages' figures against NSE, BSE, NSDL and filings, 2 Jan, 22:07 IST; every close, change and portfolio result agreed) | Before the opening: (1) who holds more or fewer shares, and (2) a company's value, by the company's own count where NSE's list lags (Granules 27.28 crore shares, not 24.78); (3) style indices by NSE's own levels with dividends (Value 50: +5.3, not +7.8); (4) Foseco's 55 times says "the company alone"; each seen on the page | [~] Begun 2 Jan, 22:10 IST: (3) and (4) built; (1) and (2) need the filed totals: 26 companies differ, UEL by a slip in NSE's list (2,389 Cr, not 5,970). Joins by Sunday 15:00 |
+ | S462 | **A share without a close on the evening of a check** (found in the rehearsal of 28 Jan to 2 Feb, 2 Jan): (1) of the 750 or the 1000, when the first price source misses it and NSE has it, Actions sells what the record keeps; (2) one smaller company without a close holds its whole list's ranking back a day | To the user by 20 Jan, as it moves places: NSE's close where the first source has none, as the user settled it for the smaller companies (S324) | [ ] [The rehearsal](https://github.com/Pareshking/Paresh/blob/claude/a-left-month/docs/archive/S458_LEFT/END_OF_JANUARY.md). A third fault, a held share missing from the plan, is mended there; joins 9 Jan. Tried on S402's file, 2 Jan: both stay, for the ranking does not read it |
+ | S463 | **The user's own filings project has read the ownership and results filings since March 2025** (user, 2 Jan, 23:30 IST: "Our other repo already have it"): look there before any new reading | Its figures beside ours for quarters, group accounts and owners (S421, 8 and 9); what may be published is the user's word | [ ] After the opening. Share totals compared on 2 Jan (S461) |
+-| S464 | **Eleven places hard for readers with large letters, keys only or a screen reader** (account B, 3 Jan; what they could not use at all is mended, `tests/test_s461_access.py`) | Each of [the list](https://github.com/Pareshking/Paresh/blob/claude/b-unfinished/unfinished/evening2/access.md) mended, or why not | [ ] After the opening; the phone at 200% first |
+ | S386 | **What to expect from the rules, in odds** (user, 31 Dec) | Checked by a second statistician [x] 31 Dec; live with the new Backtest page | [~] [Answer](archive/S386_ODDS/README.md); drawn, approved 31 Dec |
+ | S387 | One count of price to profit on Dashboard, Screener, Stock, Guide (31 Dec: Greaves 21, 51, 142) | One function, four pages equal, ten shares by hand | [~] [Rows 1-3, 21](archive/S353_PAGES/final_round/together_figures.md) |
+ | S388 | **The new pages built sooner** (user, 31 Dec: "yes to both") | All 12 live together when S422 is done: **Tuesday 5 Jan, morning** (the user's yes, 2 Jan, 20:21 IST: "we can open it as soon as you finish everything"); [rules](PAGE_MOVES.md) | [~] All [built](archive/S388_BUILD/README.md); on main 1 Jan, 19:58 IST (#917, #918, #919), switch off. Left: `"owner"` on the live site, 3 Jan; Monday evening's prices through the last version; then `"on"`, the user's own hand |
+@@ -130,7 +129,7 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
+ | S394 | **Pages as plain files, without Streamlit: a trial of one page** (user, 31 Dec) | [Plan](archive/S388_BUILD/plain_files_trial.md): timed against the live page; the user decides | [~] Built and measured 2 Jan, not published ([report](https://github.com/Pareshking/Paresh/blob/claude/a-left-plain/docs/archive/S458_LEFT/PLAIN_FILES.md)): Market, Guide and Dashboard the same as on the site; first words on a slow phone-sized window 1.7 s, not 18.9. Left: one reading on the user's phone after the opening (question 17), then the decision for ten pages |
+ | S395 | **The nightly file of days at a price limit for Backtest's own test** (told 1 Jan) | Last step of `nse_long_prices.yml`, alone by `own_test_tables.yml`; page and live test on the same files | [~] [How](archive/S388_BUILD/step_24_release.md); first night's step green (run 53205631290). Left: seen with the page |
+ | S396 | **7 approved items missing on the new pages, 13 half there** (told 1 Jan) | [The list](archive/S388_BUILD/step_17_row_check.md) closed; each fold opened by `newlook_check.mjs` | [~] [Built 1 Jan](archive/S388_BUILD/step_18_missing_rows.md), off |
+-| S402 | **The single price file (part 3), with the live ranks (part 6)** (user, 1 Jan: later, together, "after I have seen the old and new figures") | Both shown; the nightly build runs through (#914); four head words asked (S421, 22) | [~] **Yes** (the user, 2 Jan, 20:57 IST), with S342 and S338. Built 2 Jan (`claude/b-one-file-mends` `f22ab42d`, full test green): both settings off, nothing differs by a bit; on, nobody enters or leaves the first 20 or 90. Joins from Mon 11 Jan, before 17:00 IST, not on 12, 14, 20 or 27 Jan to 2 Feb; old and new once more that day. Way back: two settings |
++| S402 | **The single price file (part 3), with the live ranks (part 6)** (user, 1 Jan: later, together, "after I have seen the old and new figures") | Both shown; the nightly build runs through (#914); four head words asked (S421, 22) | [~] **Yes** (the user, 2 Jan, 20:57 IST), with S342 and S338. Built 2 Jan (`claude/a-one-file` `c00dfd19`, full test green): both settings off, nothing differs by a bit; on, nobody enters or leaves the first 20 or 90. Joins from Mon 11 Jan, before 17:00 IST, not on 12, 14, 20 or 27 Jan to 2 Feb; old and new once more that day. Way back: two settings |
+ | S405 | **Ownership files on R2: the copy replaced by one without tax numbers** (told 1 Jan; 42 lines; run 53076537566) | Cleaned copy on R2, read back, 1,591,012 lines; then the old one deleted | [ ] Waits for three days live and clean (user, 1 Jan); check 5 Jan 19:07. GitHub's download deleted 1 Jan |
+ | S406 | **Result filings: the same** (told 1 Jan; 3 of 9,474 files, field `PANOfCounterParty`; run 53065940162) | Cleaned copy on R2, 9,474 files, **the later version of 858 in it**, read back; then the old one and the two GitHub downloads deleted | [ ] Waits as S405; the downloads end by themselves on 8 Jan |
+ | S408 | **Two accounts by one timetable, 1 to 4 January** (user, 1 Jan) | Every fixed job done by one and looked at by the other; no START later than 20 minutes after a reset | [~] [Board](https://github.com/Pareshking/Paresh/issues/914); ends Mon 4 Jan, midnight |
 diff --git a/docs/archive/S338_ADJUSTED_BARS_JOB_2027-01-03.md b/docs/archive/S338_ADJUSTED_BARS_JOB_2027-01-03.md
 new file mode 100644
 index 00000000..1e991f55
@@ -284,6 +381,16 @@ index 00000000..1e991f55
 +
 +Tried on 3 January in a copy: the merge stops in three files of code, `scripts/nse_history_audit.py`, `src/loaders/nse_ohlcv.py` and `tests/test_s338_adjusted_bars.py`. With this version of all three, this
 +job's tests and the price job's pass, but for one: it fails as long as the steps above are still in `nse_long_prices.yml`, so they cannot be forgotten. `nse_early_prices.yml` was not tried.
+diff --git a/docs/archive/TODO_DONE.md b/docs/archive/TODO_DONE.md
+index 8f019d73..42694edb 100644
+--- a/docs/archive/TODO_DONE.md
++++ b/docs/archive/TODO_DONE.md
+@@ -634,5 +634,3 @@ Moved from `docs/TODO.md` by the 14 Dec trim (S298); each row's full text before
+ | S339 | Backtest results kept on R2 (owner, 27 Dec: "With your recommendation") | A default run from before 2010 opens on the live site from R2 without `compute_gate`; R2 holds two copies at most | [x] Not built: "You decide" (the user, 2 Jan, 20:57 IST). The new Backtest page opens from its own file in about 3 s; two copies of each run on R2 would serve nobody |
+ | S410 | **Within 20% of the all-time high in place of the one-year high: which is better?** (user, 1 Jan, 15:30 IST) | Counted since 1999 and 2010, in [BACKTEST_RECORD](BACKTEST_RECORD.md); the live rule stays | [x] Counted 1 Jan: not proven better. No practice portfolio: "No" (the user, 2 Jan, 20:57 IST) |
+ | S455 | **A tab left open while the switch goes to "on"** (account B, 2 Jan, 18:26 IST: the new page hung on its loading picture until it was loaded again, 4 of 4 times on a server just started) | Tried on the version that opens, server just started: off, a page open, on, the next press draws the new page | [x] Mended 2 Jan (#935), a test for each way in; tried again on the version of #936 by account B, 21:42 IST: off to on, to owner and back to off, seven pages, nothing hangs |
+-| S453 | **"Live", "worked out", "old rules" leave all pages** (the user, 2 Jan, 18:01 to 18:08 IST: "not required in any pages, my family members will get confused ... Share preview here"); Backtest: "Why two tabs? Let's have single one"; "Add old rules in ready set" | 124 places seen on a phone: none left but one plain line on Portfolio (that the record begins in October 2026 and earlier months were calculated); a list of each figure that goes; Backtest shows today's rule only, the old one is a ready set by that name | [~, full row before the trim of 3 Jan] The user's yes to the preview 2 Jan, 18:20 IST; on `main` the same evening (#935, `tests/test_s453_*.py`). What left each page and where it still stands: [Backtest](archive/S453/BACKTEST.md), [Portfolio](archive/S453/PORTFOLIO.md), [the other nine](archive/S453/OTHER_PAGES.md). Left: the user's look on the test app |
+-| S459 | **One tax rule for the times of profit and the charts** (question 3; the user, 2 Jan, 20:57 IST: "You decide logically") | A quarter taxed below 0 or over 60 of 100 counts with 25 in both (NTPC 10.9 to 12.7); old and new figures, ten counted by hand, the pages compared | [full row before the trim of 3 Jan] Built 2 Jan, 21:20 IST (`claude/a-oddtax`, `docs/archive/S459_ONE_TAX_RULE`): 131 of 1,211 figures move, nine say "not clear", two come; twelve by hand agree. Symphony's chart mended beside it. On `main` 2 Jan, 21:57 IST (#936). Left: seen on the test app |
 diff --git a/scripts/build_nse_long_ohlcv.py b/scripts/build_nse_long_ohlcv.py
 new file mode 100644
 index 00000000..d9f11205
@@ -993,6 +1100,148 @@ index 00000000..f710daa4
 +    bars.to_parquet(path, index=False, compression="zstd", compression_level=9, row_group_size=250_000,
 +                    use_dictionary=[c for c in bars.columns if c not in prices],
 +                    column_encoding=dict.fromkeys(prices, "BYTE_STREAM_SPLIT"))
+diff --git a/static/newlook/frame.js b/static/newlook/frame.js
+index 3a8d4238..d7571475 100644
+--- a/static/newlook/frame.js
++++ b/static/newlook/frame.js
+@@ -250,14 +250,9 @@ function names() {
+   $$('main table:not([aria-label],[aria-labelledby])').forEach(t => {const h = !t.caption && H.find(h => h.compareDocumentPosition(t) & 4); if (!h) return;
+     const c = h.cloneNode(true); c.querySelectorAll('.slim').forEach(x => x.remove()); t.setAttribute('aria-label', c.textContent.trim().replace(/\s+/g, ' '))});
+ }
+-/* who came by a link reads on with the page's first part, or the part the link names: the keys begin there, not at the head of the document. Who came by Back stands where he was,
+-   and his keys too: on the link he left by, if he left by keys (mark). Otherwise the next Tab would throw him to the top of the page */
+-const KEYS = 'a[href],button,summary';
+-const keysOn = () => {const e = document.activeElement, es = e?.matches(KEYS) && e.matches(':focus-visible') ? $$(KEYS) : []; return signs(es)[es.indexOf(e)]};
++/* who came by a link reads on with the page's first part, or the part the link names: the keys begin there, not at the head of the document. Who came by Back stands where he was */
+ function arrive() {
+-  const on = history.state?.on, es = on && document.activeElement === document.body && $$(KEYS);
+-  if (S.came !== S.key) return void (es && es[signs(es).indexOf(on)]?.focus({preventScroll: true}));
+-  S.came = ''; const e = document.activeElement; if (e && e !== document.body && S.root.contains(e)) return;
++  if (S.came !== S.key) return; S.came = ''; const e = document.activeElement; if (e && e !== document.body && S.root.contains(e)) return;
+   const part = location.hash.length > 1 && $('main ' + CSS.escape(decodeURIComponent(location.hash.slice(1))).replace(/^/, '#'));
+   ((part && part.closest('[tabindex="-1"]')) || $('main section[tabindex="-1"]'))?.focus({preventScroll: true});
+ }
+@@ -431,7 +426,7 @@ function moved(e) {
+    him there is the frame's work alone (land, stay): the browser would do it as well, Firefox softly, so that its way and the jump here added up. The
+    browsers keep that wish with each address, and Safari begins afresh with every tap on a tab (an address with a part of its own): so it is told here too */
+ const alone = () => {history.scrollRestoration = 'manual'};
+-const mark = () => {try {alone(); const view = chosen(), u = named(view); history.replaceState({...history.state, y: scrollY, at: {y: scrollY, seen: seen(12)}, view, on: keysOn()}, '', u || location.href); if (u) S.search = location.search} catch {}};
++const mark = () => {try {alone(); const view = chosen(), u = named(view); history.replaceState({...history.state, y: scrollY, at: {y: scrollY, seen: seen(12)}, view}, '', u || location.href); if (u) S.search = location.search} catch {}};
+ /* soon after the last touch, and when he rests; not while the frame itself is bringing him to his place */
+ const markSoon = () => {clearTimeout(S.rest); S.rest = setTimeout(() => {if (S.drawn && S.drawn === S.key && (!S.stay || S.hands)) mark()}, 150)};
+ const link = e => {const a = e.target.closest?.('a[href]'); return a && S.root.contains(a) && (!a.target || a.target === '_self') && !a.hasAttribute('download') ? a : null};
+diff --git a/static/newlook/pages/backtest/page.html b/static/newlook/pages/backtest/page.html
+index 7cfdff9c..02dba98c 100644
+--- a/static/newlook/pages/backtest/page.html
++++ b/static/newlook/pages/backtest/page.html
+@@ -19,7 +19,7 @@
+ 
+ <main>
+ <div id="top" class="tab-a" tabindex="-1">
+-<section class="zone z1 headz" tabindex="-1" aria-labelledby="h1"><div class="wrap lead-band">
++<section class="zone z1 headz" aria-labelledby="h1"><div class="wrap lead-band">
+   <div class="words"><p class="kick" data-t="kick"></p><h1 id="h1"></h1><p class="intro" data-t="intro"></p></div>
+   <div class="pairbox"><table class="pairs num" id="pairs"></table></div>
+   <p class="deepline" data-t="deep"></p>
+diff --git a/static/newlook/pages/indices/page.css b/static/newlook/pages/indices/page.css
+index 5e9348b4..c45b125d 100644
+--- a/static/newlook/pages/indices/page.css
++++ b/static/newlook/pages/indices/page.css
+@@ -150,5 +150,3 @@
+ #better{padding-block-start:calc(var(--s4) + var(--s7))}
+ /* the closing line under the last fold has the rule (S422) */
+ #behind{border-block-end:0}
+-/* a phone with letters twice as large: the columns keep room for their figures, which lay on each other, and the page is pushed sideways */
+-@media (max-width:16.9em){.sh,.six .it>summary{min-inline-size:22rem}}
+diff --git a/static/newlook/pages/market/page.html b/static/newlook/pages/market/page.html
+index 328ed5ff..978fb0ed 100644
+--- a/static/newlook/pages/market/page.html
++++ b/static/newlook/pages/market/page.html
+@@ -1,5 +1,5 @@
+ <div data-body="no-pick" hidden></div>
+-<a class="skip" href="#today">Skip to the first part</a>
++<a class="skip" href="#wait">Skip to the first part</a>
+ <p id="say" class="vh" role="status"></p>
+ <header class="bar" id="bar"><div class="bar-in">
+   <nav class="site" id="site" aria-label="Site"><button class="menu-btn" type="button" popovertarget="menu" aria-controls="menu"><svg class="ic"><use href="#i-menu"/></svg>Market</button><ul id="menu" class="menu" popover="auto"><li><a href="./">Dashboard</a></li><li><a href="actions">Actions</a></li><li><a href="screener">Screener</a></li><li><a href="portfolio">Portfolio</a></li><li><a href="#today" aria-current="page">Market</a></li><li><a href="indices">Indices</a></li><li><a href="sectors">Sectors</a></li><li><a href="watchlist">Watchlist</a></li><li><a href="backtest">Backtest</a></li><li><a href="data">Data</a></li><li><a href="guide">Guide</a></li></ul></nav>
+diff --git a/static/newlook/pages/portfolio/page.css b/static/newlook/pages/portfolio/page.css
+index 7c791c5a..09b1c10a 100644
+--- a/static/newlook/pages/portfolio/page.css
++++ b/static/newlook/pages/portfolio/page.css
+@@ -210,5 +210,3 @@
+ #t-deep{margin-block-start:var(--s4)}
+ @media (min-width:64em){#t-deep th small,#t-deep td small{display:inline;margin-inline-start:.6em}}
+ #sectors .pic>.read{margin-block-end:.6rem}
+-/* a phone with letters twice as large: the columns keep room for their figures, which lay on each other, and the page is pushed sideways */
+-@media (max-width:16em){.mg,.pic .str,.shown .str{min-inline-size:21rem}}
+diff --git a/static/newlook/pages/portfolio/page.html b/static/newlook/pages/portfolio/page.html
+index 299b1ad4..96bcd01d 100644
+--- a/static/newlook/pages/portfolio/page.html
++++ b/static/newlook/pages/portfolio/page.html
+@@ -1,5 +1,5 @@
+ <div data-body="" hidden></div>
+-<a class="skip" href="#result">Skip to the first part</a><p id="say" class="vh" role="status"></p>
++<a class="skip" href="#who">Skip to the first part</a><p id="say" class="vh" role="status"></p>
+ <header class="bar" id="bar"><div class="bar-in">
+   <nav class="site" id="site" aria-label="Site"><button class="menu-btn" type="button" popovertarget="menu" aria-controls="menu"><svg class="ic"><use href="#i-menu"/></svg>Portfolio</button><ul id="menu" class="menu" popover="auto"><li><a href="./">Dashboard</a></li><li><a href="actions">Actions</a></li><li><a href="screener">Screener</a></li><li><a href="#result" aria-current="page">Portfolio</a></li><li><a href="market">Market</a></li><li><a href="indices">Indices</a></li><li><a href="sectors">Sectors</a></li><li><a href="watchlist">Watchlist</a></li><li><a href="backtest">Backtest</a></li><li><a href="data">Data</a></li><li><a href="guide">Guide</a></li></ul></nav>
+   <fieldset class="pick"><legend class="vh">Which portfolio to show</legend><div class="seg"><label><input type="radio" name="list" value="tm" checked><span>Total Market</span></label><label><input type="radio" name="list" value="n1000"><span>Nifty 1000</span></label><label><input type="radio" name="list" value="n500"><span>Nifty 500</span></label><label><input type="radio" name="list" value="small"><span>Smaller <span class="wide">companies</span></span></label></div></fieldset>
+diff --git a/static/newlook/pages/screener/page.css b/static/newlook/pages/screener/page.css
+index ccb78ade..b4e0e4cb 100644
+--- a/static/newlook/pages/screener/page.css
++++ b/static/newlook/pages/screener/page.css
+@@ -244,5 +244,3 @@
+ @media (max-width:19em){.out .tx,.say .tx{white-space:normal;text-align:start}.out{min-inline-size:0}.stp{gap:.3rem}.stp small{font-stretch:75%}.stp .sb{inline-size:100%;min-inline-size:0}}
+ /* a change with its span before it, kept on one line */
+ .m1{white-space:nowrap;margin-inline-end:.45rem}.m1 i{font-style:normal;color:var(--ink2);font-weight:var(--w-text)}
+-/* a phone with letters twice as large: the columns keep room for their figures, which lay on each other, and the page is pushed sideways */
+-@media (max-width:19.9em){.tb{min-inline-size:16.5rem}.mvt,.fold :is(.lt,.tw){min-inline-size:22rem}}
+diff --git a/static/newlook/pages/screener/page.js b/static/newlook/pages/screener/page.js
+index 385cdb2a..16e4d537 100644
+--- a/static/newlook/pages/screener/page.js
++++ b/static/newlook/pages/screener/page.js
+@@ -249,12 +249,10 @@ function lineUnder(){
+   $('.hl').style.setProperty('--ul',barQ.matches?Math.max(0,lines()-1):0);
+ }
+ /* ---------- the bar of filters and the choices of the open one ---------- */
+-/* a count beside its choice: a margin parts the two for the eye, this for the ear ("Nifty 50" and 50 was heard as "Nifty 5050") */
+-const BESIDE='<span class="vh">: </span><small>';
+-const chipB=(o,x)=>{const on=S.f[o.k]?.includes(o.v),c=left(o);return`<button type="button" class="ch" aria-pressed="${!!on}" data-k="${o.k}" data-v="${o.v}"${!c.n&&!on?' data-zero':''}>${o.l}${BESIDE}${c.add?'+':''}${nk(c.n)}${usual(o.k==='moved'&&o.v==='new')}</small></button>`};
++const chipB=(o,x)=>{const on=S.f[o.k]?.includes(o.v),c=left(o);return`<button type="button" class="ch" aria-pressed="${!!on}" data-k="${o.k}" data-v="${o.v}"${!c.n&&!on?' data-zero':''}>${o.l}<small>${c.add?'+':''}${nk(c.n)}${usual(o.k==='moved'&&o.v==='new')}</small></button>`};
+ /* 22 new ones in a month is no news: the usual number stands beside it, as long as no other wish is set */
+ const usual=on=>on&&tm1()&&KS.filter(has).every(k=>k==='moved')?`, usually ${ST.fresh50[0]}`:'';
+-const readyB=(w,i,slim)=>{const on=onReady(w),n=readyLeft(w);return`<button type="button" class="ch" aria-pressed="${on}" data-r="${i}"${!n&&!on&&!w.always?' data-zero':''}>${slim&&w.s||w.l}${BESIDE}${nk(n)}${usual(w.usual)}${w.many&&!slim&&tm1()&&!wished()?`, usually ${w.many}`:''}</small></button>`};
++const readyB=(w,i,slim)=>{const on=onReady(w),n=readyLeft(w);return`<button type="button" class="ch" aria-pressed="${on}" data-r="${i}"${!n&&!on&&!w.always?' data-zero':''}>${slim&&w.s||w.l}<small>${nk(n)}${usual(w.usual)}${w.many&&!slim&&tm1()&&!wished()?`, usually ${w.many}`:''}</small></button>`};
+ const groupB=g=>g.id==='ready'?`<div class="chs">${READY().map((w,i)=>readyB(w,i)).join('')}</div>`:g.o().map(a=>Array.isArray(a)?`<div class="chs">${a.map(chipB).join('')}</div>`:`<div class="chs"${a.h?` role="group" aria-label="${a.h}"`:''}>${a.h?`<b>${a.h}</b>`:''}${a.a.map(chipB).join('')}</div>`).join('');
+ const MIXED=()=>READY().some(q=>q.f.mix)?' Best mix: a practice rule, not the one the paper portfolio follows.':'';
+ const readyNote=()=>{const w=READY().find(onReady);if(w?.f.mine)return mine.size?'The shares you ticked “I hold it” in a row. Kept in this browser only.':'Tick “I hold it” in an opened row, or paste your symbols in the field here; it is kept in this browser only.';return w?.n||(w?.f.mix?C.mix.x():w?.f.fresh?G.find(g=>g.id==='high').n():null)||(barQ.matches&&!roomQ.matches&&wideQ.matches?`${wished()?'The rule':TESTLINE+' The rule'} buys only shares at most ${RULE.high}% below the one-year high and above the ${D50}.${alone()?'':' <a href="#f-moved">Who came in, who left</a>.'}`:`${wished()?'':TESTLINE+' '}The rule’s two filters: at most ${RULE.high}% below the one-year high, and above the ${D50}. It buys only from these.${alone()?'':' <a href="#f-moved">Who came into the strongest 50, and who left</a>.'}`)+(w?'':MIXED())};
+@@ -339,7 +337,7 @@ function after(n,show){
+ function nothing(){
+   const a=KS.filter(has).map(k=>{const f={...S.f};delete f[k];return[k,L.rows.filter(r=>fits(r,f)).length]}).sort((x,y)=>y[1]-x[1]);
+   const some=a.filter(x=>x[1]),f=S.f.mine&&!mine.size;
+-  return`<div class="nofit"><h3>${f?'You have ticked no share yet.':'Nothing fits this choice.'}</h3><p class="say">${f?'Open a row and tick “I hold it”, or <button type="button" class="tx in" data-g="ready">paste your symbols</button>. They are kept in this browser and sent nowhere.':some.length?'Drop one part of it, and so many come back:':'No single part brings one back. Clear the choice and start again.'}</p><div class="chs">${(f?[]:some).map(([k,n])=>`<button type="button" class="ch" data-drop="${k}">without “${K[k].c(S.f[k])}”${BESIDE}${nk(n)}</small></button>`).join('')}<button type="button" class="ch" data-do="clear">Clear all${BESIDE}${nk(L.N)}</small></button></div></div>`;
++  return`<div class="nofit"><h3>${f?'You have ticked no share yet.':'Nothing fits this choice.'}</h3><p class="say">${f?'Open a row and tick “I hold it”, or <button type="button" class="tx in" data-g="ready">paste your symbols</button>. They are kept in this browser and sent nowhere.':some.length?'Drop one part of it, and so many come back:':'No single part brings one back. Clear the choice and start again.'}</p><div class="chs">${(f?[]:some).map(([k,n])=>`<button type="button" class="ch" data-drop="${k}">without “${K[k].c(S.f[k])}”<small>${nk(n)}</small></button>`).join('')}<button type="button" class="ch" data-do="clear">Clear all<small>${nk(L.N)}</small></button></div></div>`;
+ }
+ /* ---------- the card of a row ---------- */
+ const SIG=M.signs,hiP=r=>r.hi;
+@@ -828,7 +826,7 @@ const goneNow=s=>{const t=ROWS['~names'],two=t?.two.find(q=>q.typed===s),as=BASE
+   return`<li>${BASE.get(s)?.n||o?.n||two?.name||BASE.get(as[0])?.n||s}: ${p?'now '+ord(p):BASE.has(s)?'no longer among these companies':o?.gone?'not traded now':as.length?'now traded as '+and(as):'now in none of our four groups'}</li>`};
+ const inOrder=()=>{const w=KEPT.w||null;if(String(w)===String(S.w))return;if(KEPT.st.list!==S.list)setList(KEPT.st.list);TRY=[...(w||SITE())];useOrder(w);MAPPED=MAPPED?'x':MAPPED;own()};
+ const apply=st=>{if(st.list!==S.list)setList(st.list);S.f=JSON.parse(JSON.stringify(st.f));S.sort='place';S.dir=1};
+-const land=id=>{const d=document.getElementById(id);if(!d)return;if(d.tagName==='DETAILS')d.open=true;d.scrollIntoView({block:'start',behavior:d.tagName==='DETAILS'?'instant':'auto'});const s=$('summary',d),to=!s||s.getClientRects().length?s||d:$('.deskhead',d)||d;/* wide, a fold stands open under a heading and its own line is not drawn: then the heading takes the keys */if(to!==s&&to.tabIndex<0)to.tabIndex=-1;to.focus({preventScroll:true});
++const land=id=>{const d=document.getElementById(id);if(!d)return;if(d.tagName==='DETAILS')d.open=true;d.scrollIntoView({block:'start',behavior:d.tagName==='DETAILS'?'instant':'auto'});($('summary',d)||d).focus({preventScroll:true});
+   /* what is drawn late above it (the map) may push it away: for most of a second it is brought back, unless the reader has moved */
+   if(d.tagName==='DETAILS'){const at=d.getBoundingClientRect().top,t0=performance.now(),C=new AbortController(),hold=()=>{if(C.signal.aborted)return;if(Math.abs(d.getBoundingClientRect().top-at)>3)d.scrollIntoView({block:'start',behavior:'instant'});/* on a slow phone the map may take longer than that: it waits for it */const t=performance.now()-t0;if(t>800&&(MAPPED!==null||t>5000))return C.abort();setTimeout(hold,50)};
+     ['wheel','touchstart','pointerdown','keydown','click','input','popstate'].forEach(t=>addEventListener(t,e=>{if(e.timeStamp>t0)C.abort()},{passive:true,capture:true,signal:C.signal}));setTimeout(hold,50)}};
+diff --git a/static/newlook/pages/sectors/page.css b/static/newlook/pages/sectors/page.css
+index eae1c6b5..d30280c6 100644
+--- a/static/newlook/pages/sectors/page.css
++++ b/static/newlook/pages/sectors/page.css
+@@ -218,5 +218,3 @@
+ @media (max-width:47.99em){#c-share .rd{min-block-size:calc(3*1.4em + .35rem)!important}}@media (min-width:64em){#c-share .rd{min-block-size:calc(1.4em + .35rem)!important}}@media (max-width:22.4em){#c-share .rd{min-block-size:calc(4*1.4em + .35rem)!important}}
+ /* the two longer names of the four choices stand in two lines, in the height of the others: all four are seen on a phone (S2) */
+ @media (max-width:47.99em){.chips.four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;overflow:visible}.chips.four span{padding-inline:.5rem;text-align:center}} /* two and two: four in one row touched their own edges */
+-/* a phone with letters twice as large: the list is cut at the edge of the screen (its map's ground is wider), and a lead of +19 read "+1". There the name gives way, and the page can be pushed sideways as every other */
+-@media (max-width:19.9em){#list{overflow-x:visible}.lh,.se>summary{grid-template-columns:minmax(0,7.4rem) minmax(0,1fr) 3.7rem .7rem}.se .nm small em{white-space:normal}}
 diff --git a/tests/test_s264_x00_014_jobs_read_their_checkout.py b/tests/test_s264_x00_014_jobs_read_their_checkout.py
 index 9b5449f0..1727a5bc 100644
 --- a/tests/test_s264_x00_014_jobs_read_their_checkout.py
@@ -1553,6 +1802,153 @@ index 00000000..08f93986
 +def test_the_sessions_to_read():
 +    d, t = [date(2016, 1, 4), date(2016, 1, 5), date(2016, 1, 6)], [pd.Timestamp(2016, 1, k) for k in (4, 5, 6)]
 +    assert b.to_read(d, {t[0]: 1, t[1]: 2}, {t[0]: 1, t[1]: 9}) == ([d[2]], [d[1]])
+diff --git a/tests/test_s461_access.py b/tests/test_s461_access.py
+deleted file mode 100644
+index e314dc4f..00000000
+--- a/tests/test_s461_access.py
++++ /dev/null
+@@ -1,141 +0,0 @@
+-"""The new pages for who uses no mouse or cannot see (S461): each test holds one find of the audit of 2 January 2027, pressed and read in a browser first,
+-with keys alone and with what the browser tells a screen reader."""
+-from __future__ import annotations
+-
+-import json
+-import re
+-import shutil
+-import subprocess
+-
+-import pytest
+-
+-from src.newlook import pages
+-
+-PAGES = sorted(p.name for p in (pages.STATIC / "pages").iterdir() if (p / "page.html").exists())
+-NODE = shutil.which("node")
+-
+-
+-def _page(name: str, kind: str = "html") -> str:
+-    return (pages.STATIC / f"pages/{name}/page.{kind}").read_text(encoding="utf-8")
+-
+-
+-def _node(code: str):
+-    if NODE is None:
+-        pytest.skip("node is not installed")
+-    done = subprocess.run([NODE, "-e", code], capture_output=True, text=True)
+-    assert done.returncode == 0, done.stderr[-900:]
+-    return json.loads(done.stdout)
+-
+-
+-def _first(name: str) -> str:
+-    """The id of the first section of a page; two pages are written by their script, and the first tab's part is theirs."""
+-    main = _page(name).split("<main", 1)[1]
+-    return re.search(r'<section id="(\w+)"', main)[1] if "<section" in main else re.search(r'<section id="(\w+)" class="zone z1 tab-a"', _page(name, "js"))[1]
+-
+-
+-@pytest.mark.parametrize("name", PAGES)
+-def test_skip_to_the_first_part_leads_to_the_first_part(name):
+-    """On Market and Portfolio it led one to two screens further down: past the headline, the answer and the first figures, and nobody said so."""
+-    to, words = re.search(r'<a class="skip" href="#(\w+)">([^<]+)</a>', _page(name)).groups()
+-    if words == "Skip to the first part":
+-        assert to == _first(name)
+-    else:       # another part, named
+-        assert words in ("Skip to today's answer", "Skip to the table", "Skip to the long line")
+-
+-
+-@pytest.mark.parametrize("name", PAGES)
+-def test_who_comes_by_a_link_begins_at_the_part_with_the_heading(name):
+-    """The frame gives the keys to the first section that can take them (frame.js, arrive). On Backtest that was the long line: the heading of the page and its
+-    table of results lay above it, and who cannot see was not told of them."""
+-    text = _page(name).split("<main", 1)[1]
+-    first = re.search(r'<section[^>]* tabindex="-1"[^>]*>', text if "<section" in text else _page(name, "js")[_page(name, "js").index('class="zone z1 tab-a" tabindex="-1"') - 30:])[0]
+-    assert 'aria-labelledby="h1"' in first or name == "portfolio" and 'id="result"' in first
+-
+-
+-_CHIPS = """
+-const S={f:{}},nk=String,usual=()=>'',left=()=>({n:50}),onReady=()=>false,readyLeft=()=>20,tm1=()=>false,wished=()=>false,KS=['ix'],has=()=>true,K={ix:{c:()=>'Nifty 50'}},
+-L={N:1000,rows:Array(7).fill(0)},fits=()=>true,mine=new Set;
+-"""
+-
+-
+-def test_a_choice_and_its_count_are_two_things_for_the_ear():
+-    """The count stands a little to the right of the words, by a margin alone: a screen reader ran them together, and "Nifty 50" with its 50 shares was heard as
+-    "Nifty 5050", "over 100" with 44 as "over 10044"."""
+-    js = _page("screener", "js")
+-    code = "".join(re.search(rf"^{re.escape(start)}.*?\n(?={end})", js, re.S | re.M)[0] for start, end in (("const BESIDE=", ""), ("const chipB=", ""), ("const readyB=", ""), ("function nothing(){", r"/\*")))
+-    got = _node(_CHIPS + code + """
+-const ear=h=>h.replace(/<[^>]*>/g,'').trim();
+-console.log(JSON.stringify([ear(chipB({k:'ix',v:'n50',l:'Nifty 50'})),ear(readyB({l:'Strongest 20'},0)),[...nothing().matchAll(/<button.*?<[/]button>/g)].map(b=>ear(b[0]))]))""")
+-    assert got == ["Nifty 50: 50", "Strongest 20: 20", ["without \u201cNifty 50\u201d: 7", "Clear all: 1000"]]
+-    assert '<span class="vh">: </span>' in js and re.search(r"^\.vh\{position:absolute", (pages.STATIC / "theme.css").read_text(encoding="utf-8"), re.M)      # seen by nobody, and it takes no room
+-
+-
+-FRAME = (pages.STATIC / "frame.js").read_text(encoding="utf-8")
+-
+-
+-def _frame(*starts: str) -> str:
+-    """Whole functions of the frame by how they begin: one line, or to the brace at the margin."""
+-    return "\n".join(re.search(rf"^{re.escape(s)}(?:.*\n(?:  .*\n)+\}}|.*)", FRAME, re.M)[0] for s in starts)
+-
+-
+-_PAGE = """
+-let scrollY=900,ring=true;const body={matches:()=>false},link=(t,i)=>({tagName:'A',id:'',dataset:{},textContent:t,i,matches:q=>q===':focus-visible'?ring:true,focus(o){document.activeElement=this;this.how=o}}),
+-page=()=>[link('Divi’s Laboratories',0),link('Figures',1),link('Figures',2)];
+-let es=page();const document={body,activeElement:body},S={key:'dashboard|',came:'',search:'',root:{contains:e=>es.includes(e)}},location={hash:'',href:'',search:''},CSS={escape:x=>x},
+-history={state:null,replaceState(s){this.state=JSON.parse(JSON.stringify(s))}},$$=()=>es,$=()=>({focus(){document.activeElement='first part'}}),alone=()=>{},chosen=()=>null,named=()=>'',seen=()=>[];
+-"""
+-
+-
+-def test_back_gives_the_keys_back_to_the_link_they_left_by():
+-    """Back brought the height back and not the keys: they lay on nothing, and the next Tab threw the page from the seventh share to "Skip to today's answer" at
+-    the top. Who used a mouse, or came by a link, sees no change."""
+-    code = _PAGE + _frame("const signs =", "const KEYS =", "const keysOn =", "function arrive()", "const mark =") + """
+-const out=[],leave=i=>{document.activeElement=i==null?body:es[i];mark();es=page();document.activeElement=body};
+-leave(2);arrive();out.push([document.activeElement.i,document.activeElement.how]);
+-leave(0);arrive();out.push(document.activeElement.i);
+-ring=false;leave(2);arrive();out.push(document.activeElement===body);                       // left by a tap
+-ring=true;leave(2);es=es.slice(0,1);arrive();out.push(document.activeElement===body);       // the line is gone
+-leave(1);document.activeElement=es[0];arrive();out.push(document.activeElement.i);           // the reader was quicker
+-leave(1);history.state=null;S.came=S.key;arrive();out.push(document.activeElement);          // a link, not Back
+-leave(1);leave(null);arrive();out.push(document.activeElement===body);                       // nothing is kept from before
+-console.log(JSON.stringify(out))"""
+-    assert _node(code) == [[2, {"preventScroll": True}], 0, True, True, 0, "first part", True]
+-
+-
+-def test_the_day_of_the_prices_takes_the_keys_along_on_the_screener():
+-    """Wide, the folds at the foot stand open under a heading and their own line is not drawn. "Prices to the close of ..." set the focus on that line: nothing
+-    happened, the page stood at the foot and the keys still in the header."""
+-    land = re.search(r"^const land=id=>\{.*?focus\(\{preventScroll:true\}\);", _page("screener", "js"), re.S | re.M)[0] + "};"
+-    code = """
+-let at='the header';const el=(n,o)=>({n,tabIndex:-1,drawn:true,getClientRects(){return this.drawn?[1]:[]},focus(){if(this.drawn&&(this.can||this.set))at=this.n},scrollIntoView(){},...o,
+-get tabIndex(){return this.can?0:-1},set tabIndex(v){this.set=v}}),sum=el('its line',{can:true}),head=el('its heading'),fold=Object.assign(el('fold'),{tagName:'DETAILS'}),table=Object.assign(el('table'),{tagName:'SECTION'}),
+-document={getElementById:i=>i==='ages'?fold:table},$=(s,d)=>d===fold?(s==='summary'?sum:s==='.deskhead'?head:null):null;
+-""" + land + "const out=[];land('ages');out.push(at,sum.set??null);sum.drawn=false;land('ages');out.push(at,head.set);land('rows');out.push(at);console.log(JSON.stringify(out))"
+-    assert _node(code) == ["its line", None, "its heading", -1, "table"]
+-
+-
+-@pytest.mark.parametrize("name", PAGES)
+-def test_a_page_script_can_be_read(name, tmp_path):
+-    """A name given twice stops the whole page ("could not be loaded"), and a test of a cut piece does not see it. Put together as the frame does (frame.js, parts)."""
+-    if NODE is None:
+-        pytest.skip("node is not installed")
+-    (tmp_path / "one.mjs").write_text("export default()=>{" + (pages.STATIC / "theme.js").read_text(encoding="utf-8") + "\nQUEUE.guard(()=>{\n" + _page(name, "js") + "\n})}", encoding="utf-8")
+-    done = subprocess.run([NODE, "--check", str(tmp_path / "one.mjs")], capture_output=True, text=True)
+-    assert done.returncode == 0, done.stderr[:900]
+-
+-
+-def test_no_figure_of_sectors_is_cut_when_the_letters_are_twice_as_large():
+-    """On a phone with letters at 200% the list was cut at the edge of the screen and could not be pushed sideways: a lead of +19 points read "+1"."""
+-    css = _page("sectors", "css")
+-    large = css.split("@media (max-width:19.9em){", 1)[1]       # no phone with letters of the usual size is as narrow as that
+-    assert large.startswith("#list{overflow-x:visible}") and css.index("#list{overflow-x:clip}") < css.index("@media (max-width:19.9em){")
+-    assert "grid-template-columns:minmax(0,7.4rem)" in large and ".se .nm small em{white-space:normal}" in large      # the name gives way, not the figure
+-
+-
+-@pytest.mark.parametrize("name,below,what", [("indices", "16.9em", ".sh,.six .it>summary"), ("portfolio", "16em", ".mg,.pic .str,.shown .str"), ("screener", "19.9em", ".tb"), ("screener", "19.9em", ".mvt,.fold :is(.lt,.tw)")])
+-def test_figures_side_by_side_do_not_lie_on_each_other_when_the_letters_are_twice_as_large(name, below, what):
+-    """On a phone with letters at 200% the columns became narrower than their figures: the six sizes of the market on Indices could not be read at all, and in the
+-    table of months on Portfolio the minus of a month lay under the month before it. They keep their room, and the page is pushed sideways.
+-    Measured on a phone of 390 px: at 125% nothing touches on Indices and Portfolio, and there the page must stay as wide as the phone; figures begin to touch at 150% and 175%."""
+-    large = _page(name, "css").split("@media (max-width:" + below + "){", 1)[1].split("\n")[0]
+-    assert re.search(re.escape(what) + r"\{min-inline-size:[\d.]+rem\}", large)
 diff --git a/tests/test_workflow_sequence.py b/tests/test_workflow_sequence.py
 index 1c44b044..488d37e2 100644
 --- a/tests/test_workflow_sequence.py

@@ -6,3 +6,10 @@
 - 20:03 rehearsal fourth-list on the joined branch (new price files): ok, 2 min 56 s (reh.out).
 - Page Portfolio before and after the first write: the same bytes (figs_before, figs_after). Months: record = page's calculated months = months_2026.csv for all twelve; with costs +25.25% the year, without +27.07%, index -1.12% (costs.py).
 - 20:05 FOUND: after the first write the test 'every committed data file has a row' fails on main for every CI run (DATA_DICTIONARY has no row for track_record_500.json). Proved in the play folder, mended: due_files + row (5404b7cc).
+- 20:07 month's end, closes made up from 4 Jan to 1 Feb: run of 1 Feb 19:01 UTC green, 78 s; January: 750 -0.91, nano +1.00, 1000 +1.36, Nifty 500 -0.32 (index -2.64), 'recorded'; replay 13 of 13. Wednesday's branch (no Nifty 500) on the same data: every other ledger, the shares and the evidence hashes the same byte for byte. Way back tried: part 500 taken out = the same bytes as before.
+- 20:13 Pages (13 files: all pages, two stocks) before and after the first write: the same bytes.
+- FOUND and mended (322f8e58): without the first write the page would call January 2027 recorded from 1 Feb on ("Final since <today>"). Now "not final yet".
+- Twice the same night, and again the night after: no byte changes (55 s). A day late (2 Feb): January the same to the digit, only the dates and evidence hashes differ. No first write by Feb: 500 refused, the others the same bytes; the word 2026 typed in February: refused, red. Shares file late (ends 29 Jan, NSE's closes to 1 Feb): January written, same figures.
+- S390's engine (b-s390-february baa594ed) replays December's evidence of this record: same month, same January 20. It clashes with this branch in scripts/update_track_record.py, newlook/lib/version.py, TODO.md (for Saturday).
+- 20:17 First write twice: second run red at that step in 18 s ('exists: done once'), no record byte changed; the scheduled run after it green, nothing new. No R2: 'nothing written', checked. Dry run (step 1 of the description): 4 s, 0 files changed.
+- NSE's closes late (end 29 Jan, shares file to 1 Feb): January written, the same figures.
