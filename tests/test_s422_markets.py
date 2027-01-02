@@ -133,7 +133,7 @@ def test_a_year_that_is_not_over_is_named_with_its_question():
     piece = cut("sectors", "nm=r=>KN[r.sector]", "};\n") + "}"
     r = {"sector": "x", "day": "2026-03-02", "further": -4.0, "y1": None, "y3": None, "m3": None}
     out = said("const BP='',B='',pcs=v=>v+'%',p1=(v,u='')=>v+u,KN={x:'Realty'},R=[r]," + piece + ";const out=tp(0).r.slice(1).map(q=>q[1]+' '+q[2])", [{"r": r}, {"r": {**r, "y1": 12.5}}])
-    assert out == [["A year later: not over yet", "Three years later: not over yet"], ["12.5% a year later", "Three years later: not over yet"]]
+    assert out == [["A year later: not over yet", "Three years later: not over yet"], ["12.5% a year after that day", "Three years later: not over yet"]]    # since S438: not a year after the lowest
 
 
 def test_the_rows_of_falls_and_rises_carry_their_counts():
