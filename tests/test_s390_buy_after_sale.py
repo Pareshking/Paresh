@@ -607,4 +607,6 @@ def test_the_tables_for_the_user_say_what_waited_for_whom_and_how_long(px, bench
     assert told(r["waits"][0], px.index) == [f"{bought[0]} waited 2 sessions, at its upper limit", f"{bought[1]} waited 3 sessions, for {sold[1]}",
                                              f"{bought[2]} waited 13 sessions, for {sold[0]}"]
     still = run(px.loc[:"2027-02-01"], bench, waits_twice)["waits"][0]
+    held = dict(r["waits"][0], deals=[dict(d, bought=[dict(b, planned=None, why="stored") for b in d["bought"]]) for d in r["waits"][0]["deals"]])
+    assert told(held, px.index) == told(r["waits"][0], px.index), "a stored month keeps what was bought, not what was planned"
     assert told(still, px.index) == [*(f"{s} still waits" for s in bought), f"{sold[0]} still locked", f"{sold[1]} still locked"]

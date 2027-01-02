@@ -66,9 +66,10 @@ def told(review: dict, sessions: pd.DatetimeIndex) -> list[str]:
     for d in review["deals"]:
         sold = list(d["sold"])
         for b in d["bought"]:
-            instead = "" if b["share"] == b["planned"] else f", and {b['share']} was bought in its place ({b['why']})"
+            planned = b["planned"] or b["share"]                  # a stored evening keeps what was bought, not what was planned
+            instead = "" if b["share"] == planned else f", and {b['share']} was bought in its place ({b['why']})"
             whom = f"for {sold.pop(0)}" if sold else "at its upper limit"
-            out.append(f"{b['planned']} waited {late(d['day'])}, {whom}{instead}")
+            out.append(f"{planned} waited {late(d['day'])}, {whom}{instead}")
         out += [f"{s} sold {late(d['day'])} later" for s in sold]
     return out + [f"{b['share']} still waits" for b in review["still"]["waiting"]] + [f"{s} still locked" for s in review["still"]["locked"]]
 
