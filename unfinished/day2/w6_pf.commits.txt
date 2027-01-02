@@ -1,3 +1,4 @@
+d9c8c2ae Portfolio: what other pages say of the same fall and year, today's rules on the same 750, and a month recorded without a share
 96b8e28e Portfolio: one word for one thing, the paper portfolio and no more lists
 e58baff5 Portfolio: what it says of its rules, its first live day and its 750 is what the code does
 636892fb Merge remote-tracking branch 'origin/claude/a-third' into b6/b-portfolio

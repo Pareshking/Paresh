@@ -56,3 +56,13 @@ READY 2: b98dc4b1. nptests.sh: 1906 passed.
 - Heading "When it fell, did the market fall too?"; the question of the luck part is shorter, so no heading has a line more at 360, 390 or 1440. One line more only in the first column of the practice table and the heads of one small table, both in folds.
 - The two older tests (s372, s409) are mended, and those that pinned "random lists", "the list", "list left alone".
 - Stays: addresses, ids, keys, file names, the disclaimer. theme.js still says "this list" in SMALLPOOL; Portfolio no longer uses it, Actions and Dashboard do.
+
+## READY portfolio C: **d9c8c2ae**
+- The fall: −41.0% is by the rules until December 2026, on the 750, by days. Beside it now: 36.8% by the rules from January 2027 on the same 750 (link Dashboard) and 29.2% without the 250 smallest, by week ends (link Backtest). 2025: −27.9%, Backtest −14.5% (older rules −14.0%) without the 250 smallest. All read from the files; without a file the page says nothing. No figure changed.
+- Today's rules on the 750 in one sentence: October 2021 to November 2026, 23.8% a year against 10.2%, falls 36.8% and 19.0%, worked out afterwards, before tax. New keys a_year_pct, index_a_year_pct in rule_on_past_prices(); a short line also beside 2022 to 2025.
+- Smaller companies, October 2026: dated finding (STL Networks had no prices when it was recorded, fell 21%; with it −6.6% before costs; the recorded −5.7% stays). Recounted here from the closes: −21.1% and −6.58%. It is shown only while the record has that figure.
+- A place is said to be one "of those that pass": head "Place now", the selling rule, the line of the younger portfolios, under the trades.
+- 320 px: the switch over the months table stood 20 px past the edge since "The list" became "The portfolio"; mended in page.css. newlook_check: no fault (was 4).
+- Heads of the two small tables in folds are back to their old height; no heading has a line more at 360, 390, 1440.
+- nptests 2453 passed, ruff clean.
+- Left: names of practice portfolios ("kept to 90th place": their own rules, typed), file name portfolio_lists.csv, words in theme.js ("this list" in SMALLPOOL and INCASH).

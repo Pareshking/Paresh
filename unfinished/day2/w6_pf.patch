@@ -5072,7 +5072,7 @@ index e557865d..f4d7028f 100644
   ()=>{put('agesline',`Prices of ${full(NOW)}.`);const age=(a,b)=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`;put('ages',`<table class="ages"><tbody>${age('Prices, averages, highs',full(NOW))+age('“A month ago”',full(AGO1))+age('“Three months ago”',full(AGO3))+(QE.length?age('Company profits and sales','Quarter to '+full(QE.at(-1))):'')+(HELD.ten?age('Ten-month rule','Month ends to '+full(HELD.ten.rows.at(-1).month_end)):'')+age('Dividends',HELD.clever.length?`Left out, except in the ${HELD.clever.length} style indices`:'Left out')+age('Past of an index','From its first public day only')}</tbody></table>`)}];
  sayAll.forEach(f=>{try{f()}catch(e){console.error('a sentence of the day',e)}});
 diff --git a/static/newlook/pages/portfolio/page.css b/static/newlook/pages/portfolio/page.css
-index 36802352..db5a7cf2 100644
+index 36802352..db9bc68e 100644
 --- a/static/newlook/pages/portfolio/page.css
 +++ b/static/newlook/pages/portfolio/page.css
 @@ -91,18 +91,19 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
@@ -5128,7 +5128,8 @@ index 36802352..db5a7cf2 100644
  /* the number of months and the first month are two figures: closer they read as one date */
  #t-practice :is(th,td):nth-child(3){padding-inline-start:1.1rem}
  @media (min-width:48em){#t-practice th[scope=row]{white-space:nowrap}}
- @media (max-width:47.99em){#t-practice :is(td,thead th){font-stretch:84%}#t-practice :is(th,td):nth-child(3){padding-inline-start:.9rem}}
+-@media (max-width:47.99em){#t-practice :is(td,thead th){font-stretch:84%}#t-practice :is(th,td):nth-child(3){padding-inline-start:.9rem}}
++@media (max-width:47.99em){#t-practice :is(td,thead th){font-stretch:84%}#t-practice :is(th,td):nth-child(3){padding-inline-start:.9rem}#t-practice thead th{font-stretch:75%}#t-periods thead th{font-stretch:84%}}
  /* the last column ends where the tables above it end */
  #t-lists :is(th,td):last-child{padding-inline-end:0}
 +/* ---- every month in one table: the tint by size, hatched and framed as the marks of the page are. The figure with its sign says it all without them ---- */
