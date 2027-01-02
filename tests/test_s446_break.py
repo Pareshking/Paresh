@@ -59,6 +59,17 @@ def test_a_record_without_a_month_is_counted_as_one_that_is_not_here(a_list, mon
     assert a_list(SYSTEM_500, json.dumps(kept)).ledger == kept
 
 
+@pytest.mark.parametrize("today", ["2027-01-05", "2027-02-02"])
+def test_a_month_nobody_recorded_is_not_called_recorded(a_list, today):
+    """Without the first write (a person starts it, S446) January 2027 read "Final since 1 February", on 2 February "since 2 February"."""
+    days = pd.bdate_range("2025-12-31", today)
+    y = a_list(SYSTEM_500, None)
+    y.deep.index = days[-2:]
+    y.__dict__["_book"] = (pd.DataFrame(), {"equity_curve": pd.Series(range(100, 100 + len(days)), index=days, dtype=float), "benchmark": pd.Series(100.0, index=days)})
+    months = y.ledger["months"]
+    assert list(months) == [f"2026-{m:02d}" for m in range(1, 13)] and {m["origin"] for m in months.values()} == {"backfill"}
+
+
 def test_actions_values_the_shares_by_the_months_the_other_pages_count(a_list, monkeypatch):
     """Actions read the record's file itself. The Nifty 500 has none yet, so its value there was 20% short of Portfolio's and every count of shares with it."""
     from src.newlook.figures import actions

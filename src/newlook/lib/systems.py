@@ -136,14 +136,16 @@ class System:
         return self._kept if self._kept is not None else self._counted(inception(self.system))
 
     def _counted(self, began: pd.Period) -> dict:
-        """The finished months of a list whose record has not begun, from its own curve: what the monthly freeze would write for them (S446), in memory only."""
+        """The finished months before the first recorded one (systems.recorded_from) of a list whose record has not begun, from its own curve: what the
+        first write would write for them (S446), in memory only. A later month is not here: nobody recorded it, and the page says "not final yet"."""
         from src.engine import systems as engine
         from src.engine.track_record import empty_ledger, finalize_months
         run = self.record
         if run.get("equity_curve") is None:
             return empty_ledger(began)
+        first = engine.recorded_from(self.system)
         return finalize_months(empty_ledger(began), run["equity_curve"], run["benchmark"], fingerprint=None, as_of=self.as_of,
-                               pit_from=(run.get("stats") or {}).get("pit_from"), recorded_from=engine.recorded_from(self.system))[0]
+                               pit_from=(run.get("stats") or {}).get("pit_from"), recorded_from=first, until=first - 1)[0]
 
     @cached_property
     def series(self):

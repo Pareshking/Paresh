@@ -27,8 +27,8 @@ to R2, whose keys only GitHub has, so it is a run of the monthly job with one wo
 
 | What it writes, in this order | Where | Size, as measured |
 |---|---|---|
-| 12 evidence files, one a month: prices, list, rule, portfolio | R2, `record/freezes/500` | 11.3 MB each, 135 MB together, kept for good |
-| The shares of the 12 months | `data/record_books.json`, a new part "500" | 152 KB becomes 333 KB |
+| 12 evidence files, one a month: prices, list, rule, portfolio | R2, `record/freezes/500` | 9.7 MB each, 116 MB together, kept for good (135 MB on the rehearsal's made-up closes, which pack worse) |
+| The shares of the 12 months | `data/record_books.json`, a new part "500" | 152 KB becomes 317 KB |
 | The 12 months, each `backfill` (worked out), and a `rebuilds` entry with the note | `data/track_record_500.json`, new | 7 KB |
 
 If an evidence file cannot be stored, neither file in `data/` is written. The other lists' months and portfolios stay as they are (checked in the copy).
@@ -36,8 +36,8 @@ If an evidence file cannot be stored, neither file in `data/` is written. The ot
 **How it is undone:** a pull request that takes out `data/track_record_500.json` and the part "500" of `data/record_books.json`. Do not revert the job's commit
 as a whole: it can hold that night's prices of former members too. The evidence files stay on R2 and harm nobody. From then on the job refuses the Nifty 500 again, until a new first write.
 
-**The user says yes to:** (1) twelve months of 2026 in the record, called worked out, not to be rewritten in silence afterwards; (2) 135 MB on R2, and
-11 MB more each month; (3) is settled: January is live, next.
+**The user says yes to:** (1) twelve months of 2026 in the record, called worked out, not to be rewritten in silence afterwards; (2) 116 MB on R2, and
+10 MB more each month; (3) is settled: January is live, next.
 
 ## What January 2027 is called
 
@@ -69,7 +69,7 @@ GitHub itself, and the pages. A Nifty 500 that stops turns the night's run red (
 ## The way back
 
 - **Before the first write:** nothing to undo; the job refuses the Nifty 500 and goes on with the others.
-- **After it:** as above. No page names the list, so no reader sees a change.
+- **After it:** as above. A reader sees no change either way: the new pages count the twelve months themselves while there is no file, and show the same figures from it.
 - **January does not lock by 6 February:** the cause is in the freeze step's log. Cure it and start the job again. In March it would lock January and February together, with no proof
   of February's portfolio but the plan saved on 28 January.
 - **Not ready by 25 January:** the first write waits, January's 20 shares stay proven by GitHub, and March's portfolio is the first live one: the constant becomes `"2027-03"`, and the
