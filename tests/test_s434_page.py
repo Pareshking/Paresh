@@ -130,7 +130,7 @@ def test_only_the_cost_or_the_tax_is_another(whole):
     a = answer(LIVE)
     a["yours"]["t"] = 12.0
     tax = said(whole, a, {"set": None, "ch": {"taxs": "0"}})
-    assert tax["head"][0] == "The same as today’s rule." and "Only what is left after tax differs: 12.0% a year instead of 9.0%." in tax["head"][1]
+    assert tax["kind"] == "tax" and tax["head"] == ["Only the tax is another one.", "The same shares on the same days: 12.0% a year after tax instead of 9.0%."]
 
 
 def test_the_ratio_is_the_same_by_the_page_and_by_the_server(whole):
