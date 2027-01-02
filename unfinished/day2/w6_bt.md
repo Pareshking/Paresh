@@ -39,3 +39,6 @@ All 10 of finds/backtest.md and all Backtest finds of counts_a (the page, "Your 
 - Out: the older sheet "All other rules" with its texts (no button opened it since S388); page.js 278.3 to 274.6 kB with everything else added.
 - Tests changed on order: test_s388_backtest_page (2), test_s415_second_look_h5 (1), test_s431_users_photos (1), test_s434_page (1). New: 7 in test_s434_backtest_finds.py. nptests: 1,932 pass.
 - At 390 and 1440, light and dark: no fault, no reading moves the page (rd.js), except the h1 line box at 1440 as before.
+
+## READY step 4a: **ff59d7dc** (costs at 0.3, 0.6, 1.0% and the cost at which a lead ends)
+- New fold "What if a sale and its purchase cost more?", counted on opening (1.1 to 1.9 s); first answer 0.9 s and 22.7 kB, as before. New: src/engine/owntest/parts.py, tests/test_s434_parts.py (16).

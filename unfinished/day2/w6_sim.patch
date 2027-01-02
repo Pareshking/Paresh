@@ -4049,10 +4049,10 @@ index 00000000..c7f5bde8
 +    assert got == ["The great falls came before 2013: since then it was 22% against 30%. ", ""]
 diff --git a/tests/test_s437_market.py b/tests/test_s437_market.py
 new file mode 100644
-index 00000000..4589db97
+index 00000000..31307b8b
 --- /dev/null
 +++ b/tests/test_s437_market.py
-@@ -0,0 +1,129 @@
+@@ -0,0 +1,217 @@
 +"""S437 to S442 on Market: spans and repeated days stand once in the head, a reading says what it counts, nothing stands out by a fixed rule, a word that sends the
 +reader elsewhere is a link. And the finds of 2 January 2027 on that page. Each test fails on the code of that morning."""
 +from __future__ import annotations
@@ -4182,6 +4182,94 @@ index 00000000..4589db97
 +    year = cut("market", "const pickYear=", "\n/* the same day some months before") + "\n" + cut("market", "safe('c-year'", "\n}")
 +    got = told(year, {"R8b by_year": rows}, "[got['#c-year'][1],...[1,2].map(i=>tell(got['#c-year'][0].tip(i)))]")
 +    assert got == [1, "2026 | −14.8% deepest fall inside the year | −1.0% the whole year", "2027, to 1 Jan | −0.1% deepest fall inside the year | −0.1% the year so far"]
++
++
++# ── S442: words that send the reader elsewhere are links ──────────────────────
++
++def test_the_name_of_another_picture_part_or_page_is_a_link_that_has_a_place():
++    """"In the picture of 100 shares above", "“Which sizes led?” below", "the averages above", "to see it above", "our Screener", "The Dashboard's line": none could be pressed."""
++    for a in ('<a href="#breadth">the shares above their averages</a>', '<a href="#c-bysize">the picture by size</a>', '<a href="#led">which sizes led</a>', '<a href="#large">the three pictures by size</a>', '<a href="#c-small">the picture of small companies</a>'):
++        assert a in HTML, a
++    for a in ('<a href="#c-mine">the picture of 100 shares</a>', '<a href="#c-byyear">the picture of the years</a>', '<a href="screener">Screener</a>', '<a href="./#p-strong">The Dashboard’s line</a>'):
++        assert a in JS, a
++    for k in set(re.findall(r'href=\\?"#([\w-]+)', HTML + JS)) - {"today"}:
++        assert f'id="{k}"' in HTML, k
++    assert 'id="p-strong"' in (PAGE.parent / "dashboard" / "page.html").read_text(encoding="utf-8")
++    words = re.sub(r"<a [^>]*>.*?</a>", "", HTML)
++    assert not re.search(r"(?:pictures?|averages)[\w ]* above\b|” below|see it above", words)
++    assert "setTimeout(openIt)" in JS                       # pressed again, a fold that was shut opens again
++
++
++# ── sentences that were right on the day they were written ────────────────────
++
++def test_counts_of_years_and_falls_come_from_the_figures():
++    """"ten years, one deep fall", "only three separate five-year stretches", "nearly twice as fast", "The deepest fall was in March 2020" were typed."""
++    for typed in ("ten years, one deep fall", "three separate five-year", "twice as fast", "four or five great falls", "when prices were dear"):
++        assert typed not in HTML, typed
++    small = cut("market", "{const yrs=Math.floor(", "\n  put('smallFell'")
++    falls = [{"day": "2008-01-21", "further": -55.6}, {"day": "2020-03-12", "further": -21}, {"day": "2025-02-14", "further": -3.6}]
++    got = said("let out='';const put=(k,t)=>out=t;" + small, [dict(END=e, D={"falls": falls + f}) for e, f in (("2027-01-01", []), ("2028-04-03", []), ("2028-04-03", [{"day": "2028-01-10", "further": -30}]))])
++    assert got == ["ten years, one deep fall", "twelve years, one deep fall", "twelve years, two deep falls"]
++    five = said("let out='';const put=(k,t)=>out=t,yearOf=s=>+s.slice(0,4);" + cut("market", "const apart5=", "put('fiveYears'"), [dict(END=e) for e in ("2027-01-01", "2030-06-01")])
++    assert five == [", only three separate five-year stretches", ", only four separate five-year stretches"]
++    fast = said("let out='';const put=(k,t)=>out=t;" + cut("market", "{const M=B.market||[],mv=", "\n  put('fiftyMore'"), [dict(B={"market": m}) for m in ([["a", 1, 40, 40], ["b", 1, 42, 44], ["c", 1, 40, 40.2]], [["a", 1, 40, 40]], [])])
++    assert fast[0] == "The count above the 50-day average moves 1.9 times as far in a day as the 200-day count, so one day says little." and fast[1:] == ["", ""]
++    month = said("const MON=['January','February','March','April'];" + cut("market", "const deepIn=", "\n/* small companies") + "\nconst out=deepIn();", [dict(D={"deep_on": d}) for d in ({"A": "2020-03-23", "B": "2020-03-24"}, {"A": "2020-03-23", "B": "2028-02-01"}, {})])
++    assert month == ["the deepest fall was in March 2020; ", "the deepest fall: A in March 2020 and B in February 2028; ", ""]
++
++
++def test_a_ruinous_fall_of_these_years_is_not_told_as_one_before_2010():
++    piece = "const LW=0;let out;const put=(k,t)=>out=t;" + cut("market", "put('tenSure',", "\n  told('the deepest fall").rsplit("});", 1)[0] + ";"
++    old = [{"record": "2000-02-21"}, {"record": "2008-01-04"}]
++    got = said(piece, [dict(N=old + [{"record": "2024-09-26", "back": None}], ruin=r) for r in (old, [*old, {"record": "2027-03-01"}], [])])
++    assert [re.sub(r"<[^>]*>", "", g).split("cases, ")[1].split(".")[0] for g in got] == ["both ruinous ones before 2010", "the ruinous ones from the records of 2000, 2008 and 2027", "none of them ruinous"]
++
++
++# ── the finds ─────────────────────────────────────────────────────────────────
++
++def test_the_words_above_the_picture_since_2009_are_those_of_the_nifty_500():
++    """The picture showed 39 and 84 of the Nifty 500, the heading above it went on saying 38 and 82, of the Nifty Total Market (M1)."""
++    words = cut("market", "const B5=B.broad||[]", "\n  put('breadthHead'")
++    b = {"broad": [["2024-09-26", 24496.9, 83.6, 63.2], ["2026-01-01", 1, 45.7, 44.6], ["2026-12-01", 1, 50.6, 60.1], ["2027-01-01", 23613, 39, 37]], "band": {"broad": {"200": {"now": 39, "usual": 55.4}, "50": {"now": 37, "usual": 54.2}}}, "to": "2027-01-01"}
++    got = said("const P={},put=(k,t)=>P[k]=t.replace(/<[^>]*>/g,''),w0=v=>Math.round(v),is1=v=>w0(v)===1?'is':'are',LATER='?',TOPDAY=1,REC='r',TMN='T',since='s',cLate=late,D={base:'2024-09-26',changed:{month_ago:'2026-12-01',year_ago:'2026-01-01'}};" + words + ";const out=P;", [dict(B=b, END="2027-01-01", late=False), dict(B=b, END="2027-01-04", late=True)])
++    assert got[0] == {"head500_200": "Nifty 500: 39 of 100 shares are above their 200-day average. At its highest close it was 84.", "say500_200": "Of the Nifty 500’s shares 39 in 100 are above their 200-day average; 55 is usual since the end of 2009. It was 51 a month ago and 46 a year ago.",
++                      "head500_50": "Nifty 500: 37 of 100 shares are above their 50-day average. At its highest close it was 63.", "say500_50": "Of the Nifty 500’s shares 37 in 100 are above their 50-day average; 54 is usual since the end of 2009. It was 60 a month ago and 45 a year ago."}
++    assert got[1]["say500_200"].startswith("The last one we have is of 1\u00a0January: 39 of 100 were")
++    assert HTML.count('data-of="500"') == 4 and HTML.count('data-of="750"') == 4 and "{per=i.value;turned();breadth();" in JS
++
++
++def test_the_picture_since_2009_holds_the_day_its_words_name():
++    """"84 at the highest close" was the count of the Friday after it."""
++    import pandas as pd
++
++    from src.newlook.figures.market import drawn_days
++    days = pd.bdate_range("2022-01-03", "2027-01-01")
++    count, top = pd.Series(range(len(days)), index=days, dtype=float), pd.Timestamp("2024-09-26")
++    assert top in drawn_days(count, top) and top not in drawn_days(count, None) and len(drawn_days(count, top)) == len(drawn_days(count, None)) + 1
++    assert drawn_days(count, pd.Timestamp("2024-09-28")).equals(drawn_days(count, None))
++
++
++def test_a_mark_that_is_missing_is_explained():
++    """2010 to 2012 have no upright line for two sizes and a blue figure without a name; 6 and 12 months have no "highest close" (second list, M1 and M3)."""
++    assert "for the Nifty 50 and the next 50 we hold none before ${IXFROM}" in JS and "i===first?'its index':''" in JS
++    assert "`The highest close, ${REC}, lies before it.<span" in JS
++    assert said(cut("market", "const IXFROM=", "\n") + "const out=IXFROM;", [dict(BY=[[2010, "Nifty 50", 50, 0, 0, 0, 0, None], [2013, "Nifty 50", 50, 0, 0, 0, 0, 6.8], [2010, "All 500", 500, 0, 0, 0, 0, 14.1]])]) == [2013]
++    label = said("const out=CASE.q.map(r=>f(r,1,1));", [dict(q=[["20 to 30"], ["70 or more"]])], "const pct1=t=>t+'%',f=" + cut("market", "(r,i,sm)=>sm&&/ or more$/", ",label:'Shares back at") + ";")
++    assert label == [[["20 to 30", ""], ["70", "or more"]]]
++
++
++def test_every_line_and_every_row_of_many_bars_has_its_figures():
++    """Eleven pictures had no "Figures", as the other pages give them (M4)."""
++    for a, b in (("how:'both pictures share one time axis", "draw(w,g)"), ("safe('c-net'", "safe('c-hilo'"), ("safe('c-hilo'", "safe('c-usual'"), ("safe('c-against'", "safe('c-ind'"), ("safe('c-med'", "\n}"), ("function strong()", "\n}"),
++                 ("safe('c-start'", "safe('c-2010'"), ("safe('c-year'", "\n}"), ("safe('c-save'", "const G="), ("safe('c-gold'", "else safe("), ("function mineFig()", "draw(w,g)")):
++        assert "table:{head:[" in cut("market", a, b), a
++
++
++def test_no_finished_year_is_hatched():
++    """2026 is over on its last trading day: hatched is the year that runs."""
++    year = cut("market", "const yearOf=", "\n/* a year that is not over is drawn") + ";const out=OPENYEAR;"
++    assert said(year, [dict(END=e) for e in ("2026-12-30", "2026-12-31", "2027-01-01", "2027-12-31")]) == [2026, 0, 2027, 0]
++    assert "p[0]===OPENYEAR?`<rect" in JS and "PAIR.some(p=>p[0]===OPENYEAR)?'Hatched: the year is not over.':''" in JS
 diff --git a/tests/test_s437_s442_dashboard_actions_guide.py b/tests/test_s437_s442_dashboard_actions_guide.py
 new file mode 100644
 index 00000000..6d563c39
