@@ -12,7 +12,7 @@
 .plot .wall{stroke:var(--ink);stroke-width:2.5;fill:none}.plot .wall.thin{stroke-width:2}
 .plot .gate{stroke:var(--ink);stroke-width:9}
 .plot .way{fill:none;stroke:var(--mkt);stroke-width:1.75}
-.plot .way.in{stroke:var(--yours);stroke-width:2.5;stroke-dasharray:6 4}.plot .way.out{stroke:var(--mkt);stroke-width:2.5;stroke-dasharray:6 4}
+.plot .way.in{stroke:var(--mkt);stroke-width:2.5;stroke-dasharray:6 4}.plot .way.out{stroke:var(--yours);stroke-width:2.5;stroke-dasharray:6 4}
 .plot .veil{stroke:var(--bg);stroke-width:4}
 .plot text.nm{font-size:var(--pic-name);fill:var(--ink)}
 .plot text.hd{font-size:var(--pic-fig);font-weight:var(--w-strong);fill:var(--ink)}

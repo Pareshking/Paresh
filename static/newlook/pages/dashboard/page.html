@@ -8,7 +8,7 @@
       <button class="menu-btn" type="button" popovertarget="menu" aria-controls="menu"><svg class="ic"><use href="#i-menu"/></svg>Dashboard</button>
       <ul id="menu" class="menu" popover="auto"></ul>
     </nav>
-    <fieldset class="pick"><legend class="vh">Which paper list to show</legend>
+    <fieldset class="pick"><legend class="vh">Which paper portfolio to show</legend>
       <div class="seg">
         <label><input type="radio" name="list" value="total_market" checked><span>Total Market</span></label>
         <label><input type="radio" name="list" value="nifty_1000"><span>Nifty 1000</span></label>
@@ -17,7 +17,7 @@
     </fieldset>
     <nav class="stops" id="stops" aria-label="Parts of this page">
       <a href="#today" aria-current="true"><b>Today</b></a>
-      <a href="#list"><b>The list</b></a>
+      <a href="#list"><b>Holdings</b></a>
       <a href="#market"><b>The market</b></a>
     </nav>
     <p class="asof" id="asof"></p>
@@ -50,10 +50,10 @@
 </section>
 
 <aside class="stop" aria-label="End of the first part" data-if="list">
-  <div class="wrap"><p data-t="stop1"></p><a class="on-link" href="#list">The list <svg class="ic"><use href="#i-down"/></svg></a></div>
+  <div class="wrap"><p data-t="stop1"></p><a class="on-link" href="#list">Holdings <svg class="ic"><use href="#i-down"/></svg></a></div>
 </aside>
 
-<!-- ============ THE LIST ============ -->
+<!-- ============ THE PORTFOLIO ============ -->
 <section id="list" class="zone z2 tab-b" tabindex="-1" aria-labelledby="h-list" data-if="list">
   <div class="wrap">
     <div class="part" id="p-res">
@@ -91,14 +91,14 @@
           <label><input type="radio" name="order" value="room" checked><span>Least room first</span></label>
           <label><input type="radio" name="order" value="move"><span>Change this month</span></label>
         </fieldset>
-        <div id="rows" class="rows" role="table" aria-label="The shares of the list"></div>
+        <div id="rows" class="rows" role="table" aria-label="The shares of the portfolio"></div>
         <button class="btn" id="all20" type="button" aria-controls="rows" aria-expanded="false"></button>
         <p class="fine" id="mine-say"></p>
         <p class="fine" data-t="placeNote"></p>
       </div>
       <details class="rest"><summary>Who would come in, and what a place is</summary><div class="more">
         <p class="say" data-t="nextSub"></p>
-        <p class="say">Place is its rank for strength among the shares that pass the filters: above their 50-day average and within 20% of their one-year high. A share on the list also counts while it is above its 200-day average: its average price over about 200 trading days, with recent days counting more.</p>
+        <p class="say" data-t="placeWhat"></p>
         <p class="say" data-t="nextSure"></p>
       </div></details>
     </div>
@@ -156,7 +156,7 @@
         </div>
         <div class="heat"><p class="rd num" id="where-rd" aria-hidden="true"></p><table class="num" id="where-t"></table><div class="turns" id="where-how"></div></div>
       </div>
-      <details class="rest"><summary>This list’s largest sector, and its limit</summary><div class="more">
+      <details class="rest"><summary>Its largest sector, and the limit</summary><div class="more">
         <p class="say" data-t="sector"></p>
         <p class="say" data-t="leadNo"></p>
       </div></details>
@@ -164,8 +164,8 @@
   </div>
 </section>
 
-<aside class="stop s2" aria-label="End of the part about the list" data-if="list">
-  <div class="wrap"><p><b>That is the list.</b> <span class="wide">What follows moves slowly: once a week is plenty.</span></p><a class="on-link" href="#market">The market <svg class="ic"><use href="#i-down"/></svg></a></div>
+<aside class="stop s2" aria-label="End of the part about the portfolio" data-if="list">
+  <div class="wrap"><p><b>That is the portfolio.</b> <span class="wide">What follows moves slowly: once a week is plenty.</span></p><a class="on-link" href="#market">The market <svg class="ic"><use href="#i-down"/></svg></a></div>
 </aside>
 
 <!-- ============ THE MARKET ============ -->
@@ -179,7 +179,7 @@
       <details class="rest"><summary>After past falls, and what is left out</summary><div class="more">
         <p class="say" data-t="after"></p>
         <p class="say" data-t="investOut"></p>
-        <p class="say">An index fund holds a whole index from a few hundred rupees. A list like this one asks for more money and for work every month.</p>
+        <p class="say">An index fund holds the shares of a whole index at once. A portfolio like this one asks for more money and for work every month.</p>
       </div></details>
     </div>
 
@@ -198,7 +198,7 @@
       <p class="from" data-t="liftFrom"></p>
       <p class="say one" data-t="liftOne"></p>
       <figure id="c-lift" class="viz pic"></figure>
-      <details class="rest"><summary data-t="liftSum">The list’s small and micro companies</summary><div class="more">
+      <details class="rest"><summary data-t="liftSum">What each size added to the portfolio</summary><div class="more">
         <p class="say" data-t="liftOwn"></p>
         <p class="say" data-t="liftYear"></p>
       </div></details>
@@ -233,7 +233,7 @@
           <p class="say" data-t="bargain"></p>
         </div></details>
       </div>
-      <details class="rest"><summary>This list’s 20, and what a record index hides</summary><div class="more">
+      <details class="rest"><summary>The portfolio’s 20, and what a record index hides</summary><div class="more">
         <p class="say" data-t="dotList"></p>
         <p class="say" data-t="again"></p>
       </div></details>
@@ -261,7 +261,7 @@
           <h3>Could you sit through that?</h3>
           <p class="say" data-t="save"></p>
           <figure id="c-save" class="viz"></figure>
-          <p class="fine">Money needed within a few years, money kept for an emergency and borrowed money do not belong in a list like this.</p>
+          <p class="fine">Money needed within a few years, money kept for an emergency and borrowed money do not belong in a portfolio like this.</p>
         </div>
         <div class="sit">
           <h3>In a bad month they fall together</h3>
@@ -301,7 +301,7 @@
       <h2 class="big2">The jumpiest shares lose big more often.</h2>
       <p class="say one" data-t="jumpyOne"></p>
       <figure id="c-jumpy" class="viz pic"></figure>
-      <details class="rest"><summary>How many this list holds, and how counted</summary><div class="more"><p class="say" data-t="jumpyMore"></p></div></details>
+      <details class="rest"><summary>How many it holds, and how counted</summary><div class="more"><p class="say" data-t="jumpyMore"></p></div></details>
     </div>
 
     <div class="beliefs">
@@ -318,7 +318,7 @@
       <h2 class="big2">What this page cannot tell you</h2>
       <dl>
         <div><dt>Does the rule work?</dt><dd data-t="cant1"></dd></div>
-        <div><dt>How much have you made?</dt><dd>Only the list’s result is known. Your prices, costs and tax differ.</dd></div>
+        <div><dt>How much have you made?</dt><dd>Only the portfolio’s result is known. Your prices, costs and tax differ.</dd></div>
         <div><dt>Why did a price move?</dt><dd>We hold no news.</dd></div>
         <div><dt>Does any of this suit you?</dt><dd>We do not know your money, your debts or your plans.</dd></div>
       </dl>
@@ -335,10 +335,10 @@
       <details class="look" id="ages"><summary><b>How old each figure is</b> <span data-t="ageShort"></span></summary><div class="more"><h2 class="h3 deskhead">How old each figure is</h2><table class="ages" id="age"></table></div></details>
       <details class="look" id="kinds"><summary><b>What the marks mean</b> <span>Solid: live. Dashed: worked out afterwards.</span></summary><div class="more"><h2 class="h3 deskhead">What the marks mean</h2>
       <ul class="kinds">
-        <li><svg class="ln"><use href="#k-live"/></svg><span><b>Live:</b> after the list was published</span></li>
+        <li><svg class="ln"><use href="#k-live"/></svg><span><b>Live:</b> after the portfolio was published</span></li>
         <li><svg class="ln"><use href="#k-after"/></svg><span><b>Worked out afterwards,</b> from the prices of the time</span></li>
         <li><svg class="ln"><use href="#k-replay"/></svg><span><b>Worked out for past years:</b> today’s rule on old prices, chosen knowing how they ended</span></li>
-        <li><i class="kd"></i><span>A round dot is always <b>one share.</b> Orange: in the list. Blue: in the market.</span></li>
+        <li><i class="kd"></i><span>A round dot is always <b>one share.</b> Orange: in the portfolio. Blue: in the market.</span></li>
         <li><i class="kd ring"></i><span>A ring marks a share <b>you ticked.</b></span></li>
       </ul></div></details>
     </div>

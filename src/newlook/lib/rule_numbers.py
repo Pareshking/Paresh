@@ -1,5 +1,6 @@
 """Every number of the site's rule that a page says in a sentence, from the record's own configuration (track_record.live_config_at): typed in one place
-only, there (S447). Guide, Screener, Stock, Watchlist, Actions and Dashboard read it as `rn`."""
+only, there (S447). Guide, Screener, Stock and Watchlist read it as `rn`; Actions and Dashboard read
+their few in `rules`, from the same place."""
 from __future__ import annotations
 
 import pandas as pd

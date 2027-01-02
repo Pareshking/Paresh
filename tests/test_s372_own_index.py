@@ -208,8 +208,8 @@ def test_four_days_over_the_new_year_name_no_single_index():
     ix = dict(n="Nifty 1000", own=1, on=JOINED)
     upto = lambda d: [x for x in days if x <= d]  # noqa: E731
     over, after = said(piece, [dict(IX0=ix, DAYS=upto("2027-01-05")), dict(IX0=ix, DAYS=upto("2027-01-06"))])
-    assert "; its index fell 2.8%." in over and "Nifty 1000" not in over                  # from the close of 30 December
-    assert "; its index, the Nifty 1000, fell 2.8%." in after                             # from the close of 31 December: the one index
+    assert "Its index fell 2.8%." in over and "Nifty 1000" not in over                  # from the close of 30 December
+    assert "Its index, the Nifty 1000, fell 2.8%." in after                             # from the close of 31 December: the one index
 
 
 def test_actions_says_which_index_since_the_change():

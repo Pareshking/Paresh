@@ -24,7 +24,7 @@ def test_the_rule_is_never_told_as_both_averages(page):
     if page == "guide":         # S448: the short rule, and here alone its one exception
         assert "stays while it is above its ${RU.buy}-day one" in text and "unless it is above" not in text
         return
-    assert re.search(r"-day average(?:</b>)?, unless it is above its (?:50|\$\{RU\.buy\})-day average", text)
+    assert not re.search(r"unless (?:it is )?above its|not above its", text) and re.search(r"below its (?:<b>)?\$\{(?:Q|RULE)\.average\}-day average", text)
 
 
 def test_the_rule_of_the_words_is_the_rule_of_the_code():
@@ -49,12 +49,12 @@ DASH = ("const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','
 
 
 def test_dashboard_says_who_is_past_a_limit_not_who_would_leave():
-    piece = cut("dashboard", "const pastNow=", "/* of which closes that speaks") + f"const out=pastNow(L,{{asOf:'2027-01-01'}}){PLAIN};"
+    piece = cut("dashboard", "const goneFrom=", "\n") + cut("dashboard", "const pastNow=", "/* of which closes that speaks") + f"const out=pastNow(L,{{asOf:'2027-01-01'}}){PLAIN};"
     L = lambda *g: dict(L=dict(leaving=[dict(s=str(i), off=o) for i, (o, _) in enumerate(g)], by={str(i): dict(rule=r) for i, (_, r) in enumerate(g)}))  # noqa: E731
     got = said(piece, [L(), L((None, "place")), L((None, "place"), (None, "price")), L((None, "close")), L(("x", "place")), L((None, "average"), (None, "close"), ("x", "place"), ("x", "place"))], DASH)
     assert got == ["No share is past its selling limit", "One share is past its selling limit", "Two shares are past their selling limits", "One share has no close of 1 January",
-                   "One share is no longer on the list it was picked from",
-                   "One share is past its selling limit, one has no close of 1 January, two are no longer on the list they were picked from"]
+                   "One share is no longer in its index",
+                   "One share is past its selling limit, one has no close of 1 January, two are no longer in their index"]
 
 
 def test_dashboard_names_the_closes_that_decide():
