@@ -8,9 +8,9 @@ The one list of what is still open. Tick an item when it is done and verified,
 with the date and the PR or run that proves it; move it to
 `docs/archive/TODO_DONE.md`. Add anything promised in a conversation here the same day.
 
-_Last updated: 2027-01-02_
+_Last updated: 2027-01-03_
 
-**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S427.
+**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S464.
 
 ## Now
 
@@ -129,7 +129,7 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
 | S394 | **Pages as plain files, without Streamlit: a trial of one page** (user, 31 Dec) | [Plan](archive/S388_BUILD/plain_files_trial.md): timed against the live page; the user decides | [~] Built and measured 2 Jan, not published ([report](https://github.com/Pareshking/Paresh/blob/claude/a-left-plain/docs/archive/S458_LEFT/PLAIN_FILES.md)): Market, Guide and Dashboard the same as on the site; first words on a slow phone-sized window 1.7 s, not 18.9. Left: one reading on the user's phone after the opening (question 17), then the decision for ten pages |
 | S395 | **The nightly file of days at a price limit for Backtest's own test** (told 1 Jan) | Last step of `nse_long_prices.yml`, alone by `own_test_tables.yml`; page and live test on the same files | [~] [How](archive/S388_BUILD/step_24_release.md); first night's step green (run 53205631290). Left: seen with the page |
 | S396 | **7 approved items missing on the new pages, 13 half there** (told 1 Jan) | [The list](archive/S388_BUILD/step_17_row_check.md) closed; each fold opened by `newlook_check.mjs` | [~] [Built 1 Jan](archive/S388_BUILD/step_18_missing_rows.md), off |
-| S402 | **The single price file (part 3), with the live ranks (part 6)** (user, 1 Jan: later, together, "after I have seen the old and new figures") | Both shown; the nightly build runs through (#914); four head words asked (S421, 22) | [~] **Yes** (the user, 2 Jan, 20:57 IST), with S342 and S338. Built 2 Jan (`claude/a-one-file` `c00dfd19`, full test green): both settings off, nothing differs by a bit; on, nobody enters or leaves the first 20 or 90. Joins from Mon 11 Jan, before 17:00 IST, not on 12, 14, 20 or 27 Jan to 2 Feb; old and new once more that day. Way back: two settings |
+| S402 | **The single price file (part 3), with the live ranks (part 6)** (user, 1 Jan: later, together, "after I have seen the old and new figures") | Both shown; the nightly build runs through (#914); four head words asked (S421, 22) | [~] **Yes** (the user, 2 Jan, 20:57 IST), with S342 and S338. Built 2 Jan (`claude/b-one-file-mends` `f22ab42d`, full test green): both settings off, nothing differs by a bit; on, nobody enters or leaves the first 20 or 90. Joins from Mon 11 Jan, before 17:00 IST, not on 12, 14, 20 or 27 Jan to 2 Feb; old and new once more that day. Way back: two settings |
 | S405 | **Ownership files on R2: the copy replaced by one without tax numbers** (told 1 Jan; 42 lines; run 53076537566) | Cleaned copy on R2, read back, 1,591,012 lines; then the old one deleted | [ ] Waits for three days live and clean (user, 1 Jan); check 5 Jan 19:07. GitHub's download deleted 1 Jan |
 | S406 | **Result filings: the same** (told 1 Jan; 3 of 9,474 files, field `PANOfCounterParty`; run 53065940162) | Cleaned copy on R2, 9,474 files, **the later version of 858 in it**, read back; then the old one and the two GitHub downloads deleted | [ ] Waits as S405; the downloads end by themselves on 8 Jan |
 | S408 | **Two accounts by one timetable, 1 to 4 January** (user, 1 Jan) | Every fixed job done by one and looked at by the other; no START later than 20 minutes after a reset | [~] [Board](https://github.com/Pareshking/Paresh/issues/914); ends Mon 4 Jan, midnight |
