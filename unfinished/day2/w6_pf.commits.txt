@@ -1,3 +1,4 @@
+3fe5b729 The test of Portfolio's own index uses the page's own words for a date
 a4e0f74e Portfolio: spans once in the heads, every reading says what it counts, the selling rule in its order, no name by a fixed rule (S437, S438, S439)
 acfbb9ec Portfolio: the year's figure wins by its selector; the test looks for the open table of months
 0ccc4504 Merge commit 'c3ffa82a' into b6/b-portfolio (account A's base)
