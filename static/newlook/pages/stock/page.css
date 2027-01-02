@@ -160,3 +160,5 @@
 
 /* ₹100 of sales run out into the light; by night, where the page is dark too, they get the soft ground instead, or the largest part would not be seen */
 .pour1{stop-color:var(--z4)}@media (prefers-color-scheme:dark){.pour1{stop-color:var(--pourn)}.pour{--pourn:color-mix(in srgb,var(--ink) 24%,var(--z4))}}
+/* letters at 150% on a phone leave 260 px: the five columns of "How its place is made" keep inside the screen (S422) */
+@media (max-width:19em){#madefold .tbl :is(th,td){font-stretch:76%;font-size:var(--f-min);padding-inline-start:.2rem}#madefold .more,#madefold .more>*{min-inline-size:0}}

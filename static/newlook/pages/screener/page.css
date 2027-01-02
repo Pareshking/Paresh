@@ -234,3 +234,5 @@
 @media (min-width:75em) and (max-width:79.99em){#fb .ch{padding-inline:.4rem}}
 /* a list that cannot be read: its button stands, but cannot be chosen */
 .scr label.off{opacity:.45;pointer-events:none}
+/* letters at 150% on a phone leave 260 px: nothing makes the page wider than the screen (S422) */
+@media (max-width:19em){.out .tx,.say .tx{white-space:normal;text-align:start}.out{min-inline-size:0}.stp{gap:.3rem}.stp small{font-stretch:75%}.stp .sb{inline-size:100%;min-inline-size:0}}
