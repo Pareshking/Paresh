@@ -12,10 +12,12 @@ from src.engine import buy_after_sale as bas, model_record as mr, track_record a
 from src.engine.actions import Plan
 from src.newlook.figures import actions, guide, portfolio
 from src.newlook.lib import book_figures as bf, record, version
+from src.newlook.pages import STATIC
 from src.ui import model_plan as mp
 from tests.test_s458_a_holding_without_a_close import _row
 from tests.test_s390_buy_after_sale import FEB, after, bench, covered, february, plain, px, rows, run  # noqa: F401 - its made-up market
 
+PAGES = STATIC / "pages"
 T = pd.Timestamp
 OPEN = T("2027-02-10")
 
@@ -167,6 +169,53 @@ def test_on_the_checks_evening_and_with_nobody_waiting_the_plan_is_made_on_the_b
     for y in (on("2027-02-25", [(february[0][0], "L", FEB, "2027-03-10")]), on("2027-02-11")):
         plan, asked = planned(monkeypatch, y)
         assert asked["held"] == list(y.book["Symbol"]) and plan.locked == []
+
+
+LATE = "It was to be sold on 29 January. It closed at its lowest allowed price; at its first close above that it is sold."
+
+
+def test_the_watchlist_says_of_a_share_whose_sale_waits_since_when(on, february):  # noqa: F811
+    """It said "at these prices it leaves at the check on 25 February": it can go on any evening."""
+    from src.newlook.figures import watchlist
+    locked = february[0][0]
+    y = on("2027-02-09")
+    other = next(s for s in y.book["Symbol"] if s != locked)
+    row = {"CMP": 100.0, "52W High": 110.0, "% 50 EMA": 5.0, "% 200 EMA": 25.0}
+    y = NS(**{**vars(y), "rules": NS(buffer_n=90, high_pct=.8, exit_ema=200), "ranking": pd.DataFrame([{**row, "Symbol": locked, "52W High": 160.0}, {**row, "Symbol": other}]),
+              "assessed": pd.DataFrame([{"Symbol": s, "status": "clear", "EMA ok": True, "Qualified rank": 7.0} for s in (locked, other)]), "plan": NS(sells=[], off_list={}, locked=[locked])})
+    got, _ = watchlist.plans({"total_market": y})
+    assert got[locked][0][1:3] == [2, [["waits", "2027-01-29"]]] and got[other][0][1:3] == [0, []]
+    js = (PAGES / "watchlist" / "page.js").read_text(encoding="utf-8")
+    assert "p[1]===1" in js and "p[1]===2" in js and "It was to be sold on ${longDay(late[0][2][0][1])}. It closed at its lowest allowed price; at its first close above that it is sold." in js
+
+
+def test_the_stock_page_says_it_too(on, february):  # noqa: F811
+    from src.newlook.figures import stock
+    from tests.test_s388_stock import said, share
+    locked, y = february[0][0], on("2027-02-09")
+    assert stock._waits(y, locked) == "2027-01-29" and stock._waits(y, february[1][-1]) is None and stock._waits(on("2027-02-11"), locked) is None
+    w, _ = said(list__waits="2027-01-29")
+    assert w["rule"].endswith(LATE) and "next check" not in w["rule"] and w["goes"] == "it is sold at its first close above its lowest allowed price"
+    left = {"k": "small", "of": 464, "held": True, "since": "2026-11-02", "bought": [100.0, 12.0], "plan": None, "waits": "2027-01-29"}
+    w, _ = said(lists=[], left=[left], decided=False)
+    assert w["rule"].endswith("It is no longer one of the smaller companies, so it was" + LATE[6:])
+    w, _ = said(lists=[], left=[left | {"no_close": True}], decided=False)
+    assert w["rule"].endswith("+12%.</b> " + LATE) and "no longer" not in w["rule"]
+    two = [share().lists[0] | {"plan": None}, share().lists[0] | {"k": "n1000", "of": 1000, "since": "2026-12-01", "plan": None, "waits": "2027-01-29"}]
+    w, _ = said(lists=two)
+    assert w["rule"].endswith("The Nifty 1000 portfolio holds it too, and sells it at its first close above its lowest allowed price.")
+
+
+def test_a_share_without_a_close_reaches_the_stock_page_as_one(monkeypatch):
+    """S458 had the words and no page gave them the fact: a held share without a row was "no longer one of the smaller companies" all the same."""
+    from src.newlook.figures import screener, stock
+    day = T("2027-01-28")
+    deep = pd.DataFrame({"KEPT": [1.0, 1.0], "SHUT": [1.0, float("nan")]}, index=[T("2027-01-27"), day])
+    table = pd.DataFrame({"Symbol": ["SHUT", "LEFT"], "Entry Date": [T("2026-11-02")] * 2, "Entry Price": 100.0, "Return since Entry %": 12.0})
+    y = NS(ranking=pd.DataFrame({"Symbol": ["KEPT"]}), deep=deep, series=NS(table=table), record=None, as_of=day, system="nano", plan=NS(sells=["SHUT", "LEFT"], buys=[]))
+    monkeypatch.setattr(screener, "book_of", lambda y: table)
+    g = NS(have={"smaller_companies": y}, order={"small": ["KEPT"]})
+    assert [stock.outgrown(g, s, True)[0]["no_close"] for s in ("SHUT", "LEFT")] == [True, False]
 
 
 def test_the_line_on_the_rule_comes_with_its_first_check():

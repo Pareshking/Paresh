@@ -16,7 +16,7 @@ from src.core import once
 from src.core.logger import logger
 from src.newlook.figures import dashboard
 from src.newlook.lib import changes, everybody, listed, packed, past_prices, pieces, rule_numbers, systems, version
-from src.newlook.lib.book_figures import iso, to_show
+from src.newlook.lib.book_figures import iso, to_show, waiting
 from src.newlook.lib.everybody import LISTS, ORDER
 from src.newlook.lib.kept import Kept
 
@@ -123,8 +123,9 @@ def quiet(closes: pd.DataFrame, mark: float = MARK) -> dict:
 
 def plans(lists: dict[str, systems.System | None]) -> tuple[dict[str, list], dict]:
     """({code: [its row for each paper list it is on]}, the rules in numbers), as the plan on Actions has them (src/ui/model_plan.py).
-    A row: [which list, 1 if it leaves at the next check at the prices of today, why, the close below which it leaves, its place among those that
-    pass]. Why: ["high", % below] · ["average"] · ["place", n] · ["off", where it is now] · ["close"], no close that day."""
+    A row: [which list, 1 if it leaves at the next check at the prices of today (2: its sale of the last check still waits, S390), why, the close below which it leaves, its place among those that
+    pass]. Why: ["high", % below] · ["average"] · ["place", n] · ["off", where it is now] · ["close"], no close that day ·
+    ["waits", the day it was to be sold]."""
     out: dict[str, list] = {}
     rules: dict = {}
     for i, name in enumerate(LISTS):
@@ -135,7 +136,7 @@ def plans(lists: dict[str, systems.System | None]) -> tuple[dict[str, list], dic
         if getattr(y, "unread", None) or getattr(y, "emptied", None):       # what it holds is not known, or it holds no share
             continue
         rank = y.ranking.drop_duplicates("Symbol").set_index("Symbol")
-        off = dict(y.plan.off_list or {})
+        off, late = dict(y.plan.off_list or {}), waiting(y) if y.plan.locked else {}
         for a in y.assessed.to_dict("records"):
             s, why, line = a["Symbol"], [], None
             if s in rank.index and a["status"] != "unknown":
@@ -154,8 +155,10 @@ def plans(lists: dict[str, systems.System | None]) -> tuple[dict[str, list], dic
                     why.append(["place", int(q)])
             if s in off:
                 why.append(["off", "nifty_1000" if "Nifty 1000" in off[s] and not off[s].startswith("not in") else off[s]])
-            leaves = s in y.plan.sells or bool(why) and s in y.plan.locked       # one whose sale of the last check still waits leaves at the next one at the latest (S390)
-            if leaves and not why:
+            leaves = s in y.plan.sells
+            if late and s in late["locked"]:
+                leaves, why = 2, [["waits", late["d"]]]
+            elif leaves and not why:
                 why.append(["close"])
             q = a.get("Qualified rank")
             out.setdefault(s, []).append([i, int(leaves), why, None if line is None else to_show(line), None if q is None or pd.isna(q) else int(q)])

@@ -164,7 +164,7 @@ def test_quiet_weeks_are_a_chance_not_a_draw():
 def _list(rows, sells, off=(), n=90, exit_ema=200):
     rank = pd.DataFrame(rows)
     seen = rank[["Symbol"]].assign(**{"status": "clear", "EMA ok": rank["ok"], "Qualified rank": rank["q"]})
-    return NS(rules=NS(buffer_n=n, high_pct=.8, exit_ema=exit_ema), ranking=rank, assessed=seen, plan=NS(sells=list(sells), off_list=dict(off)))
+    return NS(rules=NS(buffer_n=n, high_pct=.8, exit_ema=exit_ema), ranking=rank, assessed=seen, plan=NS(sells=list(sells), off_list=dict(off), locked=[]))
 
 
 def test_the_plan_of_a_paper_list_says_why_and_at_which_price():

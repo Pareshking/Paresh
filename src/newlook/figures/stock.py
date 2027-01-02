@@ -27,7 +27,7 @@ from src.engine.metrics import drawdown
 from src.loaders import owner_kinds, price_limits, result_parts, results_days, results_told, share_counts
 from src.newlook.figures import dashboard, screener, watchlist
 from src.newlook.lib import changes, company, everybody, kept as keeping, names, night, paid, past_prices, price_to_profit, profits, record, rule_numbers, share_past, shares, stock_past, stock_words, systems, version
-from src.newlook.lib.book_figures import iso, last_close
+from src.newlook.lib.book_figures import iso, last_close, waiting
 from src.newlook.lib.shares import num, shown
 
 SHORT = screener.SHORT
@@ -347,13 +347,16 @@ def place(g: Ground, s: str) -> dict:
 
 def outgrown(g: Ground, s: str, decided: bool) -> list[dict]:
     """The lists whose record holds the share though it is not ranked in them any more: a smaller company that has come into the Nifty 1000, or one that left
-    its index. The rule looks only at its own list, so it sells such a share at the next check."""
+    its index. The rule looks only at its own list, so it sells such a share at the next check. And one on its list that has no row in the ranking,
+    for it had no close that day (S458)."""
+    from src.ui.model_plan import without_a_close
     out = []
     for k, y in g.have.items():
         if s in g.order[SHORT[k]] or (book := screener.book_of(y)) is None or s not in set(book["Symbol"]):
             continue
         b = y.series.table.set_index("Symbol").loc[s]
-        out.append({"k": SHORT[k], "of": len(y.ranking), "held": True, "since": iso(b["Entry Date"]), "bought": [num(b["Entry Price"], 2), shown(b["Return since Entry %"])], "plan": _planned(y, s) if decided else None})
+        out.append({"k": SHORT[k], "of": len(y.ranking), "held": True, "since": iso(b["Entry Date"]), "bought": [num(b["Entry Price"], 2), shown(b["Return since Entry %"])], "plan": _planned(y, s) if decided else None,
+                    "no_close": bool(without_a_close([s], y.ranking, y.deep)), "waits": _waits(y, s)})
     return out
 
 
@@ -1110,7 +1113,13 @@ def _at_check(y: systems.System, s: str, x: dict, decided: bool) -> None:
     c, high = float(t["CMP"]), pd.to_numeric(t.get("52W High"), errors="coerce")
     e5, e2 = ((c / (1 + float(t[k]) / 100)) if pd.notna(t.get(k)) else None for k in ("% 50 EMA", "% 200 EMA"))
     x["at"] = {"high": shown(y.rules.high_pct * high, 2) if high == high else None, "averages": shown(min(v for v in (e5, e2) if v), 2) if e5 or e2 else None, "e50": shown(e5, 2), "e200": shown(e2, 2)}
-    x["buffer"], x["plan"] = int(y.rules.buffer_n), _planned(y, s) if decided else None
+    x["buffer"], x["plan"], x["waits"] = int(y.rules.buffer_n), _planned(y, s) if decided else None, _waits(y, s)
+
+
+def _waits(y: systems.System, s: str) -> str | None:
+    """The day on which the portfolio was to sell the share and could not, where that sale still waits (S390)."""
+    w = waiting(y)
+    return w["d"] if w and s in w["locked"] else None
 
 
 def _planned(y: systems.System, s: str) -> str | None:

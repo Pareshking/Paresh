@@ -395,13 +395,21 @@ def _sold_now(sold: list[dict], day_: str, held: bool = False) -> str:
     return out
 
 
+# a sale that waits (S390), in the words of Actions
+FIRST_ABOVE = "It closed at its lowest allowed price; at its first close above that it is sold"
+
+
 def _goes(x: dict, f: SimpleNamespace) -> str:
     """When a share is sold that is not on the list of its portfolio any more."""
+    if x.get("waits"):
+        return f"it was to be sold on {day(x['waits'])}. {FIRST_ABOVE}"
     return f"it is sold at the close of {day(f.fill)}" if x["plan"] == "sell" else f"it is sold at the next check, on {day(f.check)}"
 
 
 def _shut(x: dict, f: SimpleNamespace) -> str:
     """Why a held share is sold that the ranking has no row for: no close of the day (src/ui/model_plan.py, without_a_close; S458)."""
+    if x.get("waits"):
+        return f"It was to be sold on {day(x['waits'])}. {FIRST_ABOVE}."
     return f"It had no close on {day(f.day)}, the day of the check, and is sold at the close of {day(f.fill)}." if x["plan"] == "sell" else \
         f"It has no place now, as we have no price of {day(f.day)}. A share without a close on the day of the check is sold; the next check is on {day(f.check)}."
 
@@ -415,6 +423,8 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
     p, check, sold = f.price, day(f.check), _sold_now(f.sold, f.day)
     at_next = f"it is sold at the close of {day(f.fill)}" if any(x["plan"] == "sell" for x in [*f.lists, *f.left]) else "it is sold at the next check" if f.left else "if it still is at the next check, it is sold"
     shut = bool(f.left) and bool(f.left[0].get("no_close"))      # held, on its list, without a row in the ranking because it had no close that day
+    if any(x.get("waits") for x in [*f.lists, *f.left]):
+        at_next = "it is sold at its first close above its lowest allowed price"
     w["goes"], w["offlist"] = at_next, bool(f.left) and not shut and not any(x["held"] for x in f.lists)
     if not f.lists and shut:
         x = f.left[0]
@@ -453,7 +463,9 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
     if one["held"]:
         head = _held(one, f.day)
         crossed = [v for k, v in lines if c < v]
-        if at_check == "sell":
+        if one.get("waits"):
+            tail = f"It was to be sold on {day(one['waits'])}. {FIRST_ABOVE}."
+        elif at_check == "sell":
             tail = f"{'It had no close on ' + day(f.day) + ', the day of the check,' if _mute(f) else 'It did not pass the check of ' + day(f.day)} and is sold at the close of {day(f.fill)}."
         elif crossed and not f.decided:
             tail = f"At {price(c)} it is below its selling limit of <b>{line(crossed[0])}.</b> If it still is at the next check, on {check}, it is sold."
@@ -465,7 +477,7 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
                             f"It is sold if it is past {nth(one['buffer'])} place at the next check, on {check}; {place}." if sells else
                             (f"It is sold if it is {near} at the next check, on {check}. " if near else "") + f"Past {nth(one['buffer'])} place it is sold too, but only {ranked(one)} shares are counted now, so that limit sells none; {place}.")
         more = [x for x in f.lists if x["held"] and x is not one]
-        w["rule"] = head + tail + "".join(f"{_too(x, f.day, one)}{', and sells it' + (' too' if at_check == 'sell' else f' at the close of {day(f.fill)}') if f.decided and x['plan'] == 'sell' else ''}." for x in more) + \
+        w["rule"] = head + tail + "".join(f"{_too(x, f.day, one)}{', and sells it' + (' too' if at_check == 'sell' else f' at the close of {day(f.fill)}') if f.decided and x['plan'] == 'sell' else ', and sells it at its first close above its lowest allowed price' if x.get('waits') else ''}." for x in more) + \
             "".join(f" {ITS[x['k']]} holds it too; it is no longer {LEFT[x['k']]}, so {_goes(x, f)}." for x in f.left) + (" " + _sold_now(f.sold, f.day, True)).rstrip()
     elif f.left:
         x = f.left[0]
