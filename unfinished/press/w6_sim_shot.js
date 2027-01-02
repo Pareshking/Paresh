@@ -1,0 +1,2 @@
+const L=require('./lib.js');(async()=>{const b=await L.chromium.launch();const x=await L.open(b,'market',390);await L.folds(x.f);await x.p.waitForTimeout(900);
+const ids=process.argv.slice(2);let i=0;for(const q of ids){const e=await x.f.$(q);if(!e){console.log('none',q);continue}await e.scrollIntoViewIfNeeded();await x.p.waitForTimeout(300);await e.screenshot({path:`pics/mk_${i++}.png`})}await b.close()})()

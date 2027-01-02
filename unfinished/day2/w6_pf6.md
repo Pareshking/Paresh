@@ -1,0 +1,22 @@
+# w6_pf, rest of the finds (ORDERS6), 2 January 2027, base 5a8b4e75, site 8651
+- reader 23: mended (496f61ec). Same counting as the Dashboard: last close beside the one four trading days before (record.OVER, F.last.over); sentence, table, reading, Figures. −3.4% / −0.5%; second way: index closes 28 Dec to 1 Jan −0.535%, ledger line 102.2181/105.8452. The question is now "How did it do in the last days, and this month?". Gone with it: the figures over five days.
+- reader 30: mended. The guess "24 sales of 21 shares" is not true: 24 sales of 24 shares; Ather Energy, Anand Rathi Wealth and Sigma Advanced were bought again and are held now, so they stand among the 20. 13 of 24 with a gain (2 of 8, 11 of 16). Said under the trades and in "How to read it" of the picture of the 41.
+- reader 38: mended. Card "Worked out": "Worked out again since: January to August went from +39% to +44%." (ledger: 38.69, 44.16). Phone: "Jan to Aug: +39% at first, now +44%."; cards end 19 px lower at 390 (846 to 865).
+- D59: mended, but not with "to": the two figures are the portfolio and the market, "−0.5% to −0.1%" would be a range. The word stands: "market −0.1%" ("index" on the two younger portfolios, where a reader aid said "market" wrongly).
+- D89: not on this page (Sectors, page.js:335). Here "hatched" has one meaning only.
+- reader 50: half. Columns of the phone wider and filled, "behind it" stands free of the bars. Left: "Jan–Sep" has 8 px free on each side in its narrow letters; 63 months on 390 px stay narrow.
+- reader 53: left. Strips and five measures are the picture itself; nothing small.
+- reader 55: mended. "Change to 30 Sep", "Change since 30 Sep", and so "Change since bought"; the same in the Figures of the picture above. The 19 columns stay.
+- second 36 / D63: mended, "Momentum 50: touch the picture".
+- S29: mended, other reason. It does not run to 1 January: 1 Dec close to 31 Dec close (the Nifty 500 in its file, −2.4989%, is that of these two closes). December above is −1.1% because it begins on 30 November. Heads now "Since the close of 1 Dec", "It made, to 31 Dec".
+- S34: mended, 9.5% from the months before rounding, as the quarter.
+- S35: mended. First trading day of a month: one figure, "1 January, the month's first day"; also in the table of the last days. From 4 January both stand again (tried).
+- D60: decided: "Past its limit: below 90th place", so the label says why it is there.
+- D61: mended in "How to read it": first the one past a selling limit, then the ones held longest.
+- D65: mended on the phone: "1 31" with "Dec" once under both, "1 Jan"; three pictures.
+- D66: mended: a thin line by night round the card and its stretch of the strip.
+- "delivery only since": mended; the old word stood once on the page (shown only when that share is the nearest to its limit: not today).
+- Also: at 320 px a line of the falls stood 7 px past the edge; mended.
+- Tests: tests/test_s436_portfolio_rest.py (10); changed for the new words: test_finds_portfolio, test_s415_portfolio, test_s437_portfolio.
+- newlook_check (390 and 1280, folds open): no fault. Portfolio's tests: 1890 passed. ruff clean. Site 8651 stopped.
+READY 3d1603f9

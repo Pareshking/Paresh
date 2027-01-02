@@ -1,12 +1,97 @@
+cb40f848 Indices: a clearer join of the two closes; an older test says the new sentence (S448)
+5f6bf23b Indices and Sectors: 46 sentences brought to what the code and the data say (S448): dividends from the exchange's own index, the next results of the list itself, a company's part of the value as the year began, a month's end before a holiday, whole years only
+3b4fb674 Indices and Sectors: what was left of the blind check (S436): ahead and behind at the first line, the key before the picture, a headline for the map, lines from names to squares, one meaning for stripes
+b82870f7 Market: what was left of the blind check (S436): the 100 strongest go to December, money in one unit, December beside November, the first day of each span, companies of 2010 that came back in another form
+5a8b4e75 To-do rows and changelog brought up to date (S433, S436, S447, S448)
+b569d549 Checks of the new pages: where a step ends counts, not a page half loaded; the part that sticks out is named (S433)
+c987152e After a reload a step keeps its note: Forward in Firefox no longer turns back (S433)
+c015afaa Finds of the trial looked at again: one figure for healthcare and for Sigma Advanced, clearer sentences on seven pages (S436, S448)
+d42045ad Forward and Back after a reload in Firefox: a frame loaded at another step's address goes to its own (S433)
+da5ae2c4 S448: one more sentence on the list
+89c122ed Merge remote-tracking branch 'origin/claude/b-joined' into third
+4f3f23eb 27 of 100 days, not of 100 shares: stock page and Guide (S448)
+0aedb2f2 Merge remote-tracking branch 'origin/claude/b-joined' into third
+db8a3c2a Join claude/a-third 43610f6a
+f3d6e948 Backtest: three counts without a note behind them are out, and "about 15 points" is the counted 14 (S448)
+43610f6a S448: every sentence taken out, by name, for the user
+3a120329 Back after a reload in Firefox: the new step is written first, then the frame's own address (S433)
+6370d571 Join claude/a-third 8fa54508 with the S448 corrections of Backtest and Market
+0bbe7b62 Market: eighteen sentences say what the data say (S448): each fall with the month it is counted from and both over the same weeks, spans and kinds named, typed years from the data
+6326dc61 Merge remote-tracking branch 'origin/claude/b-joined' into third
+c647c93d S448: the last counts of the Dashboard's sentences
+8fa54508 Merge commit '6c093776' into third
+97e1c132 Two small tables fit at 320 px; the swing of the months by the site's own convention
+1ad55d1c A picture in an opened part gets narrower with the screen, on every page; the walk of Back tells its steps when one lands wrong
+6c093776 One name for it: a share is past its selling limit (S448)
+f803f2f0 Merge remote-tracking branch 'origin/claude/a-dash' into third
+9fa93173 Merge claude/a-third into a-dash
+b494f9d2 Merge remote-tracking branch 'origin/claude/b-joined' into third
+757b8ad6 Backtest: twelve sentences say what the code does (S448): pairs of rules counted from what each sets, the 750 keep twenty shares, 126 days, the tax's account, studies with their month
+5034be83 S451: the smaller companies' list and a share of the 750; S440, S447, S448 brought up to date
+0c7c22e8 Merge claude/a-third into a-dash
+9e1d271c Merge commit 'd89270dc' into third
+d89270dc Dashboard and Actions: the room is told to the average line, as the selling rule is told; the longer words fit a 390 px phone again (S447)
+4fa720a7 Merge remote-tracking branch 'origin/claude/a-third' into claude/a-words
+0f5f4884 Stock: the band of a usual day rounded once; what counts as filed, in the catalogue (S448)
+030a5ca1 Merge commit 'd9c8c2ae' into b6/b-joined
+23566fdc Merge commit '7aea48e0' into third
+d9c8c2ae Portfolio: what other pages say of the same fall and year, today's rules on the same 750, and a month recorded without a share
+116e707c Actions sends the cost of a trade as the configuration has it
+4fee9f86 Merge claude/a-dash into third: one source for the rule's numbers
+7aea48e0 Watchlist: one name for the rule's count of places; tests
+46c1c424 Merge remote-tracking branch 'origin/claude/a-words' into third
+eaf078e0 Merge remote-tracking branch 'origin/claude/a-start' into third
+1ec1fa4e Merge claude/a-shared into a-dash
+c904aa92 Backtest: the words that open a setting wear the shared look for what can be pressed; Market names both sides of the flows
+928b0347 Merge remote-tracking branch 'origin/claude/a-third' into b6/b-joined
+feb0ca66 Dashboard and Actions: the portfolio in place of the list, every sentence as the code does, and the finds of four blind checkers (S447, S448, S436)
+d205b4e5 New look: nothing is kept at hand when the process is full; a count that ends says why (S440)
+e57eadf1 Merge remote-tracking branch 'origin/claude/a-shared' into third
+ec688563 Merge remote-tracking branch 'origin/claude/b-joined' into third
+5186caab Join claude/a-shared
+3de5b042 Merge branch 'b6/b-sim' into b6/b-joined
 72cae089 Indices: the randomly picked portfolios have one name on every page (S447)
+235027bb The hours of the count as they were
+b3d79830 Watchlist: the words of S447, all ways out of the portfolio, the mark explained before a share is there, one number for it (S448)
+3b188b85 Sectors, Indices and Market counted again from the data: no figure wrong (S448)
 3e7a6936 S447 on Market, Indices and Sectors: "the portfolio" for the 20 shares on paper, "the 750" for those counted, "chance portfolio" for 20 picked blind
+a2d456e4 Guide: the words of S447, one verdict on the older selling rule with its years and shares, the rule's one exception told here alone (S448)
+e37149f1 Merge commit '102121ff' into b6/b-joined
+26c12d8e Merge commit '96b8e28e' into b6/b-joined
+102121ff Backtest: one word for one thing, numbers of the rule from the engine, and a gap in points that is one measure (S447)
+1f47f236 The bar with the menu comes back as soon as the reader scrolls up a little, over the page; .press for words that open something
+90dbf8c7 To-do: S435 done, S446 shorter
+cb44c109 Merge remote-tracking branch 'origin/claude/b-own-stats' into third
+2dd4c5e1 Merge remote-tracking branch 'origin/claude/b-sim' into third
+642eef8c Back walked in Firefox and Safari on GitHub (S433); to-do: the trial of the checkers, S450 proposed
+3cac3354 Stock: the words of S447, the short selling rule, its own business first and then the filed profit; one name for each count of a place, names on the Screener's map by their own dot (S448)
+613fcbfe Data, one share: the picture of an older change opens on its days, four parts are called four (eye check)
+fbf83baa Why the smaller companies' October stands a point too high: a share without prices was left out (F110); the picture of older days says so (S448)
+96b8e28e Portfolio: one word for one thing, the paper portfolio and no more lists
+25ea3e56 Merge remote-tracking branch 'origin/claude/a-shared' into a-dash
+e1b34f4f The list goes along to every page (D1, D7); an open table of figures stays open when its picture is drawn anew (T3, P6); tabs, wide tables, labels and the selling rule's words (F2, F3, W3, S6, T8)
 76cd6aa7 Market and Indices say in each sentence on the sizes which of the two is counted: the middle share or the index
+3f855f97 Data page counted again: 14 locked shares that are ranked, not 15; the exchange's 1,306 of 2010; where old index levels come from (S448, S447)
+2fb3d103 Merge commit 'ff59d7dc' into b6/b-joined
+cbcc93d3 Merge commit 'e58baff5' into b6/b-joined
+d3be64f6 Merge commit '9654ac80' into b6/b-joined
 f2e22628 Merge the word table of S447 (claude/a-third) into b6/b-sim
 9dc38464 Merge branch 'b6/b-joined' into b6/b-sim
+e58baff5 Portfolio: what it says of its rules, its first live day and its 750 is what the code does
 9654ac80 S441, S442 and the finds on Market: the words above the picture since 2009 are the Nifty 500's, names of other pictures and pages are links, counts of years and falls come from the figures, every picture has its table
+7a7e71ab Merge account A (f9be915b) into b6/b-own-stats
+712f5d08 Merge the joined branch of account B (005749ea) into b6/b-own-stats
+ff59d7dc Backtest, a reader's own test: what a dearer trade leaves, counted when its fold is opened (S434, item 6)
+ebd2304c Tests of the counting ahead, and a step in every long count (S440)
+42d68ca1 Screener: the words of S447, the short selling rule, its numbers from the code; one way of counting one company's profit (S448)
+1f157420 Merge branch 'claude/b-joined' of https://github.com/Pareshking/Paresh into third
+ca4e8f1c S448: the figures of seven pages counted again, none wrong; the sentences beside the code; the to-do list under its limit
+636892fb Merge remote-tracking branch 'origin/claude/a-third' into b6/b-portfolio
 e74144c1 S437, S438, S439 Market: spans and repeated days stand in the head, every reading says what it counts and from when, the chosen row alone is bold and framed
 f9be915b S447: one word for one thing, the table for both accounts
 005749ea Test of the Data page's words for a missing file follows its new sentence (S444)
+2f9697b9 After Back, a reload or newer figures a reader finds what he chose and opened, on every page (F1, D5, T9, W2); the tab keeps the page's own name (P5, T10)
+9a5209fd New look: the site counts its pages by itself after a start, each list ranked once (S440)
 52ee2346 Merge branch 'claude/b-joined' of https://github.com/Pareshking/Paresh into third
 b74757ab Merge commit 'a0491c72' into b6/b-joined
 a0491c72 Backtest: every reading says what it counts, names of other places can be pressed, no sentence hangs on its day
