@@ -77,8 +77,8 @@
 .tb{--bl:min(var(--gut),var(--s4));--hh:3rem}.tb thead th:first-child{box-shadow:calc(-1*var(--bl)) 0 0 var(--bg)}.tb thead th:last-child{box-shadow:var(--bl) 0 0 var(--bg)}
 .tb tr.op,.tb tr.card{--bg2:color-mix(in srgb,var(--ink) 5%,var(--bg));box-shadow:calc(-1*var(--bl)) 0 0 var(--bg2),var(--bl) 0 0 var(--bg2)}
 .tb tr.op>*{border-block-end-color:transparent}.tb tr.op>*,.tb tr.back>*{background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
-/* the tick of "I hold it", as in the box that sets it */
-.tk{display:inline-block;flex:none;inline-size:.34rem;block-size:.62rem;border:solid var(--ink);border-width:0 2px 2px 0;rotate:40deg;margin:0 .45rem .1em .2rem}.sl>.tk{align-self:center}.hld{color:var(--ink);font-weight:var(--w-name);white-space:nowrap}.rd i.rg{background:none!important;border:2px solid var(--ink)}
+/* ringed: a share with "I hold it" ticked. The ring stands on the line of the name's first word, also when a long name takes two */
+.tb tr.my .nm a::before{content:"";display:inline-block;inline-size:.5rem;block-size:.5rem;border:2px solid var(--ink);border-radius:50%;margin-inline-end:.35rem}
 .tb td b{font-weight:var(--w-strong)}.tb td.by{font-weight:var(--w-name)}
 .tb td u{text-decoration:underline dotted;text-decoration-thickness:1.75px;text-underline-offset:.22em}
 .why{color:var(--ink2);font-size:var(--f-min);line-height:1.1}.why{display:inline-block;text-wrap:balance}.was{display:block;font-size:var(--f-min);color:var(--ink2);line-height:1.1}
