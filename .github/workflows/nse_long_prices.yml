@@ -560,6 +560,42 @@ jobs:
             --release-asset own_test_tables.parquet \
             --skip-if-published
 
+      # S425: each day's first price as a part of its close, for a reader's own test at the next day's open. Made from this build's own files
+      # and the early file, as the step above, whose downloads it uses when they are there. The raw pack holds opens from the first build on that
+      # reads every session again (Saturday's, or full=yes); until then the script writes nothing and warns. A fault leaves the last file in
+      # place: a test whose orders fall on a day after it says which day is missing. Reader: src/loaders/own_test_tables.py (open_parts).
+      - name: Opening prices, for a reader's own test (S425)
+        if: ${{ !cancelled() && steps.release.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PIPELINE: r2-own-test-opens-${{ github.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p early published_opens
+          [ -f early/nse_early_full.parquet ] || \
+            gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir early --clobber --pattern nse_early_full.parquet
+          # Only a release that answers without the file is "nothing published yet".
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/data-latest" --jq .id)
+          names=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$id/assets?per_page=100" --jq '.[].name')
+          if printf '%s\n' "$names" | grep -qx own_test_opens.parquet; then
+            gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir published_opens --clobber --pattern own_test_opens.parquet
+          fi
+          python scripts/build_own_test_opens.py --early-full early/nse_early_full.parquet \
+            --long data_cache/nse_long --bse bse/bse_daily.parquet --out data_cache/nse_long --old published_opens
+          if [ ! -f data_cache/nse_long/own_test_opens.parquet ]; then exit 0; fi
+          gh release upload data-latest data_cache/nse_long/own_test_opens.parquet --repo "$GITHUB_REPOSITORY" --clobber
+          python scripts/r2_publish.py \
+            --path data_cache/nse_long/own_test_opens.parquet \
+            --dataset prices/own_test_opens \
+            --source nse_long_build \
+            --key-root archive/prices/own_test_opens \
+            --pipeline-version "$PIPELINE" \
+            --release-tag data-latest \
+            --release-asset own_test_opens.parquet \
+            --skip-if-published
+
       # S300: GitHub starts no workflow_run for a run its own token started, so after the catch-up dispatches
       # this run nothing chained on it follows (10 Dec 2026). Such a run starts them itself, on the success the
       # chain requires; a scheduled run or one a person started still chains as before.
