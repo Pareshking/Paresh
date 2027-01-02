@@ -17,7 +17,7 @@ def test_every_list_leads_with_how_far_it_stands_from_its_index():
     got = said(cut("portfolio", "const stands=", "\n") + "\nconst out=stands(a,b,who,m).replace(/<[^>]+>/g,'');",
                [dict(a=-14.5, b=-6.1, who="its index", m="2026-10-01"), dict(a=6.0, b=1.0, who="the market", m="2026-10"), dict(a=2.0, b=2.9, who="its index", m="2026-11-02"), dict(a=-3.0, b=None, who="its index", m="2026-10")], WORDS + "const MYR=MN;")
     assert got == ["8.4 points behind its index since October.", "5.0 points ahead of the market since October.", "Level with its index since November.", "−3.0% since October."]
-    assert "const h1=stands(y.a,y.b,ixw,y.start);" in PAGE and "const headline=()=>stands(liveA,liveB,'the market',M1);" in PAGE
+    assert "const h1=stands(y.a,y.b,ixw,y.old?M1:y.start);" in PAGE and "const headline=()=>stands(liveA,liveB,'the market',M1);" in PAGE
 
 
 def test_the_months_of_a_highest_part_are_all_named():
