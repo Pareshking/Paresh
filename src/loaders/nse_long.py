@@ -220,7 +220,7 @@ def published(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR) -> st
     """The revision of the closes that load() would read now, without reading them: what R2's pointer names, else the release's ETag, else the
     copy on disk; None when there is none. Asked at most every PUBLISHED_RECHECK_S.
     While R2 does not answer its last answer stands, and it is asked again in a minute: the release names the same closes another way, and one question
-    that failed gave every kept page of the site a new name for ten minutes (S415).
+    that failed gave every kept page of the site a new name for ten minutes (S415). Once load() has written the release's copy here, that copy gives the name (S422).
     For the names of the new pages' figures (src/newlook/lib/version.py), which must not cost 19 MB after a restart (S393)."""
     path = Path(cache) / CLOSE_FILE
     key, now = str(path), time.monotonic()
@@ -230,7 +230,7 @@ def published(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR) -> st
     found, said, at = _named_on_r2(), asked[2] if asked else None, now
     if found is not None:
         said = now
-    elif said is not None and now - said < R2_SILENT_S:
+    elif said is not None and now - said < R2_SILENT_S and not (_held_revision(path) or "").startswith("release:"):
         found, at = asked[1], now - PUBLISHED_RECHECK_S + 60
     else:
         found = _named_by_release(base) or _held_revision(path)

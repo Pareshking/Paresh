@@ -792,7 +792,7 @@ const fold=folds();fold();gain();whose();
 /* an address leads to its part: a fold opens by itself; when the page has just been laid out, with the room it keeps for the longest answer, it goes there once more */
 function lead(again){const e=location.hash.length>1&&document.getElementById(hashId()),d=e&&e.closest('details');if(!e||e.id==='top')return;const shut=d&&!d.open;if(shut)d.open=true;if(again||shut)requestAnimationFrame(()=>e.scrollIntoView({behavior:'instant',block:'start'}))}
 addEventListener('hashchange',()=>lead());
-theBuys();draw();QUEUE.wait(document.fonts.ready.then(()=>new Promise(ok=>requestAnimationFrame(()=>setTimeout(ok)))).then(roomSoon).then(()=>{if(!openW)draw();lead(true)}));new ResizeObserver(()=>{if(roomW&&innerWidth!==roomW){room();draw()}}).observe(document.documentElement);header();holds('.rulegrid','.gr');slimBar();
+theBuys();draw();QUEUE.wait(document.fonts.ready.then(()=>new Promise(ok=>requestAnimationFrame(()=>setTimeout(ok)))).then(roomSoon).then(()=>{if(!openW)draw();lead(true)}));new ResizeObserver(()=>requestAnimationFrame(()=>{if(roomW&&innerWidth!==roomW){room();draw()}})/* the page grows or shrinks by it: in the next frame, or Safari reports a loop */).observe(document.documentElement);header();holds('.rulegrid','.gr');slimBar();
 /* "Change a rule" is a button that leads there, not a part of its own: it never lights. The sentence of the rule belongs to the result; from the purchases to the end one tab stays lit */
 tabs([['top','#rule'],['top','#falls'],['still','#luck'],['self','#buys'],['self','#before'],['self','#trust']]);
 phone.addEventListener('change',()=>{fold();room();draw();whose();$$('figure').forEach(f=>f._paint?.())});

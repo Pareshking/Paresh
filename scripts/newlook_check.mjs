@@ -92,6 +92,12 @@ for (const width of [320, 390, 768, 1280]) for (const scheme of ['light', 'dark'
   });
   if (r.wide > 0) fault(`${width} ${scheme}: scrolls sideways by ${r.wide} px`);
   if (width < 768 && r.tabs !== null && r.tabs < 140) fault(`${width}: only ${Math.round(r.tabs)} px beside the tabs, the cloud's banner needs 140`);
+  // The widths of most Android phones and the larger iPhones too: on 2 January 2027 Indices slid by 13 px at 360 and by none at 390.
+  if (scheme === 'light' && width === 390) for (const w of [345, 360, 375, 412, 430]) {
+    await p.setViewportSize({ width: w, height: 844 }); await p.waitForTimeout(400);
+    const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); if (over > 0) fault(`${w}: scrolls sideways by ${over} px`);
+    await p.setViewportSize({ width, height: 844 }); await p.waitForTimeout(200);
+  }
   if (r.twice.length) fault(`${width} ${scheme}: ids used twice: ${r.twice.slice(0, 5)}`);
   if (scheme === 'light' && width === 390) for (const t of await grounds(p)) fault(`${width}: ${t}`);
   if (scheme === 'light' && (width === 390 || width === 1280)) for (const t of await parts(p)) fault(`${width}: ${t}`);
