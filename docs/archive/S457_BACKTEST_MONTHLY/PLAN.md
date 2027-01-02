@@ -16,7 +16,7 @@ its second part makes the figures of Dashboard, Guide and Portfolio again.
 | Input | Made by | There on a Sunday |
 |---|---|---|
 | NSE's long price file and the traded value beside it (2008 on) | `nse_long_prices.yml`, each night and in full on Saturday; on the release | yes |
-| The table of days at a price limit (`own_test_tables.parquet`) | the same job, its last step, **which may fail without turning it red** | look on 31 January: see 5 |
+| The table of days at a price limit (`own_test_tables.parquet`) | the same job, its last step but one, **which may fail without turning it red** | look on 31 January: see 5 |
 | Prices and traded value before 2010 | `nse_early_prices.yml`, by hand only | fixed |
 | Closes of the Nifty 500 and 50 (`data/benchmarks.csv`) | `daily_sync.yml`, each night | yes |
 | Closes of the other indices (`data/nse_indices_*`) | `nse_indices.yml`, each evening | yes |
@@ -106,7 +106,7 @@ On 31 January, look for:
 - with "After tax" on, the first picture still has its enlarged last three years, from the end of January 2024;
 - Dashboard, Guide and Portfolio open without a wait, a quarter of an hour later.
 
-If it stopped for the days at a price limit, the night's last step failed: start `own_test_tables.yml` with `publish` yes, then this job.
+If it stopped for the days at a price limit, the night's last step but one failed: start `own_test_tables.yml` with `publish` yes, then this job.
 
 ## 6. How to go back
 
