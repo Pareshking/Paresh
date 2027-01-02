@@ -63,12 +63,12 @@ def test_how_many_did_worse_is_a_sentence():
     health, tele = [[v, str(v)] for v in [-40.0] * 8 + [5.0] * 65], [[v, str(v)] for v in [-20.0, -10.0]]
     of = {"G": {"sector": {"H": {"yr": health}, "T": {"yr": tele}}}, "SEC": {"H": "Healthcare", "T": "Household goods"}}
     got = said(piece, [dict(of, mv=-15, k="H"), dict(of, mv=-60, k="H"), dict(of, mv=60, k="T"), dict(of, mv=-15, k="T"), dict(of, mv=6, k=None), dict(of, mv=-15, k=None)], SMALL + "const SX=k=>G.sector[k];")
-    assert got == ["8 of healthcare’s 73 companies did worse than −15% over the past year, 11 in every 100. A share at −15% is among its weakest.",
-                   "None of healthcare’s 73 companies did worse than −60% over the past year. A share at −60% would be its weakest.",
-                   "All of household goods’ 2 companies did worse than +60% over the past year. A share at +60% would be its strongest.",
-                   "1 of household goods’ 2 companies did worse than −15% over the past year, 50 in every 100. A share at −15% is about the middle.",
-                   "All 75 companies did worse than +6% over the past year. A share at +6% would be the strongest.",
-                   "9 of all 75 companies did worse than −15% over the past year, 12 in every 100. A share at −15% is among the weakest."]
+    assert got == ["8 of healthcare’s 73 companies of a year ago did worse than −15% over the past year, 11 in every 100. A share at −15% is among its weakest.",
+                   "None of healthcare’s 73 companies of a year ago did worse than −60% over the past year. A share at −60% would be its weakest.",
+                   "All of household goods’ 2 companies of a year ago did worse than +60% over the past year. A share at +60% would be its strongest.",
+                   "1 of household goods’ 2 companies of a year ago did worse than −15% over the past year, 50 in every 100. A share at −15% is about the middle.",
+                   "All 75 companies of a year ago did worse than +6% over the past year. A share at +6% would be the strongest.",
+                   "9 of all 75 companies of a year ago did worse than −15% over the past year, 12 in every 100. A share at −15% is among the weakest."]
 
 
 def test_one_of_hundreds_is_not_none_in_every_hundred():

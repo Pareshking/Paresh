@@ -266,11 +266,9 @@ def test_what_the_middle_company_costs_is_said_in_whole_sentences() -> None:
     from tests.test_s388_second_reader import cut
     piece = cut("sectors", "const priced=(o,k)=>", "function openRow(")
     got = said(piece + "const out=priced({pe});", [{"pe": [53.2, 47.1, 65.8]}, {"pe": [90, 50, 231]}, {"pe": [90, 50, None]}])
-    end = " Sectors always differ: a low figure alone does not mean cheap."
-    assert got == [
-        ["Price to profit", "about 53 times", "for its middle company, without other income. With other companies of the kind it would be at 47 to 66 times, nine times in ten." + end],
-        ["Price to profit", "not sure", "With other companies of the kind its middle company would be at 50 to 231 times, nine times in ten, without other income." + end],
-        ["Price to profit", "not sure", "With other companies of the kind its middle company would be at 50 times or more, nine times in ten, without other income." + end]]
+    of = "Price to profit, without other income"            # what the brackets are stands once, at the foot of the page (S6 of 2 January 2027)
+    assert got == [[of, "about 53 times", "(could be 47 to 66)"], [of, "no clear figure", "(50 to 231)"], [of, "no clear figure", "(50 or more)"]]
+    assert script("sectors", "html").count("Sectors always differ: a low figure alone does not mean cheap.") == 1 and "Sectors always differ" not in script("sectors")
 
 
 # ── Indices, weight 2 and 3 ───────────────────────────────────────────────────
