@@ -328,6 +328,12 @@ def results_ahead(day: pd.Timestamp, quarter: pd.Timestamp | None) -> str | None
 
 # ── everything ────────────────────────────────────────────────────────────────
 
+def drawn_days(count: pd.Series, record: pd.Timestamp | None) -> pd.DatetimeIndex:
+    """The days a picture of many years draws: week ends, every day of the last 260, and the day of the highest close, whose count is named beside it."""
+    days = ip.thinned(count).index
+    return days.union([record]) if record is not None and record in count.dropna().index else days
+
+
 def _past(px: pd.DataFrame, masks: dict[str, pd.DataFrame], broad: pd.Series, reach: pd.Timestamp | None) -> dict:
     """What past prices say of single shares since 2010: moves once a week, with NSE's long file, and is kept with it."""
     def count() -> dict:
@@ -396,7 +402,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     b_tm, b_500 = (sp.to_day(sp.unrounded(f, px, masks[k]), px, masks[k], day) for f, k in ((b_tm, MARKET), (b_500, BROAD)))
     px = past_prices.on_ours(px, own)           # the counts above are the file's; the changes of the shares from here on are those of every page
     line = lambda f, i, cut: [[iso(d), to_show(i[d], 1), to_show(f.at[d, "above_200"], 1), to_show(f.at[d, "above_50"], 1)] for d in cut if d in i.index]  # noqa: E731
-    wide = ip.thinned(b_500["above_200"]).index if len(b_500) else []
+    wide = drawn_days(b_500["above_200"], record) if len(b_500) else []
     out["breadth"] = {
         "to": iso(b_tm.index[-1]) if len(b_tm) else None, "market": line(b_tm, market, b_tm.index[b_tm.index >= day - pd.DateOffset(months=36, days=7)]), "broad": line(b_500, broad, wide),
         "band": {k: {v: mf.usual(f[f"above_{v}"]) for v in ("200", "50")} for k, f in (("market", b_tm), ("broad", b_500)) if len(f)},
