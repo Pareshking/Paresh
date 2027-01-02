@@ -62,15 +62,33 @@ def model_plan(book: pd.DataFrame, record: dict | None, rank_df: pd.DataFrame, a
                           buffer_n=int(cfg["buffer_n"]), exit_ema=exit_ema(cfg), stock_cap=float(cfg["stock_cap"]),
                           sector_cap=float(cfg["sector_cap"]), standing=standing,
                           hold_cap=cfg.get("hold_cap") if held else None, buy_weight=buy_w)
-    plan.sells = [s for s in symbols if s in off] + plan.sells
+    plan.no_close = [s for s in without_a_close(symbols, rank_df, adj_close) if s not in off]
+    plan.sells = [s for s in symbols if s in off] + plan.no_close + plan.sells
     plan.off_list, plan.locked = off, list(waits["still"]["locked"]) if waits else []
-    for s in coming:            # not held yet. One that is past a selling limit by now is not bought: the sale it waits for buys the first that would come in
+    for s in coming:            # not held yet. One that is past a selling limit by now, or has no close, is not bought: the sale it waits for buys the first that would come in
         if s in plan.holds:
             plan.holds.remove(s)
             continue
-        plan.sells, plan.buys = [x for x in plan.sells if x != s], plan.buys[1:]
+        plan.sells, plan.no_close, plan.buys = [x for x in plan.sells if x != s], [x for x in plan.no_close if x != s], plan.buys[1:]
         off.pop(s, None)
     return plan
+
+
+def without_a_close(symbols: list[str], rank_df: pd.DataFrame, prices: pd.DataFrame | None, day=None) -> list[str]:
+    """The holdings the ranking has no row for because its session has no close of them. The record sells them: its filters
+    read that session's close (S309 L4). A stock ranked on its last print (pipeline.carried_symbols) has a row and is not
+    here; but one stock without prices for weeks stops that for its whole list, as ELCIDIN does among the smaller companies.
+    The plan then named neither a sale nor a hold: nineteen of twenty, with a purchase in the twentieth's place (S458).
+    `day`: the session the ranking is of (default: the one these prices are ranked on)."""
+    from src.ui.formats import session_of
+
+    absent = [s for s in symbols if s not in set(rank_df["Symbol"].astype(str))] if "Symbol" in rank_df.columns else []
+    if not absent or prices is None:
+        return []
+    day = session_of(prices) if day is None else pd.Timestamp(day)
+    if day is None or day not in prices.index:
+        return []
+    return [s for s in absent if s in prices.columns and pd.isna(prices.at[day, s])]      # one that is not in the frame left the list: `off_list_sells`
 
 
 def off_list_sells(symbols: list[str], system: str, check: pd.Timestamp) -> dict[str, str]:

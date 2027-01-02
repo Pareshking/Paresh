@@ -173,7 +173,9 @@ class System:
     @cached_property
     def assessed(self) -> pd.DataFrame:
         from src.engine.exit_watch import assess
-        return assess(self.ranking, self.book["Symbol"].tolist(), self.rules, day=self.as_of)
+        from src.ui.model_plan import without_a_close
+        held = self.book["Symbol"].tolist()
+        return assess(self.ranking, held, self.rules, day=self.as_of, no_close_of=without_a_close(held, self.ranking, self.deep))
 
     @cached_property
     def plan(self):

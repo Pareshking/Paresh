@@ -45,6 +45,9 @@ and the backtester says so. The Nifty 500 back to 1 Aug 1998 is in `nse_index_re
   company without a code) leaves the list to NSE's file, with a warning each morning. So does a notice we never read.
 - **Once NSE's file carries a notice,** it stops ruling a week after its day: what the file says later is newer. A file that never follows stays
   overruled, with a warning each night from the eighth day.
+- **Once a month** `scripts/index_notices_month.py` sets every recorded change of all eight lists against the notices and reads each notice from NSE again
+  (S197 (b), `index_notices_month.yml`, by hand only, writes nothing; not switched on). It adds to the daily readings and replaces none: they decide
+  the list a signal night ranks.
 - `nse_reference_sync.yml` also brings NSE's symbol, name, listing and action feeds.
 - CI's `nse-index-membership-rebuild.yml` replays the reconstruction and cross-checks it with NSE's `IndexInclExcl.xls`.
 

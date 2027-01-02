@@ -65,6 +65,13 @@ verdict("off_list_sold", c._plan_matches_record(rank, on_signal, record_result(o
 c.off_list_sells = lambda symbols, system, check: {}
 verdict("off_list_ignored", c._plan_matches_record(rank, on_signal, record_result(off_book), "nano"))
 
+# S10 had no close on the signal, and a stock without prices for weeks kept it out of the ranking (S458): the record sells it and keeps X01, 90th now.
+shut = pd.DataFrame(1.0, index=pd.bdate_range("2027-01-04", "2027-02-01"), columns=syms)
+shut.loc[signal, "S10"] = float("nan")
+shut_rank = rank[rank["Symbol"] != "S10"]
+shut_book = [s for s in struck if s != "S10"] + ["X01"]
+verdict("no_close_sold", c._plan_matches_record(shut_rank, on_signal, record_result(shut_book), "nano", None, shut))
+
 # Nano Cap plans on TradingView's sector, and on NSE's from the January 2027 book (model_record.nse_cap_since).
 from src.loaders import nse_classification, tv_loader
 tv_loader.load_tv_classification = lambda: {"AAA": {"TV_Sector": "Technology", "TV_Industry": "x"}}
@@ -148,6 +155,13 @@ def test_a_holding_off_the_new_list_is_sold_as_model_plan_sells_it(outcome):
     assert outcome["off_list_sold"]["sells"] == ["S06", "X02", "X03", "X04", "X05"]
     # Without the off-list rule the plan holds S06 while the record sold it: the gate would read a false FAIL.
     assert outcome["off_list_ignored"]["ok"] is False
+
+
+def test_a_holding_without_a_close_is_sold_as_model_plan_sells_it(outcome):
+    """The gate stops every merge on a plan that is not the record's: this one was the record's in all but the word (S458)."""
+    got = outcome["no_close_sold"]
+    assert got["ok"] is True, got
+    assert got["sells"] == got["expected_sells"] == ["S10", "X02", "X03", "X04", "X05"]
 
 
 def test_nano_plans_on_the_labels_the_app_gives_it(outcome):

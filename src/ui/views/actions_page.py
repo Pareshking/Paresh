@@ -678,7 +678,7 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
     caveat = " · NSE holidays not yet published" if holiday_caveat(check, fill) else ""
     return Plan(source=source, as_of=as_of, check=check, fill=fill, sessions=sessions_between(as_of, check),
                 holiday_note=caveat.strip(" ·"), sells=list(plan.sells), buys=list(plan.buys), holds=list(plan.holds),
-                next_in_line=list(plan.next_in_line), weights=plan.weights, assess=assess(rank_df, symbols, rules, day=as_of),
+                next_in_line=list(plan.next_in_line), weights=plan.weights, assess=assess(rank_df, symbols, rules, day=as_of, no_close_of=getattr(plan, "no_close", ())),
                 trails=trails, qrank=q, rank_df=rank_df, value=value, shares=shares, since=since, held_since=held,
                 buy_limit=limit, rules=rules, now_weights=now_w, sizes=sizes, events=events, events_note=events_note, board_missing=board_file_missing(), swaps=swaps, uninvested=uninv,
                 old=_fmt.old_closes(px, every + list(plan.next_in_line), as_of),

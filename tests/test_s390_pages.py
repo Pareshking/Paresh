@@ -13,6 +13,7 @@ from src.engine.actions import Plan
 from src.newlook.figures import actions, guide, portfolio
 from src.newlook.lib import book_figures as bf, record, version
 from src.ui import model_plan as mp
+from tests.test_s458_a_holding_without_a_close import _row
 from tests.test_s390_buy_after_sale import FEB, after, bench, covered, february, plain, px, rows, run  # noqa: F401 - its made-up market
 
 T = pd.Timestamp
@@ -122,6 +123,44 @@ def test_a_waiting_share_past_a_selling_limit_leaves_its_place_to_the_sale_it_wa
     other = next(s for s in y.book["Symbol"] if s != february[0][0])
     plan, _ = planned(monkeypatch, y, sells={february[1][-1], other})
     assert plan.sells == [other] and len(plan.buys) == 1
+
+
+def real_plan(monkeypatch, y, shut, check="2027-02-25"):
+    """model_plan with its own choice, on an evening on which `shut` have no close and so no row in the ranking (S458)."""
+    monkeypatch.setattr(mp, "off_list_sells", lambda *a: {})
+    monkeypatch.setattr("src.ui.book_series.book_equity", lambda *a: 1.0)
+    frame, still = y.deep.copy(), y.record["waits"][-1]["still"]
+    frame.loc[y.as_of, shut] = float("nan")
+    names = [s for s in dict.fromkeys([*y.book["Symbol"], *(b["share"] for b in still["waiting"]), *(f"NEW{n}" for n in range(30))]) if s not in shut]
+    past = {"Above 50 EMA": False, "% 50 EMA": -9.0, "Above 200 EMA": False, "% 200 EMA": -9.0, "Near 52W High": False, "% High": -40.0}     # why it was sold
+    return mp.model_plan(y.book, y.record, pd.DataFrame([_row(s, n) | (past if s in still["locked"] else {}) for n, s in enumerate(names, 1)]), frame, None, "750", T(check))
+
+
+def test_one_evening_with_a_share_without_a_close_and_two_that_wait_for_a_sale(monkeypatch, on, february):  # noqa: F811
+    """Both rules at once: the held share without a close is named as the sale it is (S458), the locked one and the one that waits for it stay out of the
+    plan (S390), and every place is counted once."""
+    y, locked, waits = on("2027-02-09"), february[0][0], february[1][-1]
+    other = next(s for s in y.book["Symbol"] if s != locked)
+    stay = sorted(set(y.book["Symbol"]) - {locked, other})
+    for shut in ([other], [other, locked]):             # a locked share may have no close either: it still is no sale of the next check
+        plan = real_plan(monkeypatch, y, shut)
+        assert plan.sells == [other] and plan.no_close == [other] and plan.locked == [locked]
+        assert sorted(plan.holds) == stay and not {locked, waits, other} & {*plan.holds, *plan.buys}
+        assert len(plan.buys) == 20 - len(stay) - 1, "one place is kept for the share that waits"
+
+
+def test_a_share_that_waits_and_has_no_close_is_no_sale_and_keeps_its_place(monkeypatch, on, february):  # noqa: F811
+    y, locked, waits = on("2027-02-09"), february[0][0], february[1][-1]
+    plan = real_plan(monkeypatch, y, [waits])
+    assert plan.sells == [] and plan.no_close == [] and plan.locked == [locked] and waits not in [*plan.holds, *plan.buys]
+    assert len(plan.buys) == 20 - len(plan.holds) - 1
+
+
+def test_on_the_evening_of_the_check_a_locked_share_without_a_close_is_a_sale_like_any_other(monkeypatch, on, february):  # noqa: F811
+    locked = february[0][0]
+    y = on("2027-02-25", [(locked, "L", FEB, "2027-03-10")])
+    plan = real_plan(monkeypatch, y, [locked])
+    assert plan.locked == [] and plan.sells == [locked] and plan.no_close == [locked]
 
 
 def test_on_the_checks_evening_and_with_nobody_waiting_the_plan_is_made_on_the_book_itself(monkeypatch, on, february):  # noqa: F811

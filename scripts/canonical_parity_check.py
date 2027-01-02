@@ -119,7 +119,7 @@ from src.loaders import price_source as ps  # noqa: E402
 from src.loaders.price_loader import fetch_benchmark_history  # noqa: E402
 from src.loaders.ranking_store import read_snapshot, snapshot_url  # noqa: E402
 from src.ui.canonical_book import current_book  # noqa: E402
-from src.ui.model_plan import off_list_sells  # noqa: E402
+from src.ui.model_plan import off_list_sells, without_a_close  # noqa: E402
 
 BOOK_COLS = ["Symbol", "Entry Date", "Entry Price", "Price Now", "Weight %"]
 TOL_PCT = 1e-6  # weights and caps, in percent
@@ -575,9 +575,10 @@ def _plan_matches_record(rank: pd.DataFrame, meta: dict, res: dict, system: str,
     record's latest rebalance was signalled on: neither the published one nor, from `store`, _rank_at's.
 
     Actions' planner as model_plan runs it: plan_rebalance on the ranking with the book before that rebalance as
-    the holdings, and a holding off the list the new book is ranked on sold whatever its rank (off_list_sells), under the
-    selling rule of that signal (live_config_at). `closes`: the app's own frame, for the 200D EMA the published ranking
-    does not carry (exit_watch.with_exit_average)."""
+    the holdings, and a holding off the list the new book is ranked on sold whatever its rank (off_list_sells), as is one
+    without a row in the ranking for want of a close that day (without_a_close, S458), under the selling rule of that
+    signal (live_config_at). `closes`: the app's own frame, for the 200D EMA the published ranking does not carry
+    (exit_watch.with_exit_average)."""
     live = res.get("live_meta") or {}
     signal = pd.Timestamp(live["signal_date"]) if live.get("signal_date") else None
     ranked_on = _ranked_on(meta)
@@ -606,6 +607,7 @@ def _plan_matches_record(rank: pd.DataFrame, meta: dict, res: dict, system: str,
         prior = list(review["before"])
         lb = pd.DataFrame({"Weight %": {s: w * 100 for s, w in review["plan"].items()}})
     off = off_list_sells(prior, system, signal)
+    shut = [s for s in without_a_close(prior, rank, closes, signal) if s not in off]
     ranked = rank[~rank["Symbol"].astype(str).isin(off)] if off else rank
     cfg, keep = live_config_at(signal), rules_at(signal)
     if keep.exit_ema != BUY_EMA and f"Above {keep.exit_ema} EMA" not in ranked.columns:
@@ -615,7 +617,7 @@ def _plan_matches_record(rank: pd.DataFrame, meta: dict, res: dict, system: str,
     plan = plan_rebalance(ranked, [s for s in prior if s not in off], top_n=int(cfg["top_n"]),
                           buffer_n=keep.buffer_n, stock_cap=float(cfg["stock_cap"]),
                           sector_cap=float(cfg["sector_cap"]), exit_ema=keep.exit_ema)
-    sells = sorted(set(off) | set(plan.sells))
+    sells = sorted(set(off) | set(shut) | set(plan.sells))
     exp_buys, exp_sells = sorted(set(lb.index) - set(prior)), sorted(set(prior) - set(lb.index))
     wdiff = float(((plan.weights * 100).reindex(lb.index) - pd.to_numeric(lb["Weight %"])).abs().max())
     # Under let-winners-run the planner's equal targets are not the struck

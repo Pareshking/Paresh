@@ -14,6 +14,7 @@
 - The Backtest opens on the newest live rules by itself when they change (S334).
 - Backtest: after a past price is corrected, a reader's own test is counted again from the new prices. Before, the same settings could show the earlier result until the site was started again (S456).
 - The first page after the server starts no longer waits for NSE: our own copy of the market values is used when it is of the same day, and NSE is waited for six seconds at most (S418).
+- Actions and the Dashboard: a held share without a closing price on the day of the check is named as a sale, as the record sells it. Among the smaller companies it was left out of the plan, which then named nineteen of twenty shares (S458).
 - After a month is locked, the ranking is stored again the same night, so a first visitor does not wait while it is worked out (S419).
 - Actions: coming splits and dividends are known to the day NSE's list was asked for, not only to the last date in it, so the page no longer calls later days a gap (S415).
 - Data: the table of files names the record of the Nifty 1000's momentum too (S416).

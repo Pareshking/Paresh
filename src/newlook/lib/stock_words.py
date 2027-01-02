@@ -400,6 +400,12 @@ def _goes(x: dict, f: SimpleNamespace) -> str:
     return f"it is sold at the close of {day(f.fill)}" if x["plan"] == "sell" else f"it is sold at the next check, on {day(f.check)}"
 
 
+def _shut(x: dict, f: SimpleNamespace) -> str:
+    """Why a held share is sold that the ranking has no row for: no close of the day (src/ui/model_plan.py, without_a_close; S458)."""
+    return f"It had no close on {day(f.day)}, the day of the check, and is sold at the close of {day(f.fill)}." if x["plan"] == "sell" else \
+        f"It has no place now, as we have no price of {day(f.day)}. A share without a close on the day of the check is sold; the next check is on {day(f.check)}."
+
+
 def _mute(f: SimpleNamespace) -> bool:
     """A listed share without a close of the day: it has no place that day, whatever its last price says, and on a check day it is sold for that."""
     return f.price["last"] != f.day and f.who["kind"] != "gone"
@@ -408,12 +414,19 @@ def _mute(f: SimpleNamespace) -> bool:
 def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C901, PLR0912, PLR0915 - one line on the page, each branch a state of the share
     p, check, sold = f.price, day(f.check), _sold_now(f.sold, f.day)
     at_next = f"it is sold at the close of {day(f.fill)}" if any(x["plan"] == "sell" for x in [*f.lists, *f.left]) else "it is sold at the next check" if f.left else "if it still is at the next check, it is sold"
-    w["goes"], w["offlist"] = at_next, bool(f.left) and not any(x["held"] for x in f.lists)
+    shut = bool(f.left) and bool(f.left[0].get("no_close"))      # held, on its list, without a row in the ranking because it had no close that day
+    w["goes"], w["offlist"] = at_next, bool(f.left) and not shut and not any(x["held"] for x in f.lists)
+    if not f.lists and shut:
+        x = f.left[0]
+        w["rule"] = _held(x, f.day) + _shut(x, f)
+        w["norules"] = "The rules look only at shares with a close of the day. " + _shut(x, f)
+        w["rulehead"] = "One: a share without a close on the day of the check is sold."
+        return None
     if not f.lists and f.left:
         x = f.left[0]
         w["rule"] = _held(x, f.day) + f"It is no longer {LEFT[x['k']]}, so {_goes(x, f)}."
         w["norules"] = f"The rules look only at our four groups of companies. It is no longer {LEFT[x['k']]}, so {_goes(x, f)}."
-        w["rulehead"] = "One: it is no longer in its index, so it is sold."
+        w["rulehead"] = f"One: it is no longer {LEFT[x['k']]}, so it is sold."
         return None
     if not f.lists and f.unread and f.who["kind"] != "gone":
         w["rule"] = f"<b>Whether a paper portfolio holds it is not known just now:</b> {number(len(f.unread))} of our four could not be read, and {n} may be in {'it' if len(f.unread) == 1 else 'one of them'}."
