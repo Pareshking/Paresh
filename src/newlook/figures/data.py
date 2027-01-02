@@ -311,8 +311,6 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
     all_ = everybody.read(site, "the Data page", first)
     lists, day, sessions, shares, changed, printed = all_.lists, all_.day, all_.sessions, all_.shares, all_.changed, all_.printed
     limits = price_limits.AtLimit(day, sessions)
-    low = {s: watchlist.at_lowest(limits, shares.new_code.get(s, s)) for s in all_.ranked.columns} if limits.known else {}
-    stuck = at_the_lowest(low, all_.ranked, shares) if limits.known else None
     tm = lists["total_market"]
     group: dict[str, int] = {}
     co, place = [], {}
@@ -324,6 +322,8 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
                 group[r.Symbol], place[r.Symbol] = g, int(r.Rank)
                 co.append([r.Symbol, int(r.Rank), g, number(r.CMP, 2)])
     ranking = pd.concat([lists[k].ranking for k in ORDER if lists[k] is not None]).drop_duplicates("Symbol")
+    low = {s: watchlist.at_lowest(limits, shares.new_code.get(s, s)) for s in all_.ranked.columns if s in group} if limits.known else {}        # the ranked ones alone: the page says so
+    stuck = at_the_lowest(low, all_.ranked, shares) if limits.known else None
     ours = all_.ranked[[s for s in all_.ranked.columns if s in group]].reindex(sessions[sessions >= pd.Timestamp(SINCE) - pd.Timedelta(days=70)])
     here = set(ours.columns[ours.loc[day].notna()]) if day in ours.index else set()
     shut = [iso(d) for d in pd.date_range(day - pd.Timedelta(days=20), day + pd.Timedelta(days=130)) if d.weekday() < 5 and not_a_session(d.date())]

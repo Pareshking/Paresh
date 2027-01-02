@@ -1,9 +1,9 @@
-# S448, the figures: what seven pages show, counted again from the data (2 January 2027, prices to 1 January)
+# S448, the figures: what eight pages show, counted again from the data (2 January 2027, prices to 1 January)
 
 The user, 2 January, 11:03: "We don't need to compare page with drawing approved, but to check what page is showing vs data". Account A's pages. Counted by programs written for this, without the site's code;
 all rows of a table, not a sample. The sentences beside the code stand in the other files of this folder.
 
-**Result: no figure of these seven pages is wrong.** What differed at first was a difference in the count, and is explained below.
+**Result: no figure of these eight pages is wrong** (one count on the Data page took in a share outside the lists: 15 locked shares, 14 are ranked; mended). What differed at first was a difference in the count, and is explained below.
 
 ## Screener, all columns
 | Column | Shares | Against | Differ |
@@ -52,3 +52,20 @@ were stated anew after a merger or a change of accounting (Gabriel, Star Health,
 
 **Not counted again:** 231 profits with a one-off or an odd tax (S398 checked the way they are counted); the studies of past years that a page reads from a file (Backtest's studies have their own second count);
 Nifty 1000 and Smaller companies on Portfolio beyond the shares held and their rise.
+
+## Data (11:30 to 11:45)
+| What the page says | Against | Result |
+|---|---|---|
+| 1,468 of 1,469 closes of 1 January are in and equal the exchange's | NSE's file of the day, each share | 1,468 of 1,468 equal; EL CID has none |
+| 210 changed days, 19 split-offs (11 at 0%), 32 of the 750 in a year | the days counted again by kind | equal |
+| 53 steps marked, 17 real, 23 and 30 by kind, 36 corrected | the rule's own list | equal |
+| 179 companies gone, 94 ended below a tenth of their high | NSE's closes since 2008 and its list of today | equal; HDFC and Mindtree above half |
+| 791 shares on 4 January 2010, 264 of today's 500 | the same file | equal; **new:** NSE's own file of that day names 1,306 (1,223 EQ, 83 BE); the page said "not here yet" |
+| 172 of the 750 began after 2021, 20 in a year | first close of each | equal |
+| ITC -18.3% in 12 months, Rs 14.50 paid; Bosch +59.4%, 270 before the split is 13.50 | NSE's closes and notices | equal |
+| 568 of the 750 paid in a year, 54 over 3% | NSE's notices | 564 with the word "dividend", the rest are trusts' distributions |
+| 36 companies with a new code | NSE's list of changes | 37 rows, one with the same code before and after |
+| Shares at their lowest allowed price: 15 | NSE's low, close and the day before | **14 ranked ones**; the fifteenth, BLS Polymers, is in none of the lists. Mended: ranked ones alone |
+| Nine shares touched by the two faults | the nine found on the Screener above | the same nine |
+
+Not counted again: the line of the Nifty 500 with the members of the time (about 11% a year) and with today's (about 21%): only the yearly rate from its first and last point; the 73 copied holidays; October's -4.02% (counted on the Portfolio above).
