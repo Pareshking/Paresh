@@ -68,3 +68,57 @@ const ear=h=>h.replace(/<[^>]*>/g,'').trim();
 console.log(JSON.stringify([ear(chipB({k:'ix',v:'n50',l:'Nifty 50'})),ear(readyB({l:'Strongest 20'},0)),[...nothing().matchAll(/<button.*?<[/]button>/g)].map(b=>ear(b[0]))]))""")
     assert got == ["Nifty 50: 50", "Strongest 20: 20", ["without \u201cNifty 50\u201d: 7", "Clear all: 1000"]]
     assert '<span class="vh">: </span>' in js and re.search(r"^\.vh\{position:absolute", (pages.STATIC / "theme.css").read_text(encoding="utf-8"), re.M)      # seen by nobody, and it takes no room
+
+
+FRAME = (pages.STATIC / "frame.js").read_text(encoding="utf-8")
+
+
+def _frame(*starts: str) -> str:
+    """Whole functions of the frame by how they begin: one line, or to the brace at the margin."""
+    return "\n".join(re.search(rf"^{re.escape(s)}(?:.*\n(?:  .*\n)+\}}|.*)", FRAME, re.M)[0] for s in starts)
+
+
+_PAGE = """
+let scrollY=900,ring=true;const body={matches:()=>false},link=(t,i)=>({tagName:'A',id:'',dataset:{},textContent:t,i,matches:q=>q===':focus-visible'?ring:true,focus(o){document.activeElement=this;this.how=o}}),
+page=()=>[link('Divi’s Laboratories',0),link('Figures',1),link('Figures',2)];
+let es=page();const document={body,activeElement:body},S={key:'dashboard|',came:'',search:'',root:{contains:e=>es.includes(e)}},location={hash:'',href:'',search:''},CSS={escape:x=>x},
+history={state:null,replaceState(s){this.state=JSON.parse(JSON.stringify(s))}},$$=()=>es,$=()=>({focus(){document.activeElement='first part'}}),alone=()=>{},chosen=()=>null,named=()=>'',seen=()=>[];
+"""
+
+
+def test_back_gives_the_keys_back_to_the_link_they_left_by():
+    """Back brought the height back and not the keys: they lay on nothing, and the next Tab threw the page from the seventh share to "Skip to today's answer" at
+    the top. Who used a mouse, or came by a link, sees no change."""
+    code = _PAGE + _frame("const signs =", "const KEYS =", "const keysOn =", "function arrive()", "const mark =") + """
+const out=[],leave=i=>{document.activeElement=i==null?body:es[i];mark();es=page();document.activeElement=body};
+leave(2);arrive();out.push([document.activeElement.i,document.activeElement.how]);
+leave(0);arrive();out.push(document.activeElement.i);
+ring=false;leave(2);arrive();out.push(document.activeElement===body);                       // left by a tap
+ring=true;leave(2);es=es.slice(0,1);arrive();out.push(document.activeElement===body);       // the line is gone
+leave(1);document.activeElement=es[0];arrive();out.push(document.activeElement.i);           // the reader was quicker
+leave(1);history.state=null;S.came=S.key;arrive();out.push(document.activeElement);          // a link, not Back
+leave(1);leave(null);arrive();out.push(document.activeElement===body);                       // nothing is kept from before
+console.log(JSON.stringify(out))"""
+    assert _node(code) == [[2, {"preventScroll": True}], 0, True, True, 0, "first part", True]
+
+
+def test_the_day_of_the_prices_takes_the_keys_along_on_the_screener():
+    """Wide, the folds at the foot stand open under a heading and their own line is not drawn. "Prices to the close of ..." set the focus on that line: nothing
+    happened, the page stood at the foot and the keys still in the header."""
+    land = re.search(r"^const land=id=>\{.*?focus\(\{preventScroll:true\}\);", _page("screener", "js"), re.S | re.M)[0] + "};"
+    code = """
+let at='the header';const el=(n,o)=>({n,tabIndex:-1,drawn:true,getClientRects(){return this.drawn?[1]:[]},focus(){if(this.drawn&&(this.can||this.set))at=this.n},scrollIntoView(){},...o,
+get tabIndex(){return this.can?0:-1},set tabIndex(v){this.set=v}}),sum=el('its line',{can:true}),head=el('its heading'),fold=Object.assign(el('fold'),{tagName:'DETAILS'}),table=Object.assign(el('table'),{tagName:'SECTION'}),
+document={getElementById:i=>i==='ages'?fold:table},$=(s,d)=>d===fold?(s==='summary'?sum:s==='.deskhead'?head:null):null;
+""" + land + "const out=[];land('ages');out.push(at,sum.set??null);sum.drawn=false;land('ages');out.push(at,head.set);land('rows');out.push(at);console.log(JSON.stringify(out))"
+    assert _node(code) == ["its line", None, "its heading", -1, "table"]
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_a_page_script_can_be_read(name, tmp_path):
+    """A name given twice stops the whole page ("could not be loaded"), and a test of a cut piece does not see it. Put together as the frame does (frame.js, parts)."""
+    if NODE is None:
+        pytest.skip("node is not installed")
+    (tmp_path / "one.mjs").write_text("export default()=>{" + (pages.STATIC / "theme.js").read_text(encoding="utf-8") + "\nQUEUE.guard(()=>{\n" + _page(name, "js") + "\n})}", encoding="utf-8")
+    done = subprocess.run([NODE, "--check", str(tmp_path / "one.mjs")], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr[:900]
