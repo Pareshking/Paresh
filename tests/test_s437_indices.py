@@ -125,3 +125,35 @@ def test_the_marks_are_named_by_their_looks():
     assert "colour of the text" not in HTML + JS and JS.count("DARK+") + JS.count("${DARK}") == 2 and '<span class="byday">Dark</span><span class="bynight">White</span>, filled' in HTML
     assert "(prefers-color-scheme:dark){.byday{display:none}" in CSS and ".deep .byday{display:none}" in CSS
     assert "<td><b>${p1(HELD.fall" not in JS
+
+
+# ── S441: 2026 is a finished year, and 2027 one of its own that has begun ─────
+
+def test_a_picture_of_years_starts_at_the_last_finished_year():
+    """On 1 January 2027 three pictures opened at 2027, a year of one trading day. The running year is told from July on, as in the sentences of this page (told_from)."""
+    from src.newlook.figures.indices import told_from
+    import pandas as pd
+    piece = "const dt=s=>new Date(s+'T00:00Z');" + cut("indices", "const YEAREND=", "\n/* the same six rows") + ";const out=TOLDYEAR;"
+    days = ("2027-01-01", "2027-06-30", "2027-07-01", "2028-01-03")
+    assert said(piece, [{"NOW": d, "YEAR": d[:4]} for d in days]) == [2026, 2026, 2027, 2027] == [told_from(pd.Timestamp(d)) for d in days]
+    assert said(piece, [{"NOW": "2027-12-31", "YEAR": "2027"}]) == [2027]
+    assert JS.count("YR.indexOf(TOLDYEAR)") == 2 and "R.findIndex(r=>+r[0]===TOLDYEAR)" in JS
+
+
+def test_the_running_year_says_where_it_ends_and_the_best_of_last_year_why_they_are_missing():
+    """"2027 to 1 January." stood in the text as half a sentence; and who looks for the five best of 2026 found a picture that ends with 2025."""
+    assert JS.count("${YEAR} is not over: it ends here on ${longDay(NOW)}.") == 2 and "put('runyear',YEAREND?'':`${YEAR} to " not in JS
+    piece = "const out=" + cut("indices", "(R.at(-1).led<HELD", ",table:") + ";"
+    got = said(piece, [{"R": [{"led": a}], "HELD": {"last_whole": b}} for a, b in ((2025, 2026), (2026, 2026))])
+    assert got == [" The best five of 2026 are not here: the year after is not over.", ""]
+
+
+# ── S442: a word that sends the reader elsewhere is a link ────────────────────
+
+def test_the_other_parts_are_named_by_links():
+    """"the 24 of “Do style indices beat the plain one?”", "The 24 above", "the others stand under “All 24”", "Its name stands under the picture"."""
+    assert JS.count('<a href="#clever">') == 3 and 'id="clever"' in HTML
+    assert not re.search(r"(?:stand|stands) under", JS + HTML) and "of “Do style" not in JS and " above: style" not in JS
+    assert "h:o.name+', week to '" in JS
+    for target in re.findall(r'href="#([a-z]\w*)"', JS + HTML):
+        assert f'id="{target}"' in HTML, target
