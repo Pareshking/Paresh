@@ -498,7 +498,7 @@ def test_the_line_that_the_rest_has_not_come_goes_when_it_comes():
       const first = key => {stop(); S.drawn = ''; S.body = {}; S.html = ''; S.run = () => null; S.root = {className: 'ld', querySelector: find}; line.hidden = true}, out = {};
       for (const busy of ['part', 'old']) {
         first(); get(busy, busy); const at = [seen()]; on(20); told = 0; get(busy, ''); at.push(seen(), told); on(4); at.push(told); on(90); out[busy] = [...at, seen()];
-        first(); get(busy, busy); on(59); const before = seen(); on(2); out['never ' + busy] = [before, seen()];
+        first(); get(busy, busy); on(9); out['read ' + busy] = seen() !== ''; on(50); const before = seen(); on(2); out['never ' + busy] = [before, seen()];
       }
       console.log(JSON.stringify(out))}""")
     # what is said while the figures are on their way; then, when they are here, nothing, neither at once nor a minute later. The address is told to
@@ -506,7 +506,8 @@ def test_the_line_that_the_rest_has_not_come_goes_when_it_comes():
     assert got["part"] == ["The rest of this page is still being read.", "", 1, 3, ""]
     assert got["old"] == ["Newer figures are being read. Until they are here, this is the page of 31 December.", "", 1, 3, ""]
     assert got["never part"] == ["The rest of this page is still being read.", "The rest has not come yet."]          # the truth is still told
-    assert got["never old"][1] == "Newer figures have not come yet."
+    # the page stands and names its day: after ten seconds the line leaves it alone until the minute is over
+    assert got["read old"] and got["never old"] == ["", "Newer figures have not come yet."]
 
 
 def test_what_follows_a_change_of_width_waits_for_the_next_frame():
