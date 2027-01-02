@@ -38,6 +38,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -64,10 +65,13 @@ RETRIES, RETRY_PAUSE_S = 3, 5
 
 
 def read_history(reader, days: list[date], workers: int = 16, log=print) -> pd.DataFrame:
-    """Every session's price rows (stock series only, the columns the audit needs)."""
+    """Every session's price rows (stock series only, the columns the audit needs, and the open: S425).
+
+    A day file without an open column is read all the same: a session is never lost for the want of one."""
     def one(d):
         p = reader.read_parquet(reader.resolve_current(nh.R2_PRICES, as_of=d.isoformat()))
-        return p[p["series"].isin(na.PRICE_SERIES)][nh.KEEP]
+        p = p if "open" in p else p.assign(open=np.nan)
+        return p[p["series"].isin(na.PRICE_SERIES)][nh.KEEP_BAR]
 
     frames, failed = [], []
     with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -97,7 +101,7 @@ def read_history(reader, days: list[date], workers: int = 16, log=print) -> pd.D
         failed = again
     if bad:
         log(f"  unreadable: {len(bad)} {bad[:5]}")
-    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=nh.KEEP)
+    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=nh.KEEP_BAR)
 
 
 REREAD_DAYS = 10   # the newest Bc days are read again each build: a late revision is picked up

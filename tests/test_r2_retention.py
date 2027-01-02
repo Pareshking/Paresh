@@ -81,6 +81,7 @@ def test_plan_drops_only_the_retained_datasets_and_only_unkept_dates():
                           "prices/nse_long_close", "prices/nse_long_value", "prices/nse_long_report",
                           "snapshots/daily_history",                            # S304 B, 13 Dec 2026
                           "prices/own_test_tables",                             # S395
+                          "prices/own_test_opens",                              # S425
                           "snapshots/rankings", "snapshots/rankings_nano", "snapshots/rankings_combined",
                           "snapshots/rankings_1000",
                           "snapshots/application", "prices/yahoo/bootstrap",
