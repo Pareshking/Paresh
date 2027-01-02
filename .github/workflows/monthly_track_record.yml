@@ -162,7 +162,7 @@ jobs:
       # 2027 (from February, --force would write January too), and never over a record that exists.
       # docs/archive/S446_NIFTY_500/REHEARSAL.md
       - name: Write the Nifty 500's 2026, once, when a person asks for it
-        if: inputs.first_write_500 == '2026'
+        if: success() && inputs.first_write_500 == '2026'
         env:
           PYTHONPATH: .
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}

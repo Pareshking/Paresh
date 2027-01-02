@@ -126,7 +126,7 @@ def test_the_first_write_is_asked_for_by_a_person_once_and_before_the_loop():
     doc = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
     steps = [s for job in doc["jobs"].values() for s in job["steps"]]
     force = [s for s in steps if "--force" in s.get("run", "").replace("# ", "")]
-    assert len(force) == 1 and force[0]["if"] == "inputs.first_write_500 == '2026'"
+    assert len(force) == 1 and force[0]["if"] == "success() && inputs.first_write_500 == '2026'"
     run = force[0]["run"]
     assert "--system 500 --force --note" in run and "-e data/track_record_500.json" in run and "2027-01" in run
     assert steps.index(force[0]) < next(i for i, s in enumerate(steps) if "nano combined 1000 500" in s.get("run", ""))

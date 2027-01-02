@@ -47,6 +47,8 @@ From 1,200 px all four full names fit (487 px). With letters 25% larger the reco
 
 ## 4. The order of work, and the rehearsal before 28 January
 
+The record job in detail (the first write, the rehearsal and its result, what stops the Nifty 500, the way back): [REHEARSAL.md](REHEARSAL.md).
+
 | By | Step | Done when |
 |---|---|---|
 | after the opening | Part A: point 1, then systems, freeze, night, tests. No page names it | The three others' rankings, portfolios and months are the same to the last digit, before and after |
