@@ -82,6 +82,9 @@ def watched_files() -> dict[str, Path | None]:
     closes = nse_prices.closes_path()
     out[CLOSES] = closes
     out[f"{CLOSES}.revision"] = closes.with_name(closes.name + ".revision") if closes is not None else None
+    if config.RANKING_AS_BACKTEST:
+        from src.loaders import nse_long
+        out["nightly_report"] = nse_long.report_path()      # the steps since those closes end (nse_prices.middle_close)
     return out
 
 

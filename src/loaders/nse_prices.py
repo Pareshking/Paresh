@@ -965,6 +965,12 @@ def middle_close(symbols: Iterable[str]) -> pd.DataFrame | None:
         if config.RANKING_AS_BACKTEST:      # for price_source.keep_and_fill, which every caller hands this frame to; text, so that the frame can be stored
             out.attrs.update(payouts=[(s, str(d.date()), f) for s, d, f in report["payouts"] if s in out.columns],
                              demergers=[(s, str(a.date()), str(b.date()), f) for s, a, b, f in report["demergers"] if s in out.columns])
+            # These closes are extended once a month, after the evening the buy and sell list is made for; a step since then comes from last night's build.
+            from src.loaders import nse_long
+            if len(out) and (later := nse_long.late_steps(out.index[-1], out.columns)):
+                known = {(s, a) for s, a, *_ in later["demergers"]}      # its days at the limit go on past the last session held here
+                out.attrs["demergers"] = [d for d in out.attrs["demergers"] if (d[0], d[1]) not in known]
+                out.attrs["later"] = later
     except Exception as exc:  # noqa: BLE001 - a middle source must never take the app down
         # Said, so a broken middle source (a schema change in actions.parquet, a bad notes.json)
         # is not a silent fall to Screener alone (S264 C02-025).

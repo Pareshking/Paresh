@@ -328,16 +328,19 @@ def action_factors(close: pd.DataFrame, actions: pd.DataFrame
         if y < LARGE_DIVIDEND:
             continue
         out = {"symbol": r.symbol, "date": r.date, "kind": "dividend", "session": day, "move": move}
+        # A split, bonus or split-off of the same session is out already: what is left of the fall is the payout's (S402; no payout
+        # of this size has shared its day since 2008).
+        own = move / factors.at[day, r.symbol]
         # The price must have fallen by at least half the payout: a text that
         # reads as a large amount the market never paid out is not applied.
-        if y < 1 and move < 1 - y / 2:
+        if y < 1 and own < 1 - y / 2:
             # The holder's return on the ex-date is (close + dividend) / last
             # close, so the factor is close / (close + dividend) = move / (move + y).
             # (P - D) / P, used until 11 Nov 2026, booked a fall the holder did
             # not have whenever the price did not drop by exactly the payout:
             # PFIZER 5 Dec 2013, -5.03% instead of -3.97% (the US port's audit
             # found the same in Yahoo's factor, docs/DATA_CORRECTNESS.md).
-            factor = move / (move + y)
+            factor = own / (own + y)
             rows.append({**out, "bc_factor": factor, "verdict": "large dividend"})
             first = paid.get((r.symbol, day))
             if first is None or r.amount > first[1]:

@@ -885,11 +885,28 @@ def as_the_backtest(close: pd.DataFrame, middle: pd.DataFrame | None) -> tuple[p
     """Screener's closes as the Backtest's price file treats a large payout and a company split off: `take_out_payouts`, then `value_demergers`
     (config.RANKING_AS_BACKTEST, S375, S402). The ranking keeps its own price source; only these days, and the level before them, change.
     Returns (closes, {"payouts" | "demergers": what was applied, "unclear": what was left as Screener has it})."""
-    close, paid = take_out_payouts(close, middle)
-    close, left = value_demergers(close, middle)
-    if unclear := paid["unclear"] + left["unclear"]:
-        logger.warning("Left in Screener's closes, its step over the day is not NSE's: %s", ", ".join(unclear))
-    return close, {"payouts": paid["applied"], "demergers": left["applied"], "unclear": unclear}
+    done: dict[str, list] = {"payouts": [], "demergers": [], "unclear": []}
+    for nse in (middle, _later(middle)):
+        close, paid = take_out_payouts(close, nse)
+        close, left = value_demergers(close, nse)
+        done["payouts"] += paid["applied"]
+        done["demergers"] += left["applied"]
+        done["unclear"] += paid["unclear"] + left["unclear"]
+    if done["unclear"]:
+        logger.warning("Left in Screener's closes, its step over the day is not NSE's: %s", ", ".join(done["unclear"]))
+    return close, done
+
+
+def _later(middle: pd.DataFrame | None) -> pd.DataFrame | None:
+    """The shares with a step after the last session of `middle`, with the nightly build's closes around it (nse_long.late_steps); None when there is none."""
+    later = middle.attrs.get("later") if middle is not None else None
+    if not later:
+        return None
+    frame = pd.DataFrame({s: pd.Series(days, dtype=float) for s, days in later["closes"].items()})
+    frame.index = pd.DatetimeIndex(frame.index)
+    frame = frame.sort_index()
+    frame.attrs.update(payouts=later["payouts"], demergers=later["demergers"])
+    return frame
 
 
 def keep_and_fill(chosen: PriceFrames, symbols,

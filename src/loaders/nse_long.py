@@ -42,6 +42,7 @@ import os
 import tempfile
 import time
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 import requests
@@ -412,6 +413,48 @@ def names(cache: Path | str = DATA_DIR) -> list[str]:
     if path.name == price_history.CLOSE_FILE and (got := price_history.read(path)) is not None:
         return price_history.late(got[0], got[1])
     return [c for c in pq.read_schema(path).names if c != "date" and not c.startswith("__")]
+
+
+# The steps of the last months travel in the build's report with the closes around them, for the ranking on a day the two-year NSE closes do not
+# hold yet: those are extended once a month, after the evening the buy and sell list is made for (nse_prices.middle_close, S402).
+LATE_DAYS, LATE_BEFORE = 75, 10         # as far back as a step may lie, for a month end that failed once; the sessions before it
+
+
+def late_closes(close: pd.DataFrame, report: dict[str, Any]) -> dict[str, dict[str, float]]:
+    """{share: {day: adjusted close}} of every share with a payout or a split-off of `report` in the last LATE_DAYS, from LATE_BEFORE sessions before it."""
+    out: dict[str, dict[str, float]] = {}
+    since = close.index[-1] - pd.Timedelta(days=LATE_DAYS)
+    first: dict[str, pd.Timestamp] = {}
+    for share, day, *more in [*report.get("payouts", []), *report.get("demergers", [])]:
+        if share in close.columns and pd.Timestamp(more[0] if len(more) > 1 else day) >= since:
+            first[share] = min(first.get(share, pd.Timestamp(day)), pd.Timestamp(day))
+    for share, day in sorted(first.items()):
+        held = close[share].dropna()
+        held = held.iloc[max(int(held.index.searchsorted(day)) - LATE_BEFORE, 0):]
+        out[share] = {str(d.date()): float(v) for d, v in held.items()}
+    return out
+
+
+def report_path(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR) -> Path | None:
+    """The build's report as published now, on disk; None when there is none."""
+    return _fetch(REPORT_FILE, base, Path(cache))
+
+
+def late_steps(after: pd.Timestamp, shares, base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR) -> dict[str, Any]:
+    """{"payouts", "demergers", "closes"} of `shares` whose step ends after the session `after`, from the last night's build; {} when there is none."""
+    path = report_path(base, cache)
+    if path is None:
+        logger.warning("No report of the nightly price build: a large payout or a split-off after %s stays a fall in the ranking.", pd.Timestamp(after).date())
+        return {}
+    try:
+        report = json.loads(path.read_text(encoding="utf-8"))
+        closes, want = report.get("late_closes") or {}, set(shares)
+        paid = [(s, str(d)[:10], float(f)) for s, d, f in report.get("payouts", []) if s in want and s in closes and pd.Timestamp(d) > after]
+        left = [(s, str(a)[:10], str(b)[:10], float(f)) for s, a, b, f in report.get("demergers", []) if s in want and s in closes and pd.Timestamp(b) > after]
+    except (OSError, ValueError, TypeError, AttributeError) as exc:
+        logger.warning("The nightly price build's report could not be read (%s: %s).", type(exc).__name__, exc)
+        return {}
+    return {"payouts": paid, "demergers": left, "closes": {s: closes[s] for s in sorted({s for s, *_ in [*paid, *left]})}} if paid or left else {}
 
 
 def demergers_left(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR) -> list[tuple[str, str]] | None:

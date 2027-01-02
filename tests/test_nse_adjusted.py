@@ -2,6 +2,7 @@
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from src.loaders import nse_adjusted as na
 
@@ -328,6 +329,16 @@ def test_a_large_dividend_is_taken_out_of_the_price_before_it():
     adj = close["PFIZER"] * na.factor_after(f)["PFIZER"]
     assert np.isclose(adj.iloc[2] / adj.iloc[1] - 1, (1283.30 + 360) / 1711.25 - 1)
     assert v["verdict"].tolist() == ["large dividend"]
+
+
+@pytest.mark.parametrize("kind, factor, after, holder", [("split", 0.5, 42.5, 1.0), ("demerger", np.nan, 60.0, 1.0), ("split", 0.5, 44.0, 1.03)])
+def test_a_payout_on_the_day_of_a_split_or_a_split_off_is_taken_out_of_what_is_left_of_the_fall(kind, factor, after, holder):
+    """Rs 15 on a price of 100 that is split in two the same day opens at 42.5: its holder has lost nothing, and gained nothing (S402)."""
+    close = _closes(ABC=[100.0, 100.0, after, after])
+    both = pd.concat([_actions(("ABC", kind, close.index[2], factor)), _dividend("ABC", close.index[2], "Dividend - Rs 15 Per Share")])
+    f, _ = na.action_factors(close, both)
+    adj = close["ABC"] * na.factor_after(f)["ABC"]
+    assert adj.iloc[2] / adj.iloc[1] == pytest.approx(holder)
 
 
 def test_every_amount_in_a_dividend_text_is_added():

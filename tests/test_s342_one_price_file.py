@@ -259,6 +259,15 @@ def test_a_close_of_the_long_file_that_is_another_here_stops_the_publish(two, tm
     assert clp.history_problems(tmp_path, tmp_path) == [f"1 closes of {nse_long.CLOSE_FILE} are others in {ph.CLOSE_FILE}, or not in it: the audits would not speak for it"]
 
 
+def test_a_close_of_nought_stops_the_publish(two, tmp_path):
+    early, long = two
+    _build(two, tmp_path / "old")
+    long = long.copy()
+    long.iloc[700, 0] = 0.0
+    _build((early, long), tmp_path / "new")
+    assert clp.history_problems(tmp_path / "new", tmp_path / "old") == [f"{ph.CLOSE_FILE} has a close of nought or below for {long.columns[0]}"]
+
+
 def test_the_job_publishes_it_with_the_long_file_before_anything_reads_it():
     steps = yaml.safe_load((ROOT / ".github/workflows/nse_long_prices.yml").read_text(encoding="utf-8"))["jobs"]["build"]["steps"]
     at = {s["id"]: i for i, s in enumerate(steps) if s.get("id")}

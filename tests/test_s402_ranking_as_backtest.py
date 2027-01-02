@@ -1,6 +1,7 @@
 """S375, S402: the live ranking and the record treat a payout of a tenth of the price or more, and a company split off, as the Backtest's price file
 does, behind one setting, config.RANKING_AS_BACKTEST. Off, every frame is today's."""
 import importlib
+import json
 
 import numpy as np
 import pandas as pd
@@ -163,3 +164,68 @@ def test_the_settings_are_in_the_code_and_the_environment_can_turn_them(monkeypa
 
 def test_the_kinds_read_are_named_once():
     assert set(na.READ_KINDS) - set(na.BASIS_KINDS) == {"bonus_preference"}
+
+
+# ── a payout or a split-off in the month that is still running (F2 of the second reading, 2 January 2027) ──
+# The two-year NSE closes are extended once a month, after the evening the buy and sell list is made for. Until then the last night's build names the step.
+MONTH = pd.bdate_range("2026-11-02", "2026-12-31")
+CHECK = MONTH[-2]                       # the evening the list is made for
+
+
+def running_month(monkeypatch, tmp_path, raw, actions, known_to):
+    """middle_close as it is read when the two-year closes end on `known_to`, and last night's build on the check evening."""
+    from src.loaders import nse_long
+
+    night = raw.loc[:CHECK]
+    close, report = npx.adjusted_close(night, actions, list(raw.columns))
+    report["late_closes"] = nse_long.late_closes(close, report)
+    path = tmp_path / nse_long.REPORT_FILE
+    path.write_text(json.dumps(report, default=str))
+    monkeypatch.setattr(nse_long, "report_path", lambda *a, **k: path)
+    monkeypatch.setattr(npx, "load", lambda *a: {"closes": raw.loc[:known_to], "actions": actions, "notes": {}})
+    return npx.middle_close(list(raw.columns))
+
+
+@pytest.mark.parametrize("what", ["payout", "split-off", "split-off at its limit over the month's end"])
+def test_the_list_and_the_record_take_the_same_step_out_of_the_running_month(what, on, monkeypatch, tmp_path):
+    rng = np.random.default_rng(7)
+    walk = lambda: 400 * np.cumprod(1 + rng.normal(0.001, 0.01, len(MONTH)))  # noqa: E731
+    raw = pd.DataFrame({"AAA": walk(), "BBB": walk()}, index=MONTH)
+    ends = pd.Timestamp("2026-11-30")
+    if what == "payout":
+        at = MONTH.get_loc(pd.Timestamp("2026-12-15"))
+        raw.iloc[at:, 0] *= 0.85
+        text, screener = f"DIVIDEND - RS {raw['AAA'].iloc[at - 1] * 0.15:.2f} PER SHARE", raw.copy()      # Screener leaves a dividend in
+    else:
+        at = MONTH.get_loc(pd.Timestamp("2026-12-15" if what == "split-off" else "2026-11-30"))
+        raw.iloc[at, 0] = raw["AAA"].iloc[at - 1] * 0.7
+        raw.iloc[at + 1, 0] = round(raw["AAA"].iloc[at] * 0.95, 2)
+        raw.iloc[at + 2, 0] = round(raw["AAA"].iloc[at + 1] * 0.95, 2)
+        raw.iloc[at + 3:, 0] *= raw["AAA"].iloc[at + 2] / raw["AAA"].iloc[at + 3] * 1.01
+        text, screener = "Demerger", raw.copy()
+    actions = acts(raw, (at, text))
+    plan, _ = ps.as_the_backtest(screener.loc[:CHECK], running_month(monkeypatch, tmp_path, raw, actions, ends))
+    record, done = ps.as_the_backtest(screener.loc[:CHECK], running_month(monkeypatch, tmp_path, raw, actions, CHECK))
+    assert done["payouts"] or done["demergers"], "the record takes the step out"
+    pd.testing.assert_frame_equal(plan, record, rtol=1e-6)
+    assert plan["AAA"].iloc[-1] / plan["AAA"].iloc[at - 1] > 0.9, "no fall its holder did not have"
+    assert plan["BBB"].equals(screener.loc[:CHECK, "BBB"]), "no other share changes"
+
+
+def test_without_last_nights_report_the_ranking_is_made_as_before_and_it_is_said(on, monkeypatch, caplog):
+    from src.loaders import nse_long
+
+    raw = pd.DataFrame({"AAA": np.linspace(100, 120, len(MONTH))}, index=MONTH)
+    monkeypatch.setattr(npx, "load", lambda *a: {"closes": raw, "actions": acts(raw, (5, "Dividend - Rs 1")), "notes": {}})
+    monkeypatch.setattr(nse_long, "report_path", lambda *a, **k: None)
+    assert "later" not in npx.middle_close(["AAA"]).attrs
+    assert "nightly price build" in caplog.text
+
+
+def test_only_the_steps_of_the_last_months_travel_in_the_report():
+    from src.loaders import nse_long
+
+    days = pd.bdate_range("2026-01-01", "2026-12-31")
+    close = pd.DataFrame({"OLD": 1.0, "NEW": 2.0, "NONE": 3.0}, index=days)
+    got = nse_long.late_closes(close, {"payouts": [("OLD", days[40], 0.8), ("NEW", days[-10], 0.8)], "demergers": [("GONE", days[-5], days[-3], 0.7)]})
+    assert list(got) == ["NEW"] and len(got["NEW"]) == 10 + nse_long.LATE_BEFORE

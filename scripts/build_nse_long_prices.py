@@ -449,6 +449,7 @@ def main(argv=None) -> int:
         raw_close = na.wide(prices)["close"]
         raw_close.index = pd.DatetimeIndex(raw_close.index)
         price_actions_file(close, detail, npx.on_trading_symbol(actions, raw_close, renames), notes, args.price_actions, args.out / "price_actions.csv")
+    report["late_closes"] = nl.late_closes(close, report)
     report = {**report, **run_fields(from_tejhq, args.since, until, days), "full_bhavcopy_rows_added": full_added}
     (args.out / REPORT_FILE).write_text(json.dumps(report, indent=1, default=str) + "\n", encoding="utf-8")
     sizes = {f: round((args.out / f).stat().st_size / 1e6, 1) for f in (CLOSE_FILE, VALUE_FILE)}

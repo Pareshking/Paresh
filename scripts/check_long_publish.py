@@ -125,6 +125,14 @@ def history_shape(path: Path) -> dict:
             "companies": h["companies"], "prices": h["prices"], "first": h["first_session"], "last": h["last_session"]}
 
 
+def not_a_price(path: Path) -> list[str]:
+    """The names with a close of nought or below, by the file's own footer: nothing is read."""
+    f = pq.ParquetFile(path)
+    at = [(i, c) for i, c in enumerate(f.schema_arrow.names) if c != "date"]
+    groups = [f.metadata.row_group(g) for g in range(f.metadata.num_row_groups)]
+    return [c for i, c in at if any((s := g.column(i).statistics) is not None and s.has_min_max and s.min <= 0 for g in groups)]
+
+
 def other_closes(one: Path, long: Path) -> int:
     """How many closes of the long file are another in the one price file, or not in it."""
     from src.loaders import price_history as ph
@@ -149,6 +157,8 @@ def history_problems(new: Path, old: Path, first_build: bool = False) -> list[st
         out.append(f"{HISTORY[0]} ends {c['last']}, the close file {last}")
     if (new / CLOSE).exists() and (n := other_closes(new / HISTORY[0], new / CLOSE)):
         out.append(f"{n:,} closes of {CLOSE} are others in {HISTORY[0]}, or not in it: the audits would not speak for it")
+    if bad := not_a_price(new / HISTORY[0]):
+        out.append(f"{HISTORY[0]} has a close of nought or below for {', '.join(bad[:10])}{' and others' if len(bad) > 10 else ''}")
     for f, n in zip(HISTORY, (c, v), strict=True):
         if not (old / f).exists():
             if not first_build:
