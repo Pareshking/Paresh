@@ -70,10 +70,12 @@ Every dated row of D and E has a scheduled check since 25 Dec; the dates and tas
 | ~~D4~~ | 2 Jan: first month of the practice books; `momentum_health` writes its files **December frozen in the practice books and the momentum_health files committed, 1 Jan.** | S303 F12 |
 | D5 | 2-3 Jan: the monthly NSE history import. Its last scheduled run failed (3 Dec); a run on 7 Dec passed (issue #781) | new |
 | D6 | 4 Jan: the NSE sector switch and SHUKRAMED checked live; a date set for Tata Motors' Q3 | S226, S227, S171 |
-| D7 | 6 Jan: delete the old Ultra Nano price file (since 1 Jan: after three days live and clean, S414 §4). "Skip a fetch already done" merged 1 Jan (S316) | S198, S316 |
+| D7 | The old Ultra Nano price file goes after three days live and clean, and after one more yes (S414 §4). Its own task is paused; 5 Jan, 19:07 asks | S198 |
 | D8 | January: Portfolio's risk table shows a second year for the first time | S188 (h) |
 | D9 | 8 Feb (mid-Jan to mid-Feb): TMPV and TMCV, a one-off in the Dec 2025 quarter? | S171 |
 | D10 | First week: prices on time measured again, now on the outside clock (5 of 7 weekdays by 23:45 IST); the .in files on three nights, then whether .in goes first | S307, S252, S319 |
+| D12 | 1 to 5 Feb: January's lock takes the figures made before it (S418, S419); the first year of risk on Portfolio (S188 (h)) and the stock page's own trades (S370). Read by the monthly check of 5 Feb | S418, S419, S188, S370 |
+| D13 | Monday 4 Jan, 10:41: a date, or a reason to stay without one, for S140, S172 step 2, S193, S197 (b), S212, S233, S259, S263, S264, S335, S350, S363, S381 | the to-do check of 2 Jan |
 | ~~D11~~ | **Merged 25 Dec** (owner: the freeze starts on 31 Dec): NSE's close for an Ultra Nano stock Screener cannot price (before the 28 Jan signal); a changed row in the frozen index history refused; lists held back by NSE's own size and sum rules; the small leads of §G; the S320 research; the Data page and the corporate-action check (S325, approved 24 Dec). C11-007 not done: the owner keeps the collector. Dependabot's #883 is closed; its versions are in #915 (after three clean days), with the workflows' pins (S209) | S209, S325, S324, S264 C02-026, S295, S320, S322 |
 
 ## E. Later, with a date
