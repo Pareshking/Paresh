@@ -34,7 +34,7 @@ import numpy as np
 import pandas as pd
 
 from src.core.logger import logger
-from src.core.config import BENCHMARK_SYMBOL, RISK_FREE_RATE, SESSIONS_PER_YEAR
+from src.core.config import BENCHMARK_SYMBOL, BUY_AFTER_SALE, BUY_AFTER_SALE_FROM, RISK_FREE_RATE, SESSIONS_PER_YEAR
 from src.engine import rebalance_calendar
 from src.engine.calendar_momentum import GAP_RETURNS_FROM
 from src.engine.metrics import hit_rate, max_drawdown
@@ -169,6 +169,10 @@ LATER_EXIT = {"exit_ema_period": 200, "buffer_n": 90}
 # so one run crosses the change: signals before it sell below the 50-day average or past `buffer_n` 40.
 RECORD_CONFIG: dict[str, Any] = {**TRACK_RECORD_CONFIG, "exit_rule_from": LATER_SIGNAL,
                                  "exit_ema_period": LATER_EXIT["exit_ema_period"], "exit_buffer_n": LATER_EXIT["buffer_n"]}
+# "New buy only after existing shares sold" (S390): a key, and so a fingerprint of its own, only when the switch is on (core/config.py). A BOOK MONTH
+# (BOOK_MONTH_KEYS), read by engine/buy_after_sale.for_run; not a run_backtest setting. The practice books do not take it.
+if BUY_AFTER_SALE:
+    RECORD_CONFIG["buy_after_sale_from"] = BUY_AFTER_SALE_FROM
 # Every dated change to the live rules, oldest first: (its first book month, the settings it changes). A later change is added
 # here, and the Backtest page then opens on it by itself (user, 26 Dec 2026, S334). `live_config_at` and RECORD_CONFIG
 # still name theirs one by one.
@@ -580,9 +584,9 @@ FORWARD_DATED_KEYS = ("members_only_scoring_from", "hold_cap_from", "ema_warmup_
 FORWARD_DATED_COMPANIONS = {"hold_cap_from": ("hold_cap", "buy_size", "weight_reset_months"),
                             "exit_rule_from": ("exit_ema_period", "exit_buffer_n")}
 # Rules that start with a book month ("2027-01": the January 2027 book and every one after it): the fill rule,
-# as run_backtest takes it, and nano's NSE sector cap, which model_record.record_cap reads. Left out of the
-# fingerprint of every month before that one.
-BOOK_MONTH_KEYS = ("fill_rule_from", "nse_sector_cap_from")
+# as run_backtest takes it, nano's NSE sector cap, which model_record.record_cap reads, and the purchases that wait
+# for a sale (buy_after_sale.for_run). Left out of the fingerprint of every month before that one.
+BOOK_MONTH_KEYS = ("fill_rule_from", "nse_sector_cap_from", "buy_after_sale_from")
 
 
 def config_for_month(cfg: dict[str, Any], period) -> dict[str, Any]:
