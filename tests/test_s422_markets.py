@@ -157,3 +157,12 @@ def test_less_is_not_minus_and_one_thing_has_one_name(page):
     words = JS[page] + HTML[page]
     for old in ("bought less sold", "strongest less", "rupee of profit", "Price for a year’s profit", "Price for profit", "clever ind", "times of profit", "lowest price allowed"):
         assert old not in words, (page, old)
+
+
+def test_the_size_that_led_over_both_times_is_named_once():
+    """7 April 2025: "Over 12 months the Nifty 50 led; since 31 December the Nifty 50." """
+    piece = cut("market", "const same=fr&&bs", "put('ledYear'").replace("put('ledAnswer',", "const out=[").replace(");", "].join('');")
+    sizes = {"SIZEN": {"Nifty 50": "the Nifty 50", "250 micro": "the 250 micro companies"}, "NA": "–"}
+    got = said(piece, [{"a": ["Nifty 50"], "bs": ["Nifty 50"], "fr": "31 December", **sizes}, {"a": ["250 micro"], "bs": ["Nifty 50"], "fr": "30 September", **sizes},
+                       {"a": ["Nifty 50"], "bs": None, "fr": None, **sizes}])
+    assert got == ["Over 12 months, and since 31 December too, the Nifty 50 led.", "Over 12 months the 250 micro companies led; since 30 September the Nifty 50.", "Over 12 months the Nifty 50 led."]
