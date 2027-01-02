@@ -1,18 +1,104 @@
-# dashboard 390: 10 controls in 6 kinds; height 7009
+# dashboard 390: 63 controls in 48 kinds; height 24025
   KIND - a .skip x1: Skip to today's answer
   KIND site button .menu-btn x1: Dashboard
   KIND bar input:radio . x3: Total Market | Nifty 1000 | Smaller
   KIND stops a . x3: Today | The list | The market
-  KIND ages summary . x1: How old each figure is
+  KIND bar a . x1: Close of Fri 1 Jan
+  KIND today a .how x1: How the rule works, in the
+  KIND today a . x1: fell 66% at worst since 19
+  KIND c-live button .figs x1: Figures: The list and the 
+  KIND - a .on-link x2: The list | The market
+  KIND list summary . x1: The five indices, and what
+  KIND c-steps button .figs x1: Figures: How each of the 2
+  KIND list summary . x1: The rest of the 20, and wh
+  KIND list button .opn x5: More on Shyam Metalics and | More on Sigma Advanced Sys | More on Allied Blenders an | More on Welspun Living
+  KIND list button .btn x1: Show all 20 shares
+  KIND list summary . x1: Who would come in, and wha
+  KIND list input:radio . x2: Easy to sell? | How did they do?
+  KIND c-beads button .figs x1: Figures: Rupees traded on 
+  KIND list summary . x1: Why thin trading matters
+  KIND list summary . x1: How many shares usually ch
+  KIND list a . x1: Actions: every change
+  KIND list a . x1: Portfolio: the record
+  KIND c-back button .figs x1: Figures: Profit against a 
+  KIND list summary . x1: What you pay, and the odd 
+  KIND c-lead button .figs x1: Figures: How many of the 5
+  KIND list summary . x1: This list’s largest sector
+  KIND market summary . x1: After past falls, and what
+  KIND market a . x1: Market
+  KIND market summary . x1: The fear index, and what t
+  KIND c-lift button .figs x1: Figures: Company sizes
+  KIND market summary . x1: The list’s small and micro
+  KIND p-pe summary . x1: What a year’s profit costs
+  KIND c-pe button .figs x1: Figures: Price of the Nift
+  KIND p-flow summary . x1: Foreign money ₹29,200 Cr b
+  KIND market a . x2: Market: the flows | Indices: all of them
+  KIND c-dots button .figs x1: Figures: Each dot is one s
+  KIND bargain summary . x1: Is a share this far down a
+  KIND market summary . x1: This list’s 20, and what a
+  KIND c-fall button .figs x1: Figures: How far below its
+  KIND - summary . x5: How it got back, and what  | My share has halved. Will  | How many shares are enough | Can I buy the top 20 and f
+  KIND c-waits button .figs x1: Figures: How far the 50 st
+  KIND - summary . x1: The last two years, and th
+  KIND p-when summary . x1: When have strong shares le
+  KIND - a . x1: How the rule was tested, o
+  KIND - summary . x1: The large gain you may see
+  KIND c-jumpy button .figs x1: Figures: The jumpiest
+  KIND - summary . x1: How many this list holds, 
+  KIND ages summary . x1: How old each figure is Pri
   KIND kinds summary . x1: What the marks mean Solid:
-001 bar input:radio list "Total Market": no part changed
-002 bar input:radio list "Nifty 1000": today: -→w; ages: s→-; kinds: w→- || JUMP 44px ; page 7009→844
-     NOT BACK after undoing: today: -→PFTw; c-live: -→PFw; list: -→P4F4Tw; c-steps: -→PFw; c-beads: -→PFw; c-back: -→PFw; c-lead: -→PFw; market: -→P3F2Tw
-003 bar input:radio list "Smaller": today: PFTw→w; c-live: PFw→-; list: P4F4Tw→-; c-steps: PFw→-; c-beads: PFw→-; c-back: PFw→-; c-lead: PFw→-; market: P4F3Tw→-; c-invest: Pw→-; c-usual: w→-; c-lift: PFw→-; c-ways: Tw→-; p-pe: PFw→-; c-pe: PFw→- || page 21815→844
+001 bar input:radio list "Total Market": no part changed || JUMP 4px
+002 bar input:radio list "Nifty 1000": list: 7786→8034px; c-beads: 442→407px; market: 6595→6689px; c-lift: 455→523px; c-ways: 252→231px; p-when: 345→369px || page 24025→24489
+003 bar input:radio "Smaller": goes to /dashboard?list=small
 004 stops a "Today": no part changed
 005 stops a "The list": no part changed
 006 stops a "The market": no part changed
-007 ages summary "How old each figure is": ages: Tw→w || JUMP 286px ; page 21815→21379
-008 kinds summary "What the marks mean Solid: live. Dashed: wor": kinds: 301→61px || JUMP 66px ; page 21815→21575
-     NOT BACK after undoing: list: 7521→7786px; market: 6325→6595px; bargain: -→w; c-bet: -→Pw; c-jumpy: -→PFw; c-b1: -→Pw; c-b2: -→Pw; c-b3: -→Pw
-pressed 8; done
+007 bar a "Close of Fri 1 Jan": CANNOT PRESS TimeoutError: elementHandle.tap: Timeout 4000ms exceeded. 
+008 today a "fell 66% at worst since 1999, 37% since 2021": no part changed || JUMP -9755px
+009 c-live button "Figures: The list and the Nifty Total Market": today: 1422→1740px; c-live: PFw→PFTw || JUMP 161px ; page 24025→24342
+010  a "The list": no part changed || JUMP -380px
+011 list summary "The five indices, and what is left out": list: 7786→7586px || page 24025→23824
+012 c-steps button "Figures: How each of the 20 shares moved the": list: 7786→8104px; c-steps: PFw→PFTw || page 24025→24342
+013 list summary "The rest of the 20, and what carries a year": list: 7786→7525px || page 24025→23764
+014 list button "More on Shyam Metalics and Energy": list: 7786→7940px || page 24025→24179
+015 list button "More on Sigma Advanced Systems": list: 7786→7964px || page 24025→24202
+016 list button "More on Allied Blenders and Distillers": list: 7786→7946px || page 24025→24184
+017 list button "More on Welspun Living": list: 7786→7940px || page 24025→24179
+018 list button "More on Gland Pharma": list: 7786→7940px || page 24025→24179
+019 list button "Show all 20 shares": list: 7786→9037px || JUMP 1195px ; page 24025→25275
+020 list summary "Who would come in, and what a place is": list: 7786→7405px || page 24025→23643
+021 list input:radio ask "Easy to sell?": no part changed
+022 list input:radio ask "How did they do?": no part changed
+023 c-beads button "Figures: Rupees traded on a usual day": list: 7786→8104px; c-beads: PFw→PFTw || page 24025→24342
+024 list summary "Why thin trading matters": list: 7786→7646px || page 24025→23884
+025 list summary "How many shares usually change": list: 7786→7694px || page 24025→23932
+026 c-back button "Figures: Profit against a year ago, and pric": list: 7786→8104px; c-back: PFw→PFTw || page 24025→24342
+027 list summary "What you pay, and the odd cases": list: 7786→7248px || page 24025→23486
+028 c-lead button "Figures: How many of the 50 strongest shares": list: 7786→8104px; c-lead: PFw→PFTw || page 24025→24342
+029 list summary "This list’s largest sector, and its limit": list: 7786→7610px || page 24025→23848
+030  a "The market": no part changed || JUMP -380px
+031 market summary "After past falls, and what is left out": market: 6595→6238px || page 24025→23667
+032 market summary "The fear index, and what this does not say": market: 6595→6370px || page 24025→23800
+033 c-lift button "Figures: Company sizes": market: 6595→6913px; c-lift: PFw→PFTw || page 24025→24342
+034 market summary "The list’s small and micro companies": market: 6595→6274px || page 24025→23703
+035 p-pe summary "What a year’s profit costs 22.2 times; usual": market: P4F3Tw→P3F2Tw; p-pe: PFw→w; c-pe: PFw→- || page 24025→23522
+036 c-pe button "Figures: Price of the Nifty Total Market in ": market: 6595→6913px; p-pe: PFw→PFTw; c-pe: PFw→PFTw || page 24025→24342
+037 p-flow summary "Foreign money ₹29,200 Cr bought in December,": market: 6595→6367px; p-flow: 289→61px || page 24025→23797
+038 c-dots button "Figures: Each dot is one share, hung by how ": market: 6595→6913px; c-dots: PFw→PFTw || page 24025→24342
+039 bargain summary "Is a share this far down a bargain? Not by i": market: 6595→6403px; bargain: 255→62px || page 24025→23832
+040 market summary "This list’s 20, and what a record index hide": market: 6595→6226px || page 24025→23655
+041 c-fall button "Figures: How far below its high each was, we": c-fall: PFw→PFTw || page 24025→24342
+042  summary "How it got back, and what it cannot show": no part changed || page 24025→23908
+043 c-waits button "Figures: How far the 50 strongest shares wer": c-waits: PFw→PFTw || page 24025→24342
+044  summary "The last two years, and the longest waits": no part changed || page 24025→23727
+045 p-when summary "When have strong shares led? After months ab": p-when: 345→80px || page 24025→23760
+046  summary "The large gain you may see for 2026": no part changed || page 24025→23796
+047 c-jumpy button "Figures: The jumpiest": c-jumpy: PFw→PFTw || page 24025→24154
+048  summary "How many this list holds, and how counted": no part changed || page 24025→23860
+049  summary "My share has halved. Will it come back? Rare": c-b1: Pw→- || page 24025→23679
+050  summary "How many shares are enough? About 20 do most": c-b2: Pw→- || page 24025→23669
+051  summary "Can I buy the top 20 and forget them? Not if": c-b3: Pw→- || page 24025→23777
+052  summary "It was ₹38 once. Can it go back? Look at the": c-b4: Pw→- || page 24025→23702
+053 ages summary "How old each figure is Prices of 1 Jan. Prof": ages: Tw→w || page 24025→23589
+054 kinds summary "What the marks mean Solid: live. Dashed: wor": kinds: 301→61px || JUMP 18px ; page 24025→23785
+pressed 54; done

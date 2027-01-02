@@ -202,3 +202,88 @@
 152 sh-sector button "Forest products1" in "Ready choices": list: 289→270px; rows: 2880→187px; map: 1008→939px; sh-ready: 351→277px; sh-times: 278→226px || JUMP -74px ; page 19988→17206
 153 sh-place button "Strongest 2020" in "Ready choices": list: 289→350px; rows: 2880→1223px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; sh-times: 278→226px; betd: -→w || JUMP -126px ; page 19988→18686
 154 sh-place button "Strongest 200200" in "Ready choices": list: 289→350px; rows: 2880→2826px; map: 1008→939px; bet: -→w; sh-ready: 351→329px; sh-sector: 617→565px; betd: -→w || JUMP -74px ; page 19988→20294
+155 sh-place button "Left the strongest 5022" in "Ready choices": rows: 2880→1412px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; sh-times: 278→226px; betd: -→w || JUMP -126px ; page 19988→18816
+156 sh-place a "New and left" in "Ready choices": sheet: w→-; sh-ready: w→-; sh-size: w→-; sh-sector: w→-; sh-place: w→-; sh-high: w→-; sh-change: w→-; sh-ahead: w→-; sh-growth: w→-; sh-times: w→-; sh-traded: w→-; sh-rules: w→-; sh-order: w→- || CONTROL GONE
+157 sh-high button "Within 2%49" in "Ready choices": list: 289→350px; rows: 2880→2727px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; sh-times: 278→226px; betd: -→w || JUMP -126px ; page 19988→20195
+158 sh-high button "10 to 20% below150" in "Ready choices": list: 289→311px; rows: 2880→2902px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→20326
+159 sh-high button "New low149" in "Ready choices": list: 289→311px; rows: 2880→2864px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→20287
+160 sh-change button "+10%51" in "Ready choices": list: 289→350px; rows: 2880→2916px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; sh-times: 278→226px; betd: -→w || JUMP -126px ; page 19988→20383
+161 sh-change button "+50%35" in "Ready choices": list: 289→350px; rows: 2880→2028px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; sh-times: 278→226px; betd: -→w || JUMP -126px ; page 19988→19490
+162 sh-change button "down412" in "Ready choices": list: 289→311px; rows: 2880→2845px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; betd: -→w || JUMP -74px ; page 19988→20268
+163 sh-ahead button "over 1 month302" in "Ready choices": list: 289→350px; rows: 2880→2826px; map: 1008→939px; bet: -→w; sh-ready: 351→329px; sh-sector: 617→565px; betd: -→w || JUMP -74px ; page 19988→20294
+164 sh-ahead button "over 6 months263" in "Ready choices": list: 289→350px; rows: 2880→2815px; map: 1008→939px; bet: -→w; sh-ready: 351→329px; sh-sector: 617→565px; betd: -→w || JUMP -74px ; page 19988→20315
+165 sh-ahead button "over 12 months324" in "Ready choices": list: 289→350px; rows: 2880→2815px; map: 1008→939px; bet: -→w; sh-ready: 351→329px; sh-sector: 617→565px; betd: -→w || JUMP -74px ; page 19988→20283
+166 sh-growth button "+10% or more589" in "Ready choices": rows: 2880→2815px; map: 1008→939px; bet: -→w; sh-ready: 351→329px; betd: -→w || JUMP -22px ; page 19988→20224
+167 sh-growth button "+10% or more409" in "Ready choices": rows: 2880→2837px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→20246
+168 sh-growth button "down135" in "Ready choices": rows: 2880→2832px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; sh-times: 278→226px; betd: -→w || JUMP -126px ; page 19988→20241
+169 sh-times button "under 15131" in "Ready choices": list: 289→270px; rows: 2880→2758px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→20140
+170 sh-times button "15 to 30200" in "Ready choices": list: 289→270px; rows: 2880→2758px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→20145
+171 sh-times button "30 to 50175" in "Ready choices": list: 289→270px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→20281
+172 sh-times button "50 to 100131" in "Ready choices": list: 289→270px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→20262
+173 sh-times button "over 10042" in "Ready choices": list: 289→270px; rows: 2880→2471px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→19859
+174 sh-times button "no figure71" in "Ready choices": list: 289→270px; rows: 2880→3030px; map: 1008→939px; bet: -→w; sh-ready: 351→277px; sh-sector: 617→565px; betd: -→w || JUMP -126px ; page 19988→20417
+175 sh-traded button "₹5 Cr or more706" in "Ready choices": list: 289→311px; rows: 2880→2826px; map: 1008→939px; bet: -→w; sh-ready: 351→329px; betd: -→w || JUMP -22px ; page 19988→20255
+176 list input:radio cols "Overview": no part changed
+177 list input:radio cols "Returns": rows: 2880→3023px || page 19988→20131 ; OVER bd 7x16 "Consumer services" | "₹787.5"
+178 list input:radio cols "Rules": rows: 2880→2837px || page 19988→19944
+179 list input:radio cols "Growth": rows: 2880→2837px || page 19988→19944
+180 rows button "Place of 750": rows: 2880→2842px; pop: -→w || page 19988→19950 [opens pop]
+     pop holds 0: 
+181 rows button "From high one year, % mark: 20%": list: 289→311px; rows: 2880→2823px; pop: -→w || JUMP 22px ; page 19988→19953 [opens pop]
+     pop holds 0: 
+182 rows button "6 months %": list: 289→311px; rows: 2880→2897px; pop: -→w || JUMP 22px ; page 19988→20026 [opens pop]
+     pop holds 0: 
+183 rows tr "Divi’s Laboratories, 1st, on the list": rows: Tw→PTw || page 19988→21602
+     NOT BACK after undoing: rows: Tw→PTw
+184 rows button "Eternal: read one of its figures with care. ": pop: -→w [opens pop]
+     pop holds 0: 
+185 rows button "Coforge: read one of its figures with care. ": pop: -→w [opens pop]
+     pop holds 0: 
+186 rows button "Urban Company: read one of its figures with ": pop: -→w [opens pop]
+     pop holds 0: 
+187 rows button "50 more": rows: 2880→5607px || JUMP 2727px ; page 19988→22715
+     NOT BACK after undoing: rows: 2880→8275px
+188 rows button "All 750": rows: 2880→40383px || CONTROL GONE ; page 19988→57491
+     NOT BACK after undoing: rows: 2880→40383px
+189 rows button "Keep this choice": no part changed
+190 rows button "Save as a file": no part changed
+191 rows button "Copy the link : it opens this choice, at the": no part changed
+192 map input:radio map "Size": no part changed
+193 map input:radio map "Price and profit": map: 1008→1033px; c-map: 663→684px || JUMP 4px ; page 19988→20013
+194 map input:radio map "Sales and profit": map: 1008→963px || JUMP -45px ; page 19988→19943
+195 f-moved summary "Who came into the strongest 50, and who left": more: 14227→11781px; f-moved: Tw→w || page 19988→17541
+196 f-moved button "Show these 22 in the table": list: 289→331px; rows: 2880→1320px; map: 1008→939px; bet: -→w; betd: -→w || JUMP 3935px ; page 19988→18763
+     NOT BACK after undoing: list: 289→331px; rows: 2880→1320px; map: 1008→939px; bet: -→w; betd: -→w
+197 f-moved button "Show these 22 in the table": rows: 2880→1412px; map: 1008→939px; bet: -→w; betd: -→w || JUMP 5169px ; page 19988→18816
+     NOT BACK after undoing: rows: 2880→1412px; map: 1008→939px; bet: -→w; betd: -→w
+198 f-highs summary "Who made a new high or a new low? 127 of the": more: 14227→8918px; f-highs: 5464→154px || page 19988→14678
+199 f-highs summary "Healthcare 1 30": more: 14227→13833px; f-highs: 5464→5069px || page 19988→19594
+200 f-highs summary "Everyday goods 5 3": more: 14227→14093px; f-highs: 5464→5330px || page 19988→19854
+201 f-highs summary "Power 11": more: 14227→14078px; f-highs: 5464→5314px || page 19988→19838
+202 f-highs button "Show the 127 new highs in the table": list: 289→350px; rows: 2880→2815px; map: 1008→939px; bet: -→w; betd: -→w || JUMP 12171px ; page 19988→20283
+     NOT BACK after undoing: list: 289→350px; rows: 2880→2815px; map: 1008→939px; bet: -→w; betd: -→w
+203 f-highs button "Show the 149 new lows": list: 289→311px; rows: 2880→2864px; map: 1008→939px; bet: -→w; betd: -→w || JUMP 12220px ; page 19988→20287
+     NOT BACK after undoing: list: 289→311px; rows: 2880→2864px; map: 1008→939px; bet: -→w; betd: -→w
+204 f-worth summary "What is a place worth, and how long does it ": more: 14227→13522px; f-worth: Tw→w || page 19988→19282
+205 f-made summary "How is a place made? A score of five periods": more: 14227→13640px; f-made: 675→88px || page 19988→19401
+206 f-made a "What if the months counted otherwise?": no part changed || JUMP -385px
+207 f-order summary "What if the months counted otherwise? With a": more: 14227→13003px; f-order: 1335→110px || JUMP 287px ; page 19988→18763
+208 f-order button "The site’s own": no part changed
+209 f-order button "All equal": no part changed
+210 f-order button "Only 12 months": more: 14227→14296px; f-order: 1335→1403px || page 19988→20056
+     NOT BACK after undoing: more: 14227→14296px; f-order: 1335→1403px
+211 f-order button "1 month: 5 less": no part changed
+212 f-order button "6 months: 5 more": no part changed
+213 f-order button "12 months: 5 more": no part changed
+214 f-order button "Use this order here": list: 289→311px; rows: 2880→2798px; map: 1008→987px; c-map: 663→642px; more: 14227→10835px; f-moved: Tw→-; f-worth: Tw→- || page 19988→16514
+     NOT BACK after undoing: list: 289→311px; rows: 2880→2798px; map: 1008→987px; c-map: 663→642px; more: 14227→10835px; f-moved: Tw→-; f-worth: Tw→-
+215 f-order button "Back to the site’s own": CANNOT PRESS TimeoutError: elementHandle.tap: Timeout 4000ms exceeded. 
+216 f-marks summary "What does the flag beside a name say? Read o": more: 14227→13345px; f-marks: 993→110px || page 19988→19105
+217 f-marks button "Show the 570 without a flag in the table": rows: 2880→2815px; map: 1008→939px; bet: -→w; betd: -→w || JUMP 15997px ; page 19988→20224
+     NOT BACK after undoing: rows: 2880→2815px; map: 1008→939px; bet: -→w; betd: -→w
+218 f-lists summary "What are the three lists, and what is set fo": more: 14227→12917px; f-lists: Tw→w || page 19988→18677
+219 f-absent summary "My share is not here. Why? 2,669 companies a": more: 14227→13827px; f-absent: 555→154px || page 19988→19587
+220 f-absent button "Find a name": no part changed || JUMP 17539px
+221 ages summary "How old each figure is Prices of 1 January. ": ages: Tw→w || page 19988→19271
+222 kinds summary "What the marks mean Blue: the market’s share": kinds: 270→61px || JUMP 18px ; page 19988→19779
+pressed 222; done
