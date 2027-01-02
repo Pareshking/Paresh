@@ -81,6 +81,66 @@ def test_the_freeze_runs_both_checks_before_it_backtests():
     assert "missing_sessions(adj_close.index, as_of, start, months, skip=in_ledger)" in main
 
 
+# ── a price file behind, for the members no other file prices (S446, Thursday's rehearsal) ─────────────────────────
+
+AHEAD = pd.DatetimeIndex([d for d in pd.bdate_range("2026-12-01", "2027-02-01")
+                          if d.strftime("%m-%d") not in ("12-25", "01-26")])
+LISTS = {"baseline": {"date": "2026-11-30", "symbols": ["AAA", "BBB"]},
+         "changes": [{"date": "2027-02-01", "added": ["CCC"], "removed": ["BBB"]}]}
+JAN = pd.Period("2027-01", freq="M")
+
+
+def _late(share, nse=("2027-02-01", []), membership=LISTS, **kw):
+    ends = {"the share file": (pd.Timestamp(share[0]), share[1]), "NSE's file": (pd.Timestamp(nse[0]), nse[1])}
+    return utr.late_closes(ends, membership, AHEAD, JAN, 1, **kw)
+
+
+def test_january_waits_for_a_file_that_ends_before_its_last_session():
+    # A play of 1 Feb 2027: the share file ended 28 January, NSE's went on. 61 members of the Ultra Nano Cap are in the
+    # share file alone: January was written with their closes of the 28th (+1.16% for +1.00%), for good.
+    (line,) = _late(("2027-01-28", ["BBB"]))
+    assert line == ("2027-01: 1 member(s) are priced from the share file alone, and it ends 28 Jan 2027, before the month's "
+                    "last session (29 Jan 2027)")
+    assert _late(("2027-01-29", ["BBB"])) == []          # the month's last session is there: nothing to wait for
+    assert _late(("2027-01-28", [])) == []               # NSE's file has every member: as before
+    assert _late(("2027-01-28", ["ZZZ"])) == []          # no member of this list
+    # The next month's list too: its portfolio is bought at this month's last close and its evidence is locked with it.
+    assert len(_late(("2027-01-28", ["CCC"]))) == 1
+    # Main's other lists by the other way: NSE's file a session behind, its own guard gives it three days.
+    assert "NSE's file alone" in _late(("2027-02-01", ["BBB"]), nse=("2027-01-28", ["AAA"]))[0]
+    # A month on record is not asked again, nor one after a list's last month.
+    assert _late(("2027-01-28", ["BBB"]), skip={"2027-01"}) == []
+    assert _late(("2027-01-28", ["BBB"]), until=JAN - 1) == []
+
+
+def test_a_share_that_stopped_trading_does_not_make_its_file_late():
+    full = pd.DataFrame(1.0, index=AHEAD, columns=[f"S{i}" for i in range(40)])
+    assert utr.whole_until(full) == AHEAD[-1]
+    stopped = full.copy()
+    stopped.loc["2027-01-20":, "S0"] = float("nan")      # suspended, or left: the file still ends on its last session
+    assert utr.whole_until(stopped) == AHEAD[-1]
+    # Screener stops a walk partway and the smaller companies come last (S311): the file has the 1st for some of them.
+    half = full.copy()
+    half.loc["2027-01-29":, [f"S{i}" for i in range(20, 40)]] = float("nan")
+    assert utr.whole_until(half) == pd.Timestamp("2027-01-28")
+
+
+def test_the_freeze_writes_nothing_while_the_share_file_is_behind_and_writes_the_next_night(monkeypatch, tmp_path, capsys):
+    from tests.test_s185_phase2_pins import _freeze
+
+    # February 2026 ends on Friday the 27th; the frame runs to 3 March by NSE's file.
+    alone = {"screener_only_names": ["AAA"]}
+    code, seen, after = _freeze(monkeypatch, tmp_path, {}, store_to="2026-02-26", files=alone)
+    out = capsys.readouterr().out
+    assert code == 1 and not seen and "2026-02" not in after["months"]
+    assert "✗ 2026-02: 1 member(s) are priced from the share file alone, and it ends 26 Feb 2026" in out
+    code, _seen, after = _freeze(monkeypatch, tmp_path, {}, store_to="2026-02-27", files=alone)
+    assert code == 0 and "2026-02" in after["months"]
+    # A share NSE's file prices too does not wait: main's other three lists go on as they did.
+    code, _seen, after = _freeze(monkeypatch, tmp_path, {}, store_to="2026-02-26")
+    assert code == 0 and "2026-02" in after["months"]
+
+
 def test_a_queued_freeze_run_starts_from_the_branch_tip_and_replays_from_there():
     """L2 (U03_record-03): a run queued behind another kept its trigger commit; it now checks out the branch's tip
     when it starts, and replays the months frozen since that commit, not since its trigger."""

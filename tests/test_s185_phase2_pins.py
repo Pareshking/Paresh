@@ -258,16 +258,17 @@ def test_a_bundle_stores_the_pins_and_replays_with_them():
 
 # ── the freeze job: pins from the books beside the ledger, refused when not met ─────────────────────
 
-def _freeze(monkeypatch, tmp_path, stats, books=None, *extra, report=None, membership=None):
+def _freeze(monkeypatch, tmp_path, stats, books=None, *extra, report=None, membership=None, store_to=None, files=None):
+    """`store_to`: the share file ends that day while the frame goes on (NSE's file reaches it); `files`: more of basis_frame's report."""
     mod = _updater()
     if report is not None:
         monkeypatch.setattr(mod, "compare_monthly_ledger", lambda *a, **k: report)
     days = pd.bdate_range("2025-01-01", "2026-03-03")
     closes = pd.DataFrame({"AAA": np.linspace(100, 120, len(days))}, index=days)
-    store = pd.concat({"AAA": closes[["AAA"]].rename(columns={"AAA": "Close"})}, axis=1)
+    store = pd.concat({"AAA": closes.loc[:store_to, ["AAA"]].rename(columns={"AAA": "Close"})}, axis=1)
     info = {"basis": mod.nse_prices.BASIS_SCREENER, "screener": False, "symbols_priced": 1,
             "symbols_wanted": 1, "last_session_on_file": str(days[-1].date()),
-            "frame_last_session": str(days[-1].date()), "other_source_names": [], "other_source_history": []}
+            "frame_last_session": str(days[-1].date()), "other_source_names": [], "other_source_history": [], **(files or {})}
     import io
     buf = io.BytesIO()
     store.to_parquet(buf)
@@ -281,7 +282,7 @@ def _freeze(monkeypatch, tmp_path, stats, books=None, *extra, report=None, membe
     monkeypatch.setattr(mod.price_source, "fetch_screener_store_bytes", lambda: (buf.getvalue(), "test"))
     monkeypatch.setattr(mod, "fetch_benchmark_history", lambda period: closes["AAA"])
     monkeypatch.setattr(mod.systems, "membership_for", lambda _s: membership)
-    monkeypatch.setattr(mod.nse_prices, "basis_frame", lambda frame, *a, **k: (frame, info))
+    monkeypatch.setattr(mod.nse_prices, "basis_frame", lambda frame, *a, **k: (closes if store_to else frame, info))
     monkeypatch.setattr(mod.former_members, "with_former_members", lambda frame, _m: frame)
     monkeypatch.setattr(mod.former_members, "unavailable", lambda: [])
     monkeypatch.setattr(mod, "load_accepted_drift", lambda **_kw: {})

@@ -88,7 +88,7 @@ The new pages show the first and the third row already, to one decimal: they cou
 | January's month end (closes made up from 4 January) | All four get January, the Nifty 500 −0.32% beside −2.64%, as recorded. Against the branch without the Nifty 500 on the same closes, every other list's months, shares and evidence are the same bytes |
 | A day late (3 instead of 2 February, 00:30) | The same January to the last digit; only the dates and the evidence's names differ |
 | The shares' price file ends on 29 January, or NSE's closes do | January is written the same night from the other file, the same figures. Both end there: nothing new that night, green; January the next night |
-| The shares' price file ends two evenings before | The Nifty 500, the Total Market and the Nifty 1000 as on time. The smaller companies' January is locked as +1.16% instead of +1.00%: 63 of their shares are not in NSE's file, and their close of 28 January stands for the 29th. So on `main` before this branch too |
+| The shares' price file ends two evenings before | The Nifty 500, the Total Market and the Nifty 1000 as on time. The smaller companies wait, the run is red and says why: 61 of their shares are not in NSE's file. The next night: +1.00%, as on time. Before this branch their January was locked as +1.16%, on closes of 28 January |
 | NSE's closes end two evenings before, the index ends on 29 January, or the shares' price file cannot be read | Red, nothing written for any list; January the next night, the same figures |
 | No place for the evidence | "nothing written", red |
 | The way back below | `record_books.json` without the part "500" is the same bytes as before the write |

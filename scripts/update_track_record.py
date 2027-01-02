@@ -376,6 +376,43 @@ def missing_sessions(index: pd.DatetimeIndex, as_of: pd.Timestamp, start: pd.Per
     return out
 
 
+def whole_until(closes: pd.DataFrame) -> pd.Timestamp:
+    """The share file's own last session for a list: the last one nearly all its shares have a close of (S446).
+
+    Not its last row: when Screener stops a walk partway the smaller companies, fetched last, have no close there (S311).
+    Not each share's last close: a suspended share, or one that left, is a share in twenty at most, and holds no month back.
+    The thinnest session of 2026 had 98.5% of a list's shares (30 October, the Ultra Nano Cap)."""
+    held = closes.notna().sum(axis=1)
+    return pd.Timestamp(closes.index[held >= 0.95 * held.rolling(21, min_periods=1).max()][-1])
+
+
+def late_closes(files: dict[str, tuple[pd.Timestamp, list[str]]], membership: dict | None, index: pd.DatetimeIndex,
+                start: pd.Period, months: int, skip: set[str] | frozenset[str] = frozenset(),
+                until: pd.Period | None = None) -> list[str]:
+    """Why a month may not be written yet: some members' closes come from one price file alone, and it ends before the
+    month's last session (S446). A line for each month and file; nothing when every file is there.
+
+    `files`: {a file's name: (its last session, the shares no other file prices)}. Asked of the members the month was ranked
+    on and of the next month's, whose portfolio is bought at that last close. `skip`: months in the ledger; `until`: the
+    last month the list may hold. In a play of 1 Feb 2027 with a share file that ended 28 January, the Ultra Nano Cap's
+    January was written for good with 61 members at their closes of the 28th (+1.16% for +1.00%)."""
+    out = []
+    for month in (start + k for k in range(months)):
+        last = index[index <= month.end_time][-1]
+        late = {name: (end, set(alone)) for name, (end, alone) in files.items() if alone and end < last}
+        if not late or str(month) in skip or (until is not None and month > until):
+            continue
+        days = [rebalance_calendar.signal_day(m, index) for m in (month - 1, month)]
+        members = {s for d in days if membership and d is not None for s in
+                   membership_mod.members_on(membership, rebalance_calendar.member_day(d), canonical=True) or ()}
+        for name, (end, alone) in late.items():
+            waiting = alone & members if membership else alone
+            if waiting:
+                out.append(f"{month}: {len(waiting)} member(s) are priced from {name} alone, and it ends {end:%d %b %Y}, "
+                           f"before the month's last session ({last:%d %b %Y})")
+    return out
+
+
 def _gaps(adj_close, membership, start: pd.Period, months: int, frozen: set[str],
           live: pd.Period | None) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
     """({signal day: members without a close} of the worked-out months, the same of the live ones), frozen months apart.
@@ -538,6 +575,7 @@ def main() -> int:
         print("✗ no Screener closes for this universe")
         return 1
     print(f"  Screener closes for {adj_close.shape[1]} of {len(symbols)} symbols")
+    share_file_to = whole_until(adj_close)
 
     benchmark = fetch_benchmark_history(period=args.period)
     if benchmark.empty:
@@ -632,6 +670,15 @@ def main() -> int:
             print(f"✗ {month}: NSE session(s) {', '.join(days)} not in the price frame")
         print("✗ refusing to freeze a month without all its sessions (a frozen month is never rewritten); the next "
               "NSE price update reads the last 14 days again, and the next scheduled freeze run tries again")
+        return 1
+    # S446: nor while some members' closes, held by one file alone, do not reach the month's last session.
+    late_files = late_closes({
+        "the share file": (share_file_to, info.get("screener_only_names", []) + info["other_source_names"]),
+        "NSE's file": (pd.Timestamp(info["last_session_on_file"]), info.get("base_only_names", [])),
+    }, membership, pd.DatetimeIndex(adj_close.index), start, months, skip=in_ledger, until=systems.last_month(system))
+    if late_files:
+        print("\n".join(f"✗ {line}" for line in late_files))
+        print("✗ refusing to freeze a month on closes of an earlier day; the next scheduled freeze run tries again")
         return 1
 
     unproven = None if args.force or book else _no_evidence(system, load_ledger(ledger_file, start), start, months, args.archive_dir)
