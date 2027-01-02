@@ -122,7 +122,7 @@ def test_the_five_best_months_are_told_with_the_five_worst(whole):
     a = answer(BETTER)
     few, by_index = a["beside"]["few"], a["yours"]["sure"]["few"]
     first, text = told_of(said(whole, a)["folds"], FEW)
-    assert first == f"On today’s rule yes, still {few['less'][0]:.1f} points a year; on the Nifty 500 yes, still {by_index['less'][0]:.1f} points a year"
+    assert first == f"On today’s rule: yes, still {few['less'][0]:.1f} points a year. On the Nifty 500: yes, still {by_index['less'][0]:.1f} points a year"
     assert f"Without its five best months yours would still be {few['less'][0]:.1f} points a year ahead of today’s rule instead of {few['gap']:.1f}." in text
     assert f"Without its five worst it would be {few['less'][1]:.1f} points a year ahead." in text
     assert "With shares a few months always weigh much: the Nifty 500 itself made" in text and "How usual is that? Of the reshuffled pasts in which yours was ahead of today’s rule," in text
@@ -133,7 +133,7 @@ def test_a_run_behind_the_rule_has_no_lead_to_carry(whole):
     a = answer(LIVE, live=BETTER)
     few = a["beside"]["few"]
     first, text = told_of(said(whole, a)["folds"], FEW)
-    assert first.startswith("No lead on today’s rule; on the Nifty 500 yes, still ")
+    assert first.startswith("It has no lead on today’s rule. On the Nifty 500: yes, still ")
     assert f"Without its five worst months yours would still be {-few['less'][1]:.1f} points a year behind today’s rule instead of {-few['gap']:.1f}." in text and "were not behind without their own five worst months" in text
 
 
@@ -160,7 +160,7 @@ def test_an_older_answer_keeps_the_old_words(whole):
     a.pop("beside")
     got = said(whole, a)
     assert got["folds"] is None and got["small"] is None and got["head"][0] in ("Higher, on paper.", "About the same, on paper.") and "What luck could do" in got["luck"]
-    assert "Sharpe ratio, no interest taken off" in got["table"]
+    assert "Return for its swing (Sharpe ratio)" in got["table"]
     page = SCRIPT[SCRIPT.index("function ownResult()"):SCRIPT.index("let PICS=")]
     assert "What ₹1 lakh became</h3><figure class=\"viz\" id=\"o-line\"></figure>" in page and "else grow($('#o-line')" in page
 
