@@ -64,7 +64,7 @@ def dividends_added(close: pd.DataFrame, start: pd.Timestamp, day: pd.Timestamp)
     for n, k in SIX.items():
         if k not in paid or k not in close:
             continue
-        both = pd.concat([paid[k], close[k]], axis=1, keys=["with", "price"]).dropna()[start:day]
+        both = pd.DataFrame({"with": paid[k], "price": close[k]}).dropna()[start:day]
         if len(both) and both.index[0] <= start + pd.Timedelta(days=7) and both.index[-1] >= day - pd.Timedelta(days=index_total_return.LATE_DAYS):
             grown = (both.iloc[-1] / both.iloc[0] - 1) * 100
             out[n] = number(grown["with"] - grown["price"])

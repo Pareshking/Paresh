@@ -99,7 +99,7 @@ def test_the_box_draws_them_and_its_switch_stays_under_the_finger():
 # ── S430 ──────────────────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("last, answer, sentence", [
-    ("2027-01-01", "New lows: 9.8 more of 100 shares in the last seven days.", "In the last seven days, to 1\u00a0January,"),
+    ("2027-01-01", "More new lows than highs: by 9.8 of 100 shares in the last seven days.", "In the last seven days, to 1\u00a0January,"),
     ("2026-12-31", "The count of the seven days to 1\u00a0January has not arrived.", "The count of the seven days to 1\u00a0January has not arrived. In the seven to 31\u00a0December")])
 def test_the_weeks_count_of_highs_is_named_by_its_own_day(last, answer, sentence):
     """Row 1: for five minutes each evening, and all day after a failed job, "In the last seven days, to 1 January" stood beside the count of 31 December."""
