@@ -7,10 +7,12 @@ import re
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 from src.engine import track_record as tr
 from src.newlook import pages
 from src.newlook.figures import portfolio
+from src.newlook.lib import past_prices
 from tests.test_s388_second_reader import cut, said
 
 PAGE = (pages.STATIC / "pages/portfolio/page.js").read_text(encoding="utf-8")
@@ -128,3 +130,62 @@ def test_no_list_and_no_book_stands_in_a_sentence_of_the_page():
 def test_the_first_words_name_the_paper_portfolio():
     assert PAGE.count("<b>The paper portfolio") == 2 and PAGE.count("<b>A paper portfolio: no real money.</b>") == 2
     assert "'kind','portfolio %','Nifty" in PAGE and ">Portfolios ${ico2('file')}" in PAGE
+
+
+# ── today's rules on the same 750, and the other pages' figures for the same fall and year ───────────────────────────────────────────────────────
+
+ELSE = cut("portfolio", "const RP=F.rule", "\n/* the worked-out gain")
+TELL = ELSE + "\nconst out=[NEWFALL,OTHERFALL,NEWMADE,NEWRATE,otherYear('2025'),otherYear('2024')].map(t=>String(t||'').replace(/<[^>]+>/g,''));"
+FLAT = "const YR4=s=>s.slice(0,4),MN=s=>MON[+s.slice(5,7)-1],dt=s=>new Date(s+'T00:00:00Z'),flat=v=>Math.abs(v).toFixed(1),pc=v=>(v<0?'\\u2212':'+')+flat(v),B=F.before;\n"
+PAST = {"fell_pct": 36.8, "index_fell_pct": 19.0, "since": "2021-10-29", "to": "2026-11-30", "a_year_pct": 23.8, "index_a_year_pct": 10.2, "fell_from": "2024-07-09", "fell_low": "2026-03-23"}
+BEFORE, ELSEWHERE = {"fall": {"a": -41.0, "low": "2026-03-23"}}, {"fall": 29.2, "low": "2026-03-27", "years": {"2025": [-14.5, -14.0]}}
+
+
+def test_todays_rules_on_the_same_750_are_told_from_the_file_and_not_without_it():
+    told = lambda **f: said(TELL, [dict(F=dict(rule=PAST, before=BEFORE, elsewhere=ELSEWHERE) | f)], FLAT)[0]       # noqa: E731
+    got = told()
+    assert got[0] == "By the rules from January 2027, on the same 750, it would have fallen 36.8%, from July 2024 to March 2026 (Dashboard)"
+    assert got[1] == "; without the 250 smallest of them, by week ends, 29.2% (Backtest)."
+    assert got[2] == ("From October 2021 to November 2026 those rules would have made 23.8% a year and fallen at most 36.8%, the Nifty Total Market 10.2% and 19.0%: "
+                      "worked out afterwards, before tax. The people who chose them had seen these years.")
+    assert got[4] == "Backtest has −14.5 for 2025: without the 250 smallest of the 750, by the rules from January 2027; by the older ones −14.0." and got[5] == ""
+    assert told(rule={}) == ["", "", "", "", got[4], ""], "without the file the page says nothing of it"
+    assert told(elsewhere=None)[1] == "." and told(elsewhere=None)[4] == ""
+    assert told(elsewhere={**ELSEWHERE, "low": "2020-03-27"})[1] == ".", "another fall is not set beside this one"
+
+
+def test_the_yearly_rates_are_read_with_the_falls(tmp_path, monkeypatch):
+    held = json.loads(past_prices.FILE.read_text(encoding="utf-8"))["total_market_universe"]
+    got = portfolio.todays_rule(pd.Timestamp(held["to"]))
+    assert got["a_year_pct"] == pytest.approx(held["rule"][0] * 100, abs=.06) and got["index_a_year_pct"] == pytest.approx(held["total_market"][0] * 100, abs=.06)
+    assert got["fell_from"] < got["fell_low"] and "way" not in got and "since_1999" not in got
+    monkeypatch.setattr(portfolio.past_prices, "rule_on_past_prices", lambda **_: {})
+    assert portfolio.todays_rule(pd.Timestamp("2027-01-01")) == {}
+
+
+def test_backtests_own_figures_are_read_from_its_file_and_not_without_it(tmp_path, monkeypatch):
+    got, held = portfolio.on_backtest(), json.loads(past_prices.TESTED.read_text(encoding="utf-8"))
+    assert got["fall"] == pytest.approx(held["R"]["jan"]["lastfall"]["pct"], abs=.06) and got["years"]["2025"][0] == pytest.approx(next(r[2] for r in held["years"] if r[0] == 2025), abs=.06)
+    monkeypatch.setattr(past_prices, "TESTED", tmp_path / "none.json")
+    assert portfolio.on_backtest() is None
+
+
+# ── what the record left out, and what a place is counted in ─────────────────
+
+def test_the_month_recorded_without_a_share_is_told_beside_the_record_and_dated():
+    months = json.loads((Path(portfolio.__file__).resolve().parents[3] / "data" / "track_record_nano.json").read_text(encoding="utf-8"))["months"]
+    rows = [[m, "live", round(r["strategy"] * 100, 1)] for m, r in months.items()]
+    got = portfolio.left_out("smaller_companies", rows)
+    assert got and got["recorded"] == round(months["2026-10"]["strategy"] * 100, 1), "the record itself is not changed"
+    assert portfolio.left_out("nifty_1000", rows) is None and portfolio.left_out("smaller_companies", [["2026-10", "live", -6.6]]) is None
+    line = cut("portfolio", "const leftOut=", "\nconst young=") + "\nconst out=[leftOut({left_out:F}),leftOut({left_out:null})];"
+    told = said(line, [dict(F=got)], FLAT.replace(",B=F.before", "") + "const LD=longDay;")[0]
+    assert told == ["October 2026 was recorded without STL Networks, for which our files had no prices then; it fell 21%. With it the month would be \u22126.6 before costs; "
+                    "the recorded \u22125.7 stays. Found on 2\u00a0January 2027.", ""]
+
+
+def test_a_place_is_said_to_be_one_of_those_that_pass():
+    """The Screener, a share's own page and Sectors count a place in all 750; here only what passes both filters is counted."""
+    assert r"['Place now, of\u00a0those\u00a0that\u00a0pass'," in PAGE
+    assert "place of those that pass both filters" in cut("portfolio", "const RULE=()=>", ",UNDER=")
+    assert "A place is the one among the shares that passed both filters that day." in PAGE
