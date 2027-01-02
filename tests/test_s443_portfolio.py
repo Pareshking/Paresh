@@ -13,7 +13,7 @@ WORDS = """const YR4=s=>s.slice(0,4),M0=F.months,B=F.before,YEARS=F.years,NA='\\
 rnd=(v,p)=>(Math.round(Math.abs(v)*10**p+1e-6)/10**p).toFixed(p),sp=(v,p=1)=>v==null?NA:(+rnd(v,p)===0?'':v>0?'+':'\\u2212')+rnd(v,p);
 const host={clientWidth:W,innerHTML:'',insertAdjacentHTML(a,b){this.innerHTML+=b}},key={},phone={matches:W<768},$=s=>s==='#c-monthly'?host:s==='#mkey'?key:{value:SEE};
 """
-CODE = (cut("portfolio", "const MONTHS=", "\nconst monthPart=") + "\n" + cut("portfolio", "function monthly(){", "\n}\n") + "\n}\nmonthly();const out=host.innerHTML.replace(/<span class=\"vh\">/g,'(').replace(/<\\/span>/g,')');")
+CODE = (cut("portfolio", "const FROMDAY=", "\n") + "\n" + cut("portfolio", "const MONTHS=", "\nconst monthPart=") + "\n" + cut("portfolio", "function monthly(){", "\n}\n") + "\n}\nmonthly();const out=host.innerHTML.replace(/<span class=\"vh\">/g,'(').replace(/<\\/span>/g,')');")
 
 
 def case(see: str, width: int, hole: str = "", last: str = "2027-01", before: bool = True) -> dict:
@@ -68,7 +68,7 @@ def test_a_missing_month_a_file_without_2027_and_one_without_the_years_before():
     _, got = table("x", 1200, last="2026-12")
     assert [r[0][:4] for r in got[1:]] == ["2026", "2025", "2024"]
     html, got = table("a", 1200, before=False)
-    assert [r[0][:4] for r in got[1:]] == ["2027", "2026"] and "never added. Costs are in." in html
+    assert [r[0][:4] for r in got[1:]] == ["2027", "2026"] and "never added. 2026 counts from the close of 2026-01-01, the day of the first purchase. Costs are in." in html
 
 
 def test_years_without_room_go_into_a_second_table_and_nothing_is_pushed_sideways():
