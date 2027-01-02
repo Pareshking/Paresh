@@ -175,3 +175,10 @@ def test_whose_filings_between_are_worth_reading():
 def test_every_page_with_a_list_names_the_file():
     from src.newlook.lib import version
     assert {"reference/nse/shares_filed.csv", "share_changes.csv"} <= set(version.LISTS)
+
+
+def test_the_night_says_who_is_still_to_come():
+    d = pd.DataFrame([(s, q, 1, 1, q) for q, who in (("2026-09-30", "ABCD"), ("2026-12-31", "AB")) for s in who], columns=job.COLUMNS)
+    assert job.to_come(d, pd.Timestamp("2027-01-16")) == "quarter to 31 December 2026: 2 companies read, 2 of the 4 of the quarter before still to come (C, D); a company has 21 days"
+    assert job.to_come(d[d["symbol"].isin(["A", "B"])], pd.Timestamp("2027-01-16")).endswith("0 of the 2 of the quarter before still to come")
+    assert job.to_come(d, pd.Timestamp("2026-12-31")).startswith("quarter to 30 September 2026: 4 companies read"), "on the quarter's last day nobody can have filed for it"
