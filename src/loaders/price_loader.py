@@ -99,6 +99,7 @@ def _market_regime(benchmark_symbol: str = BENCHMARK_SYMBOL, end: str | None = N
         # The argument is honoured rather than decorative: this read
         # BENCHMARK_SYMBOL internally, so asking for any other index
         # silently returned the Nifty 500 regime under that index's name.
+        from src.engine.breadth import ema_warmup
         # The whole series, not two years: a 200D EMA over a 2-year window
         # has not converged, so the header read 2.9% above where the market
         # questions card, which uses the full series, read +3.0 (audit, 8 Nov
@@ -124,7 +125,7 @@ def _market_regime(benchmark_symbol: str = BENCHMARK_SYMBOL, end: str | None = N
         # The 200D EMA, as Breadth and Sectors use (pre-launch audit F7): the
         # header said "3.1% above 200D average" from a simple average (2.97% on
         # the EMA) while Breadth counted stocks above their 200D EMA.
-        dma = float(close_s.ewm(span=200, min_periods=160).mean().iloc[-1])
+        dma = float(close_s.ewm(span=200, min_periods=ema_warmup(200)).mean().iloc[-1])
         # Under 160 closes the average is NaN, and `price >= NaN` is False: the header read BEARISH
         # against no average at all (S264 C02-028).
         if not math.isfinite(dma):

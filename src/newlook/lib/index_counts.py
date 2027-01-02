@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 from src.engine.metrics import drawdown
+from src.engine.peer_index import row_on_or_before
 from src.newlook.lib.book_figures import iso, number, to_show
 from src.newlook.lib.packed import SIGNS
 
@@ -52,7 +53,7 @@ def line(values) -> list:
 def past_year(s: pd.Series, day: pd.Timestamp) -> pd.Series:
     """The closes of the year to `day`, from the last one on or before the same date a year back: the day the year's change is counted from, as for the shares
     (calendar_momentum.year_window_start). Without it a change of −11.8% stood beside −11.5% from the one-year high (1 January 2027, S415)."""
-    return s[s.index[max(int(s.index.searchsorted(day - pd.DateOffset(years=1), side="right")) - 1, 0)]:day] if len(s) else s
+    return s[s.index[max(row_on_or_before(s.index, day - pd.DateOffset(years=1)), 0)]:day] if len(s) else s
 
 
 def change(s: pd.Series, start: pd.Timestamp, end: pd.Timestamp) -> float | None:

@@ -57,9 +57,13 @@ def equal_weight_level(prices: pd.DataFrame) -> pd.Series:
     return level
 
 
-def _position(index: pd.Index, when: pd.Timestamp) -> int:
+def row_on_or_before(index: pd.Index, when: pd.Timestamp) -> int:
     """Where the last entry on or before `when` sits in a sorted index; -1 before its first date, or when the
-    index cannot be compared with a date at all (a truncated benchmarks.csv gives a string index)."""
+    index cannot be compared with a date at all (a truncated benchmarks.csv gives a string index).
+
+    "The last close on or before a day" as a row number: every place in the engine that needs one reads this (S259).
+    calendar_momentum has it for a whole index at once (calendar_start_positions, year_window_starts), held to this
+    one by tests/test_s259_one_rule.py; those give row 0, not -1, for a date before the prices, as their callers need."""
     try:
         return int(index.searchsorted(pd.Timestamp(when), side="right")) - 1
     except TypeError:
@@ -73,7 +77,7 @@ def on_or_before(index: pd.Index, when: pd.Timestamp) -> pd.Timestamp | None:
     The one "on or before" rule (S264 C04-037): the Dashboard, Sectors, the market questions, the industry tables
     and sector breadth had a copy each, and Sectors' had read the first close for a date before the prices.
     indices_page.on_or_before takes a series with holes and keeps the same None rule."""
-    pos = _position(index, when)
+    pos = row_on_or_before(index, when)
     return index[pos] if pos >= 0 else None
 
 
@@ -95,7 +99,7 @@ def window_returns(close: pd.Series | None, windows) -> list[float | None]:
     idx, vals = s.index, s.to_numpy()
     out: list[float | None] = []
     for start, end in windows:
-        i, j = _position(idx, start), _position(idx, end)
+        i, j = row_on_or_before(idx, start), row_on_or_before(idx, end)
         a = float(vals[i]) if i >= 0 else None
         b = float(vals[j]) if j >= 0 else None
         out.append(None if a is None or b is None or a == 0 else b / a - 1)

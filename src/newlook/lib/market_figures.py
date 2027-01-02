@@ -8,6 +8,7 @@ import pandas as pd
 
 from src.core.config import CRORE
 from src.core.logger import logger
+from src.engine.breadth import ema_warmup
 from src.engine.metrics import drawdown
 from src.engine.peer_index import on_or_before, window_return
 from src.engine.rebalance_calendar import closes_month
@@ -365,7 +366,7 @@ def strong_by_weather(health: pd.DataFrame, index: pd.Series) -> dict | None:
     """The strongest fifth of the Nifty 500 beside its average share in the month after a month that ended above, or below, the
     index's 200-day average, since 2010."""
     s = index.dropna().sort_index()
-    above = (s > s.ewm(span=200, min_periods=160).mean())[159:]      # the site's average: recent days count more
+    above = (s > s.ewm(span=200, min_periods=ema_warmup(200)).mean())[ema_warmup(200) - 1:]      # the site's average: recent days count more
     above = above.groupby(above.index.to_period("M")).last()
     m = health.dropna(subset=["top", "ew"])
     lead = pd.Series((m["top"] - m["ew"]).to_numpy(), index=pd.PeriodIndex(m["month"], freq="M"))

@@ -73,9 +73,9 @@ def spread(change: pd.Series) -> dict | None:
 # ── above their average, by size ──────────────────────────────────────────────
 
 def above_average(prices: pd.DataFrame, span: int = 200) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """(above its own average, could be read) for each share and day: the site's average, recent days counting more, from four fifths of
-    its span on (engine/breadth.py)."""
-    average = prices.ewm(span=span, min_periods=int(span * .8)).mean()
+    """(above its own average, could be read) for each share and day: the site's average, recent days counting more, from
+    as many closes on as breadth_history.csv asks (engine/breadth.ema_warmup: 160 for 200 days, 30 for 50; it asked 40 here, S259)."""
+    average = prices.ewm(span=span, min_periods=ema_warmup(span)).mean()
     can = prices.notna() & average.notna()
     return (prices > average) & can, can
 

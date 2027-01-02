@@ -30,6 +30,7 @@ from src.engine.backtester import EMA_MIN_PRINTS, EMA_WARMUP_FROM, _warmup_cutof
 from src.engine.backtester import _composite_z_score, _index_mask
 from src.engine.calendar_momentum import (GAP_RETURNS_FROM, anchor_frame, composite_at, daily_log_returns, gap_log_returns,
                                          rank_by_score)
+from src.engine.peer_index import row_on_or_before
 from src.engine.track_record import TRACK_RECORD_CONFIG
 
 COLUMNS = ["date", "symbol", "rank", "score", "above_ema", "pct_of_high", "in_index", "qualifies"]
@@ -76,7 +77,7 @@ def snapshots(prices: pd.DataFrame, dates: Sequence[pd.Timestamp], *, membership
     cols: dict[str, list] = {c: [] for c in COLUMNS[2:]}
     arrays = {id(f): f.to_numpy().T for f in (anchor, log_ret, gap_ret) if f is not None} if plain else {}
     for d in dict.fromkeys(pd.Timestamp(x) for x in dates):
-        pos = prices.index.searchsorted(d, side="right") - 1
+        pos = row_on_or_before(prices.index, d)
         if pos < 0:
             continue
         day = prices.index[pos]

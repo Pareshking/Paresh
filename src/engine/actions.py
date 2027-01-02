@@ -17,6 +17,7 @@ import pandas as pd
 from src.core.config import DEFAULT_SECTOR_CAP, DEFAULT_STOCK_CAP
 from src.engine.backtester import _select_holdings, sector_slots
 from src.engine.exit_watch import BUY_EMA, Rules, qualified_ranks
+from src.engine.peer_index import row_on_or_before
 from src.engine.portfolio import apply_caps, industry_group
 
 
@@ -163,7 +164,7 @@ def standing_weights(book: pd.DataFrame, prices: pd.DataFrame | None) -> pd.Seri
     # The record's own drift, not a copy of it (S264 C04-016; owner, 4 Dec 2026): the copy kept an inf
     # growth from a 0 fill price, so one bad close made every weight NaN. From the last session on or
     # before the fill to the latest.
-    from_idx = int(px.index.searchsorted(fill, side="right")) - 1
+    from_idx = row_on_or_before(px.index, fill)
     if from_idx < 0:
         return None
     from src.engine.backtester import _drift_holdings

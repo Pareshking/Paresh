@@ -17,6 +17,7 @@ import pandas as pd
 
 from src.core import once
 from src.core.logger import logger
+from src.engine.breadth import ma_warmup
 from src.newlook.lib.book_figures import to_show
 
 FILE = Path(__file__).resolve().parents[3] / "data" / "backtest_reference.json"
@@ -94,7 +95,7 @@ def rule_by_weather(index: pd.Series, near: str, path: Path = TESTED) -> dict | 
     except (OSError, ValueError, KeyError, TypeError, IndexError):
         return None
     s = index.dropna().sort_index()
-    above = (s > s.ewm(span=200, min_periods=160).mean())[159:]      # the site's average: recent days count more
+    above = (s > s.ewm(span=200, min_periods=DRAWN).mean())[DRAWN - 1:]      # the site's average: recent days count more
     above = above.groupby(above.index.to_period("M")).last()
     lead = pd.Series(held["lead"].to_numpy(float), index=pd.PeriodIndex(held["month"], freq="M"))
     before = pd.Series(above.reindex(lead.index - 1).to_numpy(), index=lead.index)
@@ -146,7 +147,7 @@ def rule_on_past_prices(path: Path = FILE, day: pd.Timestamp | None = None, *, w
     return out
 
 
-DRAWN = 160                 # the average of 200 days stands in a picture once a share has so many closes
+DRAWN = ma_warmup(200)      # 160: the average of 200 days stands in a picture once a share has so many closes
 
 
 def average_200(closes: pd.Series, record: pd.Series | None) -> pd.Series:

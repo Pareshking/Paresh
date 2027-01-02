@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 from src.engine.metrics import drawdown
+from src.engine.peer_index import on_or_before
 
 SIDES = 2                       # a round trip is a purchase and a sale
 GAIN = (2.0, 4.0)               # % a month: the months of which the best three shares are read
@@ -174,7 +175,9 @@ def recovered(index: pd.Series, close: pd.DataFrame, members: Callable[[pd.Times
         if low > -DEEP or not len(later):
             continue                        # a small fall, or one the index has not come back from
         a, b = g.index[0], later[0]
-        days = [px.index[px.index.searchsorted(d, side="right") - 1] for d in (a, b)]
+        days = [on_or_before(px.index, d) for d in (a, b)]
+        if days[0] is None:
+            continue                        # the fall began before the prices do (row -1 was their last day)
         who = [s for s in members(a) if s in px.columns]
         moved = (px.loc[days[1], who] / px.loc[days[0], who] - 1).dropna() * 100
         if len(moved) >= HELD_THEN:
@@ -213,7 +216,7 @@ def left_alone(held: dict[pd.Timestamp, pd.DataFrame], eq: pd.Series, close: pd.
         end = d + pd.DateOffset(years=1)
         if end > eq.index[-1]:
             break
-        to = px.index[px.index.searchsorted(end, side="right") - 1]
+        to = on_or_before(px.index, end)
         names = [s for s in held[d].index if s in px.columns]
         rows.append((d, float((px.loc[to, names] / px.loc[d, names]).mean() - 1) * 100, float(on_days(eq, pd.DatetimeIndex([to])).iloc[0] / on_days(eq, pd.DatetimeIndex([d])).iloc[0] - 1) * 100))
     january = [(d, a, b) for d, a, b in rows if d.month == 1 and d.day <= 7 and d.year <= int(last)]

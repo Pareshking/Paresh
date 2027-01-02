@@ -21,6 +21,7 @@ import pandas as pd
 from src.core.config import DAYS_PER_YEAR
 from src.loaders.nse_indices import FIRST_SESSION as NSE_FILE_FROM
 from src.engine.metrics import a_year_rate, drawdown, max_drawdown
+from src.engine.peer_index import on_or_before
 from src.engine.portfolio import industry_group
 from src.engine.track_record import newest_live_config
 from src.loaders.app_pack import resolve as _pack
@@ -314,8 +315,7 @@ def weekly_chart(curve: pd.Series, others: dict[str, pd.Series]) -> dict:
     for name, s in others.items():
         frame[name] = on_calendar(s, curve.index)
     keep = frame.resample("W-FRI").last().index
-    picks = sorted(set(frame.index[frame.index.searchsorted(k, side="right") - 1] for k in keep
-                       if frame.index.searchsorted(k, side="right") > 0) | {frame.index[-1]})
+    picks = sorted({d for k in keep if (d := on_or_before(frame.index, k)) is not None} | {frame.index[-1]})
     out = {"dates": [f"{d:%Y-%m-%d}" for d in picks], "series": {}, "dd": {}}
     for col in frame.columns:
         s = frame[col]
