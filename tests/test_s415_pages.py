@@ -115,7 +115,7 @@ def test_a_close_a_paisa_from_its_average_stands_level_with_it():
     """"ITC at \u20b9297.25: 0.0% over its 200-day average", beside a picture with the average at \u20b9297.26."""
     js = script("guide")
     a = js.index("the dark line is the close")
-    piece = "const nm='ITC',un=v=>Math.abs(v).toFixed(1)+'%',rs2=v=>v,I={close:1,gap200,gaph},out=`" + js[a:js.index("`,table", a)] + "`;"
+    piece = "const nm='ITC',RU={keep:200,buy:50},un=v=>Math.abs(v).toFixed(1)+'%',rs2=v=>v,I={close:1,gap200,gaph},out=`" + js[a:js.index("`,table", a)] + "`;"
     got = said(piece, [{"gap200": g, "gaph": h} for g, h in ((.004, -20.5), (-.04, 0), (1.2, -3), (-1.2, -3))])
     assert [g.rsplit(": ", 1)[1] for g in got] == ["level with its 200-day average, 20.5% below its one-year high.", "level with its 200-day average, at its one-year high.",
                                                    "1.2% over its 200-day average, 3.0% below its one-year high.", "1.2% under its 200-day average, 3.0% below its one-year high."]
@@ -174,9 +174,9 @@ def test_a_share_in_two_lists_is_told_so_that_the_sums_come_out():
     js = script("guide")
     a = js.index("${inr(D.three.ranked)} shares are ranked")
     told = said("const inr=String,out=`" + js[a:js.index("`:`How many shares are ranked", a)] + "`;", [{"D": {"three": {"ranked": 1469, "only": 251, "both": b}}} for b in (0, 1, 2)])
-    assert told == ["1469 shares are ranked: 251 of the Nifty 1000 stand in neither other list.",
-                    "1469 shares are ranked: 251 of the Nifty 1000 stand in neither other list, and one of the smaller companies stands in the Nifty Total Market too, so it is counted once.",
-                    "1469 shares are ranked: 251 of the Nifty 1000 stand in neither other list, and two of the smaller companies stand in the Nifty Total Market too, so they are counted once."]
+    assert told == ["1469 shares are ranked: 251 of the Nifty 1000 stand in neither other group.",
+                    "1469 shares are ranked: 251 of the Nifty 1000 stand in neither other group, and one of the smaller companies stands in the Nifty Total Market too, so it is counted once.",
+                    "1469 shares are ranked: 251 of the Nifty 1000 stand in neither other group, and two of the smaller companies stand in the Nifty Total Market too, so they are counted once."]
     js = script("data")
     a = js.index("${(b=>b>0?")
     assert said("const out=`" + js[a:js.index("`);", a)] + "`;", [{"D": {"of": [750, n, 1000], "sizes": [750, 468, 251]}} for n in (468, 469)]) == [
@@ -195,7 +195,7 @@ def test_enter_on_a_word_the_guide_does_not_know_stays_and_a_name_of_two_compani
 def test_the_guide_says_what_its_sentences_rest_on():
     """Money traded: of the shares held, not of the whole list; sold within a year: the record's shares, not every one the rule ever sold."""
     js = script("guide")
-    assert "the middle one of the shares held in the first list changes hands" in js and "Every share the record has sold since ${mY(D.sold.from)} was sold within a year" in js
+    assert "the middle one of the shares held in the first portfolio changes hands" in js and "Every share the record has sold since ${mY(D.sold.from)} was sold within a year" in js
     assert "Every share the rule has sold" not in js and "On equal days" not in js
 
 

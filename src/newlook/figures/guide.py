@@ -284,6 +284,18 @@ def backtest_costs() -> dict | None:
         return None
 
 
+def older_rules() -> dict | None:
+    """What the rules from January 2027 and those before them made a year on the same prices and days, of the Nifty 500 (data/backtest_page.json, the two
+    ready sets of the Backtest page): the one comparison this page tells (S448; it said "neither was clearly better" beside that page's "clearly behind")."""
+    try:
+        held = json.loads(version.held("backtest_page.json").read_text(encoding="utf-8"))
+        now, old = (next(s for s in held["sets"] if s["name"] == n)["y"] for n in ("Live rules", "Until December 2026"))
+        return {"now": number(now), "old": number(old), "from": held["w"][0], "to": held["about"]["prices_to"]}
+    except (OSError, ValueError, KeyError, TypeError, IndexError, StopIteration) as exc:
+        logger.warning("New look: the two rules side by side not read (%s); the Guide leaves the sentence out.", type(exc).__name__)
+        return None
+
+
 def two_indices(market: pd.Series, broad: pd.Series) -> dict | None:
     """The Nifty Total Market and the Nifty 500 over the whole years since the first began, and that first day."""
     if not len(market) or not len(broad):
@@ -355,7 +367,7 @@ def make(site: Any, first: bool = False) -> dict:
                   "longer": tried.get("since_1999"), "from": (way.get("fall") or {}).get("from"), "low": (way.get("fall") or {}).get("low"),
                   "old": older.get("fall"), "change": way.get("change", {}).get("usual")},
         "profit": {"growth": number(pd.Series(growth, dtype=float).median(), 0), "without": number(price_to_profit.middle(times), 0), "filed": number(filed.median(), 0)}, "split": {"since": iso(price_to_profit.BASE), "s": split},
-        "before": two_indices(market, broad), "tax": after_tax_percent(), "costs": backtest_costs(), "stuck": stuck_before(day), "part": int(first),
+        "before": two_indices(market, broad), "tax": after_tax_percent(), "costs": backtest_costs(), "older": older_rules(), "stuck": stuck_before(day), "part": int(first),
     }
     table = everybody.read(site, "the Guide", True).names if first else everybody.names(site, "the Guide")
     if moves:
