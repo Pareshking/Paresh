@@ -67,8 +67,8 @@
 .puts{display:flex;flex-wrap:wrap;gap:var(--s3) var(--s5);align-items:end}
 .chips.many{flex-wrap:wrap}.many small{margin-inline-start:.35rem;font-size:var(--f-min);font-weight:var(--w-text);opacity:.8}
 .choose{display:flex;min-inline-size:0;max-inline-size:100%;align-items:center;gap:.7rem}.choose label{color:var(--ink2)}
-.choose select,.choose input{font:inherit;font-weight:var(--w-strong);color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);border-radius:var(--r-box);min-block-size:2.75rem;padding:.2rem .6rem 0;max-inline-size:min(100%,22rem);min-inline-size:0;cursor:pointer}.choose input{cursor:text;flex:0 1 20rem;font-weight:var(--w-text)}.find .fine{white-space:nowrap}
-.bigf{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .8rem;line-height:1.1;margin-block-start:var(--s3);min-block-size:3.6rem}
+.choose select,.choose input{font:inherit;font-weight:var(--w-strong);color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);border-radius:var(--r-box);min-block-size:2.75rem;padding:.2rem .6rem 0;max-inline-size:min(100%,22rem);min-inline-size:0;cursor:pointer}.choose input{cursor:text;flex:0 1 20rem;font-weight:var(--w-text)}.find .fine{white-space:nowrap}.all5{border:0;background:none;padding:0;min-block-size:2.75rem;font:inherit;font-weight:var(--w-name);color:var(--ink);text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
+.bigf{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .8rem;line-height:1.1;margin-block-start:var(--s3);min-block-size:3.9rem}
 .bigf b{font-size:var(--f-hero);font-weight:var(--w-big);font-stretch:88%;letter-spacing:-.016em;white-space:nowrap}.bigf span{font-size:var(--f-lead);color:var(--ink2)}
 #bw{min-block-size:calc(3*1.45em)}
 /* ---- the long list ---- */
@@ -130,6 +130,8 @@
   .ll th,.ll td{padding-inline:.45rem}.ll th:first-child{inline-size:8.6rem;min-inline-size:8.6rem;max-inline-size:8.6rem}.xin{padding-inline:.6rem}
   .yt{table-layout:fixed}.yt thead tr:first-child td{inline-size:5.6rem}.yt td:nth-child(even),.yt th,.yt td{padding-inline-start:.3rem}.yt th[scope=row]{white-space:nowrap;font-size:var(--f-small)}.yt thead th{font-size:var(--f-min);white-space:normal;vertical-align:bottom}.yt thead tr+tr th{white-space:nowrap;font-stretch:86%}
   .bigf{margin-block-start:.4rem}
+  /* words in the place of a picture keep the margin of its words */
+  .viz>.fine{padding-inline:var(--gut)}#got{flex-basis:100%;min-block-size:1.45em}
 }
 @media (max-width:22.4em){.yt thead tr+tr th{padding-inline-start:0}#kind span{font-stretch:88%}.yt thead tr:first-child td{inline-size:4.7rem}.six .ce b,.sh,.six .nm b,.yt th,.yt td{font-stretch:84%;font-size:var(--f-small)}.yt th,.yt td{padding-inline-start:.2rem}}
 /* a second fold under a part, and the button that saves a file */

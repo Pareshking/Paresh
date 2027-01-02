@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import numpy as np
+
 from tests.test_s388_second_reader import cut, said
 
 PAGE = Path(__file__).resolve().parents[1] / "static" / "newlook" / "pages" / "indices"
@@ -125,6 +127,7 @@ def test_the_marks_are_named_by_their_looks():
     assert "colour of the text" not in HTML + JS and JS.count("DARK+") + JS.count("${DARK}") == 2 and '<span class="byday">Dark</span><span class="bynight">White</span>, filled' in HTML
     assert "(prefers-color-scheme:dark){.byday{display:none}" in CSS and ".deep .byday{display:none}" in CSS
     assert "<td><b>${p1(HELD.fall" not in JS
+    assert "; paler: none" not in JS and '<span class="bynight">Darker</span> blue' in HTML            # on a dark screen the other indices are the darker blue
 
 
 # ── S441: 2026 is a finished year, and 2027 one of its own that has begun ─────
@@ -157,3 +160,78 @@ def test_the_other_parts_are_named_by_links():
     assert "h:o.name+', week to '" in JS
     for target in re.findall(r'href="#([a-z]\w*)"', JS + HTML):
         assert f'id="{target}"' in HTML, target
+
+
+# ── the finds of 2 January 2027 ───────────────────────────────────────────────
+
+def test_a_column_pressed_after_a_word_sorts_by_its_figures():
+    """I4: "bank" typed and "12 months" pressed: +5.2%, +9.0%, +5.4% under an arrow that said "falling", because the best name always stood first."""
+    go = cut("indices", "  const go=()=>{", "\n  hd.addEventListener") + cut("indices", "  hd.addEventListener('click'", "\n  bd.addEventListener")
+    js = """const R=[['Bank',5.2],['Private Bank',9.0],['PSU Bank',5.4],['IT',-16]],seen=[],row=r=>({_r:r,classList:{contains:()=>false},remove(){}}),TR=R.map(row),bd={append:a=>seen.push(a._r[0])},cols=[['Index',r=>r[0],0,1],['1Y',r=>r[1],0]],
+    heads=cols.map(()=>({setAttribute(k,v){this.by=v},i:{}})),$$=()=>heads,$=(q,h)=>h.i,host={},o={};let press;const hd={addEventListener:(k,f)=>press=i=>f({target:{closest:()=>({dataset:{i}})}})};
+    let s=1,dr=-1,kind='',word='bank',typed='bank',best=true;const fits=a=>a._r[0]==='Bank'?0:/Bank/.test(a._r[0])?1:9;""" + go + """
+    const out=[],now=()=>{out.push([seen.splice(0).join(),heads[1].by])};go();now();press(1);now();press(1);now();"""
+    assert said(js, [{"_x": 0}])[0] == [["Bank,Private Bank,PSU Bank", "none"], ["Private Bank,PSU Bank,Bank", "descending"], ["Bank,PSU Bank,Private Bank", "ascending"]]
+
+
+def test_an_empty_list_says_why_and_offers_the_way_out():
+    """I3, I9: with Sizes pressed "bank" gave "none: try fewer letters", which does not help; and a word in other letters, or a full stop, gave "147 indices" as if all fitted."""
+    js = """const box={v:'',trim(){},get value(){return word}},f={replaceChildren(t){this.t=t},append(b){this.t+=b.t}},$=q=>q==='#find'?box:f,el=(a,c,t)=>({t,addEventListener(){}}),LL={fit:()=>fit};""" + cut("indices", "const found=n=>", "\n$('#find').addEventListener") + "\nfound(n);const out=f.t;"
+    got = said(js, [dict(word=w, n=n, fit=f) for w, n, f in (("bank", 5, 5), ("bank", 1, 5), ("bank", 0, 5), ("bnk", 0, 0), ("z", 0, 0), (".", 147, 147), ("बैंक", 147, 147), ("", 147, 147))])
+    assert got == ["5 indices", "1 index", "none here; 5 under All", "none: try fewer letters", "none", "the names are in English letters", "the names are in English letters", "147 indices"]
+
+
+def test_every_scale_has_figures():
+    """I6, second list I2 and I3: the lines of Low volatility ran from +5 to −5 beside a lone "0"; nine pictures of the price had one figure or none."""
+    piece = cut("indices", "const stepOf=", "\n") + "const out=v.map(r=>{const s=stepOf(r);return[s,Math.floor(r/s),placesOf(s)]});"
+    got = said(piece, [{"v": [.06, .15, .3, .9, 1.4, 3.2, 9, 15, 21, 45, 190, 400]}])[0]
+    assert all(2 <= n <= 6 for _, n, _ in got) and [p for s, _, p in got] == [2 if s < .1 or s == .25 else 1 if s < 1 else 0 for s, _, _ in got]
+    assert JS.count("stepOf(") == 3 and "gst=stepOf(mx-mn)" in JS
+
+
+def test_the_words_of_the_record_tell_only_of_changes_that_are_in_it():
+    """I5, second list I4, I7 and I8: "Upright lines: the days the count changed. Thin: an older count." stood under 77 records that have neither."""
+    draw = "const frame=(f,o)=>{F.o=o},F={replaceChildren(p){F.o={label:p.t,how:''}}},W={},$=q=>q==='#ww'?W:q==='#c-whole'?F:{},el=(a,c,t)=>({t}),five=new Set(['six']),phone={matches:false},WK=[],MO=Array.from({length:180},(_,i)=>`${2012+Math.floor(i/12)}-${String(i%12+1).padStart(2,'0')}-28`),nameOf=k=>'Waves',BY={k:{pe:1}},MEAS=[['pe','Price to profit'],['pb','Price to book'],['dy','Dividend yield']],MK=1,MP=2,tm=(k,v)=>v.toFixed(1),capOf=()=>1e9,useOf=()=>use,full=d=>d,line=z=>z,day=d=>d,T=(x,y,t)=>'{'+t+'}',VL=()=>'|',H=()=>'',X=()=>x=>x,stroke=()=>'',gapPath=()=>'',ticks=()=>'',marksOf=()=>[],tip=()=>'';"
+    piece = draw + cut("indices", "const stepOf=", "function drawWhole()") + cut("indices", "function drawWhole()", "\nconst whole=") + "const pickd='k',HELD={rec:{k:{[meas]:rec}},pbuse:{k:use}};drawWhole();const s=F.o.draw?.(400,0).svg||'';const out=[F.o.label,F.o.how,W.textContent,(s.match(/\\|/g)||[]).length,(s.match(/\\{counted[^}]*|\\{and[^}]*/g)||[]).join()];"
+    record = lambda month, n: [month, *np.linspace(2, 4, n).tolist()]  # noqa: E731
+    old, young, none = (said(piece, [{"meas": "pe", "rec": r, "use": u}])[0] for r, u in ((record(0, 180), [2, 3, 2.5]), (record(120, 60), None), (None, None)))
+    assert old[0].endswith("since 2012") and "Upright line: the day the count changed. Thin: an older count." in old[1] and "days since the last change" in old[1] and old[2].startswith("On 31 March 2021") and old[3:] == [1, "{counted anew"]
+    assert young[0].endswith("since 2022") and "counted in today’s way" in young[1] and "Thin" not in young[1] and young[2:] == ["", 0, ""]
+    assert none[:3] == ["The exchange gives no price to profit for Waves.", "", ""]
+    book, paid, late = (said(piece, [{"meas": m, "rec": r, "use": None}])[0] for m, r in (("pb", record(0, 180)), ("dy", record(0, 180)), ("dy", record(120, 60))))
+    assert book[2] == "The count changed on 2023-09-29 and 2024-09-23." and book[3:] == [2, "{counted anew twice"]
+    assert paid[2].startswith("The count changed on 31 March 2021, on 9 October") and paid[3:] == [3, "{counted anew,{and twice in October 2026"]
+    assert late[2].startswith("The count changed on 9 October and on 27 October 2026.") and late[3:] == [2, "{counted anew twice in October 2026"]
+
+
+def test_the_edge_of_the_usual_range_is_not_below_it():
+    """I8: "21.4 times, usually 21.4 to 30.9. Below its usual range"."""
+    piece = "const out=`" + cut("indices", "${/* the same figure twice", ": ${cheaper(k)}.") + "`;"
+    got = said(piece, [{"r": {"pe": v}, "u": [21.42, 30.94], "k": ""} for v in (21.38, 21.3, 30.91, 31.2, 25)], "const tm=(k,v)=>v.toFixed(1);")
+    assert got == [w + " its usual range" for w in ("At the lower edge of", "Below", "At the upper edge of", "Above", "Inside")]
+
+
+def test_the_saved_file_says_what_the_page_says():
+    """I7: packed in 8,100 steps and then rounded, the last line said 18.5 for 18.55, where the page says 18.6. Rounded before it is packed, each figure comes back as it was."""
+    from src.newlook.lib import index_counts as ic
+    v = np.array([7.31, 18.55, 64.9, 21.449, 199.95, 18.55])
+    lo, hi, text, _ = ic.line((v + 1e-6).round(1))
+    back = [lo + (ic.SIGNS.index(text[i]) * 90 + ic.SIGNS.index(text[i + 1])) / 8099 * (hi - lo) for i in range(0, len(text), 2)]
+    assert [f"{b:.1f}" for b in back] == ["7.3", "18.6", "64.9", "21.4", "200.0", "18.6"]
+    source = (PAGE.parents[3] / "src" / "newlook" / "figures" / "indices.py").read_text(encoding="utf-8")
+    assert "ic.line((weekly[k] + 1e-6).round(1).to_numpy())" in source and "q(nm(x[0]))" in JS
+
+
+def test_all_six_sizes_have_the_line_on_finance_and_the_place_of_words_is_kept():
+    """Second list I9, I10: the line stood for two of six sizes and no word said why; the picture of the price moved by a line at every choice."""
+    assert "'no figure','we hold the weights of the Nifty 50 and the Nifty 500 only'" in JS
+    assert ".viz>.fine{padding-inline:var(--gut)}#got{flex-basis:100%;min-block-size:1.45em}" in CSS and "min-block-size:3.9rem" in CSS and "[null,'no usual range','before three years of days']" in JS
+
+
+def test_no_sentence_is_right_only_for_the_day_it_was_written():
+    """"That rests on two great falls" would be wrong after a third one; it stands only while the years since 2013 had a smaller one."""
+    assert "two great falls" not in JS
+    assert "The exchange changed how it counts each of them. Before April 2021" not in HTML            # it stood under records that are counted in one way
+    piece = "const out=`" + cut("indices", "${Math.round(f.stay_late)===", "By days the Nifty 500 fell") + "`;"
+    got = said(piece, [{"f": {"stay": -61, "stay_late": v, "rule_late": -22}} for v in (-30, -61.2)], "const u=v=>Math.abs(Math.round(v))+'%';")
+    assert got == ["The great falls came before 2013: since then it was 22% against 30%. ", ""]

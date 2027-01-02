@@ -120,7 +120,7 @@ def with_funds(keys, day: pd.Timestamp, path: Path | None = None) -> dict | None
     except FileNotFoundError:
         return None
     except (OSError, ValueError, KeyError, TypeError) as exc:
-        logger.warning("New look: the funds of the indices could not be read (%s); the page keeps its count of December 2026.", type(exc).__name__)
+        logger.warning("New look: the funds of the indices could not be read (%s); the page says that they were not counted.", type(exc).__name__)
         return None
 
 
@@ -231,7 +231,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["pf"] = {k: iso(p.index[0]) for k in keys if k in pe and len(p := pe[k][ic.GROUPS_WHOLE:].dropna())}
     weekly = pe.where((pe > 0) & (pe <= 200)).resample("W-FRI").last().iloc[-520:]
     old = [k for k in keys if k in weekly and close[k].first_valid_index() < day - pd.DateOffset(years=9, months=11) and pd.notna(close[k].get(day))]
-    out["file"] = {"weeks": [iso(min(d, day)) for d in weekly.index], "ix": [[names.get(k, k), *ic.line(weekly[k].to_numpy())] for k in old]}
+    # rounded before it is packed: the last line of the file said 18.5 where the page said 18.6 (I7)
+    out["file"] = {"weeks": [iso(min(d, day)) for d in weekly.index], "ix": [[names.get(k, k), *ic.line((weekly[k] + 1e-6).round(1).to_numpy())] for k in old]}
 
     # styles
     styles = of("Strategy")
