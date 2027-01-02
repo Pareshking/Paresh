@@ -184,3 +184,9 @@ def test_how_long_a_good_rule_can_be_behind_is_said_in_plain_words():
     js = (ROOT / "static/newlook/pages/portfolio/page.js").read_text(encoding="utf-8")
     assert "Even a rule 5 points a year better, before tax, is behind after one year ${P(N(1))}, after five ${P(N(5))}." in js and " cases, after five in " not in js
     assert " in 10 random portfolios" not in js and "`beat about ${10*(Math.round(r[8]/10)||1)} of 100`" in js      # one way of counting in one column
+
+
+def test_what_ahead_and_lost_mean_stands_above_the_sectors():
+    js = (ROOT / "static/newlook/pages/portfolio/page.js").read_text(encoding="utf-8")
+    fold = js.split("ask('sectors',")[1].split("'full')")[0]
+    assert fold.index("the first word is for six months, the second for the last one") < fold.index('id="t-str"')

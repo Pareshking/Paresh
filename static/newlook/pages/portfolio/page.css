@@ -230,3 +230,4 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
 #t-practice tr:has(+.d)>*{border-block-end:0;padding-block-end:0}#t-practice .d td{text-align:start;font-weight:var(--w-text);white-space:normal;font-size:var(--f-small);line-height:1.3;color:var(--ink2);padding-block-start:0;padding-inline-start:0}
 #t-deep{margin-block-start:var(--s4)}
 @media (min-width:64em){#t-deep th small,#t-deep td small{display:inline;margin-inline-start:.6em}}
+#sectors .pic>.read{margin-block-end:.6rem}
