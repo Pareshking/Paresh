@@ -32,7 +32,8 @@ def _rows(syms, tag="", industry="Financial Services"):
 def test_four_systems_in_order_with_the_old_keys_kept():
     assert xu.SYSTEMS == ("750", "1000", "nano", "combined")
     assert xu.SYSTEM_NAMES == {"750": "Nifty 750", "1000": "Nifty 1000",
-                               "nano": "> ₹2,000 Cr", "combined": "Combined"}
+                               "nano": "> ₹2,000 Cr", "combined": "Combined",
+                               "500": "Nifty 500"}         # S446: a record, not offered on a page yet
     assert xu.SYSTEM_INCEPTION["1000"] == "2026-11"
     assert systems.ledger_path("1000").name == "track_record_1000.json"
     assert systems.ledger_path("nano").name == "track_record_nano.json"     # unchanged

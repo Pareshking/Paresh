@@ -55,6 +55,24 @@ def test_a_month_before_a_system_was_live_is_worked_out_whenever_it_is_closed():
         assert systems.recorded_from(s) is None and origins(s, "2027-01-04") == {"2026-12": "recorded"}
 
 
+def test_a_live_month_waits_for_every_close_and_a_worked_out_one_does_not(monkeypatch):
+    """RELINFRA had no close on 31 December 2025 and 30 January 2026: it traded on Mondays only."""
+    import importlib
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    freeze = importlib.import_module("update_track_record")
+    days = pd.bdate_range("2026-12-01", "2027-03-31")
+    px = pd.DataFrame({"A": 1.0, "B": 1.0}, index=days)
+    px.loc["2027-01-20":"2027-01-29", "B"] = float("nan")          # around the signal day of February's portfolio
+    who = {"baseline": {"date": "2026-01-01", "symbols": ["A", "B"]}, "changes": [], "aliases": {}}
+    def ask(live, frozen=()):
+        return freeze._gaps(px, who, pd.Period("2027-01", "M"), 3, set(frozen), live)
+    named, gaps = ask(None)
+    assert not named and [v for v in gaps.values()] == [["B"]], "no such date: every month waits, as the Nifty 1000's"
+    assert ask(pd.Period("2027-02", "M")) == (named, gaps), "February is live: it waits"
+    assert ask(pd.Period("2027-03", "M")) == (gaps, named), "February worked out: named, and made"
+    assert ask(None, ["2027-02"]) == ({}, {}), "a frozen month blocks nothing"
+
+
 def test_every_system_is_known_and_answers_as_before():
     """The four there are: each with the list the scripts chose for it by hand until now."""
     for s in xu.SYSTEMS:
