@@ -63,8 +63,37 @@ always says "worked out": so `--force` is for the first write in January alone.
 
 All three stops are new. The same rehearsal on the code before them (commit `230adfcf`) ended `FAILED`: January was locked in spite of each fault.
 
-**Not rehearsed:** storing on R2 and reading back from it (the copy has no keys, so the other lists' December evidence was not compared either), the job on
-GitHub itself, and the pages. A Nifty 500 that stops turns the night's run red (PLAN.md, 1.7); the other lists' months are saved before that.
+**Not rehearsed:** storing on R2 and reading back from it (the copy has no keys, so the other lists' December evidence was not compared either), and the job on
+GitHub itself. A Nifty 500 that stops turns the night's run red (PLAN.md, 1.7); the other lists' months are saved before that.
+
+## Played once more on the joined branch (2 January, night)
+
+The whole job, step by step from its own file, in a copy of `main` as it will be on 7 January: no keys, no network, evidence in a folder, nothing pushed. The rehearsal above gave `ok` again (2 min 56 s).
+
+**The first write, real closes to 1 January.** The run is green in 71 s here (its step 9 s), and its replay finds all twelve months again. In %:
+
+| 2026 | Jan | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov | Dec | Year |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Written, after costs | +0.96 | +0.80 | −11.64 | +11.89 | +8.15 | +3.49 | −1.47 | +7.03 | −1.50 | −4.16 | +10.64 | +0.98 | +25.25 |
+| Without costs | +1.11 | +0.91 | −11.54 | +12.16 | +8.31 | +3.58 | −1.38 | +7.12 | −1.42 | −4.03 | +10.78 | +1.05 | +27.07 |
+| Nifty 500 | −3.47 | +0.38 | −11.39 | +10.50 | −0.12 | +1.49 | +2.02 | −0.04 | −5.88 | −0.80 | +11.39 | −3.06 | −1.12 |
+
+The new pages show the first and the third row already, to one decimal: they count them from the same closes by the same function. Every page's figures are the same bytes before and after the write.
+
+| Case | What happens |
+|---|---|
+| The word a second time | Red at that step after 18 s ("the first write is done once"); nothing changes |
+| The job once more, the same night or the next | Green, no new month, no byte of a record changes |
+| Nobody asks for the first write | The job refuses the Nifty 500 and ends red each of its five nights; the others are written. The pages go on counting 2026; January stays "not final yet" |
+| January's month end (closes made up from 4 January) | All four get January, the Nifty 500 −0.32% beside −2.64%, as recorded. Against the branch without the Nifty 500 on the same closes, every other list's months, shares and evidence are the same bytes |
+| A day late (3 instead of 2 February, 00:30) | The same January to the last digit; only the dates and the evidence's names differ |
+| The shares' price file ends on 29 January, or NSE's closes do | January is written the same night from the other file, the same figures. Both end there: nothing new that night, green; January the next night |
+| The shares' price file ends two evenings before | The Nifty 500, the Total Market and the Nifty 1000 as on time. The smaller companies' January is locked as +1.16% instead of +1.00%: 63 of their shares are not in NSE's file, and their close of 28 January stands for the 29th. So on `main` before this branch too |
+| NSE's closes end two evenings before, the index ends on 29 January, or the shares' price file cannot be read | Red, nothing written for any list; January the next night, the same figures |
+| No place for the evidence | "nothing written", red |
+| The way back below | `record_books.json` without the part "500" is the same bytes as before the write |
+
+**When to write:** before Monday 11 January, while the prices are those of this table; a file of prices that changes later can move a worked-out month. If a figure differs from the table on the day, stop and look first.
 
 ## The way back
 
