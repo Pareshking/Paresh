@@ -28,7 +28,8 @@ def test_stripes_mean_one_thing_on_a_page():
     assert "Black and grey: the sectors." in HTML["sectors"]
 
 
-def test_the_styles_say_ahead_and_behind_at_the_first_line_and_their_key_comes_first():
+def test_the_styles_say_ahead_and_behind_before_the_first_line():
+    """Since S369 in the words over them: inside the picture they stood like a fourth column, and at 820 px on the bars."""
     at = HTML["indices"].index
-    assert at("Filled: an index chosen from the Nifty 500.") < at('id="stylerows"') < at("at the right of the second index")
-    assert "nth?'':T(c,m-6,'ahead'" in JS["indices"] and "hh=Math.abs(q)<.05?0:" in JS["indices"] and "return(hh?box(" in JS["indices"]      # 0.0 has no bar
+    assert at("Above the blue line: points ahead") < at("Filled: an index chosen from the Nifty 500.") < at('id="stylerows"')
+    assert "'ahead','ax'" not in JS["indices"] and "hh=Math.abs(q)<.05?0:" in JS["indices"] and "return(hh?box(" in JS["indices"]      # 0.0 has no bar

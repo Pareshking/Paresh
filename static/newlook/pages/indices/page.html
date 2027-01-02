@@ -20,13 +20,12 @@
  <div class="wrap">
   <p class="say one habit" id="habit"></p>
   <details class="qa" id="left"><summary><b>Who left the 750 in twelve months?</b><span id="leftsum"></span></summary><div><p class="say" id="leftsay"></p><p class="fine" id="leftafter"></p></div></details>
-  <details class="qa" id="records" data-src="I8"><summary data-t="records"></summary><div><figure id="c-map" class="viz"></figure></div></details>
+  <details class="qa" id="records" data-src="I8"><summary data-t="records"></summary><div><div id="sixrec"></div><p class="fine" data-t="recwho"></p><figure id="c-map" class="viz"></figure></div></details>
   <div class="part full styl" id="styles" data-src="I3"><p class="q asked">Which style leads, and which trails?</p><h2 class="big2"><span data-t="styh2"></span></h2>
    <p class="say one"><span data-t="styline"></span></p>
-   <div class="pic"><p class="fine">Points ahead of the Nifty Total Market, the blue line, or behind it. Filled: an index chosen from the Nifty 500. Open: one chosen from the Nifty 100 or 200.</p><div class="fh" aria-hidden="true"><span></span><span class="pc ax"></span><span class="fam"><i></i><em>Its two indices</em><em>1Y, ahead of the index it picks from</em></span><span></span></div>
+   <div class="pic"><p class="fine">Above the blue line: points ahead of the Nifty Total Market. Below it: points behind. Filled: an index chosen from the Nifty 500. Open: one chosen from the Nifty 100 or 200. No dividends.</p><div class="fh" aria-hidden="true"><span></span><span class="pc ax"></span><span class="fam"><i></i><em>Its two indices</em></span><span></span></div>
     <div id="stylerows"></div>
-    <p class="read"><b>How to read it:</b> at the right of the second index, its twelve months against the one it picks from. No dividends.</p>
-    <details class="qa" id="behind" data-src="I11"><summary><b>How long can a good one stay behind?</b><span><span data-t="behind"></span></span></summary><div><p class="fine onph"><span data-t="behind2"></span></p>
+    <details class="qa" id="behind" data-src="I11"><summary><b>How long can a good one stay behind?</b><span><span data-t="behind"></span></span></summary><div>
      <div class="two"><div class="group"><h3 class="h4">How far under its own best lead</h3><p class="fine">One index of each style against the index it picks from, by week since its first public day.</p><fieldset class="chips many" id="lagq"><legend class="vh">Style</legend></fieldset><figure id="c-lag" class="viz"></figure></div>
      <div class="group"><h3 class="h4">The longest wait of <span data-t="nwait"></span> style indices</h3><p class="fine">Months below the best lead over the Nifty 500, since the first public day. Open: still waiting. <span data-t="waitof"></span></p><figure id="c-wait" class="viz"></figure></div></div>
      <p class="fine"><span data-t="waitfoot"></span></p></div></details></div></div>
@@ -45,24 +44,24 @@
   <div class="puts"><fieldset class="chips many" id="kind"><legend class="vh">Which kind</legend></fieldset><p class="fine onph">Swipe the table for nine columns.</p></div>
   <div class="long num" id="long" tabindex="0" role="region" aria-label="Every index"></div>
   <p class="fine"><span id="swapline"><b>*</b> The companies in it changed on <span id="swapped"></span>, and its profit with them: do not read its price to profit as cheaper or dearer than before. Only a jump of a tenth or more gets the star: other indices may have changed too.</span> <b>†</b> Its profit rose or fell by a quarter in a day, five times or more since April 2021. A dash: too young, or the exchange gives no figure. The file begins on <span data-t="filefirst"></span>; <span data-t="older"></span> indices are older than that. Left out: bonds, rates, futures, arbitrage, dividend points, leveraged and inverse indices, India VIX and the Nifty in dollars.</p></div></details>
- <details class="qa" id="past" data-src="I2"><summary><b>Where does each stand against its own past?</b><span><span data-t="past"></span></span></summary><div>
+ <details class="qa" id="past" data-src="I2"><summary><b>How far from their averages and highs?</b><span><span data-t="past"></span></span></summary><div>
   <div id="yard"></div>
   <p class="fine">Percent above or below. Ten months: the plain average of ten month-ends, today as the tenth. 200-day average: recent days count more. One-year high: the highest close of one year, not the record. Level: within a tenth of a point.</p>
   <figure id="c-yard" class="viz"></figure></div></details>
 </div></section>
 <section id="price" class="zone z3 tab-c" tabindex="-1" aria-labelledby="h3"><div class="wrap">
- <div class="part full" id="dear" data-src="I7"><p class="q asked">Is it dear or cheap for its profit?</p><h2 id="h3" class="big2">Of the six sizes, only the Smallcap 250 costs more than on its middle day.</h2>
-  <p class="say one">Price in times of a year’s profit, by the exchange’s own count, against the same index’s days since April 2021. Below usual is not the same as cheap.</p>
+ <div class="part full" id="dear" data-src="I7"><p class="q asked">Is it dear or cheap for its profit?</p><h2 id="h3" class="big2">Is a size dearer than on most of its days?</h2>
+  <p class="say one">Price in times of a year’s profit as filed, by the exchange’s own count, against the same index’s days since April 2021. Below usual is not the same as cheap.</p>
   <div class="pic two">
    <div class="group"><h3 class="h4">The six among their own days since April 2021</h3><p class="fine wide">0: the cheapest day. 100: the dearest.</p><figure id="c-dear" class="viz"></figure>
     <p class="sure"><b>What it cannot say.</b> A low place promises no rise, a high one no fall. <span data-t="weak"></span></p></div>
    <div class="group" id="one"><div class="choose"><label for="which">Index</label><select id="which"></select></div>
     <p class="bigf"><b id="bf"></b><span id="bs"></span></p><p class="say" id="bw"></p><figure id="c-one" class="viz"></figure></div></div>
   <details class="qa inpart" id="counted"><summary><b>How it is counted</b><span id="costsum"></span></summary><div><p class="say" id="costsay"></p><p class="fine" id="costnote"></p></div></details>
-  <details class="qa inpart" id="whole"><summary><b>The whole record since 2012</b><span>Price to profit, price to book and dividend yield. <span class="wide">The exchange changed how it counts each of them.</span></span></summary><div>
+  <details class="qa inpart" id="whole"><summary><b>The whole record since 2012</b><span>Price to profit as filed, price to book and dividend yield. <span class="wide">The exchange changed how it counts each of them.</span></span></summary><div>
    <div class="puts"><div class="choose"><label for="which2">Index</label><select id="which2"></select></div><fieldset class="chips" id="meas"><legend class="vh">Measure</legend></fieldset></div>
    <figure id="c-whole" class="viz"></figure><p class="say" id="ww"></p></div></details>
-  <details class="qa inpart" id="file"><summary><b>Can I have the figures?</b><span id="filek"></span></summary><div><p class="say">A row is a week, a column an index, a figure the price in times of a year’s profit. A blank means no figure, a loss, or more than 200 times. An index younger than ten years is not in it. The exchange changed how it counts profit on 31 March 2021: compare only on one side of that date.</p><div class="acts"><button class="mini strong" type="button" id="get">Save the file (CSV)</button><span id="got" role="status"></span></div></div></details></div>
+  <details class="qa inpart" id="file"><summary><b>Can I have the figures?</b><span id="filek"></span></summary><div><p class="say">A row is a week, a column an index, a figure the price in times of a year’s profit as filed. A blank means no figure, a loss, or more than 200 times. An index younger than ten years is not in it. The exchange changed how it counts profit on 31 March 2021: compare only on one side of that date.</p><div class="acts"><button class="mini strong" type="button" id="get">Save the file (CSV)</button><span id="got" role="status"></span></div></div></details></div>
  <div class="part" id="profit"><p class="q asked">Did the companies earn more?</p><h2 class="big2"><span data-t="earnh2"></span></h2>
   <p class="say one"><span data-t="earnline"></span></p>
   <div class="pic"><p class="say season" id="season" hidden></p><figure id="c-profit" class="viz"></figure></div>
@@ -82,13 +81,13 @@
   <p class="say one"><span data-t="bestline"></span></p>
   <figure id="c-best" class="viz pic"></figure>
   <p class="sure"><b>How sure?</b> <span data-t="bestsure"></span></p></div>
- <details class="qa" id="years"><summary><b>And the styles, year by year?</b><span><span data-t="calline"></span></span></summary><div><figure id="c-cal" class="viz"></figure><p class="fine">Points ahead of the index each picks from, by price, from the first whole year after its first public day. <span data-t="runyear"></span> The indices: Momentum 30 and Quality 30 of the Nifty 200, Value 50 of the Nifty 500, Low Volatility 30 and Alpha 30 of the Nifty 100, Equal Weight of the Nifty 50.</p><p class="fine onph" data-t="young2"></p></div></details>
+ <details class="qa" id="years"><summary><b>And the styles, year by year?</b><span><span data-t="calline"></span></span></summary><div><div id="calt"></div><figure id="c-cal" class="viz"></figure><p class="fine">Points ahead of the index each picks from, by price, from the first whole year after its first public day. <span data-t="runyear"></span> The indices: Momentum 30 and Quality 30 of the Nifty 200, Value 50 of the Nifty 500, Low Volatility 30 and Alpha 30 of the Nifty 100, Equal Weight of the Nifty 50.</p><p class="fine onph" data-t="young2"></p></div></details>
  <div class="part" id="measure" data-src="I5"><p class="q asked">Which index should I measure my shares against?</p><h2 class="big2">The one of your companies’ size, and over several years.</h2>
   <p class="say one"><span data-t="measline"></span></p>
   <figure id="c-blind" class="viz pic"></figure>
   <p class="say" id="usual"><span data-t="usual"></span></p>
   <p class="fine">A random portfolio: 20 of the 500 companies, picked blind, equal money in each, held for the year.</p></div>
- <details class="qa" id="falls"><summary><b>Each size, year by year</b><span>The change of every year since 2017, and the deepest fall inside it<span class="wide">: in most years smaller companies fall further</span>.</span></summary><div><figure id="c-falls" class="viz"></figure><p class="fine onph">Swipe the table for the other sizes.</p><div id="fallt"></div><p class="fine">A fall: from a high to a later low inside the same calendar year, which opens at the last close before it. The Microcap 250 is public since May 2021, so all sizes share only the years since 2022. The middle fall: that of the middle one of those years. A fall that runs over New Year is cut in two: from 26 September 2024 to 28 February 2025 the Nifty 500 fell 19%; the table shows 11% and 13%.</p></div></details>
+ <details class="qa" id="falls"><summary><b>Each size, year by year</b><span>The change of every year since 2017, and the deepest fall inside it<span class="wide">: in most years smaller companies fall further</span>.</span></summary><div><div id="fallt"></div><figure id="c-falls" class="viz"></figure><p class="fine"><span data-t="yearday"></span> A fall: from a high to a later low inside the same calendar year, which opens at the last close before it. The Microcap 250 is public since May 2021, so all sizes share only the years since 2022. The middle fall: that of the middle one of those years. A fall that runs over New Year is cut in two: from 26 September 2024 to 28 February 2025 the Nifty 500 fell 19%; the table shows 11% and 13%.</p></div></details>
  <details class="qa" id="ten" data-src="I10"><summary><b>Does it help to leave when it falls below its average?</b><span>A seat belt, not a forecast: <span data-t="tenline"></span></span></summary><div>
   <p class="say" data-t="ten1"></p>
   <figure id="c-ten" class="viz"></figure>

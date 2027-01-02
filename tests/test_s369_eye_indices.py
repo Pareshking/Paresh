@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 import math
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -87,8 +88,8 @@ def test_the_quarter_says_that_it_is_one_and_what_a_whole_year_was():
     e = lambda total, year: {"E": {"Total Market": {"all": [[total, 23, 20, 19, 743, 750]]}}, "QE": ["2026-09-30"], "HELD": {"yp": year}}  # noqa: E731
     got = said(piece, [e(31.2, [9.7, 22]), e(-4, [-3.2, 1]), e(0.2, [0.1, 1]), e(31, [None, None])], NUM + "const MON=['January','February','March','April','May','June','July','August','September'];")
     start = "One quarter only, against the same of 2025: July to September, without other income. All its companies together earned "
-    assert got == [start + "31% more; over a whole year, by the exchange’s count, 10% more (Market).", start + "4% less; over a whole year, by the exchange’s count, 3% less (Market).",
-                   start + "the same; over a whole year, by the exchange’s count, the same (Market).", start + "31% more."]
+    assert got == [start + "31% more; over a whole year, as filed, 10% more by the exchange’s count (Market).", start + "4% less; over a whole year, as filed, 3% less by the exchange’s count (Market).",
+                   start + "the same; over a whole year, as filed, the same by the exchange’s count (Market).", start + "31% more."]
 
 
 # ── I20: one answer to one question ───────────────────────────────────────────
@@ -101,3 +102,73 @@ def test_one_head_for_how_many_were_ahead_and_whether_it_was_luck():
     assert got == ["Twelve of 24 were ahead, none by more than luck.", "Two of 3 were ahead, one by more than luck.", "Two of 3 were ahead, all by more than luck.", "None of the 2 did.", "One of 2 was ahead, by no more than luck.",
                    "One of 2 was ahead, by more than luck."]
     assert "too little to tell" not in JS and "byprice" not in JS + HTML and "More than luck could explain" not in JS
+
+
+# ── decided for all pages on 2 January 2027 ───────────────────────────────────
+
+def test_the_sizes_have_the_exchanges_names():
+    """"250 small", "50 large" and "150 middle-sized" go; a plain word may stand beside the name, not in its place."""
+    assert not re.findall(r"\b(?:50|100|150|250) (?:large|middle-sized|middle|small|micro|very small)\b|small sizes|Microcap’s", JS + HTML)
+
+
+def test_every_price_to_profit_says_which_profit():
+    """Two counts stay, and each place says which: as filed (the exchange's) or without other income (ours)."""
+    assert JS.count("['Price to profit, as filed',") == 3 and "['Price to profit',r" not in JS
+    assert "Price in times of a year’s profit as filed, by the exchange’s own count" in HTML and "Price to profit as filed, price to book" in HTML and "profit without other income; all together, by the same count" in JS.replace("\\u2019", "’")
+
+
+# ── I4, I24, I25: a year of a few days ────────────────────────────────────────
+
+def test_a_year_of_a_few_days_stands_in_no_picture_of_years():
+    """2027, one day old, had a column as high as a good whole year, and the first row of each table of years."""
+    piece = cut("indices", "const YOUNG=", "\n/* the same six rows") + ";const out=told([2025,'2026','2027']).join();"
+    days = lambda n: ["2026-12-31"] + [f"2027-01-{i + 1:02}" for i in range(n)]  # noqa: E731
+    assert said(piece, [{"D": days(n), "YEAR": "2027"} for n in (1, 14, 15)]) == ["2025,2026", "2025,2026", "2025,2026,2027"]
+    assert JS.count("YR=told(") == 2 and "filter(([y])=>told([y]).length),OPEN" in JS
+
+
+def test_the_newest_whole_year_is_the_first_row_and_the_middle_falls_the_last():
+    table = cut("indices", "$('#fallt').innerHTML", "`});")
+    assert table.index("[...YR].reverse()") < table.index("Middle fall, 2022 to") < table.index("Middle fall, 2017 to") < table.index("</tbody>")
+    assert HTML.index('id="fallt"') < HTML.index('id="c-falls"') and HTML.index('id="calt"') < HTML.index('id="c-cal"') and "Swipe the table for the other sizes" not in HTML
+
+
+def test_the_year_and_the_twelve_months_are_set_side_by_side_while_they_differ_by_a_day():
+    piece = "const P={},put=(k,t)=>{P[k]=t},YEAREND=false,full=d=>d;(" + cut("indices", "()=>{const v=HELD.yrs['Nifty 50']", ",\n ()=>{const F=HELD.fall") + ")();const out=P.yearday;"
+    case = {"HELD": {"yrs": {"Nifty 50": {"2026": [-3.1, 0]}}}, "YEAR": "2027", "SIX": [{"d": {"year": -3.3}}], "AGO12": "2026-01-01", "NOW": "2027-01-01", "YOUNG": True}
+    got = said(piece, [case, {**case, "YOUNG": False}, {**case, "SIX": [{"d": {"year": -3.1}}]}], "const p1=(v,u='')=>v.toFixed(1)+u;")
+    assert got == ["The year 2026 ended on 31 December; 1Y at the top of the page runs from 2026-01-01 to 2027-01-01: for the Nifty 50 -3.3% there, -3.1% here.", "", ""]
+
+
+# ── the other rows ────────────────────────────────────────────────────────────
+
+def test_how_long_each_has_trailed_is_said_by_name():
+    """"Years. The lead over the Nifty 500 was largest 31 months ago at Momentum 30." was read three times (I12)."""
+    got = said(cut("indices", "const waited=", "\nconst sayAll") + "const out=waited(G);", [{"G": g} for g in ({"81": ["Quality 30", "Low Volatility 30"], "31": ["Momentum 30"]}, {"1": ["A", "B"]}, {"0": ["A"], "5": ["B"]}, {"0": ["A"]}, {})],
+               NUM + "const months=n=>n+(n===1?' month':' months');")
+    assert got == ["Momentum 30 has trailed the Nifty 500 for 31 months, Quality 30 and Low Volatility 30 for 81.", "A and B have trailed the Nifty 500 for 1 month.", "B has trailed the Nifty 500 for 5 months.",
+                   "This month all of them had their best lead over the Nifty 500.", ""]
+
+
+def test_a_style_has_one_figure_for_a_year_in_its_row():
+    """"1Y −3.9 on the Nifty 200" stood beside the bar "−5.0" of the same index (I11); the second measure stands in the opened row."""
+    row = cut("indices", "part('stylerows'", "function openStyle(")
+    assert ".par" not in row and "'ahead'" not in row and "v.par[2]" in cut("indices", "function openStyle(", "\n  const all=")
+
+
+def test_the_words_at_a_line_across_stand_clear_of_the_line():
+    """The picture of a year had two lines across and no figure at them (I5)."""
+    got = said(cut("indices", "function freeSpot(", "\n/* one picture for a line") + "const out=freeSpot(pts,60,10,300,y0,20,180);",
+               [{"pts": [], "y0": 100}, {"pts": [[30, 112]], "y0": 100}, {"pts": [[20, 110], [20, 92], [60, 110], [60, 92]], "y0": 100}, {"pts": [], "y0": 22}, {"pts": [[x, y] for x in range(0, 300, 5) for y in range(0, 200, 5)], "y0": 100}])
+    assert got == [[10, 115], [10, 94], [70, 115], [10, 37], [10, 115]]
+
+
+def test_the_picture_of_six_follows_the_index_chosen_beside_it():
+    js = "let sent=[];const c={value:4,dispatchEvent(e){sent.push([c.value,e.type])}},$=()=>c,KeyboardEvent=function(t){this.type=t},Event=KeyboardEvent,SIX=[{k:'a'},{k:'b'}];" + cut("indices", "const beside6=", "\nconst whole=") + "beside6('b');beside6('z');const out=sent;"
+    assert said(js, [{"_x": 0}]) == [[[1, "keyup"], [1, "blur"]]]
+    assert "pickd=SIX[lone].k" in JS
+
+
+def test_the_sentence_says_the_figures_of_its_table():
+    """"15% for the Smallcap 250" over a table with −15.5% (figures, row 15)."""
+    assert "Math.abs(F.same[k]).toFixed(1)" in JS and "the other exchange’s index: not here" in JS and "' of them for each year; no costs or dividends.'" in JS
