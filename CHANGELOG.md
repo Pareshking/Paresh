@@ -1,7 +1,7 @@
 # Changelog
 
 ## The day S402 goes live
-- **Ranks: a payout of a tenth of the price or more no longer counts as a fall, and a company split off is valued as in the Backtest.** PTC India stands 647th of 750, not 687th; Federal-Mogul Goetze 251st of the 468 smaller companies, not 315th; Triveni Engineering 131st, not 202nd (closes of 1 January). 63 of the 750, 168 of the 1,000 and 215 of the 468 change place, most by one or two. Nobody comes into or leaves the first 90, no share is bought or sold for it, and no recorded month changes ([old and new](docs/archive/S402_ONE_FILE_2027-01.md), S375, S402).
+- **Ranks: a payout of a tenth of the price or more no longer counts as a fall, and a company split off is valued as in the Backtest.** PTC India stands 647th of 750, not 687th; Federal-Mogul Goetze 251st of the 468 smaller companies, not 315th; Triveni Engineering 131st, not 202nd (closes of 1 January). 63 of the 750, 168 of the 1,000, 7 of the Nifty 500 and 215 of the 468 change place, most by one or two. Nobody comes into or leaves the first 90, no share is bought or sold for it, and no recorded month changes ([old and new](docs/archive/S402_ONE_FILE_2027-01.md), S375, S402).
 - **The Backtest reads one price file, August 1997 to date, in place of two.** More large dividends, split-offs and rights issues of before 2010 are taken out, and in the second half of 2001 the right line of a share is read. The rule on the Nifty 500 since July 1999: 27.18% a year, not 27.24%, with a locked share waiting; its deepest fall 66.5%, not 66.0%. Since January 2010 nothing changes, on any list (S342, S402).
 - Behind the pages: the adjusted open, high, low and volume of every day stand beside the close, August 1997 to date. No page reads them (S338).
 
