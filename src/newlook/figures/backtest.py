@@ -115,8 +115,8 @@ def rule_numbers(preset: str) -> dict:
             "sector": per(r.sector_part), "slots": r.sector_slots, "cost": per(r.cost), "law": per(settings.LAW_CHARGES), "even": [k for k in range(1, 13) if (k - 3) % r.even == 0]}
 
 
-def make(whole: dict) -> dict:
-    """What the page's script reads, out of the whole file."""
+def make(whole: dict, opens: bool = False) -> dict:
+    """What the page's script reads, out of the whole file. `opens`: the file of opening prices can be read, so a test may deal at the next day's open."""
     from src.engine.owntest.changes import CHANGES, settings
     from src.engine.owntest.counts import either
     from src.engine.rebalance_calendar import closes_month
@@ -124,6 +124,7 @@ def make(whole: dict) -> dict:
     about, last = whole["about"], whole["F"]["last"]
     d = {k: v for k, v in whole.items() if k not in OTHERS}
     d["about"] = {"made": about["made"][:10]}
+    d["opens"] = opens
     # a month, and with December a year, is whole when its last session is in the prices
     d["whole"] = bool(closes_month(last))
     d["rule"] = {"jan": rule_numbers("live"), "old": rule_numbers("december")}
@@ -143,11 +144,12 @@ _LAST: dict[str, tuple] = {}
 
 
 def figures(_site: Any = None) -> dict:
+    from src.engine.owntest import files
     from src.newlook.lib import past_prices
-    path = _where()
-    at = (version.stamp(path), version.stamp(version.held(past_prices.WEEKLY.name)), *(version.stamp(version.held(n)) for n in LISTED))
+    path, opens = _where(), files.opens_there()
+    at = (opens, version.stamp(path), version.stamp(version.held(past_prices.WEEKLY.name)), *(version.stamp(version.held(n)) for n in LISTED))
     if _LAST.get("page", (None,))[0] != at or not pieces.there(_LAST["page"][1]):
-        _LAST["page"] = (at, make(json.loads(path.read_text(encoding="utf-8"))))
+        _LAST["page"] = (at, make(json.loads(path.read_text(encoding="utf-8")), opens))
     return _LAST["page"][1]
 
 

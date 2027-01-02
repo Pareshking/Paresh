@@ -1,4 +1,5 @@
-"""The files behind a reader's own test as one `Panel` (S388): the prices, the lists, the sectors, the price limits, traded value.
+"""The files behind a reader's own test as one `Panel` (S388): the prices, the lists, the sectors, the price limits, traded value,
+and, for a test at the next day's open alone, each day's first price (S425).
 
 The prices are the two files today's Backtest page reads, joined as it joins them (early_history.join_close): before 2010, and 2008 to date.
 
@@ -13,6 +14,7 @@ import hashlib
 import os
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from src.core.config import DATA_DIR
@@ -33,7 +35,8 @@ DATA = ("backtest_page.json", "benchmarks.csv", "indices/ind_nanocap_list.csv", 
 COUNTS = (market_cap.COUNTS, market_cap.COUNTS.with_name("old_tickers.csv"))            # the shares in issue (own_test_tables.company_values)
 # kept in DATA_DIR as R2 or the release has them, each with its revision beside it: file -> its dataset on R2. The long file's report is read too, and no figure hangs on it
 FETCHED = {EARLY: nse_early.R2_DATASETS[EARLY], EARLY_VALUE: nse_early.R2_DATASETS[EARLY_VALUE], nse_long.CLOSE_FILE: nse_long.R2_DATASETS[nse_long.CLOSE_FILE],
-           nse_long.VALUE_FILE: nse_long.R2_DATASETS[nse_long.VALUE_FILE], own_test_tables.FILE: own_test_tables.R2_DATASET}
+           nse_long.VALUE_FILE: nse_long.R2_DATASETS[nse_long.VALUE_FILE], own_test_tables.FILE: own_test_tables.R2_DATASET,
+           own_test_tables.OPENS_FILE: own_test_tables.OPENS_DATASET}
 
 
 def _file(name: str) -> Path | None:
@@ -44,6 +47,11 @@ def _file(name: str) -> Path | None:
 def copies(*names: str) -> dict[str, str | None]:
     """The revision of this machine's copy of each, asked when it was just read: an older one than is published, when that could not be fetched."""
     return {n: nse_long._held_revision(Path(DATA_DIR) / n) for n in names if _file(n) is None}
+
+
+def opens_there() -> bool:
+    """Whether the next day's open can be chosen: the folder, R2 or the release has its file (S425)."""
+    return _file(own_test_tables.OPENS_FILE) is not None or own_test_tables.opens_there()
 
 
 def _closes(name: str) -> pd.DataFrame | None:
@@ -111,7 +119,12 @@ def panel(key: str = "nifty_500", failed: float = 0.5) -> Panel:
         got = value()
         read.update(copies(EARLY_VALUE, nse_long.VALUE_FILE))
         return got
+
+    def opens(q: Panel) -> np.ndarray | None:
+        got = own_test_tables.open_parts(q.dates, q.cols, _file(own_test_tables.OPENS_FILE), cache=DATA_DIR)
+        read.update(copies(own_test_tables.OPENS_FILE))
+        return got
     p = Panel(px, held, eh.sectors(early_lists, list(px), now), gate=gate, sector_before=before, levels=level, large=lists, tables=tables, value=traded,
-              caps=lambda q: own_test_tables.company_values(q.frame, q.ratio()))
+              caps=lambda q: own_test_tables.company_values(q.frame, q.ratio()), opens=opens)
     p.revision, p.read = str(report.get("revision")), read
     return p

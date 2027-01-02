@@ -32,6 +32,7 @@ VALUE_DAYS, VALUE_MIN = 60, 30
 USUAL_DAYS, USUAL_MIN = 20, 15      # the site's own traded value a day (liquidity.WINDOW)
 WHOLE_LIFE = 5                      # a share first dealt in later than this row of the file has its whole life on file (backtester.ath_history)
 MARKET_MIN = 100
+OPENS_LEAST = .5                    # of a day's shares with a price must have a first price too, or the day is not in the file of opens
 AT_ONCE = 500                       # reviews whose five spans are held at a time: a look every day since 1999 is 6,900 of them, 290 MB
 # NSE writes two sectors in two ways; counted as two, a book can hold more of one than its limit. Joined here only, so no live book moves.
 ONE_SECTOR = {"Oil Gas & Consumable Fuels": "Oil, Gas & Consumable Fuels",
@@ -40,6 +41,18 @@ ONE_SECTOR = {"Oil Gas & Consumable Fuels": "Oil, Gas & Consumable Fuels",
 
 class Missing(ValueError):
     """A setting reads a file that is not at hand. Said on the page, never skipped."""
+
+
+class _Opens:
+    """Opening prices, worked out as they are asked for: `part` of the close, 43 MB, in place of a second table of 86."""
+
+    def __init__(self, part: np.ndarray, close: np.ndarray):
+        self.part, self.close = part, close
+
+    def __getitem__(self, at):
+        close = self.close[at]
+        x = self.part[at] * close
+        return np.where(np.isfinite(x), x, close)[()]
 
 
 class _Line:
@@ -73,10 +86,11 @@ class Panel:
     def __init__(self, prices: pd.DataFrame, membership: Mapping[str, Any] | None, sectors: Mapping[str, str], *, gate: pd.DataFrame | None = None,
                  sector_before: Mapping[str, Mapping[str, str]] | None = None, levels: Callable[[str], pd.Series | None] | None = None,
                  large: Callable[[str], Mapping[str, Any] | None] | None = None, tables=None, value: Callable[[], pd.DataFrame | None] | None = None,
-                 caps: Callable[[Panel], pd.DataFrame | None] | None = None, opens: Callable[[Panel], pd.DataFrame | None] | None = None,
+                 caps: Callable[[Panel], pd.DataFrame | None] | None = None, opens: Callable[[Panel], np.ndarray | None] | None = None,
                  join_labels: bool = True, keep: int = 160_000_000):
         """`prices`: adjusted closes (early_history.period_rules' before 2010), a column a share. `gate`: which shares may be bought.
-        The callables fetch what only some settings read: an index's level, a list, traded value in crore, company values, opens."""
+        The callables fetch what only some settings read: an index's level, a list, traded value in crore, company values, and each
+        day's first price as a part of its close (own_test_tables.open_parts)."""
         self.dates = pd.DatetimeIndex(prices.index).as_unit("ns")
         self.cols = pd.Index(prices.columns.astype(str))
         self.px = np.array(prices.to_numpy(dtype="float64"), order="C")        # one block: a frame in pieces costs ten times the time
@@ -462,15 +476,19 @@ class Panel:
             self._masks["ratio"] = self.tables.ratio(self.px, self.dates, self.cols)
         return self._masks["ratio"]
 
-    def open_prices(self) -> np.ndarray:
-        """The day's first price on the closes' basis; the close where a share has none on file."""
-        if "open" not in self._masks:
+    def open_prices(self, rows: np.ndarray) -> _Opens:
+        """The day's first price on the closes' basis, read as an array; the close where a share has none on file. `rows`: the days of the
+        orders. A day on which most shares have none is not in the file, and the test is not run: it would be one at the close, unsaid."""
+        def part() -> np.ndarray:
             o = None if self._opens is None else self._opens(self)
             if o is None:
                 raise Missing("opening prices")
-            x = o.reindex(index=self.dates, columns=self.cols).to_numpy("float64")
-            self._masks["open"] = np.where(np.isfinite(x), x, self.ff)
-        return self._masks["open"]
+            return o
+        o = self._hold(("open",), part)                 # let go with the oldest readings when the room is needed
+        for t in rows:
+            if np.isfinite(o[t, self.traded[t]]).mean() < OPENS_LEAST:
+                raise Missing(f"opening prices of {self.dates[t].day} {self.dates[t]:%B %Y}")
+        return _Opens(o, self.ff)
 
     def level(self, name: str) -> np.ndarray:
         """An index's close on every session, the last one carried; blank before its first."""

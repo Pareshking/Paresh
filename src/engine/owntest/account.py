@@ -393,7 +393,7 @@ class _Run:
         self.at, self.last, days = p.days(r, end)
         self.fill = self.at + p.lag(r)
         self.F = readings(p, r, self.at, days)
-        self.price = p.open_prices() if r.fill == "open" else p.ff
+        self.price = p.open_prices(self.fill[self.fill < self.last]) if r.fill == "open" else p.ff
         self.side = costs(p, r) * times / 2
         self.thin = _thin(p, r, self.at, self.F.good) if r.thin else None
         self.locks = bool(r.locked) and p.lock is not None
@@ -820,6 +820,9 @@ class _Run:
         if not self.done:
             raise Missing("there are too few prices for this test")
         first = self.done[0]["fill"]
+        if r.fill == "open":                    # its first day is its own: bought at the open, it earns from there to the close and pays its cost that day
+            first -= 1                          # so the rupee is counted from the evening before, as the index beside it is
+            self.line[first] = self.taxed[first] = 1.0
         cut = slice(first, self.last + 1)
         out = Account(dates, pd.Series(self.line[cut], index=dates[cut]), None, self.trades + list(self.open.values()), self.done, self.waits, self.books,
                       self.owed, self.locks, dict(too_dear=self.dear) if r.amount else {})
