@@ -106,7 +106,7 @@ def test_the_five_best_are_ahead_by_a_figure_not_by_a_sign():
     piece = cut("indices", "a=r=>r.gain-r.market", ";later") if ";later" in cut("indices", "a=r=>r.gain-r.market", "\n") else cut("indices", "a=r=>r.gain-r.market", "]]})") + "]]})"
     out = said("const MP='',pt=v=>Math.abs(v).toFixed(1),p1=(v,u='')=>(v<0?'\u2212':'+')+Math.abs(v).toFixed(1)+u," + piece + ";const out=tp(r).r.map(x=>x[1]+' '+x[2])",
                [{"r": {"led": 2025, "gain": 28.2, "market": 6.7, "next_year": -5.0, "market_next": -2.0}}])[0]
-    assert out == ["21.5 points ahead in 2025 (+28.2% against +6.7%)", "3.0 points behind the year after (\u22125.0% against \u22122.0%)"]
+    assert out == ["21.5 points ahead of the Nifty 500 in 2025 (+28.2% against +6.7%)", "3.0 points behind it the year after (\u22125.0% against \u22122.0%)"]
 
 
 def test_the_thin_lines_of_a_phone_stand_at_a_round_number_the_bars_reach():
