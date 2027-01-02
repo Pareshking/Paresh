@@ -1148,6 +1148,9 @@ def _key() -> str:
 
 def _asked() -> str:
     import streamlit as st
+    from streamlit.runtime.scriptrunner import get_script_run_ctx
+    if st.runtime.exists() and get_script_run_ctx(suppress_warning=True) is None:       # counted ahead (lib/ahead.py): no reader and no address
+        return ""
     return str(st.query_params.get("stock", "") or "").strip().upper()
 
 

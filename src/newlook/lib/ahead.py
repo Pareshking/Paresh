@@ -99,13 +99,12 @@ def _free() -> bool:
     return not waited_for() and not compute_gate.busy() and not compute_gate.waiting()
 
 
-def _quiet() -> bool:
-    """True when nobody has waited for QUIET_S; False when the round is over."""
-    since = time.monotonic()
+def _quiet(since: list[float]) -> bool:
+    """True when nobody has waited for QUIET_S (`since`: when somebody last did); False when the round is over."""
     while not over():
         if not _free():
-            since = time.monotonic()
-        elif time.monotonic() - since >= QUIET_S:
+            since[0] = time.monotonic()
+        elif time.monotonic() - since[0] >= QUIET_S:
             return new_look.position() != new_look.OFF
         time.sleep(LOOK_S)
     return False
@@ -126,11 +125,11 @@ def _watch(page: str):
 
 
 def _site() -> SimpleNamespace:
-    """What app.py hands a page, with no list loaded: the page reads the lists itself (lib/systems.py), on the site's own settings. `show`: the part a page
-    makes sooner is made for a reader who comes meanwhile (lib/kept.py)."""
+    """What app.py hands a page, with no list loaded: the page reads the lists itself (lib/systems.py), on the site's own settings. `show`: no
+    part is made sooner than the rest, as nobody waits for one and it is work done twice."""
     from src.core.config import DEFAULT_LOOKBACK_WEIGHTS
     from src.loaders.price_loader import fetch_benchmark_history
-    return SimpleNamespace(system=None, ranking=None, prices=None, deep_prices=None, volume=None, weights=DEFAULT_LOOKBACK_WEIGHTS, show=lambda part: None,
+    return SimpleNamespace(system=None, ranking=None, prices=None, deep_prices=None, volume=None, weights=DEFAULT_LOOKBACK_WEIGHTS, show=None,
                            benchmark=lambda: fetch_benchmark_history(period="5y"))
 
 
@@ -169,19 +168,24 @@ def _one(page: str) -> str:
 def _round() -> None:
     from src.newlook.lib import at_hand
     started, counted, left = time.monotonic(), [], list(ORDER)
-    while left and _quiet():
+    since = [started]
+    while left and _quiet(since):
         if not _room():
             logger.warning("New look: %d MB are held, so these pages are not counted ahead: %s.", memory.resident_mb() or 0, ", ".join(left))
+            left = []
             break
         page = left[0]
         try:
             if _one(page) == "counted":
                 counted.append(page)
         except Stopped:
+            logger.info("New look: the count of %s is given up for the moment.", page)
             continue                    # begun again when nobody waits, or not at all when new code is here (`_quiet`)
         except Exception:  # noqa: BLE001 - its reader gets what he always got
             logger.exception("New look: the figures of %s could not be counted ahead.", page)
         left.pop(0)
+    if left:
+        logger.info("New look: the counting ahead ends with %d pages left: new code is here, or the switch was turned off.", len(left))
     at_hand.let_go()
     gc.collect()
     memory.release_freed_memory()

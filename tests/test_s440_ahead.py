@@ -24,13 +24,19 @@ from src.newlook.lib import ahead, at_hand, everybody, kept, night, pieces, syst
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def until(said, seconds: float = 5.0) -> bool:
+def until(said, seconds: float = 30.0) -> bool:
     end = time.monotonic() + seconds
     while time.monotonic() < end:
         if said():
             return True
         time.sleep(.005)
     return False
+
+
+@pytest.fixture(autouse=True)
+def _room(monkeypatch):
+    """A test process that ran a hundred files may hold more than the site."""
+    monkeypatch.setattr(at_hand.memory, "resident_mb", lambda: 800)
 
 
 # ── each list is ranked once for each state of the data ───────────────────────
@@ -131,7 +137,7 @@ def test_the_frame_tells_the_readers_indices_and_what_his_prices_are_of(monkeypa
 
 # ── what several pages read ───────────────────────────────────────────────────
 
-def test_at_hand_keeps_only_what_is_whole_and_of_now():
+def test_at_hand_keeps_only_what_is_whole_and_of_now(monkeypatch):
     read = []
 
     def make():
@@ -148,6 +154,8 @@ def test_at_hand_keeps_only_what_is_whole_and_of_now():
         at_hand.of("y", lambda: 1, make)
     assert at_hand.there("y", 1) is None
     assert at_hand.of("z", lambda: 1, lambda: None) is None and "z" not in at_hand._HELD
+    monkeypatch.setattr(at_hand.memory, "resident_mb", lambda: at_hand.FULL_MB)         # many readers at once: no room for what the next page could use
+    assert at_hand.of("full", lambda: 1, make) and "full" not in at_hand._HELD
 
 
 def test_what_is_at_hand_goes_when_no_page_asks_any_more(monkeypatch):
@@ -184,6 +192,7 @@ def round_(monkeypatch):
     monkeypatch.setattr(ahead.new_look, "position", lambda: world.position)
     monkeypatch.setattr(ahead.memory, "resident_mb", lambda: world.held)
     monkeypatch.setattr(ahead, "_site", lambda: None)
+    monkeypatch.setattr(ahead, "gc", NS(collect=lambda: 0))                     # half a second a page in a test process that holds much
     monkeypatch.setattr(pieces, "ready", lambda k: k.ready())
     monkeypatch.setattr(ahead, "_STATE", {"thread": None, "of": None, "ended": None})
     monkeypatch.setattr(ahead, "_WAIT", {})
@@ -234,7 +243,7 @@ def test_it_waits_for_the_first_reader_and_gives_a_count_up_for_the_next_one(rou
 
     def reader(page, leaves):
         ahead.waits(page)
-        leaves.wait(5)
+        leaves.wait(30)
     first = threading.Thread(target=reader, args=("market", gone))
     first.start()
     until(lambda: ahead._WAIT)
@@ -265,7 +274,7 @@ def test_a_count_goes_on_for_a_reader_who_waits_for_that_very_page(round_):
 
     def work(page):
         if page == "dashboard":
-            threading.Thread(target=lambda: (ahead.waits("dashboard"), leaves.wait(5))).start()
+            threading.Thread(target=lambda: (ahead.waits("dashboard"), leaves.wait(30))).start()
             for _ in range(20):
                 time.sleep(.005)
                 once.of(None, int)
@@ -406,7 +415,7 @@ def test_the_gate_is_one_for_the_code_before_and_after_an_update():
         assert until(lambda: compute_gate.waiting() == after.waiting() == 1)
         time.sleep(.05)
         order.append("old")
-    new.join(5)
+    new.join(30)
     assert order == ["old", "new"] and not after.busy() and after.waiting() == 0 and after.holder() is None
 
 
@@ -427,7 +436,7 @@ def test_the_stock_page_shows_its_last_figures_while_the_next_ground_is_made(sha
     with stock._LOCK:                                   # another reader's making holds it, for half a minute
         t = threading.Thread(target=lambda: got.append(stock.kept()))
         t.start()
-        t.join(5)
+        t.join(30)
     assert got == [({"co": "ITC", "of": "yesterday"}, False)]
     share["form"] = "other new pages"                   # its script may not know their form
     assert stock.kept() is None
@@ -445,20 +454,20 @@ def test_the_ground_and_the_pages_made_of_it_change_together(share, monkeypatch)
     def page(g, code):
         if g.of == "yesterday":
             inside.set()
-            go.wait(5)
+            go.wait(30)
         return {"co": code, "of": g.of}
     monkeypatch.setattr(stock, "page", page)
     monkeypatch.setattr(stock, "ground", lambda site: NS(of="today"))
     monkeypatch.setattr(stock, "_studies", lambda g: {})
     reader = threading.Thread(target=lambda: stock._make(share, "ITC"))
     reader.start()
-    inside.wait(5)
+    inside.wait(30)
     maker = threading.Thread(target=lambda: stock._first_share(None, share, "today", "ITC", None))
     maker.start()
     time.sleep(.05)
     go.set()
-    reader.join(5)
-    maker.join(5)
+    reader.join(30)
+    maker.join(30)
     assert share["key"] == "today" and share["made"]["ITC"]["of"] == "today"
 
 

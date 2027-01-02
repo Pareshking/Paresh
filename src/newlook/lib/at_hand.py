@@ -15,6 +15,7 @@ from typing import Any
 from src.core import code_reload, memory, once
 
 HOLD_S = 120
+FULL_MB = 1300          # a process that holds more keeps nothing for the next page: that page reads it again, as before
 _HELD: dict[str, tuple[Hashable, Any]] = code_reload.PERSISTENT.setdefault("newlook_at_hand", {})       # name -> (state, the thing); another code is another state
 _CLOCK: dict[str, Any] = code_reload.PERSISTENT.setdefault("newlook_at_hand_clock", {"used": 0.0, "thread": None})
 
@@ -34,7 +35,8 @@ def of(name: str, state: Callable[[], Hashable], read: Callable[[], Any], good: 
     thing = there(name, now, good)
     if thing is None:
         thing = read()
-        if thing is not None and good(thing) and once.whole() and state() == now:       # else something was missing, or new things came in while it was read
+        # not when something was missing, or new things came in while it was read
+        if thing is not None and good(thing) and once.whole() and state() == now and (memory.resident_mb() or 0) < FULL_MB:
             _HELD[name] = (now, thing)
             _used()
     return thing
