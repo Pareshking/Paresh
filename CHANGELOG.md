@@ -10,6 +10,7 @@
 - Stock page: splits, bonuses and rights issues are named up to the latest session, and under a company's present name. Eleven companies that stopped consolidating show their latest results after the next results run (S331).
 - Dashboard on a phone: no empty band stays under a chart after the phone is turned, or when the page loads slowly (up to 300 px before).
 - The Backtest opens on the newest live rules by itself when they change (S334).
+- Backtest: after a past price is corrected, a reader's own test is counted again from the new prices. Before, the same settings could show the earlier result until the site was started again (S456).
 - The first page after the server starts no longer waits for NSE: our own copy of the market values is used when it is of the same day, and NSE is waited for six seconds at most (S418).
 - After a month is locked, the ranking is stored again the same night, so a first visitor does not wait while it is worked out (S419).
 - Actions: coming splits and dividends are known to the day NSE's list was asked for, not only to the last date in it, so the page no longer calls later days a gap (S415).
