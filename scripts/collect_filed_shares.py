@@ -140,6 +140,15 @@ def unsure(d: pd.DataFrame, held: dict[str, list]) -> set[str]:
     return out
 
 
+def to_come(d: pd.DataFrame, today: pd.Timestamp) -> str:
+    """How many of the companies that filed for the quarter before are not read yet for the newest one, so that a stopped read is seen in the log."""
+    newest = today.normalize() - pd.offsets.QuarterEnd(1)
+    read_, before = (set(d.loc[d["date"] == f"{q:%Y-%m-%d}", "symbol"]) for q in (newest, newest - pd.offsets.QuarterEnd(1)))
+    left = sorted(before - read_)
+    return f"quarter to {newest:%d %B %Y}: {len(read_):,} companies read, {len(left):,} of the {len(before):,} of the quarter before still to come" + \
+        (f" ({', '.join(left[:10])}{' and others' if len(left) > 10 else ''}); a company has 21 days" if left else "")
+
+
 def main(argv: list[str] | None = None) -> int:
     from src.core import nse_web
     from src.core.market_time import ist_today
@@ -181,8 +190,10 @@ def main(argv: list[str] | None = None) -> int:
         todo = [r for e in sorted(x for x in days if pd.notna(x)) for r in of_day(got, f"{e:%Y-%m-%d}") if (r["symbol"], r["quarter"], r["sent"][:10]) not in have]
         new, _ = read(s, todo[:a.most], a.minutes)
         if len(new):
-            write(tidy(pd.concat([d, new])), a.out)
+            d = tidy(pd.concat([d, new]))
+            write(d, a.out)
         print(f"shares as filed: {len(new):,} filings of {len(todo):,} read")
+        print(to_come(d, today))
         return 0
     except (RuntimeError, OSError, ValueError) as exc:
         print(f"::warning::shares as filed were not read ({type(exc).__name__}: {exc}); the file keeps what it had")
