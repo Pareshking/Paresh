@@ -119,6 +119,20 @@ def read_actions(path: Path) -> pd.DataFrame:
     return a[["symbol", "ex_date", "purpose"]].dropna().drop_duplicates()
 
 
+def with_later(actions: pd.DataFrame, daily: Path | None) -> pd.DataFrame:
+    """`actions` and, after the last ex-date it lists, the rows of NSE's daily files (nse_actions_pack.parquet, the build's own).
+
+    The yearly lists on the release end on 9 October 2026 (ref_nse_action_list_api_2008_2026.zip, never taken again), so from then
+    on no large dividend was looked for (S458, 2 January 2027). A row whose ex-date is before its own file's day is an older
+    one read with day and month exchanged (docs/archive/NSE_DATA_LEDGER.md): left out."""
+    if daily is None or not daily.is_file():
+        return actions
+    d = pd.read_parquet(daily, columns=["date", "symbol", "ex_date", "purpose"]).dropna()
+    last = pd.to_datetime(actions["ex_date"], errors="coerce").max() if len(actions) else pd.Timestamp.min
+    d = d[(d["ex_date"] > last) & (d["date"] > last) & (d["ex_date"] >= d["date"])]
+    return pd.concat([actions, d[["symbol", "ex_date", "purpose"]].drop_duplicates()], ignore_index=True)
+
+
 def large_dividends(pack: pd.DataFrame, actions: pd.DataFrame, symbols: set[str],
                     floor: float = DIVIDEND_YIELD) -> pd.DataFrame:
     """Dividends of `floor` of the last close or more, with the ex-date's own move."""
@@ -330,6 +344,8 @@ def main(argv=None) -> int:
     ap.add_argument("--ours", type=Path, required=True, help="nse_long_close.parquet")
     ap.add_argument("--actions", type=Path, required=True,
                     help="NSE's yearly action lists (folder of *.json) or a table with symbol, ex_date, purpose")
+    ap.add_argument("--daily-actions", type=Path, default=None,
+                    help="NSE's daily action files in one table (nse_actions_pack.parquet), for the days after --actions ends")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--bse", type=Path, default=None,
                     help="BSE's table (bse_daily.parquet): its ISINs judge symbol changes after June 2021")
@@ -346,7 +362,7 @@ def main(argv=None) -> int:
     summary["bar_exceptions"] = bars["check"].value_counts().to_dict()
     summary["bar_exceptions_long_file_stocks"] = int(bars["symbol"].isin(symbols).sum())
 
-    acts = read_actions(args.actions)
+    acts = with_later(read_actions(args.actions), args.daily_actions)
     divs = large_dividends(pack, acts, symbols)
     divs.to_csv(args.out / "large_dividends.csv", index=False)
     summary["dividends_5pct_or_more"] = int(len(divs))
