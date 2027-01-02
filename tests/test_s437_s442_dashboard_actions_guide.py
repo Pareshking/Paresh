@@ -91,7 +91,7 @@ def test_words_that_send_one_elsewhere_are_links(page, links):
 
 def test_the_parts_the_links_lead_to_are_there():
     assert 'id="note"' in (second.PAGES / "guide" / "page.html").read_text(encoding="utf-8")
-    assert "ask('four'" in script("portfolio") and "'months'" in script("portfolio") and "split" in script("data")
+    assert "ask('four'" in script("portfolio") and 'id="months"' in script("portfolio") and "split" in script("data")
     assert 'id="mine"' in (second.PAGES / "watchlist" / "page.html").read_text(encoding="utf-8")
 
 
