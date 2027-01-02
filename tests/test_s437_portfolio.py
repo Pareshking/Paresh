@@ -34,7 +34,7 @@ def test_a_share_without_a_place_that_day_is_new_unless_it_was_held_then():
 
 def test_the_rule_is_told_by_the_average_that_decides():
     got = said(cut("portfolio", "const RULE=", "/* the same rule") + ";const out=[RULE(),UNDER];", [dict(F=dict(rules=dict(place=90, price=20, average=200)))], "const ord=n=>n+'th';")
-    assert got == [["below 90th place of those that pass both filters; more than 20% below its one-year high; or below its 200-day average",
+    assert got == [["past 90th place of those that pass both filters; more than 20% below its one-year high; or below its 200-day average",
                     "below its 200-day average"]]
     assert not re.search(r"both (its|their) averages|averages, of|unless it is above|not above its", PAGE)
 

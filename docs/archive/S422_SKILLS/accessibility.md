@@ -53,3 +53,8 @@ X1 measured again and gone ("Not saved: foo bar company, no such name among the 
 ## Not checked
 A real screen reader (NVDA, VoiceOver, TalkBack) and a real phone; Safari and Firefox; a run of the reader's own test on Backtest to its end; shares other than ITC; Nifty 1000 and
 Smaller companies beyond the press itself; forced colours on Windows itself. The line numbers move: others work in the same tree.
+
+## Once more on the last state, 2 January 2027, 17:00 IST
+
+axe-core on all twelve pages at 390 and 1280 px with every fold open (`aca4de17`): no rule broken but one it calls minor, a column of months whose head has its name for the ear only
+(Dashboard 7 on a phone, Actions 1 and 2): every second month is not printed, so that the letters stay large. Left so.

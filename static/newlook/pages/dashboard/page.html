@@ -143,19 +143,18 @@
 
     <div class="part" id="p-lead">
       <h2 class="big2" data-t="leadHead"></h2>
+      <fieldset class="chips" id="where-by"><legend class="vh">What to part the strongest shares by</legend>
+        <label><input type="radio" name="where" value="sectors" checked><span>Sectors</span></label>
+        <label><input type="radio" name="where" value="sizes"><span>Indices</span></label>
+      </fieldset>
+      <div class="turns say one" id="where-one" role="status"></div>
+      <div class="heat pic" id="where"><p class="rd num" id="where-rd" aria-hidden="true"></p><table class="num" id="where-t"></table><div class="turns" id="where-how"></div></div>
+    </div>
+
+    <div class="part" id="p-three">
+      <h3 class="h3" id="three-h">Three sectors, one dot a share</h3>
       <p class="say one" data-t="leadOne"></p>
       <figure id="c-lead" class="viz pic"></figure>
-      <div class="where" id="where">
-        <div class="stack">
-          <h3>Where all <span data-t="whereN">50</span> are</h3>
-          <fieldset class="chips" id="where-by"><legend class="vh">What to part the strongest shares by</legend>
-            <label><input type="radio" name="where" value="sectors" checked><span>Sectors</span></label>
-            <label><input type="radio" name="where" value="sizes"><span>Size</span></label>
-          </fieldset>
-          <div class="turns say" id="where-one" role="status"></div>
-        </div>
-        <div class="heat"><p class="rd num" id="where-rd" aria-hidden="true"></p><table class="num" id="where-t"></table><div class="turns" id="where-how"></div></div>
-      </div>
       <details class="rest"><summary>Its largest sector, and the limit</summary><div class="more">
         <p class="say" data-t="sector"></p>
         <p class="say" data-t="leadNo"></p>

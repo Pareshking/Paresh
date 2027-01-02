@@ -4,6 +4,7 @@
     ends(yours, other)               the cost at which a lead is gone
     trades(p, test, level, end)      every purchase with its sale, for the list and the file
     sectors(p, test, level, end)     in which sectors the money was, and how much lay in cash, month by month
+    days(p, test, level, end)        the same rules on five buying days of the month
 
 What a fold needs is counted for the reader's rules and for today's rule by the same function; src/newlook/own_test.py runs both and keeps the answer. How each
 figure was checked a second time: docs/archive/S434_OWN_TEST_STATISTICS.md.
@@ -16,11 +17,13 @@ import numpy as np
 import pandas as pd
 
 from src.engine import early_history as eh
+from src.engine.metrics import max_drawdown
 from src.engine.owntest import account as ac
 from src.engine.owntest.counts import sig
 from src.engine.owntest.results import a_year, a_year_months, beside, monthly, pct
 
 COSTS = (0.003, 0.006, 0.010)       # a sale and its purchase together
+DAYS = (0, 3, 6, 9, 12)             # trading days before the month's last: the five the page averages its changes over
 DEAREST = 0.05                      # the most a reader can set
 JOIN = eh.JOIN.strftime("%Y-%m")      # from this month the cost a reader sets acts; before it those of the time do
 LEVEL = 1e-4                        # a gap of less than a hundredth of a point a year is none
@@ -133,6 +136,26 @@ def lay(p, a: ac.Account) -> dict:
         rows.append([int(y), pct(v[""], 1), *((top, pct(v[top], 1)) if top and v[top] > 0 else (None, 0.0))])
     return dict(first=str(month.index[0]), cash=[*told(""), whole_pct(month[""])], rows=[[c, *told(c), whole_pct(month[c])] for c in large[:SHOWN]], more=[[c, *told(c)] for c in large[SHOWN:]],
                 rest=whole_pct(month[large[SHOWN:]].sum(axis=1)), years=rows)
+
+
+# ── other buying days ─────────────────────────────────────────────────────────
+
+def days(p, test, level: pd.Series, end=None, beat=None) -> dict:
+    """{y: % a year on each of DAYS, fall: the deepest fall on each, ix: the index over the days of the first}.
+
+    Five whole runs that differ in nothing but the day: one past five times, not five pasts. A day the reader set is put aside. Rules that look every few
+    trading days have no day of the month, and under twelve months a yearly figure says nothing: {"none": "day" or "short"}."""
+    r, y, fall, ix = test.rules, [], [], None
+    if r.every_days:
+        return {"none": "day"}
+    for k, back in enumerate(DAYS):
+        a = ac.run(p, replace(r, day_back=back, day_of_month=0), end=end, tax=False, beat=None if beat is None else lambda part, k=k: beat((k + part) / len(DAYS)))
+        if len(monthly(a.line)) < 12:
+            return {"none": "short"}
+        ix = pct(a_year(beside(level, a.line))) if ix is None else ix
+        y.append(pct(a_year(a.line)))
+        fall.append(pct(100 * max_drawdown(a.line)))
+    return dict(y=y, fall=fall, ix=ix)
 
 
 # ── what stands between the two ───────────────────────────────────────────────

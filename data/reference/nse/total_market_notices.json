@@ -83,7 +83,8 @@
           ]
         }
       },
-      "kind": "table"
+      "kind": "table",
+      "in_nse_file": "2027-01-02"
     },
     {
       "issued": "2026-10-13",
@@ -193,7 +194,8 @@
           ]
         }
       },
-      "kind": "index list"
+      "kind": "index list",
+      "in_nse_file": "2027-01-02"
     },
     {
       "issued": "2026-10-29",
@@ -314,7 +316,8 @@
           ]
         }
       },
-      "kind": "index list"
+      "kind": "index list",
+      "in_nse_file": "2027-01-02"
     },
     {
       "issued": "2026-11-13",
@@ -336,7 +339,8 @@
           ]
         }
       },
-      "kind": "index list"
+      "kind": "index list",
+      "in_nse_file": "2027-01-02"
     },
     {
       "issued": "2026-11-18",
@@ -463,7 +467,8 @@
           ]
         }
       },
-      "kind": "index list"
+      "kind": "index list",
+      "in_nse_file": "2027-01-02"
     },
     {
       "issued": "2026-12-03",
@@ -584,7 +589,8 @@
           ]
         }
       },
-      "kind": "table"
+      "kind": "table",
+      "in_nse_file": "2027-01-02"
     },
     {
       "issued": "2026-12-11",
