@@ -78,7 +78,7 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
 | S332 | A copy of the whole repository outside GitHub (user, 26 Dec 2026; 28 Dec: weekly, two copies kept, and a monthly one) | The weekly job is green, its copy clones back with every ref equal, a failure alerts, and [a page](RESTORE_WITHOUT_GITHUB.md) says how to restore without GitHub | [~] Job green 1 Jan (53158869690), copies of 28 Dec and 1 Jan kept. Left: the first timed run, Sun 3 Jan |
 | S334 | Backtest page from July 1999 (user, 26 Dec 2026) | A run from Jul 1999 opens on the live site | [~] #899 merged, files on R2. Left: gaps 5-7 ([list](archive/S329_BACKTEST_GAPS_2026-12-24.md)) |
 | S335 | Dated share counts and market caps, from 1998 (user, 26 Dec: "must have") | Within 1% of NSE's own; no Nifty 500 member without a count | [~] Built ([README](../nse_index_rebuild/shares/README.md)): all but 8 company-months since Aug 1998 (F96). Left: a reader on the Backtest |
-| S338 | Adjusted open, high, low and volume beside the closes, 1997 to date (owner, 27 Dec) | Highs and lows on the release every night | [~] Built with S402. Asked again 2 Jan, 23:46 IST: taken out and joined alone by Fri 8 Jan, so that Saturday's full read fills it |
+| S338 | Adjusted open, high, low and volume beside the closes, 1997 to date (owner, 27 Dec) | Highs and lows on the release every night | [~] Built with S402. Asked again 2 Jan, 23:46, and 3 Jan: now a job of its own after the price job; first night Mon 4 Jan if the user says so, else by Fri 8 Jan |
 | S342 | One price file for the Backtest (user, 27 Dec: "We must have single file") | The user has seen the old and new figures; then live, with the ranking's part | [~] **Yes** (the user, 2 Jan, 20:57 IST); goes with S402 |
 
 ## Ongoing
