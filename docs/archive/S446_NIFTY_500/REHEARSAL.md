@@ -8,7 +8,7 @@ copy, on the real prices to 1 January and made-up ones after.
 | Day | Who | What | Done when |
 |---|---|---|---|
 | after the run of 6 January, 00:30 IST | whoever merges | The code goes to `main`. Earlier is safe but noisy: that job runs five nights from the 2nd, and each would end red, saying the Nifty 500's record has not begun | The night job makes `rankings_500.parquet`, three nights in a row |
-| by 14 January | **the user says yes**, then whoever works | The first write (below) | 12 months "worked out" equal `months_2026.csv`; the job's own replay of the 12 is green |
+| 7 or 8 January, at the latest the 14th | **the user says yes**, then whoever works | The first write (below) | 12 months "worked out" equal `months_2026.csv`; the job's own replay of the 12 is green |
 | 20 January | whoever works | The rehearsal again, on that day's code and prices (below, 4 minutes) | Its last line reads `fourth list: ok` |
 | 28 January, evening | whoever works | February's plan is saved on GitHub before it is bought (S358) | A file with GitHub's time |
 | 29 January, evening | whoever works | NSE's list of the evening against that of the 28th | No warning about `nifty_500` in the night's log |
@@ -93,7 +93,8 @@ The new pages show the first and the third row already, to one decimal: they cou
 | No place for the evidence | "nothing written", red |
 | The way back below | `record_books.json` without the part "500" is the same bytes as before the write |
 
-**When to write:** before Monday 11 January, while the prices are those of this table; a file of prices that changes later can move a worked-out month. If a figure differs from the table on the day, stop and look first.
+**When to write:** 7 or 8 January. The branches that come after it do no harm: with the one price file's code (`a-one-file`, from the 11th) the twelve months are the same, and the engine of S390
+(`b-s390-february`, the 9th) makes December's month and January's 20 shares again from the evidence. If a figure differs from the table on the day, stop and look first.
 
 ## The way back
 
