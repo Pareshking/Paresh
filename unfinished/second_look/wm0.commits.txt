@@ -1,4 +1,8 @@
+61e03b19 fix(newlook): Portfolio counts today's money under every size name again, and a change without a size no longer stops the Data page
+87ba481f Merge remote-tracking branch 'origin/claude/a-mend' into b5/s415
 1be363ba fix(newlook): on past days no word stands on another in the pictures of Market, Sectors, Indices and Data
+606c1db7 The live site's two checks are ready for the new pages: Backtest's own date, and the record's own table on Portfolio (S422)
+9f2a22a5 What follows a change of width waits for the next frame, on every page; the live site's check reads Backtest's own date (S422)
 cad3e94c Merge remote-tracking branch 'origin/claude/a-mend' into b5/s415
 e33fd4f9 A list that cannot be read has no shares, no record and no plan; the Guide says so (S422)
 c30819e3 Handover and to-do brought to the first merge of 2 January (S422, S426)
@@ -6,7 +10,3 @@ c3c72c77 Merge remote-tracking branch 'origin/main' into mend
 41f9c40b Seven more finds of account B mended: Actions draws without the Total Market list, Stop is heard while a daily test scores, an evening without a change speaks of no trade (S422)
 cf6bfeb0 Merge remote-tracking branch 'origin/claude/a-mend' into b5/s415
 29085829 Past days read: a date that has passed, a sector before the word companies (S423)
-fa33e263 Ten finds of account B's reading of Dashboard, Actions, Portfolio and Backtest mended: Back keeps the list a page was seen with, seven sentences are true on every list and setting (S422)
-59bd71b8 Merge remote-tracking branch 'origin/claude/a-mend' into b5/s415
-7a6b4b33 Market and Indices: two lines read on past days
-afc5321d Seven finds of the code review on account B's pages mended, each with its test; Backtest redraws in the next frame when a phone is turned (S422)
