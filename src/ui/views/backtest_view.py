@@ -32,7 +32,7 @@ from src.ui import missing_words as mw
 
 from src.core.config import (BENCHMARK_SYMBOL, BENCHMARK_SYMBOL_N50, DEFAULT_TRANSACTION_COST_BPS, RISK_FREE_RATE,
                              SESSIONS_PER_YEAR, STATUTORY_COST_BPS)
-from src.core import memory
+from src.core import config, memory
 from src.core.market_time import ist_now
 from src.engine import backtest_page as bp
 from src.engine import backtest_rules as br
@@ -1241,7 +1241,9 @@ def _windows_cover_max_drawdown(f: dict) -> bool:
 EARLY_STOPPED = ("Before 2010, a share with no trade on NSE or BSE for 20 sessions is sold at {stop:g}% of its last price, or at the whole of it "
                  "where it was merged, restructured or bought out; from 2010, stocks are valued at their last price. ")
 # The count of open company-years: docs/DATA_FINDINGS.md F91. Update it there and here together.
-EARLY_PRICES = ("NSE’s daily files, and BSE’s close where only BSE traded the share, with 848 splits, bonuses, rights issues, demergers and large dividends taken out, each with its source. "
+# Of nse_index_rebuild/pre2010/actions.csv, and of the file as it was for the two old price files (S402).
+EARLY_ACTIONS = 862 if config.ONE_PRICE_FILE else 848
+EARLY_PRICES = (f"NSE’s daily files, and BSE’s close where only BSE traded the share, with {EARLY_ACTIONS} splits, bonuses, rights issues, demergers and large dividends taken out, each with its source. "
                 "Usable, but less certain than the years after 2010: whether some small companies paid a dividend of 10% or more in "
                 "1998 to 2000 rests on indirect evidence, and for one it is not known; a share not traded for over 30 days is not bought for a year.")
 

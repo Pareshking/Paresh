@@ -28,6 +28,11 @@ read R2 whenever the keys are there.
 The release links stop working for the app if the repository goes private.
 The value and report files are taken from the same build date as the closes
 (as_of = the last session), so one read never mixes two weeks.
+
+With config.ONE_PRICE_FILE on, load, load_columns, load_value, names and published
+answer from the one price file, 1997 to date (src/loaders/price_history.py, S402):
+the same columns from the same first day, so no caller knows. The three files
+above are read when it is off or that file cannot be had.
 """
 
 from __future__ import annotations
@@ -46,6 +51,7 @@ from src.core.config import DATA_DIR, NSE_LONG_BASE_URL
 # Streamlit Cloud log (owner's log of 17 Nov 2026 had none), so whether the
 # Backtest's long file came from R2 or the release could not be read there.
 from src.core.logger import logger
+from src.loaders import price_history
 
 
 # The long file's first session: scripts/build_nse_long_prices.py starts NSE's bhavcopy here, so the all-time
@@ -68,6 +74,15 @@ R2_DATASETS = {
     REPORT_FILE: "prices/nse_long_report",
 }
 REPORT_COLUMN = "report_json"
+
+
+def _dataset(name: str) -> str:
+    return R2_DATASETS.get(name) or price_history.R2_DATASETS[name]
+
+
+def _is_closes(name: str) -> bool:
+    """Whether the one price file answers for `name`: the setting is on and it is the closes that are asked for."""
+    return name == CLOSE_FILE and price_history.on()
 
 
 def report_to_parquet(report_json: Path | str, out: Path | str) -> Path:
@@ -154,7 +169,7 @@ def _from_r2(name: str, cache: Path, as_of: str | None = None, dataset: str | No
         from src.storage.reader import R2DatasetReader
 
         reader = R2DatasetReader(R2Archive(config))
-        ref = reader.resolve_current(dataset or R2_DATASETS[name], as_of=as_of)
+        ref = reader.resolve_current(dataset or _dataset(name), as_of=as_of)
         revision = f"r2:{ref.revision_sha256}"
         path = cache / name
         if _held_revision(path) == revision:
@@ -222,6 +237,8 @@ def published(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR, name:
     While R2 does not answer its last answer stands, and it is asked again in a minute: the release names the same closes another way, and one question
     that failed gave every kept page of the site a new name for ten minutes (S415). Once load() has written the release's copy here, that copy gives the name (S422).
     For the names of the new pages' figures (src/newlook/lib/version.py), which must not cost 19 MB after a restart (S393)."""
+    if _is_closes(name) and (one := published(base, cache, price_history.CLOSE_FILE)) is not None:
+        return one
     path = Path(cache) / name
     key, now = str(path), time.monotonic()
     asked = _PUBLISHED.get(key)
@@ -238,10 +255,16 @@ def published(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR, name:
     return found
 
 
-def _as_published(base: str, cache: Path) -> Path | None:
+def held_closes(cache: Path | str = DATA_DIR) -> str:
+    """The name of the file on this machine's disk that holds the closes the site reads."""
+    one = price_history.CLOSE_FILE
+    return one if price_history.on() and (Path(cache) / one).is_file() else CLOSE_FILE
+
+
+def _as_published(base: str, cache: Path, name: str = CLOSE_FILE) -> Path | None:
     """The closes on disk while they are the revision published() named; None when they are not, or no copy is here."""
-    path = cache / CLOSE_FILE
-    named = published(base, cache)
+    path = cache / name
+    named = published(base, cache, name)
     return path if named and _held_revision(path) == named else None
 
 
@@ -256,7 +279,7 @@ def _named_on_r2(name: str = CLOSE_FILE) -> str | None:
         from src.storage.r2 import R2Archive
         from src.storage.reader import R2DatasetReader
 
-        ref = R2DatasetReader(R2Archive(config)).resolve_current(R2_DATASETS[name])
+        ref = R2DatasetReader(R2Archive(config)).resolve_current(_dataset(name))
         PUBLISHED_AT[f"r2:{ref.revision_sha256}"] = str((ref.manifest or {}).get("created_at") or "")
         return f"r2:{ref.revision_sha256}"
     except Exception as exc:  # noqa: BLE001  the release is asked next, as _fetch does
@@ -286,6 +309,10 @@ def load(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR, *,
     2026-10-03: the file must not make the backtest load late).
     """
     cache = Path(cache)
+    if price_history.on() and (one := price_history.load(base, cache)) is not None:
+        value = price_history.load_value(base, cache) if with_value else None
+        if not with_value or value is not None:
+            return one[0], value, one[2]
     names = (CLOSE_FILE, REPORT_FILE) + ((VALUE_FILE,) if with_value else ())
     # The closes first; the other files from the same build date when they come from R2.
     got, as_of = _from_r2(CLOSE_FILE, cache)
@@ -325,6 +352,14 @@ def load_columns(columns, base: str = NSE_LONG_BASE_URL, cache: Path | str = DAT
     if not wanted:
         return None
     cache = Path(cache)
+    if price_history.on():
+        name = price_history.CLOSE_FILE
+        got = price_history.read((_as_published(base, cache, name) if lately else None) or _fetch(name, base, cache))
+        if got is not None:
+            close = price_history.from_split(got, wanted)
+            if close is not None and start is not None:
+                close = close[close.index >= pd.Timestamp(start)]
+            return None if close is None or close.empty else close
     path = (_as_published(base, cache) if lately else None) or _from_r2(CLOSE_FILE, cache)[0]
     path = path or _fetch(CLOSE_FILE, base, cache, try_r2=False)
     if path is None:
@@ -346,6 +381,18 @@ def load_columns(columns, base: str = NSE_LONG_BASE_URL, cache: Path | str = DAT
     return None if close.empty else close.astype("float32")
 
 
+def names(cache: Path | str = DATA_DIR) -> list[str]:
+    """Every share the closes on this machine's disk hold; empty when no copy is here. Nothing is fetched."""
+    import pyarrow.parquet as pq
+
+    path = Path(cache) / held_closes(cache)
+    if not path.is_file():
+        return []
+    if path.name == price_history.CLOSE_FILE and (got := price_history.read(path)) is not None:
+        return price_history.late(got[0], got[1])
+    return [c for c in pq.read_schema(path).names if c != "date" and not c.startswith("__")]
+
+
 def demergers_left(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR) -> list[tuple[str, str]] | None:
     """[(code, ex-date)] of every split-off on NSE's list that the published file has not taken out, as its build found them; None when that is not known."""
     path = _fetch(REPORT_FILE, base, Path(cache))
@@ -361,6 +408,8 @@ def demergers_left(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR) 
 
 def load_value(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR) -> pd.DataFrame | None:
     """The traded-value file alone (Rs Cr), or None if unavailable."""
+    if price_history.on() and (one := price_history.load_value(base, cache)) is not None:
+        return one
     path = _fetch(VALUE_FILE, base, Path(cache))
     if path is None:
         return None

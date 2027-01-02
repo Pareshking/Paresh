@@ -1,9 +1,10 @@
 """The files behind a reader's own test as one `Panel` (S388): the prices, the lists, the sectors, the price limits, traded value.
 
-The prices are the two files today's Backtest page reads, joined as it joins them (early_history.join_close): before 2010, and 2008 to date.
+The prices are those today's Backtest page reads, joined as it joins them (early_history.join_close): before 2010, and 2008 to date, out of
+the one price file or the two old ones (config.ONE_PRICE_FILE, S402).
 
 Read by the page, scripts/run_backtest_page_studies.py and scripts/build_backtest_page_figures.py. The files come as the site reads them (R2, then
-the release); BACKTEST_PAGE_FILES names a folder that already holds them, and then nothing is fetched.
+the release); BACKTEST_PAGE_FILES names a folder that already holds them, and then nothing is fetched: the one price file when it is there.
 """
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ from src.engine import backtest_page as bp
 from src.engine import early_history as eh
 from src.engine import index_universe as iu
 from src.engine.owntest.panel import Panel
-from src.loaders import benchmark_store, nse_early, nse_indices, nse_long, own_test_tables
+from src.loaders import benchmark_store, nse_early, nse_indices, nse_long, own_test_tables, price_history
 
 EARLY, EARLY_VALUE = nse_early.CLOSE_FILE, nse_early.VALUE_FILE
 FROM_BENCHMARKS = {"nifty_500": "nifty500", "nifty_50": "nifty50"}
@@ -39,6 +40,9 @@ def _closes(name: str) -> pd.DataFrame | None:
 
 def closes() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     """(before 2010, 2008 on, the long file's report)."""
+    if (one := price_history.read(_file(price_history.CLOSE_FILE))) is not None:
+        before, late, report = price_history.until_2009(one), price_history.from_split(one), one[1]["report"]
+        return before.astype("float32"), late.astype("float32"), report
     before, late = _closes(EARLY), _closes(nse_long.CLOSE_FILE)
     report = {"revision": "folder:" + hashlib.sha256(_file(nse_long.CLOSE_FILE).read_bytes()).hexdigest()[:16]} if late is not None else {}
     if late is None and (held := nse_long.load(with_value=False)) is not None:
@@ -63,6 +67,9 @@ def lists(name: str):
 
 
 def value() -> pd.DataFrame | None:
+    if (one := price_history.read(_file(price_history.VALUE_FILE))) is not None:
+        early, late = price_history.until_2009(one), price_history.from_split(one)
+        return eh.join_value(early, late, sorted(set(early) | set(late)))
     early, late = _closes(EARLY_VALUE), _closes(nse_long.VALUE_FILE)
     early, late = nse_early.value() if early is None else early, nse_long.load_value() if late is None else late
     return None if late is None or early is None else eh.join_value(early, late, sorted(set(early) | set(late)))

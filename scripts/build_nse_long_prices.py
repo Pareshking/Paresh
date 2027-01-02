@@ -17,6 +17,9 @@ files and NSE's yearly list), keeps every stock any index ever listed
                              (nse_adjusted.LARGE_DIVIDEND).
     nse_long_value.parquet   traded value per session, in Rs crore (NSE's own
                              TOTTRDVAL, which no split changes), joined the same way.
+    nse_long_ohlcv.parquet   the same closes with the day's open, high, low and
+                             volume on their basis, one row a stock and session
+                             (src/loaders/nse_ohlcv.py; S338).
     nse_long_report.json     what was built: sessions, symbols, unpriced names,
                              renames joined and refused, gaps filled from BSE,
                              demergers on NSE's list nothing was taken out for.
@@ -57,6 +60,7 @@ from src.loaders import nse_adjusted as na  # noqa: E402
 from src.loaders import nse_history as nh  # noqa: E402
 from src.loaders import nse_long as nl  # noqa: E402
 from src.loaders import nse_prices as npx  # noqa: E402
+from src.loaders import nse_ohlcv  # noqa: E402
 from src.loaders import nse_value  # noqa: E402
 from src.loaders.screener_walk import settled_early  # noqa: E402
 
@@ -197,15 +201,16 @@ def with_tejhq(actions: pd.DataFrame, path: Path = TEJHQ_ACTIONS,
 
 def build(prices: pd.DataFrame, actions: pd.DataFrame, notes: dict, renames: dict,
           keep: list[str], *, bse: pd.DataFrame | None = None, isin_history: pd.DataFrame | None = None,
-          current_isins: dict[str, str] | None = None, fill_log: dict | None = None, first: pd.DataFrame | None = None
-          ) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+          current_isins: dict[str, str] | None = None, fill_log: dict | None = None, first: pd.DataFrame | None = None,
+          detail: dict | None = None) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     """(adjusted closes, traded value in Rs Cr, report) for `keep`, from NSE's raw rows.
 
     `bse` (BSE's table) fills NSE-only gaps in the RAW closes before anything is
     adjusted (src/loaders/bse_fill.py); `fill_log`, when given, receives the
     filled cells and every gap's verdict ("cells", "gaps"). Traded value is not
     filled: it is NSE's own turnover, and NSE dealt nothing those days. With `first`
-    (first_rows of every symbol) the report names the demergers nothing was taken out for.
+    (first_rows of every symbol) the report names the demergers nothing was taken out for. `detail` is passed on to
+    nse_prices.adjusted_close: what the closes were made with, for ohlcv_file.
     """
     w = na.wide(prices)
     for k in w:
@@ -229,7 +234,7 @@ def build(prices: pd.DataFrame, actions: pd.DataFrame, notes: dict, renames: dic
     rescaled = day_ratio[nse_value.is_scaled(day_ratio)].index
     value = value.copy()
     value.loc[rescaled] = value.loc[rescaled] / nse_value.MIRROR_SCALE
-    adj, report = npx.adjusted_close(close, actions, keep, notes=notes)
+    adj, report = npx.adjusted_close(close, actions, keep, notes=notes, detail=detail)
     if first is not None:
         report["demergers_not_taken_out"] = not_taken_out(first, close, adj, actions, renames, report["renames_landed"])
     report["copied_sessions_dropped"] = [str(d.date()) for d in copies.index]
@@ -257,6 +262,55 @@ def build(prices: pd.DataFrame, actions: pd.DataFrame, notes: dict, renames: dic
     report["value_over_close_x_volume_by_year"] = {
         int(y): round(float(r), 3) for y, r in ratio.groupby(ratio.index.get_level_values(0).year).median().items()}
     return adj, val, report
+
+
+def ohlcv_file(close: pd.DataFrame, detail: dict, prices: pd.DataFrame, cells: pd.DataFrame, bse_path: Path | None,
+               path: Path) -> dict:
+    """Write nse_long_ohlcv.parquet and return what the report says of it.
+
+    A fault here leaves the file out and says so: the closes the site runs on are never held up by it.
+    """
+    try:
+        bse = None
+        if len(cells):
+            bse = pd.read_parquet(bse_path, columns=["date", "code", "open", "high", "low", "shares", "value"],
+                                  filters=[("code", "in", sorted({int(c) for c in cells["bse_code"]}))])
+        bars = nse_ohlcv.build(close, detail, nse_ohlcv.day_rows(prices, cells, bse))
+        nse_ohlcv.write(bars, path)
+        return {**nse_ohlcv.summary(bars), "repeats": detail["repeats"]}
+    except Exception as exc:  # noqa: BLE001
+        path.unlink(missing_ok=True)
+        print(f"::error::{path.name} was not built: {type(exc).__name__}: {exc}")
+        return {"error": f"{type(exc).__name__}: {exc}"}
+
+
+def price_actions_file(close: pd.DataFrame, detail: dict, then: pd.DataFrame, notes: dict, early: Path, path: Path) -> None:
+    """Write `price_actions.csv` (S342, src/loaders/price_actions.py) and beside it every step of the one price file no row names.
+
+    `early` holds nse_early_close.parquet and nse_early_full.parquet. Asked for by hand: no workflow passes it and nothing reads the table yet."""
+    from importlib.util import module_from_spec, spec_from_file_location
+
+    from scripts.build_price_history import close as one_close
+    from src.loaders import price_actions as pa
+
+    folder = Path(__file__).resolve().parents[1] / "nse_index_rebuild" / "pre2010"
+    spec = spec_from_file_location("pre2010_build_prices", folder / "build_prices.py")
+    pre = module_from_spec(spec)
+    spec.loader.exec_module(pre)
+    repeats, day = detail["repeats"], lambda f: f.set_axis(pd.DatetimeIndex(f.index).as_unit("ns"), axis=0)  # noqa: E731
+    full = pd.read_parquet(early / "nse_early_full.parquet", columns=["company", "date", "close", "factor"])
+    old = pa.early_rows(pd.read_csv(folder / "actions.csv", parse_dates=["date"]), full, pre.chains(), repeats)
+    new = pa.long_rows(detail, then, notes, pd.read_csv(DEMERGERS, parse_dates=["ex_date"]), close.columns)
+    table = pa.merge(old, new, {c: pd.Timestamp(close[c].first_valid_index()) for c in close.columns})
+    whole, _ = one_close(pd.read_parquet(early / "nse_early_close.parquet"), close)
+    raw = day(detail["raw"])
+    traded = pd.DataFrame({c: raw[repeats.get(c, c)] for c in close.columns}).reindex(index=whole.index, columns=whole.columns)
+    before = day(full.pivot(index="date", columns="company", values="close")).reindex(index=whole.index, columns=whole.columns)
+    left = pa.unnamed(table, whole, traded.where(traded.notna(), before), repeats)
+    table.to_csv(path, index=False)
+    left.to_csv(path.with_name(path.stem + "_unnamed.csv"), index=False)
+    print(f"{path}: {len(table):,} rows, {int(table['taken_out'].sum()):,} taken out; {len(left)} steps of the file have no row")
+    print(left.to_string(index=False) if len(left) else "")
 
 
 def default_until(now=None, early=None) -> date:
@@ -299,6 +353,8 @@ def main(argv=None) -> int:
     ap.add_argument("--actions-pack", type=Path, default=None,
                     help="the daily corporate-action rows the last build read (nse_actions_pack.parquet): "
                          "only the days it lacks, and the newest few, are read from R2")
+    ap.add_argument("--price-actions", type=Path, default=None, metavar="EARLY",
+                    help="also write price_actions.csv, every action the prices take out from 1997 (S342): the folder of nse_early_*.parquet")
     args = ap.parse_args(argv)
 
     from src.loaders.nse_identity import auto_renames
@@ -322,6 +378,9 @@ def main(argv=None) -> int:
         packed["date"] = pd.to_datetime(packed["date"])
         print(f"pack: {len(packed):,} rows, {packed['date'].nunique()} sessions to "
               f"{packed['date'].max().date()}")
+        if "open" not in packed:
+            print("The pack has no opens (written before S338): they stay blank for its sessions until a build reads "
+                  "every session again (full=yes, or Saturday's), and nse_long_ohlcv.parquet is not published until then.")
     have = set(packed["date"].dt.date) if len(packed) else set()
     fresh = read_history(reader, [d for d in days if d not in have], args.workers)
     print(f"read from R2: {len(fresh):,} rows, {fresh['date'].nunique() if len(fresh) else 0} sessions")
@@ -374,8 +433,9 @@ def main(argv=None) -> int:
     elif args.bse is not None:
         print(f"::warning::no BSE table at {args.bse}: NSE-only gaps stay empty")
     log: dict = {}
+    detail: dict = {}
     close, value, report = build(prices, actions, notes, renames, keep, bse=bse, isin_history=isin_hist,
-                                 current_isins=current, fill_log=log, first=first)
+                                 current_isins=current, fill_log=log, first=first, detail=detail)
     args.out.mkdir(parents=True, exist_ok=True)
     log["cells"].to_csv(args.out / FILL_CELLS_FILE, index=False)
     log["gaps"].to_csv(args.out / FILL_GAPS_FILE, index=False)
@@ -384,8 +444,13 @@ def main(argv=None) -> int:
         print(f"::warning::a demerger the price file has not taken out: {line} (add a sourced correction to data/nse_prices/notes.json)")
     close.to_parquet(args.out / CLOSE_FILE, compression="zstd")
     value.to_parquet(args.out / VALUE_FILE, compression="zstd")
+    report["ohlcv"] = ohlcv_file(close, detail, prices, log["cells"], args.bse, args.out / nse_ohlcv.OHLCV_FILE)
+    if args.price_actions is not None:
+        raw_close = na.wide(prices)["close"]
+        raw_close.index = pd.DatetimeIndex(raw_close.index)
+        price_actions_file(close, detail, npx.on_trading_symbol(actions, raw_close, renames), notes, args.price_actions, args.out / "price_actions.csv")
     report = {**report, **run_fields(from_tejhq, args.since, until, days), "full_bhavcopy_rows_added": full_added}
-    (args.out / REPORT_FILE).write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
+    (args.out / REPORT_FILE).write_text(json.dumps(report, indent=1, default=str) + "\n", encoding="utf-8")
     sizes = {f: round((args.out / f).stat().st_size / 1e6, 1) for f in (CLOSE_FILE, VALUE_FILE)}
     print(f"wrote {close.shape[1]} symbols x {len(close)} sessions "
           f"({report['first_session']} to {report['last_session']}); MB {sizes}; "

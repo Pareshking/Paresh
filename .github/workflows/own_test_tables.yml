@@ -50,7 +50,10 @@ jobs:
           get() { gh release download data-latest --repo "$GITHUB_REPOSITORY" --clobber --dir "$@"; }
           get pack --pattern nse_raw_pack.parquet --pattern nse_actions_pack.parquet
           get bse --pattern bse_daily.parquet
-          get early --pattern nse_early_close.parquet --pattern nse_early_full.parquet --pattern nse_early_raw.parquet
+          # the years before 2010 that go with the price file the site reads (S402)
+          EARLY=$(python -c "from src.loaders import price_history as p; print(p.early_prefix())")
+          echo "EARLY=$EARLY" >> "$GITHUB_ENV"
+          get early --pattern "${EARLY}_close.parquet" --pattern "${EARLY}_full.parquet" --pattern nse_early_raw.parquet
           get site --pattern nse_long_close.parquet
           # S413: as the nightly build, so that both read the same sessions; without the store today's session settles at 22:30 IST.
           gh release download data-latest --repo "$GITHUB_REPOSITORY" --pattern screener_prices.parquet --output settled.parquet --clobber \
@@ -70,8 +73,8 @@ jobs:
       - name: The days at a price limit
         run: |
           set -euo pipefail
-          python scripts/build_own_test_tables.py --early-close early/nse_early_close.parquet \
-            --early-full early/nse_early_full.parquet --early-raw early/nse_early_raw.parquet \
+          python scripts/build_own_test_tables.py --early-close "early/${EARLY}_close.parquet" \
+            --early-full "early/${EARLY}_full.parquet" --early-raw early/nse_early_raw.parquet \
             --long data_cache/nse_long --bse bse/bse_daily.parquet --out data_cache/nse_long --old published_own_test \
             --site site/nse_long_close.parquet | tee table.txt
           sha256sum data_cache/nse_long/own_test_tables.parquet | tee -a table.txt

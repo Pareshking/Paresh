@@ -45,5 +45,6 @@ def test_the_release_is_waited_for_before_it_is_read():
     readers = [i for i, r in enumerate(runs) if "build_daily_history.py" in r or "build_breadth_history.py" in r]
     assert upload < waits < min(readers)
     # It waits for the size of the file just made, and a release that never gives it stops nothing.
-    assert "stat -c %s data_cache/nse_long/nse_long_close.parquet" in runs[waits] and "seq 1 20" in runs[waits]
+    assert 'stat -c %s "data_cache/nse_long/$name"' in runs[waits] and "seq 1 20" in runs[waits]
+    assert "name=nse_long_close.parquet" in runs[waits] and "name=nse_history_close.parquet" in runs[waits]      # the one the site reads (S402)
     assert steps[waits]["continue-on-error"] is True

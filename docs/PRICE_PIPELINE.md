@@ -78,6 +78,21 @@ published holiday. **Traded value:** the mirror's 2010-2018 files hold rupees wh
 `scripts/build_nse_long_prices.py`: every stock an index ever listed, from 2008, adjusted by the rules above, renames joined. Read by
 `src/loaders/nse_long.py`. Every factor is recomputed on every build; Saturdays also re-read every day from R2.
 
+### The one price file, August 1997 to date (S342 A, S402)
+
+`scripts/build_price_history.py`, in the same job, once the long file has passed its guard: its closes and the fixed file of the years before 2010
+(`nse_before_2010_*`) in `nse_history_close.parquet`, traded value in `nse_history_value.parquet`, published together with the long file.
+
+- **One setting, `config.ONE_PRICE_FILE`.** On, `nse_long` and `nse_early` read it, and with them every page and job; off, or while it cannot be had,
+  they read the two old files and `early_history.join_close` joins them at run time.
+- **The long file is still built, guarded and audited as before.** `check_long_publish.py --history` holds every close of it against the one file, bit for
+  bit, so Saturday's audits speak for both.
+- **2008 and 2009 are in both.** Closes: the long file's, and on a day only the early file has (NSE did not deal, BSE did), that one. Traded value:
+  the early file's to 31 Dec 2009, both exchanges.
+- **An early price is scaled at build time** by the ratio of the two files at the next session both hold. Nothing is written when a ratio moves by over
+  0.2% within the overlap, or when an early price is missing from the result. Companies with no session to scale by are named.
+- **Two blocks of rows, split at 1 Jan 2008**, so a reader of the later years does not read the earlier ones. A block a year took three times as long.
+
 ### Audit: how it is checked, and what fails it (S47)
 
 | When (IST) | Workflow | What |

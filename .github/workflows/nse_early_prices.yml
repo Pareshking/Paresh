@@ -1,14 +1,18 @@
 name: NSE prices before 2010 (Backtest from 1999)
 
-# The files a Backtest run that starts before 2010 reads (S334): NSE's daily files from 3 Nov 1994 to 31 Dec 2009, adjusted
+# What a Backtest run that starts before 2010 reads (S334), and since S402 the fixed input of the one price file, 1997 to date: NSE's daily files from 3 Nov 1994 to 31 Dec 2009, adjusted
 # by nse_index_rebuild/pre2010/actions.csv. nse_index_rebuild/pre2010/publish_files.py says what each file holds.
 #
 # These years get no new session, so there is no schedule: it runs when a rule or an action of that folder changes on main.
 # The rows as NSE printed them are fetched once (about ten minutes) and kept as nse_early_raw.parquet; later runs read that.
 # BSE's table is R2's reference/bse_history, saved by hand on 27 Dec 2026; without it nothing is built or published.
-# Readers: `close` and `value`, the Backtest page (src/loaders/nse_early.py). `raw`, this job: every later build starts from it.
-# `full`, scripts/research/backtest_1998_2009.py, and kept at the user's word (26 Dec 2026: "saving all the data so in future
-# if we want to add any additional parameters we can add it"). A file whose bytes have not changed is not written again.
+# Readers: nse_before_2010_close, _value, the nightly build of the one price file (nse_long_prices.yml, scripts/build_price_history.py);
+# _full, the same build's own_test_tables.parquet and scripts/research/backtest_1998_2009.py, and kept at the user's word (26 Dec 2026:
+# "saving all the data so in future if we want to add any additional parameters we can add it"). On the release only: no page reads
+# them, and nse_early_raw with BSE's table, both on R2, make them again. nse_early_raw: this job, every later build starts from it.
+# nse_early_ohlcv (S338): another site of the owner's, adjusted open to volume, on the release only.
+# **nse_early_close, _value and _full are not written any more (S402):** they stay as they were on 2 January 2027, for the way back.
+# A file whose bytes have not changed is not written again.
 on:
   push:
     branches: [main]
@@ -73,27 +77,35 @@ jobs:
           set -euo pipefail
           python nse_index_rebuild/pre2010/build_prices.py early/nse_early_raw.parquet early/bse_history.parquet
           python nse_index_rebuild/pre2010/publish_files.py files early/nse_long_1997_2009.parquet out
+          python nse_index_rebuild/pre2010/publish_files.py ohlcv early/nse_long_1997_2009.parquet early/bse_history.parquet out
           ls -lh early/*.parquet out
-          { echo "## NSE prices before 2010"; echo '```json'; cat out/nse_early_report.json; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "## NSE prices before 2010"; echo '```json'; cat out/nse_before_2010_report.json; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Publish to the data-latest release
         run: |
           set -euo pipefail
           if [ "${NEW_RAW:-no}" = "yes" ]; then cp early/nse_early_raw.parquet out/; fi
           mkdir -p held
           changed=""
-          for f in out/nse_early_*.parquet; do
+          for f in out/nse_early_*.parquet out/nse_before_2010_*.parquet; do
+            [ -f "$f" ] || continue
             name=$(basename "$f")
             gh release download data-latest --repo "$GITHUB_REPOSITORY" --pattern "$name" --dir held || true
+            if [ "$name" = nse_early_ohlcv.parquet ] && [ -f "held/$name" ]; then
+              # it is held back alone: the closes are published all the same
+              python scripts/check_long_publish.py --ohlcv "$name" --new out --old held || { rm "$f"; continue; }
+            fi
             if cmp -s "$f" "held/$name"; then echo "$name: unchanged"; rm "$f"; else changed="$changed $f"; fi
           done
           if [ -z "$changed" ]; then echo "Nothing changed: nothing published."; exit 0; fi
-          gh release upload data-latest $changed out/nse_early_report.json --repo "$GITHUB_REPOSITORY" --clobber
-      - name: Publish to R2 (prices/nse_early_*, protected)
+          gh release upload data-latest $changed out/nse_before_2010_report.json --repo "$GITHUB_REPOSITORY" --clobber
+      # The rows as printed alone: the rest is made from them (see the head of this file).
+      - name: Publish to R2 (prices/nse_early_raw, protected)
         run: |
           set -euo pipefail
           shopt -s nullglob
           for f in out/nse_early_*.parquet; do
             name=$(basename "$f" .parquet)
+            if [ "$name" = nse_early_ohlcv ]; then continue; fi      # its reader takes it from the release (S338)
             python scripts/r2_publish.py --path "$f" --dataset "prices/$name" --source nse_bhavcopy \
               --key-root "archive/prices/$name" --pipeline-version "nse-early-${GITHUB_SHA}" \
               --release-tag data-latest --release-asset "$name.parquet" --skip-if-published

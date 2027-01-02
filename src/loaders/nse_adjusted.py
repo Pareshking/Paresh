@@ -57,16 +57,21 @@ PRICE_SERIES = tuple(SERIES_RANK)
 STEP_TOL = 1e-3                # |factor - 1| above this is an adjustment
 
 
+def price_rows(prices: pd.DataFrame) -> pd.DataFrame:
+    """The one row a stock's day is read from: stocks only, and of several series the best ranked (SERIES_RANK)."""
+    p = prices[prices["series"].isin(PRICE_SERIES) & (prices["symbol"].fillna("") != "")].copy()
+    p["_r"] = p["series"].map(SERIES_RANK).fillna(9)
+    return (p.sort_values(["date", "symbol", "_r"])
+             .drop_duplicates(["date", "symbol"], keep="first"))
+
+
 def wide(prices: pd.DataFrame) -> dict[str, pd.DataFrame]:
     """Long NSE rows -> {field: dates x symbols} for close, prev_close, high, low, volume, value.
 
     Stocks only (index rows dropped); a symbol traded in more than one series
     on a day takes the best ranked (SERIES_RANK: EQ, then BE, then BZ ...).
     """
-    p = prices[prices["series"].isin(PRICE_SERIES) & (prices["symbol"].fillna("") != "")].copy()
-    p["_r"] = p["series"].map(SERIES_RANK).fillna(9)
-    p = (p.sort_values(["date", "symbol", "_r"])
-          .drop_duplicates(["date", "symbol"], keep="first"))
+    p = price_rows(prices)
     out = {}
     for field in ("close", "prev_close", "high", "low", "volume", "value"):
         out[field] = (p.pivot(index="date", columns="symbol", values=field)
@@ -235,6 +240,7 @@ def action_factors(close: pd.DataFrame, actions: pd.DataFrame
     for r in _parsed(actions).itertuples(index=False):
         out = {"symbol": r.symbol, "date": r.date, "kind": r.kind,
                "bc_factor": r.bc_factor, "session": pd.NaT, "move": np.nan}
+        until, taken = pd.NaT, np.nan                  # a demerger's last session locked at its limit; all it took out
         if r.symbol not in close.columns:
             rows.append({**out, "verdict": "no price"})
             continue
@@ -264,9 +270,10 @@ def action_factors(close: pd.DataFrame, actions: pd.DataFrame
             factors.at[day, r.symbol] *= factor
             for when, lock in locked_moves(s, day) if verdict == "demerger" else ():
                 factors.at[when, r.symbol] *= lock
+                until, taken = when, lock * (factor if np.isnan(taken) else taken)
         elif SMALL_FACTOR <= r.bc_factor < 1:
             small.append((len(rows), r, day, move))
-        rows.append({**out, "session": day, "move": move, "verdict": verdict})
+        rows.append({**out, "session": day, "move": move, "verdict": verdict, "until": until, "taken": taken})
     # A small bonus moves the price less than an ordinary day can (KTKBANK 1:10
     # on 17 Mar 2020, KARURVYSYA 1:10 in 2018, GOLDIAM 1:3 in 2026: the Screener
     # audit, 3 Oct 2026), so the price cannot confirm it. NSE listed it; apply
@@ -341,10 +348,39 @@ def action_factors(close: pd.DataFrame, actions: pd.DataFrame
                 rows[-1]["verdict"] = "duplicate"
         else:
             rows.append({**out, "bc_factor": 1 - y, "verdict": "no move"})
-    for (sym, day), (_i, _amount, factor) in paid.items():
-        factors.at[day, sym] *= factor
-    cols = ["symbol", "date", "kind", "bc_factor", "session", "move", "verdict"]
+    # One payout under two dates (S342): NSE's daily file repeats some with day and month exchanged (FMGOETZE Rs 94: 9 Apr
+    # for 4 Sep 2026; JAGRAN, PTC) or some days late (GRAPHITE 2019). The date with the larger fall is the payout's.
+    for (sym, day), (i, amount, _factor) in sorted(paid.items(), key=lambda x: -rows[x[1][0]]["move"]):
+        if any(s == sym and d != day and a == amount and rows[j]["verdict"] == "large dividend"
+               and (abs((d - day).days) <= REPEAT_DAYS or _swapped(rows[i]["date"]) == rows[j]["date"])
+               for (s, d), (j, a, _f) in paid.items()):
+            rows[i]["verdict"] = "duplicate"
+    for (sym, day), (i, _amount, factor) in paid.items():
+        if rows[i]["verdict"] == "large dividend":
+            factors.at[day, sym] *= factor
+    cols = ["symbol", "date", "kind", "bc_factor", "session", "move", "verdict", "until", "taken"]
     return factors, pd.DataFrame(rows, columns=cols)
+
+
+# The verdicts of action_factors that applied an action's own ratio.
+RATIO_VERDICTS = ("applied", "date swapped", "small, applied")
+
+
+def share_factors(factors: pd.DataFrame, verdicts: pd.DataFrame) -> pd.DataFrame:
+    """The part of `factors` that multiplied the shares: splits, bonuses and consolidations (S338).
+
+    Read from each action's verdict, not from the factor's size: a demerger, a rights issue and a large dividend move the
+    price and leave the count of old shares alone, so volume is divided by this and never by `factors`. A bonus and
+    a dividend of one ex-date are two verdicts; a split filed with a scheme keeps the split's ratio.
+    """
+    out = pd.DataFrame(1.0, index=factors.index, columns=factors.columns)
+    if verdicts.empty:
+        return out
+    v = verdicts[verdicts["verdict"].isin(RATIO_VERDICTS) & verdicts["bc_factor"].notna()
+                 & verdicts["kind"].astype(str).str.contains("|".join(ACTION_KINDS))]
+    for r in v.itertuples(index=False):
+        out.at[r.session, r.symbol] *= float(r.bc_factor)
+    return out
 
 
 # Large dividends (owner, 2026-10-03: option 1). Ordinary dividends stay
@@ -354,6 +390,7 @@ def action_factors(close: pd.DataFrame, actions: pd.DataFrame
 # WYETH's Rs 145 the same day, PATNI 2010, IDFC 2023 (23 events, 2008-2026).
 # Factor C / (C + D) on the ex-date, C its close (since 11 Nov 2026; was (P - D) / P).
 LARGE_DIVIDEND = 0.10
+REPEAT_DAYS = 10              # the same amount again this soon is one payout listed twice
 PREFERENCE_FACE = 10.0        # rupees: every bonus preference share NSE has listed with a ratio has this face value but ZEEL's Re 1
 
 

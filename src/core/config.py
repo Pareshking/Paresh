@@ -154,6 +154,22 @@ SCREENER_WEEKLY_NSE_FILL: Final[bool] = (
     not in ("0", "false", "off", "no")
 )
 
+# ── The two settings of S402 (docs/archive/S402_ONE_FILE_2027-01.md) ──
+# Both stand here, and not only in the app's secrets, because the night's jobs must read them as the app does. To go back: set False in a
+# commit. The environment (the app's secrets: UMIYA_ONE_PRICE_FILE = "0") is for the app alone and an emergency; the jobs do not see it.
+def _switch(name: str, default: bool) -> bool:
+    """`default`, unless the environment says otherwise."""
+    told = os.getenv(name, "").strip().lower()
+    return default if not told else told not in ("0", "false", "off", "no")
+
+
+# One file of adjusted closes, August 1997 to date, behind everything that read the long file and the file before 2010
+# (src/loaders/price_history.py). While it cannot be had, and when this is off, the two files are read as before.
+ONE_PRICE_FILE: Final[bool] = _switch("UMIYA_ONE_PRICE_FILE", False)
+# A payout of a tenth of the price or more is no fall in the ranking, and a company split off is valued as in the Backtest
+# (price_source.as_the_backtest). Part of the ranking contract: a table made with one setting is never served to an app on the other.
+RANKING_AS_BACKTEST: Final[bool] = _switch("UMIYA_RANKING_AS_BACKTEST", False)
+
 
 INDICES_URLS: Final[dict[str, str]] = {
     "NIFTY 50": "https://niftyindices.com/IndexConstituent/ind_nifty50list.csv",

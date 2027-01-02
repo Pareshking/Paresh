@@ -4,6 +4,8 @@
     python scripts/build_own_test_tables.py --early-close nse_early_close.parquet --early-full nse_early_full.parquet --early-raw nse_early_raw.parquet \\
         --long DIR --bse bse_daily.parquet --out DIR [--old DIR] [--site nse_long_close.parquet]
 
+(or nse_before_2010_close and _full: those of the one price file, when the site reads that one; src/loaders/price_history.py)
+
 Run by nse_long_prices.yml after its two price files are out, and by own_test_tables.yml alone. `--long` is that build's folder: the closes, the rows as NSE printed them (the raw
 pack), the closes taken from BSE and the report with the renames. The three of the years before 2008 are the release's, which no night changes;
 nothing is fetched here. What each table is and how a lock is read: src/loaders/own_test_tables.py.

@@ -571,11 +571,17 @@ def _action_factors(closes: pd.DataFrame, moved: pd.DataFrame) -> tuple[pd.DataF
 
 
 def adjusted_close(closes: pd.DataFrame, actions: pd.DataFrame, symbols: Iterable[str],
-                   *, notes: dict[str, Any] | None = None, of: tuple | None = None
+                   *, notes: dict[str, Any] | None = None, of: tuple | None = None, detail: dict[str, Any] | None = None
                    ) -> tuple[pd.DataFrame, dict[str, Any]]:
     """(adjusted closes for `symbols`, a report of what was and was not found). `of`: what load() names the three it read, so that one making
-    which asks for the shares of three lists adjusts the whole file once (src/core/once.py)."""
-    close, landed, priced, found = once.of(of and ("nse adjusted", of), lambda: _all_adjusted(closes, actions, notes or {}, of))
+    which asks for the shares of three lists adjusts the whole file once (src/core/once.py).
+
+    `detail`, when given, receives what the closes were made with, for the rest of the day's bar (src/loaders/nse_ohlcv.py): the joined raw
+    closes, both factor grids, the corrections applied, the joins, the names that repeat a series and each action's verdict."""
+    if detail is None:
+        close, landed, priced, found = once.of(of and ("nse adjusted", of), lambda: _all_adjusted(closes, actions, notes or {}, of))
+    else:
+        close, landed, priced, found = _all_adjusted(closes, actions, notes or {}, detail=detail)
     wanted = list(dict.fromkeys(symbols))
     # A name asked for by its old symbol gets the joined series of its successor.
     source = {s: s if s in close.columns else landed_in(landed, s) for s in wanted}
@@ -583,6 +589,8 @@ def adjusted_close(closes: pd.DataFrame, actions: pd.DataFrame, symbols: Iterabl
     for s, at in source.items():
         if at != s and at in close.columns:
             close[s] = close[at]
+            if detail is not None:
+                detail["repeats"][s] = at
     have = set(priced.index[priced.to_numpy()])
     cols = [s for s, at in source.items() if at in have]
     out = close[cols].sort_index().astype("float32")
@@ -632,14 +640,21 @@ def _on_todays_codes(closes: pd.DataFrame, actions: pd.DataFrame, notes: dict[st
     return Joined(raw, landed, factors, verdicts, renames, not_joined, actions_moved)
 
 
-def _all_adjusted(closes: pd.DataFrame, actions: pd.DataFrame, notes: dict[str, Any], of: tuple | None = None
-                  ) -> tuple[pd.DataFrame, dict[str, str], pd.Series, dict[str, Any]]:
+def _all_adjusted(closes: pd.DataFrame, actions: pd.DataFrame, notes: dict[str, Any], of: tuple | None = None,
+                  detail: dict[str, Any] | None = None) -> tuple[pd.DataFrame, dict[str, str], pd.Series, dict[str, Any]]:
     """(adjusted closes of every symbol in the file, {old symbol: the one it was joined into}, which of them have a close, the rest of the report)."""
     raw, landed, factors, verdicts, renames, not_joined, actions_moved = on_todays_codes(closes, actions, notes, of=of)
     joined = join_landed(factors, landed, product=True)
     # Before the adjustment: a correction that disagrees with the applied factor takes its place.
     noted, no_series = on_joined_symbol(notes.get("corrections"), raw.columns, renames)
     corrections, superseded, replacing = uncovered(noted, joined, renames)
+    if detail is not None:
+        shares = na.share_factors(factors, verdicts.assign(session=verdicts["session"].map(dict(zip(
+            pd.DatetimeIndex(factors.index).astype("datetime64[ns]"), factors.index)))))
+        shares = join_landed(shares, landed, product=True)
+        # where a correction replaced an action, the action's ratio goes with it: the correction names its own
+        detail.update(raw=raw, factors=joined, share_factors=shares.where(joined != 1.0, 1.0),
+                      corrections=corrections, landed=dict(landed), repeats={}, verdicts=verdicts)
     close = na.adjust(raw, joined)
     close = correct(close, corrections)
     return close, landed, close.notna().any(), {
@@ -652,6 +667,12 @@ def _all_adjusted(closes: pd.DataFrame, actions: pd.DataFrame, notes: dict[str, 
         "renames_joined": len(landed),
         "renames_not_joined": not_joined,
         "renames_landed": dict(sorted(landed.items())),
+        # Read by the ranking and the record when config.RANKING_AS_BACKTEST is on (price_source.as_the_backtest): (share, first session, factor)
+        # of each payout of a tenth or more, and (share, first session, last session at the limit, the price's fall over them) of each split-off.
+        "payouts": [(landed_in(landed, r.symbol), r.session, float(r.bc_factor))
+                    for r in verdicts[verdicts["verdict"] == "large dividend"].itertuples(index=False)],
+        "demergers": [(landed_in(landed, r.symbol), r.session, *((r.until, float(r.taken)) if pd.notna(r.until) else (r.session, float(r.move))))
+                      for r in verdicts[verdicts["verdict"] == "demerger"].itertuples(index=False)],
     }
 
 

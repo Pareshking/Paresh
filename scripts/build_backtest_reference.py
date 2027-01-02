@@ -132,7 +132,7 @@ def build(close: pd.DataFrame) -> dict:
     out["review_days"] = review_days(close, n500, base)
 
     # Each test again from Mar 2012, the first month after NSE's own Nifty 500 file begins (21 Feb 2012):
-    # the closes before it are an outside dataset not checked against NSE's (owner, 22 Nov 2026, S174
+    # the closes before it are an outside dataset, equal to NSE's within 0.1% (S331, 27 Dec 2026; owner, 22 Nov 2026, S174
     # "1 a" D1: keep the history, labelled, and also show each test from 2012). Fresh runs, not a slice
     # of the 2010 curve, so no holding bought on the unchecked closes carries in.
     late: dict = {}

@@ -172,15 +172,15 @@ def test_the_job_publishes_what_the_loader_reads_and_no_clean_up_takes_it():
     text = (ROOT / ".github" / "workflows" / "nse_early_prices.yml").read_text(encoding="utf-8")
     on = yaml.safe_load(text)[True]
     assert on["push"]["branches"] == ["main"] and "nse_index_rebuild/pre2010/**" in on["push"]["paths"] and "schedule" not in on
-    source = (ROOT / "nse_index_rebuild" / "pre2010" / "publish_files.py").read_text(encoding="utf-8")
     for name, dataset in nse_early.R2_DATASETS.items():
-        assert name in source and dataset == f"prices/{name.removesuffix('.parquet')}" and r2_retention._protected(dataset)
+        assert dataset == f"prices/{name.removesuffix('.parquet')}" and r2_retention._protected(dataset)
     assert r2_retention._protected("prices/nse_early_raw") and not r2_retention._protected("prices/nse_long_close")
 
 
 def test_the_counts_on_the_page_are_the_tables_own():
     from src.ui.views import backtest_view as bv
-    assert f"with {len(pd.read_csv(ROOT / 'nse_index_rebuild' / 'pre2010' / 'actions.csv'))} splits" in bv.EARLY_PRICES
+    now = len(pd.read_csv(ROOT / "nse_index_rebuild" / "pre2010" / "actions.csv"))
+    assert now == 862 and f"with {now if bv.config.ONE_PRICE_FILE else 848} splits" in bv.EARLY_PRICES        # 848: the two old files'
 
 
 # ── Memory: one early run at a time ───────────────────────────────────────────
@@ -222,7 +222,17 @@ def test_the_job_keeps_out_of_the_nightly_hours_and_writes_only_its_own_files():
     assert "Asia/Kolkata" in steps[0]["run"] and "exit 1" in steps[0]["run"]
     assert job["concurrency"]["group"] == "nse-early-prices"
     upload = next(s["run"] for s in steps if "gh release upload" in s.get("run", ""))
-    assert "cmp -s" in upload and "out/nse_early_*.parquet" in upload
+    assert "cmp -s" in upload and "out/nse_early_*.parquet out/nse_before_2010_*.parquet" in upload
+
+
+def test_the_job_writes_the_one_files_input_and_leaves_the_old_early_files_alone():
+    """S402: with the setting off the Backtest reads nse_early_close and _value as they were on 2 January 2027, so nothing may write them."""
+    from src.loaders import nse_early, price_history
+    source = (ROOT / "nse_index_rebuild" / "pre2010" / "publish_files.py").read_text(encoding="utf-8")
+    code = source[source.index("from __future__"):]
+    assert 'MADE = "nse_before_2010"' in code
+    assert [f"nse_before_2010_{k}.parquet" for k in ("close", "value", "full")] == [price_history.EARLY_CLOSE, price_history.EARLY_VALUE, price_history.EARLY_FULL]
+    assert not any(n in code for n in (*nse_early.R2_DATASETS, "nse_early_full"))
 
 
 def test_the_kept_figures_hold_no_price_frame():

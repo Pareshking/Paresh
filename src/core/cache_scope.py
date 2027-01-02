@@ -172,16 +172,17 @@ def _published() -> tuple[str | None, str | None]:
     from src.loaders import nse_long, nse_prices
 
     return (nse_prices._held_revision(Path(DATA_DIR) / nse_prices.CLOSES_CACHE_NAME),
-            nse_long._held_revision(Path(DATA_DIR) / nse_long.CLOSE_FILE))
+            nse_long._held_revision(Path(DATA_DIR) / nse_long.held_closes()))
 
 
 def _ask_published() -> None:
     """Bring both to the revision published now, as the first build after a full drop would."""
     from src.core.config import DATA_DIR, NSE_LONG_BASE_URL
-    from src.loaders import nse_long, nse_prices
+    from src.loaders import nse_long, nse_prices, price_history
 
     nse_prices.closes_path()
-    nse_long._fetch(nse_long.CLOSE_FILE, NSE_LONG_BASE_URL, Path(DATA_DIR))
+    if not (price_history.on() and nse_long._fetch(price_history.CLOSE_FILE, NSE_LONG_BASE_URL, Path(DATA_DIR))):
+        nse_long._fetch(nse_long.CLOSE_FILE, NSE_LONG_BASE_URL, Path(DATA_DIR))
 
 
 def renew_published() -> None:
