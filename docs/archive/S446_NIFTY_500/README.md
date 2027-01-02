@@ -88,7 +88,8 @@ because no system's record reads it.
   about 43 shares, and one near-tie went the other way. The accepted figure for today's prices is −4.0215%, and this run gives it exactly.
 - **Portfolios:** those stored for October, November and December: the same 20 shares and the same weights, no difference.
 - **January 2027:** the same 20 shares and the same 20 places as the page showed on 31 December at 06:29 IST, before the trades (S358), and the
-  same weights as the site's own run.
+  same weights as the pages' own function gives with the stored portfolios. One figure differs from that page: it gave the two purchases 3.9% each,
+  at the closes of 30 December; at the close they were bought at they get 3.17%, because Cupid, whose sale pays for them, fell 32% that day.
 
 ## Tests of the 20 shares
 
@@ -111,5 +112,6 @@ because no system's record reads it.
 
 - Each of 2026's twelve portfolios share by share against a second source; the closes were compared on two days only.
 - The list's changes during 2026 against NSE's notices once more: taken from the membership file as the site holds it.
+- The Total Market's January weights on the live page: compared with the page's function on the same files, not read off the site.
 - Industries for the limit of 8 shares in one industry are today's labels, for past months too, as in the Total Market's record.
 - Whether the trades could have been made at the close, as for every system.
