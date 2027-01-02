@@ -250,9 +250,14 @@ function names() {
   $$('main table:not([aria-label],[aria-labelledby])').forEach(t => {const h = !t.caption && H.find(h => h.compareDocumentPosition(t) & 4); if (!h) return;
     const c = h.cloneNode(true); c.querySelectorAll('.slim').forEach(x => x.remove()); t.setAttribute('aria-label', c.textContent.trim().replace(/\s+/g, ' '))});
 }
-/* who came by a link reads on with the page's first part, or the part the link names: the keys begin there, not at the head of the document. Who came by Back stands where he was */
+/* who came by a link reads on with the page's first part, or the part the link names: the keys begin there, not at the head of the document. Who came by Back stands where he was,
+   and his keys too: on the link he left by, if he left by keys (mark). Otherwise the next Tab would throw him to the top of the page */
+const KEYS = 'a[href],button,summary';
+const keysOn = () => {const e = document.activeElement, es = e?.matches(KEYS) && e.matches(':focus-visible') ? $$(KEYS) : []; return signs(es)[es.indexOf(e)]};
 function arrive() {
-  if (S.came !== S.key) return; S.came = ''; const e = document.activeElement; if (e && e !== document.body && S.root.contains(e)) return;
+  const on = history.state?.on, es = on && document.activeElement === document.body && $$(KEYS);
+  if (S.came !== S.key) return void (es && es[signs(es).indexOf(on)]?.focus({preventScroll: true}));
+  S.came = ''; const e = document.activeElement; if (e && e !== document.body && S.root.contains(e)) return;
   const part = location.hash.length > 1 && $('main ' + CSS.escape(decodeURIComponent(location.hash.slice(1))).replace(/^/, '#'));
   ((part && part.closest('[tabindex="-1"]')) || $('main section[tabindex="-1"]'))?.focus({preventScroll: true});
 }
@@ -426,7 +431,7 @@ function moved(e) {
    him there is the frame's work alone (land, stay): the browser would do it as well, Firefox softly, so that its way and the jump here added up. The
    browsers keep that wish with each address, and Safari begins afresh with every tap on a tab (an address with a part of its own): so it is told here too */
 const alone = () => {history.scrollRestoration = 'manual'};
-const mark = () => {try {alone(); const view = chosen(), u = named(view); history.replaceState({...history.state, y: scrollY, at: {y: scrollY, seen: seen(12)}, view}, '', u || location.href); if (u) S.search = location.search} catch {}};
+const mark = () => {try {alone(); const view = chosen(), u = named(view); history.replaceState({...history.state, y: scrollY, at: {y: scrollY, seen: seen(12)}, view, on: keysOn()}, '', u || location.href); if (u) S.search = location.search} catch {}};
 /* soon after the last touch, and when he rests; not while the frame itself is bringing him to his place */
 const markSoon = () => {clearTimeout(S.rest); S.rest = setTimeout(() => {if (S.drawn && S.drawn === S.key && (!S.stay || S.hands)) mark()}, 150)};
 const link = e => {const a = e.target.closest?.('a[href]'); return a && S.root.contains(a) && (!a.target || a.target === '_self') && !a.hasAttribute('download') ? a : null};
