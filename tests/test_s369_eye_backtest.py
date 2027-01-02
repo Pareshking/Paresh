@@ -91,3 +91,11 @@ def test_an_own_result_carries_its_question_and_its_picture_a_unit():
     told = sentences(WHOLE)
     assert "750" not in told["often"]
     assert "it looks once a month, so the sale usually comes at about ${p0(J.usual)}" in SCRIPT and "by then usually" not in SCRIPT
+
+
+def test_the_luckiest_try_is_a_ring_in_the_key_as_in_the_picture():
+    js, css = ((ROOT / "static/newlook/pages/backtest" / f"page.{k}").read_text(encoding="utf-8") for k in ("js", "css"))
+    luck = js[js.index("/* ============ luck:"):]
+    luck = luck[:luck.index("\n/* ======", 10)]
+    assert luck.count("'sq ring']") == 2 and "luckiest','sq']" not in luck and "filters','sq']" not in luck
+    assert "#c-luck .rd i.ring{background:none!important;" in css and "fill:none;stroke:var(--ink)" in luck
