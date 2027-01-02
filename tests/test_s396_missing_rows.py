@@ -213,7 +213,7 @@ def test_each_new_mark_has_its_sentence_its_line_and_stays_without_profits():
 @needs_node
 def test_the_buttons_to_new_highs_and_lows_count_right():
     of = run("const nk=String;" + part(script("screener"), "const freshBtns=", "function folds1") + "console.log(JSON.stringify([[0,0],[1,0],[0,1],[128,147]].map(a=>freshBtns(...a).replace(/<[^>]+>/g,'|'))))")
-    assert of == ["", "||The one new high in the table||", "||The one new low in the table||", "||The 128 new highs in the table||The 147 new lows||"]
+    assert of == ["", "||Show the one new high in the table||", "||Show the one new low in the table||", "||Show the 128 new highs in the table||Show the 147 new lows||"]
 
 
 def _list(**x):

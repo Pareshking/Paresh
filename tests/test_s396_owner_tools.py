@@ -139,7 +139,7 @@ def test_the_page_has_no_way_to_press_by_its_address():
     part = js[js.index("function tools(){"):js.index("/* ---- the rest, looked up")]
     assert "location" not in part and "QS" not in part and "if(D.own){$('#owner').hidden=false;tools()" in js
     assert 'id="tools"' in html and 'id="ondisk"' in html and "the owner" not in html[html.index('id="ondisk"'):html.index('id="failed"')]
-    assert "Sync everything behind" in part
+    assert "Fetch what is late" in part
 
 
 def test_the_nightly_jobs_are_started_once_and_rest_ten_minutes_of_their_own(site):
