@@ -12,6 +12,7 @@ import re
 import numpy as np
 import pandas as pd
 
+from src.core import once
 from src.core.logger import logger
 from src.newlook.lib.book_figures import number
 
@@ -93,6 +94,7 @@ def against_today(paid: pd.DataFrame, changes: pd.DataFrame, day: pd.Timestamp) 
 def year(code: str, paid: pd.DataFrame, closes: pd.Series, changes: pd.DataFrame, printed: pd.Series | None, day: pd.Timestamp, two: bool) -> list:
     """[rupees a share in shares of today, the year with them in %, without, the reason no figure is given, the rupees as they were paid where
     that is another sum]. `closes`: ours; `printed`: the exchange's; `changes`: this share's in that year (lib/changes.py)."""
+    once.step()
     since = day - pd.DateOffset(years=1)
     c = changes[(changes["date"] > since) & (changes["date"] <= day)]
     due, c = c[(c["status"] == "waiting") & c["kind"].isin(COUNT)], c[c["status"] == "ok"]

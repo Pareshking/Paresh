@@ -15,6 +15,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.core import once
 from src.core.logger import logger
 from src.newlook.lib.book_figures import to_show
 
@@ -131,6 +132,7 @@ def results_day(path: Path = RESULTS_DAY) -> dict | None:
 def one_block(frame: pd.DataFrame) -> pd.DataFrame:
     """The same closes in one piece of memory. Joined and re-indexed frames keep a piece for every company, and the ranking of a past day
     then takes seven times as long (1.1 s against 7.5 s for 14 days of the 750, 31 December 2026); the answers are the same."""
+    once.step()
     return pd.DataFrame(frame.to_numpy("float64", copy=True), index=frame.index, columns=frame.columns)
 
 
@@ -183,6 +185,7 @@ def daily(own: pd.DataFrame, wanted, since: str, filed: bool = False) -> tuple[p
     which are daily for about the last year. `filed`: the long file's closes to its last day, as the counts of data/breadth_history.csv and the
     questions of past prices are made from them; else the last MONTHS are the site's own (`on_ours`)."""
     from src.loaders import nse_long
+    once.step()
     wanted = sorted(set(wanted) | set(own.columns))
     long = nse_long.load_columns(wanted, start=pd.Timestamp(since))
     return join(long, own, None if filed else own.index[-1] - pd.DateOffset(months=MONTHS)), None if long is None or long.empty else min(long.index[-1], own.index[-1])

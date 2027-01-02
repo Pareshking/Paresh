@@ -27,6 +27,7 @@ from src.core import startup_metrics as metrics
 from src.core.logger import logger
 from src.core.new_look import COOKIE
 from src.newlook import pages, route
+from src.newlook.lib import ahead, systems
 
 _TODAY = "_newlook_today"       # this session last drew one of today's pages
 TODAY_PARAM = "look"            # ?look=today opens a page in today's form
@@ -101,7 +102,12 @@ def begin(mark: str = "") -> Look | None:
         "moved": pages.MOVED, "part": pages.PART, **({"lost": lost} if lost else {}),
     })
     look = Look(page)
+    ahead.served()             # the thread of a run before this one may be this one's
     look.early()
+    if page.prices and not look.shown:
+        ahead.waits(page.name)
+        look.state = systems.state()
+    ahead.begin()              # the other pages, while nobody waits (S440)
     return route.go(look)      # ends the run when nothing more is needed
 
 
@@ -153,6 +159,7 @@ class Look:
 
     def __init__(self, page: pages.Page):
         self.page, self.shown, self.stands = page, "", False     # the version already sent; whether the reader has figures
+        self.state: tuple | None = None         # what the lists were made from before app.py read its prices
 
     def tab(self, title: str | None) -> str | None:
         """The name for the browser's tab until the page's own script has one: the stock page names its share, not "Stock link"."""
@@ -191,10 +198,13 @@ class Look:
         try:
             # a page that takes long can show its first part under a line that the rest is on its way; not over a whole earlier page
             part = None if self.stands else lambda data: mount(self.page, data, kind="early", busy="part")
-            mount(self.page, self._module().figures(SimpleNamespace(**site, show=part)), shown=self.shown)
+            asked = SimpleNamespace(**site, show=part, state=self.state, indices=st.session_state.get("cfg_indices"))
+            mount(self.page, self._module().figures(asked), shown=self.shown)
         except Exception:  # noqa: BLE001 - the log has the traceback, the reader a sentence
             logger.exception("New look: the figures of %s could not be made.", self.page.name)
             self.failed()
+        finally:
+            ahead.served()
         if beside := getattr(self._module(), "beside", None):      # what a page mounts beside its figures: Backtest, a reader's own test
             beside()
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from src.core import once
 from src.engine.breadth import ema_warmup
 from src.engine.peer_index import on_or_before, window_return
 from src.newlook.lib.book_figures import iso, number, to_show
@@ -18,6 +19,7 @@ TEN = 10            # sessions a missing close is carried over at a start
 
 def moved(prices: pd.DataFrame, symbols, start: pd.Timestamp, end: pd.Timestamp) -> pd.Series:
     """What each of `symbols` did from `start` to `end`, in percent: the rule of market_figures.three_ways."""
+    once.step()
     px = prices.reindex(columns=[s for s in symbols if s in prices.columns])
     a, b = px[:start].tail(TEN).ffill(), px[start:end].ffill()
     return pd.Series(dtype=float) if a.empty or b.empty else ((b.iloc[-1] / a.iloc[-1] - 1) * 100).dropna()
