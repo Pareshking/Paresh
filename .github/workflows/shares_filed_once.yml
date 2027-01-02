@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: nse-result-files
@@ -43,6 +44,10 @@ jobs:
           Path("kept.parquet").write_bytes(r.read_bytes(ref))
           print("as of", ref.as_of)
           PY
+      - name: What the run before had read
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 53326543586 --name shares-filed && wc -l shares_filed.csv
       - name: The totals
         run: python scripts/collect_filed_shares.py --kept kept.parquet --since 2024-09-30 --minutes 200 --out shares_filed.csv
       - uses: actions/upload-artifact@v7
