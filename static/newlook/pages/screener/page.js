@@ -205,7 +205,7 @@ function headline(){
   const n=FIT.length,p=phrase(n),o=word('order',orderWords(),S.sort!=='place'||S.dir<0),e=$('#h1'),set=s=>e.innerHTML=s.replace(/<i class="wa"><\/i><\/span><\/(span|em)>([,.])/g,'<i class="wa"></i>$2</span></$1>'),lists=t=>`<span class="w" role="button" tabindex="0" data-do="lists">${arrow(t)}</span>`,count=`<em class="mk w" role="button" tabindex="0" data-do="lists"><span class="nb"><u>${nk(n)}</u><i class="wa"></i></span></em>`;let h;
   /* the number says which list: it opens what the three lists are */
   if(!wished())h=`All ${count} ${L.k==='small'?lists('smaller companies'):word('size','shares')}, ${o}.`;
-  else h=`${n?count:'No'} ${p.join(', ').replace(', that ',' that ')}${n>1?', '+o:''}.`;
+  else h=`${n?count:'No'} ${p.join(', ').replace(/, ((?:<[^>]+>)*that )/,' $1')}${n>1?', '+o:''}.`;
   const full=()=>e.scrollHeight>e.clientHeight+3;set(h);for(const c of ['a','b','c','d']){e.dataset.fit=c;if(!full())break}
   /* a wish too long for its place: its first parts, and how many more; the chips below hold them all */
   const put=(q,k,w=' more filter'+(q.length-k>1?'s':''))=>set(`${n?count:'No'} ${q.slice(0,k).join(', ')}${k<q.length?`, and ${word('more',num(q.length-k)+w,1)}`:''}${n?', '+o:''}.`),sh=phrase(n,1);
