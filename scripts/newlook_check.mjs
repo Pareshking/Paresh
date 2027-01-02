@@ -128,7 +128,10 @@ for (const width of [320, 390, 768, 1280]) for (const scheme of ['light', 'dark'
   // The widths of most Android phones and the larger iPhones too: on 2 January 2027 Indices slid by 13 px at 360 and by none at 390.
   if (scheme === 'light' && width === 390) for (const w of [345, 360, 375, 412, 430]) {
     await p.setViewportSize({ width: w, height: 844 }); await p.waitForTimeout(400);
-    const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); if (over > 0) fault(`${w}: scrolls sideways by ${over} px`);
+    // A page with many pictures draws them one after another: what still sticks out after three seconds is a fault, and the part is named.
+    const over = () => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    for (let i = 0; i < 9 && await over() > 0; i++) await p.waitForTimeout(300);
+    if (await over() > 0) fault(`${w}: scrolls sideways by ${await over()} px; ${await p.evaluate(() => [...document.querySelectorAll('#nl *')].map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width && r.right > document.documentElement.clientWidth + 1 && !e.closest('.scroll')).slice(0, 6).map(([e, r]) => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}.${String(e.className?.baseVal ?? e.className).split(' ')[0]} to ${Math.round(r.right)}`).join(', '))}`);
     await p.setViewportSize({ width, height: 844 }); await p.waitForTimeout(200);
   }
   if (r.twice.length) fault(`${width} ${scheme}: ids used twice: ${r.twice.slice(0, 5)}`);
