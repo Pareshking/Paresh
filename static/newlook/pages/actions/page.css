@@ -138,3 +138,4 @@ body:has(.bar:not(.away)) .held{inset-block-start:var(--slimh,0px)}
 /* the phone's figures of the room: a name of two words on one line */
 @media (max-width:47.99em){#c-room .scroll tbody th{min-inline-size:7.4rem}#c-room .scroll :is(th,td){padding-inline:.3rem}}
 /* the names do not touch the frame of the box */#t-all tr>:first-child{padding-inline-start:.45rem}
+/* why a price was not kept, under its field */.badp:not(:empty){display:block;font-size:var(--f-small);line-height:1.25;color:var(--ink)}

@@ -143,3 +143,26 @@ def test_an_own_share_has_the_place_it_has_in_the_plan():
     got = said(part + "const out=now(U750[3]).p;", [dict(U750=everyone, MINE=[dict(s="MINE")], RULE=dict(place=90, price=20), F=dict(lists=dict(total_market=dict(stay=[dict(s="HELD")], out=[])))),
                                                     dict(U750=everyone, MINE=[dict(s="MINE"), dict(s="LOOSE")], RULE=dict(place=90, price=20), F={})])
     assert got == [3, 3]
+
+
+def test_what_is_typed_and_not_kept_is_said():
+    """"Titan 0" was kept as a share without a number, and a price of −5 as 5, both without a word; a file that cannot be read was answered with how to type a line."""
+    js = script("actions")
+    assert "if(f.u&&q===0){bad.push([p,`no shares; write how many, or only ${f.u.s}`]);return}" in js
+    assert "w.textContent=bad?'Not kept: a price is a number over 0.':''" in js and "m.price=good?+v:null" in js
+    assert "${/your list is unchanged$/.test(BAD[0][1])?'.':'. Write the exchange’s symbol" in js
+
+
+def test_what_one_has_opened_stays_open():
+    assert "$$('main details[open][id]').map(d=>d.id);listKeep(i.value);show(i.value);was.forEach(" in script("actions")
+    assert "if(opened.has(h.s)){r.classList.add('open');op.setAttribute('aria-expanded',true)}" in script("dashboard")
+
+
+def test_the_way_to_portfolio_lands_on_a_part_that_list_has():
+    assert "#${TM?'shares':'h20-'+LIST}" in script("actions") and 'id="h20-${id}"' in script("portfolio")
+
+
+def test_a_limit_of_a_year_ago_says_its_year():
+    line = re.search(r"^const yearAgo=.*$", script("actions"), re.M)[0]
+    got = said(line + "const out=yearAgo;", [dict(NOW=d) for d in ("2027-01-01", "2027-10-04", "2027-11-02", "2028-01-03")])
+    assert got == ["2026-03", "2026-12", "2027-01", "2027-03"]        # "since 11 Dec" of 2026 says its year from November 2027 on

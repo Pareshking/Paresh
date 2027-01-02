@@ -378,7 +378,7 @@ function trail(p,to){
 }
 function rows(k,L,travel){
   const Q=L.rules,LIMIT={price:Q.price,average:Q.price,place:Q.place},TO={price:`to the ${Q.price}%\u00a0line`,average:`to the lower of its averages, ${Q.average} and 50\u00a0days`,place:`places to ${Q.place}th`},PD=L.place_days.map(d=>d?day(d):NA),bought='since '+day(L.month.bought);
-  const host=$('#rows'),was=travel&&!calm.matches?new Map($$('.row[data-s]',host).map(r=>[r.dataset.s,r.offsetTop])):null;host.replaceChildren();
+  const host=$('#rows'),opened=new Set(host.dataset.k===k?$$('.row.open[data-s]',host).map(r=>r.dataset.s):[]),was=travel&&!calm.matches?new Map($$('.row[data-s]',host).map(r=>[r.dataset.s,r.offsetTop])):null;host.replaceChildren();
   const hd=el('div','row hd');hd.setAttribute('role','row');
   [['Mine','c-tick'],['Share','c-name'],['Room to the nearest selling line','c-room'],['','c-places'],[`Dashed: ${Q.place}th`,'c-trail'],['This month','c-move'],['Part of the list','c-w r'],['Traded a day','c-t r']].forEach(([t,c])=>{const d=el('div',c,t);d.setAttribute('role','columnheader');hd.append(d)});
   $('.c-places',hd).innerHTML=`<em>Place on</em><span>${PD[0]}</span><span>${PD[1]}</span><b>${PD[2]}</b>`;
@@ -394,7 +394,7 @@ function rows(k,L,travel){
     $('input',tk).addEventListener('change',e=>{e.target.checked?mine.add(h.s):mine.delete(h.s);keepMine(D.as_of);$$(`[data-mine="${h.s}"]`).forEach(c=>c.classList.toggle('on',mine.has(h.s)));held(L)});
     const flag=dry(h)?['hardly traded',`hardly traded on ${day(D.as_of)}`]:null;
     const two=`<span class="nn">${h.n}</span><small${flag?' class="flag"':''}><span class="ind">${h.i}${flag?'; ':''}</span>${flag?`<b>${flag[1]}</b>`:''}</small>`,nm=cell('c-name nm',phone.matches?two:`<a class="nl" href="${toShare(h.s)}">${two}</a>`,'rowheader');
-    const op=el('button','opn');op.type='button';op.setAttribute('aria-expanded','false');op.setAttribute('aria-label',`More on ${h.n}`);op.innerHTML=ico('chev');nm.prepend(op);op.addEventListener('click',()=>op.setAttribute('aria-expanded',r.classList.toggle('open')));
+    const op=el('button','opn');op.type='button';op.setAttribute('aria-expanded','false');op.setAttribute('aria-label',`More on ${h.n}`);op.innerHTML=ico('chev');nm.prepend(op);op.addEventListener('click',()=>op.setAttribute('aria-expanded',r.classList.toggle('open')));if(opened.has(h.s)){r.classList.add('open');op.setAttribute('aria-expanded',true)}
     const out=h.st==='sell',off=h.st==='off';
     cell('c-room',out||off||h.room==null?`<div class="lol past">${out||off?ico('care'):''}<span>${off?'<b>Off the list</b> it was picked from':!out?'Not known':h.rule==='close'?`<b>No close</b> of ${day(D.as_of)}`:h.rule==='place'?`<b>${f1('place_'+h.s,ord(h.p[2]))}</b> place; limit ${Q.place}th`:h.rule==='price'?`<b>${lower(h,L)}</b> below its high; limit ${Q.price}%`:`Below its <b>${Q.average}-day average</b>, not above its 50-day one`}${flag?`<span class="brief"> \u00B7 ${flag[0]}</span>`:''}</span></div>`
       :`<div class="lol" style="--w:${Math.min(1,h.room/LIMIT[h.rule]).toFixed(3)}"><i></i><u></u><span><b>${h.rule==='place'?h.room:h.room>=0&&h.room<.05?'under 0.1%':un(h.room)}</b> ${TO[h.rule]}${flag?`<span class="brief"> \u00B7 ${flag[0]}</span>`:''}</span></div>`);
@@ -409,7 +409,7 @@ function rows(k,L,travel){
     if(off)cell('c-note',h.off+'.');else if(also)cell('c-note',`A fall of ${un(fall)} also brings it past the ${Q.price}%\u00a0line.`);
     host.append(r);
     if(was?.has(h.s)){const d=was.get(h.s)-r.offsetTop;if(d)r._d=d}
-  });
+  });host.dataset.k=k;
   if(was)$$('.row[data-s]',host).forEach(r=>{const d=was.get(r.dataset.s)-r.offsetTop;if(d)r.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:480,easing:'cubic-bezier(.3,.1,.2,1)'})});
   const bt=$('#all20');bt.setAttribute('aria-expanded',all20);bt.textContent=all20?'Show only the closest to a rule':`Show all ${L.h.length} shares`;
   held(L);
