@@ -1,3 +1,4 @@
+a0491c72 Backtest: every reading says what it counts, names of other places can be pressed, no sentence hangs on its day
 b2cde373 Merge account A's new base (c3ffa82a) into b6/b-own-stats
 7e0cd644 Backtest: the finds of 2 January mended, and a colour mark only for what a picture draws
 c3ffa82a Join claude/b-sst (account B)

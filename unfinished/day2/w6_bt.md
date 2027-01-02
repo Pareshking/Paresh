@@ -28,3 +28,14 @@ All 10 of finds/backtest.md and all Backtest finds of counts_a (the page, "Your 
 - **S439**, a fixed start: 2: start picker February 2000, day button October 2008; the three day buttons and the first purchase read do not say why they are the ones. No bold name by rule.
 - **S441 and sentences that age** (the order of 10:58): see the list below after the mend.
 - **S442**, a name of a part or page that cannot be pressed: 12: Guide's 37%, Dashboard's years, set text (Portfolio, Your own test), answer's small line, weights (Portfolio), checks (Portfolio), all rules (Your own test 2), notes (How many shares; idle settings), compare's small line.
+
+## READY step 3: **a0491c72** (on top of the merge b2cde373 = 7e0cd644 + c3ffa82a)
+- Selling rule "below its 200-day average": 7 places and the sentence's 5 follow-ups; the sheet's setting keeps its name. A change of the buying average no longer shows the selling line as changed.
+- "Not here yet" and the like: 11 places, 0 left. Said plainly once in f-yard and once in "blind" (the rule's own dividends: no file we hold has them all). Left out: a fund after its fee, luck alone over ten thousand, a table of all tries. All three were not countable from the data here (the figures' maker says why: left_out in data/backtest_page.json).
+- S438: 13 pictures; a test reads every reading of the page under both rule sets. In the sheet I changed the falls by hand-check only (its colour marks are tested, its words are not).
+- S437: 4 places. S439: 2 fixed starts now from the figures, 2 that did not say why they stand first. S442: 13 places mended (11 links or buttons, 2 other words; the count before the mend said 12); each link to another page pressed at 390, all land on the open part.
+- Sentences that age (point 3 of 10:58): 15 found: "January's rule(s)" 4, "the rule until December" without a year 2, "over 27 years" 2, the three sentences and the heading and day under the chances (5, now from the same file), "72 of 100 reviews" in a note 1, "Twelve ready sets" 1. Left on purpose, each with its own date in the sentence: three momentum indices to 30 November 2026, the twelve ideas of 28 November, the test of 8 November, the ten checks (fold's foot says which run).
+- S441: nothing on this page reads the clock; "this year" and the like do not occur.
+- Out: the older sheet "All other rules" with its texts (no button opened it since S388); page.js 278.3 to 274.6 kB with everything else added.
+- Tests changed on order: test_s388_backtest_page (2), test_s415_second_look_h5 (1), test_s431_users_photos (1), test_s434_page (1). New: 7 in test_s434_backtest_finds.py. nptests: 1,932 pass.
+- At 390 and 1440, light and dark: no fault, no reading moves the page (rd.js), except the h1 line box at 1440 as before.
