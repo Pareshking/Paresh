@@ -198,7 +198,7 @@ def test_a_share_without_a_known_sector_has_no_line_of_it(sector):
     f = share([quarter(ENDS[-1], 2.0)], bars=bars)
     f["W"]["AAA"] |= {"sector": sector and "the middle share of " + sector, "sec1": sector, "codes": ["AAA", sector and "Not given", "on none of our lists"]}
     got = page(f, "three();wayOut();return[seen('c-three',1200),told('seclinks')]")
-    assert got[1] == "" and not [b for b in got[0]["bars"] if b["class"] == "sect"] and got[0]["table"]["head"] == ["From", "This share", "Nifty Total Market"]
+    assert got[1] == "" and not [b for b in got[0]["bars"] if b["class"] == "sect"] and got[0]["table"]["head"] == ["Over", "This share", "Nifty Total Market"]
     assert "not given" not in json.dumps(got).lower() and "grey" not in got[0]["how"]
     known = page(share([quarter(ENDS[-1], 2.0)], bars=bars), "three();wayOut();return[seen('c-three',1200),told('seclinks')]")
     assert "All of chemicals, on the Screener" in known[1] and len([b for b in known[0]["bars"] if b["class"] == "sect"]) == 2
@@ -206,7 +206,7 @@ def test_a_share_without_a_known_sector_has_no_line_of_it(sector):
 
 def test_the_small_words():
     """"The year to TTM", "one years of its results", "1 times"."""
-    y = [{"e": e, "sales": 4000, "net": 99, "x": 99, "eps": 9., "ex": 9., "m": 9, "mx": 9, "lend": None, "asfiled": True, "odd": True, "like": True} for e in ("TTM",)]
+    y = [{"e": e, "sales": 4000, "net": 99, "x": 99, "eps": 9., "ex": 9., "m": 9, "mx": 9, "lend": None, "asfiled": True, "odd": e == "TTM", "like": True} for e in ("Mar 2026", "TTM")]
     how = page(share([quarter(e, 2.5) for e in ENDS[-5:]], y), "what='share';by='y';pairs();return PIC['c-quarters'].how")
     assert "TTM" not in how and "The last bar looks as if a one-off is in it" in how and "e have one year of its results." in how
     assert page(share([quarter(e, 2.5) for e in ENDS[-3:]], y), "what='share';by='y';pairs();return PIC['c-quarters'].how").startswith("full is the business") is True

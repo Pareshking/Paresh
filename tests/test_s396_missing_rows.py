@@ -46,7 +46,7 @@ def test_the_fold_of_the_months_is_never_empty():
     say; when they do not come it says so, and asks again at the next touch."""
     js = script("screener")
     own = part(js, "const P5=[1,3", "/* ---------- keeping a wish")
-    code = ("const location={pathname:'/screener'},PUT={},put=(k,h)=>{PUT[k]=h},M={weights:[10,30,30,20,10],equal:{tm:3}},RULE={buy:2},MI='-',ST=null,pl=(n,a,b)=>n===1?a:b,num=String,orList=a=>a.join(' and '),S={w:null,f:{}},"
+    code = ("const location={pathname:'/screener'},PUT={},put=(k,h)=>{PUT[k]=h},SP={1:'1M',3:'3M',6:'6M',9:'9M',12:'1Y'},M={weights:[10,30,30,20,10],equal:{tm:3}},RULE={buy:2},MI='-',ST=null,pl=(n,a,b)=>n===1?a:b,num=String,orList=a=>a.join(' and '),S={w:null,f:{}},"
             "ROWS={},DATA={lists:{tm:[['A'],['B'],['C']]}},L={k:'tm',rows:['A','B','C'].map((s,i)=>({s,n:s,site:i+1}))},store={set(){}},foldMoved=()=>{},steady=(q,f)=>f(),refocus=()=>{};"
             "let wake,asked=0,answer;const $=q=>q==='#f-order'?{addEventListener:(t,f)=>{wake=f}}:{},document={getElementById:()=>1,activeElement:null},FIGURES={_take:()=>{asked++;return new Promise(r=>{answer=r})}};"
             + own + ";(async()=>{const out=[],see=()=>out.push([PUT.order1.match(/own2\">(.*?)<\\/p>/)[1],/data-do=\"use\" disabled/.test(PUT.order1),asked]);"

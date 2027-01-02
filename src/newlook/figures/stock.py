@@ -69,7 +69,7 @@ class Ground:
     have: dict[str, systems.System]
     px: pd.DataFrame                    # closes of the ranked shares, as the ranking reads them
     lines: dict[str, pd.DataFrame]      # list -> the closes the record's own averages of 200 days are counted on
-    rupees: pd.DataFrame                # \u20b9 crore of each that changed hands, day by day
+    rupees: pd.DataFrame                # ₹ crore of each that changed hands, day by day (`day_by_day`)
     of: dict[str, dict]                 # a ranked share's row, of the largest list it stands in
     quarters: pd.DataFrame
     end: pd.Timestamp                   # the quarter the figures are of
@@ -99,6 +99,37 @@ class Ground:
     worth: dict | None = field(default_factory=dict)            # the day a company's value is of, where it is not today's (shares.worth_on)
     filed: pd.DataFrame | None = None   # the parts of each quarter's profit as filed (loaders/result_parts.py)
     highs: dict[str, dict] = field(default_factory=dict)        # a ranked share's code -> the Screener's answer on its highest close ever (screener.highest)
+    by_week: dict[str, str] = field(default_factory=dict)       # a share's code -> the last day whose money traded is the average of its week (`day_by_day`)
+
+
+def day_by_day(rupees: pd.DataFrame, sessions: pd.DatetimeIndex) -> tuple[pd.DataFrame, dict[str, str]]:
+    """(`rupees` with a day's money on every day, {share: the last day that stands on the average of its week}).
+
+    A long answer of the price history carries each WEEK's volume on the week's last session (loaders/screener_loader.day_volumes_of_weeks). In the
+    first weeks of a share the store holds that total alone, in later ones the days and, on the last, still the total: TCS had 1,236, 1,015, 522 and 1,640
+    crore from Monday to Thursday and "5,544" on Friday 26 September 2025. What the other days leave of a total is the last day's own; where a day
+    is not known, each day of that week has its part of the total. Such weeks end for the whole store in the one in which fewer than half of the shares have a last day
+    as large as the others together (or the one after it, for a share that has its first days then), for one share in its first such week."""
+    if rupees.empty:
+        return rupees, {}
+    days = pd.DatetimeIndex(sessions)
+    r = rupees.reindex(days[(days >= rupees.index[0]) & (days <= rupees.index[-1])].union(rupees.index))
+    week, have = r.index.to_period("W"), r.notna()
+    rows = lambda f: f.reindex(week).set_axis(r.index)  # noqa: E731   a figure of each week, on all its days
+    n, total, last = have.groupby(week).sum(), r.groupby(week).sum(), r.groupby(week).last().fillna(0)
+    several = n >= 2
+    held = several & (last * 2 >= total)                        # the last day is as much as all others together
+    wide = held.sum(axis=1) > several.sum(axis=1) / 2
+    if not wide.any():
+        return rupees, {}
+    ends = wide[wide].index.max()
+    run = rows(((n <= 1).mul(n.index <= ends + 1, axis=0) | held.mul(n.index <= ends, axis=0)).astype(int).cummin().astype(bool) & (n > 0))
+    final = have & (have[::-1].groupby(week[::-1]).cumsum()[::-1] == 1)
+    unknown = rows((~have).groupby(week).sum()) > 0
+    own, part = rows(last * 2 - total), rows(last.div(r.groupby(week).size(), axis=0))
+    until = {s: iso(r.index[int(np.flatnonzero(c)[-1])]) for s, c in zip(r.columns, (run & unknown).to_numpy().T, strict=True) if c.any()}
+    first = rows(n.cumsum().eq(n) & (n > 0))                    # of its first week nobody knows on how many days it traded
+    return r.where(~(run & final), own).where(~(run & unknown), part.where(~first)), until
 
 
 def ground(site: Any) -> Ground:
@@ -131,12 +162,13 @@ def ground(site: Any) -> Ground:
     broad = closes["nifty_500"].dropna() if "nifty_500" in closes else pd.Series(dtype=float)
     every = {s: e.shares.name(s) for s in [*of, *e.shares.others]}
     parts = result_parts.read(version.held(result_parts.FILE))
-    return Ground(e, have, px, Later(lambda k: to_session(average_closes(have[k].deep, have[k].system), day)), shares.rupees_traded(px, None if vol is None else vol.loc[:, ~vol.columns.duplicated()]), of, q, profits.quarter_of(q, day), inputs, pay, to,
+    rupees, by_week = day_by_day(shares.rupees_traded(px, None if vol is None else vol.loc[:, ~vol.columns.duplicated()]), e.sessions)
+    return Ground(e, have, px, Later(lambda k: to_session(average_closes(have[k].deep, have[k].system), day)), rupees, of, q, profits.quarter_of(q, day), inputs, pay, to,
                   sector, fetch_levels_map(), {SHORT[k]: {r[0]: r for r in screener.in_order(y)} for k, y in have.items()}, middle,
                   _keeps(q, main), names.shorts(every), broad, price_limits.AtLimit(day, e.sessions), watchlist.ahead(day, e.changed[e.changed["status"] == "due"])[0], Later(lambda k: middles(have[k], {**{s: names.sector(v) for s, v in held.items()}, **sector}, e)),
                   sold_now(have, day), company.read(version.held(company.FILE)), owner_kinds.read(version.held(owner_kinds.FILE), day), results_told.by_meeting(results_told.read(day), results_days.read(day), parts), filed=parts, asked="" if results_calendar.load() is None else changes.old_calendar(day),
                   splits_to=None if (to_ := changes.checked_to(day)) in (None, day) else iso(to_), unsplit=to_ is None, same_day=changes.of_one_day(changes.rows_of(day)), worth=shares.worth_on(day),
-                  highs=screener.highest(have, px, e.shares, day))
+                  highs=screener.highest(have, px, e.shares, day), by_week=by_week)
 
 
 def sold_now(have: dict[str, systems.System], day: pd.Timestamp) -> dict[str, list]:
@@ -1032,6 +1064,8 @@ def _drawn(g: Ground, s: str, p: pd.Series, pr: dict, on: bool, at: dict, sec: s
         out["px"] = [[*r, num(line.get(d), 2)] for r, d in zip(pr["px"], days)]
     if p.index[0] < index.index[0] - pd.Timedelta(days=30) and len(g.broad):
         out["n5"] = [num(g.broad.get(p.index[0] + pd.Timedelta(days=r[0])), 1) for r in pr["px"]]
+    if s in g.by_week:
+        out["tw"] = g.by_week[s]
     k = at["lists"][0]["k"] if at["lists"] else None
     long = next((n for n, v in SHORT.items() if v == k), "total_market")
     t, moved = g.of.get(s) if k else None, g.moved[long] if long in g.have else {}
