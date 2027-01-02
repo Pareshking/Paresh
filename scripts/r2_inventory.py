@@ -198,6 +198,10 @@ DAILY_DATASETS = (
     "snapshots/daily_history",
 )
 
+# A dataset whose first file is still ahead, and the day from which its absence is a fault. Until then it is a line in the
+# report: on 2 January 2027 the check asked for the Nifty 500's ranking two days before the sync that writes the first one.
+FIRST_DUE = {"snapshots/rankings_500": date(2027, 1, 5)}
+
 # Calendar days. A Friday session checked on the following Wednesday is five
 # days old; that plus one exchange holiday and GitHub's hours-late schedule
 # queue is the most a healthy pipeline should ever show.
@@ -212,9 +216,13 @@ def freshness(
 ) -> dict[str, Any]:
     """Flag every daily dataset that is missing or older than max_age_days."""
     stale: dict[str, Any] = {}
+    ahead: dict[str, str] = {}
     for dataset in required:
         row = result["datasets"].get(dataset)
         last = row and row.get("last_as_of")
+        if not last and dataset in FIRST_DUE and today < FIRST_DUE[dataset]:
+            ahead[dataset] = FIRST_DUE[dataset].isoformat()
+            continue
         if not last:
             stale[dataset] = {"last_as_of": None, "age_days": None}
             continue
@@ -225,6 +233,7 @@ def freshness(
         "checked_on": today.isoformat(),
         "max_age_days": max_age_days,
         "stale": stale,
+        "not_begun": ahead,
         "status": "FAIL" if stale else "PASS",
     }
 

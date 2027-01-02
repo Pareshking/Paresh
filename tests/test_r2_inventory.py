@@ -152,6 +152,21 @@ def test_every_systems_ranking_is_held_to_a_daily_age():
         assert d in r2_inventory.DAILY_DATASETS
 
 
+def test_a_dataset_is_a_fault_only_from_its_first_day():
+    # 2 January 2027 (run 53324628192): red for a ranking whose first file comes with Monday evening's sync.
+    from datetime import date
+    first = r2_inventory.FIRST_DUE["snapshots/rankings_500"]
+    only = ("snapshots/rankings_500",)
+    before = r2_inventory.freshness({"datasets": {}}, date(2027, 1, 3), required=only)
+    assert before["status"] == "PASS" and before["not_begun"] == {only[0]: first.isoformat()}
+    assert r2_inventory.freshness({"datasets": {}}, first, required=only)["status"] == "FAIL"
+    # Once it has begun, its age counts like every other's, before that day too.
+    old = {"datasets": {only[0]: {"last_as_of": "2026-12-20"}}}
+    assert r2_inventory.freshness(old, date(2027, 1, 3), required=only)["status"] == "FAIL"
+    # Nothing else is let off.
+    assert r2_inventory.freshness({"datasets": {}}, date(2027, 1, 3), required=("snapshots/rankings",))["status"] == "FAIL"
+
+
 def test_the_published_daily_history_is_held_to_a_daily_age():
     # S304 B: the nightly copy the Sectors and Market pages read; a stop would only show as slower pages.
     assert "snapshots/daily_history" in r2_inventory.DAILY_DATASETS
