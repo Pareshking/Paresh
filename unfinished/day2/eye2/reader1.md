@@ -97,7 +97,7 @@ Sections in order, one line each: expected -> seen. Finds are numbered D1...
 
 | No | Section | Words or what is seen | What he thinks | Smallest mend | Weight |
 |---|---|---|---|---|---|
-| A1 | Day strip | "Thu 31: all stay", but on 31 December two of the 20 were changed (this page: "Shreeji, sold on 31 December"; Dashboard: "Two of the 20 changed on 31 Dec") | Did they stay or were two sold? | "31: trades" for the past day, or leave the past day out | 3 |
+| A1 | Day strip | "Thu 31: all stay", but on 31 December two of the 20 were changed (this page: "Shreeji, sold on 31 December"; Dashboard: "Two of the 20 changed on 31 Dec") | Did they stay or were two sold? | "31: trades" for the past day, or leave the past day out | 2 |
 | A1b | Day strip | "Fri 1: 1 out?" and "+16 evenings" | "1 1 out?": the day and the count run into each other; "+16 evenings" of what? | "would leave: 1"; "16 more evenings" | 1 |
 | A2 | The picture with the box | A big box of 4 rows and 3 columns; 16 of 19 names stand in one field, 7 fields are empty; the key is 7 lines long, a dashed line comes in at the top and one goes out below | I looked for two minutes. What I take with me (Sigma can fall 1.9%, everyone else more than 10%) stands in the three lines above it | leave the picture out, or put it in a fold; the list "The 19 that stay" says it better | 2 |
 | A2b | the lines above the box | three lines after each other: "Then nearest to a price line: Sigma Advanced, 1.9% / Sigma Advanced: delivery only since 11 Dec / Sigma Advanced is 84th; past 90th place it leaves." | three times the name | one line: "Next: Sigma Advanced, 84th, can fall 1.9%" | 1 |
@@ -174,13 +174,102 @@ Sections in order, one line each: expected -> seen. Finds are numbered D1...
 
 | No | Section | Words or what is seen | What he thinks | Smallest mend | Weight |
 |---|---|---|---|---|---|
-| S1 | opened row, "Any one of these sells a share the rule holds" | ITC: "Below its 50-day average, 293: 1.6% before it sells". The same with Reliance, Infosys and Tata Steel. For Titan, TCS, HDFC Bank, SBI and Divi's it says "Below its 200-day average". Everywhere else (Dashboard, Actions, Portfolio, and the fold "Which companies" on this page) the third selling limit is the 200-day average; ITC's own page shows its 200-day average at 297, right at the price | Is it 50 or 200 days? I would sell ITC at the wrong price | show the 200-day average in every row (the row takes the lower of the two averages and names it) | 3 |
+| S1 | opened row, "Any one of these sells a share the rule holds" | ITC: "Below its 50-day average, 293: 1.6% before it sells". The same with Reliance, Infosys and Tata Steel. For Titan, TCS, HDFC Bank, SBI and Divi's it says "Below its 200-day average". Dashboard, Actions, Portfolio, and the fold "Which companies" on this page name the third selling limit "below its 200-day average" and nothing else; ITC's own page shows its 200-day average at 297, right at the price | Is it 50 or 200 days? With 200 days I would sell ITC now, with 50 days not | PROVED in the code afterwards: the rule sells only when a share is below BOTH averages (src/engine/backtester.py 1710-1711), so the PRICE in this row is right and the short sentence on the other pages is the wrong one (a share below its 200-day but above its 50-day average stays). Say it one way on every page: "below both its 50-day and its 200-day average"; in this row "Below both averages: 293, the lower one (50-day)" | 3 |
 | S2 | table, "Place" | Shyam Metalics is 128th here, 124th on Dashboard, Actions and Portfolio; Sigma 87th and 84th; Gland Pharma 38th and 36th; Allied Blenders 67th and 65th. Only Dashboard and Actions say why, in a fold or in small grey text; the table here says nothing | Which is right? With a limit at 90 three places matter | at the head "Place among all 750"; on the other pages "place among those that pass" | 2 |
 | S3 | headline, arrow after "750" | I expected a menu. The page jumps about 7 screens down and opens the fold "Which companies stand here, and what is set for them?" | lost for 20 seconds; the back button brought me back up | open the same sheet as the other two arrows, or no arrow there | 2 |
 | S4 | Returns, column 1Y | the figure breaks over two lines: "+66." and under it "6", "+81." and "2" | I read 66 and 6 | no break inside a figure (one decimal less, or smaller letters) | 2 |
-| S5 | Growth, column "Price to profit, as filed" | Divi's 103, Sai Life 119, Laurus 109; on the Dashboard 112, 125, 111. "The middle one of all" is 31 here, 37 on the Dashboard, and the market 22.2 | Three answers to "how dear is the market?" | one kind of profit for all pages, or the words "as filed" / "without other income" beside the figure everywhere | 2 |
+| S5 | Growth, column "Price to profit, as filed" | Divi's 103, Sai Life 119, Laurus 109; on the Dashboard 112, 125, 111. "The middle one of all" is 31 here, 37 on the Dashboard, and the market 22.2 | (Everyday goods: the middle company is at 40 times on the ITC page and on Sectors, at 33 here.) Three answers to "how dear is the market?" | one kind of profit for all pages, or the words "as filed" / "without other income" beside the figure everywhere | 2 |
 | S6 | head of the table | "From high / one year, % / mark: 20%" and a small line with a tick in every row | What is the mark? The line is 50 points wide, I see only that there is a tick | "tick: 20% below" ; else leave the small line out | 1 |
 | S7 | Ready choices | "Best mix, practice 176" | mix of what? | leave out or a line | 1 |
 | S8 | opened row, ITC | "Over four quarters the whole group kept 24.9 of 100 sold, other income counted; a year before 45.0; 26 without a one-time gain", "score 0.42" | not understood; what is a good score? | "Of 100 rupees sold it keeps 25; a year before 26 (45 with a one-time gain)" | 1 |
 | S9 | Map | "227 of 623 sold and earned 20% more." | exactly 20%? | "at least 20% more" | 1 |
 | S10 | whole page | To compare two shares there is no place: I open one row (two screens long), close it, look for the other. I could not see ITC beside Titan | 3 minutes, then I gave up here (it goes with the Watchlist, see there) | a tick "compare" in the row, or a link in the row to the watchlist table | 2 |
+
+## 5. Stock (ITC; Shyam Metalics, held; Aryaman, 1,040 Cr and 3 lakh traded a day)
+
+| Section | What I expected | What I saw |
+|---|---|---|
+| Top: back link, Add to your watchlist, More | back, add, more | T1; Add works and says "On your watchlist"; More: copy a link, an outside chart page |
+| Headline | the price and whether it is a big move | very good: "-4.6%, a very large move for it, larger than on 98 of 100 days" |
+| The rule's box | does the rule hold it, when does it sell | "Is my share still good?" answered for Shyam in 15 seconds (prices 1,112 and 1,096, 124th past 90th). T2 |
+| Five answers | five short answers | very good start; for the small share three of five are empty: T3 |
+| 1 How is it doing? chart, 5 spans, 4 overlays | price line | T4, T5 |
+| Down 18% in a year (bars) | share, sector, market | as expected |
+| 189th of the 219 shares the rule counts | place | understood with the lines "buys to here", "keeps to here" |
+| The rules for it / How its place is made | prices of the rules | first as expected; second: "Sharpe", T6 |
+| 2 What does it earn? (pillar, quarters, by year) | profit | the pillar picture "100 of sales" understood at once; T7 |
+| What did the price do after each result / on each 100 in the business | as said | as expected |
+| 3 What is paid for it? | price to profit | the box (width times height) took me two readings; T8 |
+| 4 Is the money there? | cash | as expected, clear |
+| 5 Who holds it, can I sell? | owners, trading | as expected; T9 for the small one |
+| How old, marks | as said | as expected |
+
+| No | Section | Words or what is seen | What he thinks | Smallest mend | Weight |
+|---|---|---|---|---|---|
+| T2 | Aryaman, the rule's box, "The rules for it", "13th of the 85" | "it sells ... past 90th of the 85 shares it counts; now 13th", "Past 90th ... 13th, 77 places away" | There are only 85: nobody can be 90th. The same stands for the whole Smaller companies portfolio on the Dashboard and on Actions. Is this a limit at all? | when fewer than 90 pass: "only 85 pass both filters, so the place sells none now" | 2 |
+| T3 | Aryaman, answers 2, 3, 4 | "We have its yearly accounts, not its quarters." Then the page does not show the yearly accounts. Three numbered sections with nothing in them, each with its own links up and down | Then show me the years! | print sales and profit of the last years, or fold 2 to 4 into one line | 2 |
+| T9 | Aryaman, traded | text "3 lakh a day", the bars under it "0.03", "0.06", "0.03" without a unit | 0.03 of what? | the bars in lakh | 2 |
+| T1 | top | the back link always says "Screener", also when I came from the Dashboard or Portfolio | I press it and I am in a page I never was on; the phone's own back button is right (same place, same open row) | "Back" to where I came from, or no arrow | 2 |
+| T4 | buttons under the chart | "50-day" has a second ring inside its button, the three others do not | Is it chosen? Is it new? | remove the ring | 2 |
+| T5 | same | "What to lay over the price: Price, 50-day, Market, Traded". With "Price" the chart shows the 200-day average too; no button says so | where do I turn the 200 days on? | "Price and 200-day" | 1 |
+| T6 | How its place is made | "By change", "Sharpe -0.69", "score 0.42", "Middle", "Lead" in two tables | the word Sharpe is explained only under the table | "how steady" in the head | 1 |
+| T7 | Profit a share | "Its own business 3.05 after 3.70, as filed 3.33 after 4.09. They differ because other income less one-off costs came to 0.28 a share after 0.39; that is no growth. A share's profit as filed is our count ..." | a table would do: this year, last year, change; two rows | table of two rows, drop the last sentence | 2 |
+| T8 | What is paid for it? | 22 times here, 20 on the Screener for the same share (said in small print); for Shyam 27 and 24 | Which one do people mean? | show both in the box: "22 (20 as filed)" | 1 |
+| T10 | ITC headline of 1 | "No higher than in June 2017, dividends not counted." then "With 14.50 of dividends the year is about -14.3%" | 9 years without a gain is a hard sentence when the dividends of 9 years are left out; the year is given with, the nine years not | say what the dividends of these years were, or say beside it "dividends of nine years left out" | 2 |
+
+## 6. Watchlist
+
+| Section, part, fold | What the title makes me expect / what I saw |
+|---|---|
+| First visit, empty | "what is this and how do I start" / one box "Add a share: name or code": as expected, no puzzle |
+| Headline with my three shares | "did mine move?" / "None of your 3 moved 10% this week. The most: ...": as expected, see W3 |
+| Week, Month, Year | the same picture for another time / as expected; Month brings a hard line, see W2 |
+| Picture | how far each moved against the market / as expected after I read "How to read it"; see W8 |
+| Opened row | price, line, place, averages, next date / as expected; see W6 |
+| Figures | I did not expect anything of this small word / the best table for me on all six pages, see W4 |
+| Copy your watchlist, Paste names or codes | take it along / as expected. "Raymond, Reliance, TCS, INFY, Sterlite Tech, FOO123": three added, "Raymond is three companies. Which is yours?", "do you mean Sterlite Technologies?", FOO123 stays in the box as not known. Very good |
+| Own list, "I hold it", "Take off" | mark what is mine / as expected; "Put it back" after a wrong press |
+| Your watchlist works on four other pages | I see my shares there too / true on all four: I ticked ITC and found it on Actions (past a limit), on the Screener (ring, "1 share that you hold") and on its own page; with Shyam Metalics ticked too the Dashboard said "You ticked 1 of these 20: it is ringed in every picture that shows it" |
+| Is anything due? (calendar) | the days of results and dividends / as expected; the open squares of last year's days are explained |
+| The folds, How old, Marks | as said / as expected, but for the title in W2 |
+
+| No | Section | Words or what is seen | What he thinks | Smallest mend | Weight |
+|---|---|---|---|---|---|
+| W1 | bar at the bottom | "Shares, Yours, Due" on the first visit and right after adding, "Shares, Due, Yours" when I came back | I press the third word for my list and land on the calendar | one order, always | 1 |
+| W2 | Month, and fold "When is a move large enough to be named?" | "Past our mark of 21%: none." | Whose mark? Named by whom? | "None moved more than 21% in a month; that would be unusual." Fold: "What counts as an unusual move?" | 2 |
+| W3 | headline | "None of your 3 moved 10% this week", the line under it "Since 24 December" (to 1 January, 8 days of the calendar) | This week began on Monday | "in five trading days" or "since 24 December" in the headline | 1 |
+| W4 | link "Figures" under the picture | Here at last stand my shares one under the other: price, 1 week, 1 month, 1 year, usual week, place now. It hides behind one small word, shows four of its seven columns on the phone (it does say "push the table sideways"), and has no profit growth and no "times its profit" | This is the comparison I looked for on the Screener for 3 minutes | name it "Compare them in figures"; add price to profit and profit growth; a link to it from the Screener (S10) | 2 |
+| W5 | own list "Three shares" | the names are plain text; only the opened row of the picture has "Its own page" | I tap the name, nothing happens | make the names links | 1 |
+| W6 | opened row | the line of the price has no price and no date at its ends | from where to where? | first and last price at the two ends | 1 |
+| W7 | paste box | within about 2 seconds of opening the page the words "The rest of this page is still being read." lie right over "Add these" | I cannot press it; after about 3 seconds it is gone | put the words under the heading | 1 |
+| W8 | picture | name and place ("Tata Consultancy Services", "174th of all 750") run over the blue edge line | harder to read | let the edge line begin under the name | 1 |
+
+## More finds, seen while I went from page to page
+
+| No | Page, section | Words or what is seen | What he thinks | Smallest mend | Weight |
+|---|---|---|---|---|---|
+| X1 | Dashboard, link "Actions: every change" | It leads to "Twelve of the best 20 places have changed hands": places in the ranking. What the portfolio bought and sold stands on Portfolio, "What did it buy and sell?" | I wanted the purchases and sales and got another list | link to the Portfolio's list, or "how the best 20 places changed" | 2 |
+| X2 | Portfolio, "Every month and quarter in figures", "How was each month made?" | "2026" in every row, so each month breaks over two lines ("Jan / 2026"); "worked out" and "1 Oct 2026" nine times one under the other | a wall | the year once as a head row; "worked out until September" once | 2 |
+| X3 | Portfolio, "What did it buy and sell?" | 20 rows that end "... still held" | the same word 20 times | one head "Still held (20)" | 1 |
+| X4 | Portfolio, sector folds | "Ahead, lost", "Behind, steady"; what the two words say stands only under the table | ahead and lost at once? | the key above the table | 1 |
+| X5 | Dashboard, fold "Why thin trading matters" | "In the second picture ..." means the picture behind the other button, "How did they do?" | I see only one picture | name the button | 1 |
+| X6 | ITC, link "The plan, on Actions" | The plan does not hold ITC in any form | why was I sent here? | show the link only for a share that is in the plan | 1 |
+
+## Tasks
+
+1. "What do I have to do, and when?" Dashboard: 5 seconds (nothing now, look on 28 January). Actions: 10 seconds, with the names that may leave. Not lost.
+2. "Is the share I own still good?" Shyam Metalics (held by the portfolio): 15 to 20 seconds, the box gives three prices at which it is sold and its place. ITC: I get good facts but no answer ("not held, so none of the three limits counts"); after I ticked "I hold it" on the Watchlist, Actions did answer: past a limit, behind the 90th place. I found that way only because I had come to the Watchlist; ITC's own page did not send me there for it. Lost at the 50-day / 200-day question (S1).
+3. "How much did this make, and how deep did it fall?" Made: +2.2%, 5 seconds, on the first screen. Fell: on the Dashboard the third screen (-12.7%); on Portfolio about 3 minutes, because the card shows only "Below its high 5.5%" (P1).
+4. "Find a share I know and compare it with another." Found: 10 seconds, also with half a name. Compared: lost for about 3 minutes on the Screener and gave up; solved by chance on the Watchlist behind "Figures" (W4).
+5. "Three shares on my watchlist, come back." Under one minute; still there after other pages and after a reload.
+6. Page to page and back. Every link I pressed (Dashboard to Actions, Portfolio, Market, Indices, Backtest, Guide; ITC to Screener, Sectors, Actions) opened at the right place, and back brought me to the same spot. Two exceptions: after I switched the portfolio on the Dashboard the back button left the site (D1), and the stock page's own arrow always says "Screener" (T1).
+7. Other places where I was lost: the box picture on Actions, 2 minutes; "Is buying strong shares working?" on the Dashboard, gave up after one minute; the arrow with "750" on the Screener, 20 seconds.
+
+## Not sure of
+
+- The Screener counted 469 shares for one list at 10:10 UTC and 468 from about 10:20 on. I think that data was read anew in between; I could not repeat it. (The page also says "469 in the smaller companies (one in both)", so both numbers may be right.)
+- Whether A1 is a fault or meant: the strip may show the plan made on that evening, after the two sales.
+- On Actions, after "Put them beside the plan", the fold "The 19 that stay" stood open; this may have been my own touch.
+- Not tried: a file from a broker, the CSV files, the dark look, a real phone.
+
+READY: reader 1, six pages done. Everything above I saw or counted myself on 1/2 January data; S1, D12 also proved in the code of the running site. Nothing in the repo was changed.

@@ -1,0 +1,20 @@
+# ORDERS7: mends after the eye check, 2 January 2027, from 16:20 IST
+Base: a3ab843b in $S/w6_pf (branch b6/b-portfolio, port 8651), $S/w6_sim (port 8653), $S/w6_bt (port 8652). Rules: $S/press/HELP6.md (all of it holds, but: this base, these orders, test file tests/test_s369_eye_<page>.py, notes $S/press/notes/<worktree name>7.md, done by 18:45 IST = 13:15 UTC). Sites now read the newest price files by themselves (site.sh, port 8821).
+The finds come from people who saw the site for the first time; the files are $S/press/eye/reader1.md, reader2.md, figures.md, pictures.md. Theirs are proposals: look first, prove a figure, mend in the smallest way that truly answers it. A page must get SHORTER or stay as long as it is: a new line takes the place of an old one. Words the owner chose stay (HELP6: "below its 200-day average" without the 50-day part, "the paper portfolio").
+
+## Portfolio (w6_pf)
+| Nr | Weight | What | What is wanted |
+|---|---|---|---|
+| P1 | 3 | Card "Live": the only fall named is "Below its high 5.5%"; the deepest live fall, 12.7%, comes 11 screens lower. The reader took 3 minutes | the deepest live fall with its days in the card, in place of something or on the same line |
+| P12 + figures 2 | 3 | "How did each year go?": "28% from 2022 to 2025, the market 61%" beside "23.8% a year, the market 10.2%": other rules over other years | one small table, the same spans for both: 2022 to 2025, and November 2021 to November 2026; columns: rules until Dec 2026, rules from Jan 2027, market. All from held figures, each proved a second way. The sentences that now say this in words go out |
+| P11 | 2 | Deepest falls 41.0, 36.8, 29.2 (and 37, 66, 70 on the Dashboard): which is it? | one table: rules, shares, years, deepest fall; first the rule in use today. It may take the place of the sentences |
+| P11b | 2 | heading "Once with the market. Once with most other shares. The deepest was mostly its own ..." | "Its three deepest falls: 12.7%, 13.4%, 41.0%. The market fell 3.1%, 10.6%, 13.5%." (from the figures) |
+| P10 | 2 | The key shows a line for Momentum 50 that is not drawn until the picture is touched | no line sign in the key for what is not drawn |
+| P7 | 2 | the 20 shares: a tap gives what stands in the row already, no way to the share's own page | the link "its own page" in the read-out (as on Dashboard or Watchlist) |
+| P6 | 2 | "And the other two paper portfolios?": under the three stand "30 shares, kept to 90th place", "Near its high", "Cash when few shares rise" ... nobody said what these are | a fold or head "For practice" with one line each what is different; figures 4: Backtest says "nine portfolios are followed", here stand 12 with the three that wait: say on this page how many of each |
+| P14 | 2 | "How much money could the portfolio carry?" answers in crores; for a person with 5 lakh the answer stands in small letters at the end | first the small end: what is needed at least to hold all 20, then the crores |
+| X2 | 2 | "Every month and quarter in figures": "2026" in every row so that each month breaks over two lines; "worked out" and one date nine times under each other | the year once as a head row, "worked out until September" once |
+| P13 + figures 12 | 1 | "A rule truly 5 points a year better is still behind after one year in 4 of 10 cases, after five in 1 of 4"; Backtest says about 1 of 3 for the same | simpler words, and "before tax" (Backtest counts after tax and with doubt about the lead) |
+| P5 | 1 | "+2.8 before costs, -0.3 costs, -0.2 not in the record: prices corrected later, +2.2% the portfolio, rounded" | the 0.2 and what was corrected into the fold "Can I check this?"; the line must still add up |
+| P9 | 1 | "average change +11.1%, middle change -6.1%": plus or minus? | one of them with its meaning: "half of them lost more than 6.1%" |
+| P8, P2, P3, P4, X3, X4 | 1 | head "change since" (since bought); "the old rules for selling" in bold before anything was seen; letters under "Jan-Sep"; the key of the month table has 8 lines; "still held" 20 times under each other; "Ahead, lost" explained only under the table | each in the smallest way, or a line why not |

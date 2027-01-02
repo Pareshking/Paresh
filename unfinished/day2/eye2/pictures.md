@@ -70,3 +70,165 @@ Width 1440 px, a short look at 820 px. Weight 3 wrong or misleading, 2 hard to u
 | Profit by quarter, by year | | as expected for quarters; by year no bar but the last has a number, no scale, and the year to March 2025 is all dotted | | number on each bar | 1 |
 | Small window "Newer figures are being read. Until they are here, this is the page of 1 January." | | on a first visit it lies over the lower middle of the screen for the whole reading, over drawings and text, cannot be closed; the page is already "to the close of 1 Jan", the newest there is | what is newer than today? | small line in the bar, or nothing when the date is the same | 2 |
 | Owners | | as expected; first column "Dec" has no year, columns run out of the page on the left | | "Dec 2023" | 1 |
+
+## Portfolio
+| part | what I expect | what is there | he would think | smallest mend | weight |
+|---|---|---|---|---|---|
+| Top: heading and three boxes | result now | as expected, honest. The boxes flow by curved rims into the small columns below; the columns have "+10" and "−10" without "points", are 12 px wide, and "January to September, worked out" stands in narrow squeezed letters | pretty, but what does the rim say? | write "points" on the scale; three plain boxes over one drawing | 1 |
+| "How did each month go?" switch The portfolio / The market / The difference | table follows | table, head line and key follow; but under "The market" the months January to September 2026 stay hatched as "worked out" and every older row says "worked out": the index is the exchange's own record. The heading stays "In 2026 the paper portfolio made 48.3%" | was the market worked out too? | no hatching and no "worked out" for the market | 2 |
+| same, colours | one colour, one meaning | portfolio: orange = gain, grey = loss. market: blue = gain. difference: blue = behind | blue is good or bad? | the key says it, so only small | 1 |
+| "20 shares": long drawing with names | press a name, see the share | the names here are not links (a press does nothing), while on the Dashboard, Actions, Screener and in the fold below every name opens the share's page | broken | make the names links | 2 |
+| Fold "All columns" and the table of trades in "What did it buy and sell?" | every column on a wide screen | both tables must be pushed sideways at 1440 px; the last column is cut in the middle: "Boug", "2 Nov 2", "still h" | something is broken at the edge | fewer or narrower columns; the two tables fit if the gaps are smaller | 2 |
+| "Once with the market. Once with most other shares. The deepest was mostly its own: −41.0% against −13.5%." | did the market fall too? | a riddle; the three pairs of bars beside it say it at once | once what? | "Three deep falls. In the deepest it lost 41%, the market 13.5%." | 2 |
+| Same part: deepest fall | one figure | 41.0% here, 36.8% and 29.2% in the small text, 37% on the Dashboard, 66% on both for longer time | which one should I fear? | one line: a table rule / companies / since / deepest fall | 2 |
+| Line picture, "Momentum 50: point at the picture" | | a name in the key without a line; the line comes only under the mouse, and with a mouse only | where is the line? | draw it thin in grey, or leave it out | 1 |
+| "Skill or luck?" strips | | results in four forms in one column: "beat 15 of 100", "beat almost none", "beat all 2,000", "beat about 7 in 10" | | all "of 100" | 1 |
+| Folds, links in the text | | all links land on the part they name, folds open by themselves | | | - |
+
+## Market (1440 px)
+
+| Part | What I expect | What is there | He would think | Smallest mend | Weight |
+|---|---|---|---|---|---|
+| Top | what the market did today | The big heading is about the Nifty 500 ("The Nifty 500's last record is 27 months old. Only two waits since 1999 were longer."), the line above it and the text about the Nifty Total Market. What happened today (-0.1%, 405 rose, 340 fell) stands in small text under it | "which of the two is my market? and how was today?" | put today's move and the count first; one name for the market in heading and text | 2 |
+| Three strips with a diamond | where is now between low and high | as expected | | | |
+| How long the wait is (picture) | how deep, how long | as expected, clear | | | |
+| Price against profit | do profits follow the price | as expected, clear | | | |
+| Table "What changed in a month, in a year?" | a change per line | four units in one column without a word: 38, +2.1%, 22.2, +8.2, +0.29 | "+0.29 what?" | unit beside each figure or in the row's name | 1 |
+| "Since the record foreigners sold and Indian institutions bought. In November they swapped. In December both bought, as far as counted." | who buys, who sells | five-line heading, to read twice. The table mixes "+₹29,200 Cr" with "+₹1.62 lakh Cr" in one column; the small lines say "exchange +12,800" and "exchange +1.52" with no unit | "is 1.52 smaller than 12,800?" | one unit in the column (lakh crore or crore); heading of one sentence | 2 |
+| Flow picture | money per month | the axis names only "Oct 2024", "2026", "Dec"; the unit stands only in the note under it | "bars of what?" | "₹ thousand crore a month" above the axis | 1 |
+| Breadth picture | how many shares are strong | "200-day average / 50-day average" stands above the drawing, "6 months, 12 months, 3 years, Since the end of 2009" under it, out of sight of the heading that changes | "where do I change the years?" | both rows above the drawing | 2 |
+| Black frame round one row or bar in most drawings (Profit fell most, 250 small, Sep 26, Nifty 50, Nov, 2025, 2026) | a frame means something | it is only the row that the line above reads out; nobody says so. On Portfolio a frame means "live" or "past its limit" | "why is this one framed?" | no frame until he points, or say "framed = read out above" once | 2 |
+| Which sizes led | which size went up most | the key has four equal blue dashes; Next 50 is named and not drawn | "which blue is which?" | names at the line ends only, no dashes in the key; drop Next 50 | 1 |
+| Three small drawings side by side | same | in the middle one the figures stand on the upright lines | | figures beside the line | 1 |
+| Years drawings | a bar per year | a bar for 2027, one day long, looks like a year | "2027 was flat?" | start the bar in the second month, or write "1 day" on it | 1 |
+| Names | one name per sector | "medicine index" beside "Healthcare" | | Healthcare | 1 |
+| "Does any sign say what comes next?" | yes or no | the answer is No; then long tables with "the opposite in the second half" in six rows | "why show me all this if it is no?" | the one sentence and one row per sign; the rest in a fold | 2 |
+
+Market, controls: the two averages and four ranges change heading, reading line, drawing and axis, and come back; the address follows. The browser's back button after choosing a range leaves the page (see "all pages together"). "Since the end of 2009" changes the index from the Nifty Total Market to the Nifty 500; the heading says so. All links of the page land on the part they name; the fold opens by itself.
+
+## Indices (1440 px)
+
+| Part | What I expect | What is there | He would think | Smallest mend | Weight |
+|---|---|---|---|---|---|
+| Top, heading and three lines | which index did best | as expected; today's move stands in bold in the third line | | | |
+| "Six sizes, change in price": small bars under each figure | longer bar = bigger change | each column has its own scale, so the bar of -0.1% (Day) is half as long as that of -3.5% (1M), and +0.3% as long as +7.7% | "0.3% in a day is as much as 7.7% in a year?" | no bars for day and week, or one scale for all columns | 2 |
+| same, name | one name | "Nifty Total Market" in the heading, "Total Market" in the table, "the market: 750", "the 750" in the folds | | Nifty Total Market everywhere | 1 |
+| Row opened: "Its last twelve months" | line with a scale | the drawing has no scale at the left, and two thin lines at the top: one is "high of 30 Nov 2026", the second (the level a year ago) has no name | "how far down was April?" | two figures at the left edge; name the second line "1 Jan 2026" | 2 |
+| same, "Its figures" | a table | uses the left half, the right half of the screen stays empty; first rows are per cent above or below, then times, then rupees under one heading | | drawing and table side by side, as in the style rows below | 1 |
+| Style rows | which style leads | works; the words "ahead / behind" stand between the 1M and 3M bars of the first row only and look like a fourth column | | put them at the left of the line | 1 |
+| Fold "78 of 104 indices have set a record" | a list | squares in four bands, with unnamed squares and "pale: none" that cannot be told from the others; nobody asks this | "what do I do with it?" | take it out, or a table of the twelve | 2 |
+| Best and worst (bars) | who won | as expected, clear in five seconds | | | |
+| Every index (147) | search, kinds, sort, open a row | search, kinds, sort by every column both ways and Escape (empties the field) work | | | |
+| "Dear or cheap": two drawings beside each other | the left shows the one I choose at the right | I choose Microcap 250 at the right: the left drawing and its reading line stay on "Smallcap 250, 74 of 100", with a black frame round it | "I read 74 and it belongs to another index" | frame and reading line follow the menu | 2 |
+| same, menu "Index" | find my index | 146 names in one long list without groups or a search field | | the four groups of the table (Sizes, Styles, Themes, Sectors) | 1 |
+| "Did the companies earn more?" | bars by size | as expected, clear | | | |
+| Fold "How it is counted" under the quarters | one or two lines | twelve lines of small print about tax credits, NTPC, Rajesh Exports | nobody reads it | to the Guide | 1 |
+| Do style indices beat the plain one | | as expected; "Twelve of 24 did, four of them by too little to tell" and "None has led by more than luck could explain" say two things | "so did twelve, or none?" | heading: "Twelve of 24 were ahead, none for sure." | 2 |
+| Last year's best index | pairs of bars | as expected | | | |
+| Random portfolios, note | | "4,00,000 a year, no costs or dividends": reads as rupees; it is the number of portfolios | "4 lakh rupees a year?" | "We drew 4,00,000 portfolios for each year." | 2 |
+| same | | years as '10 '11 here, 2013 2014 in the drawing above | | one way | 1 |
+| "A seat belt, not a forecast" | | a picture of words | | "It fell less and earned less." | 1 |
+| Every index, a search without result | a word and nothing more | "none: try fewer letters" stands small beside the field; under it an empty framed box of half a screen, and the sort arrow is gone | | close the box when it is empty | 1 |
+| Every index, a row opened | | "Moves like the Nifty Total Market: 0.76 of 1" | "what is 0.76 of 1?" | "follows the market: fairly closely" or leave out | 1 |
+
+## Sectors (1440 px)
+
+| Part | What I expect | What is there | He would think | Smallest mend | Weight |
+|---|---|---|---|---|---|
+| Top | which sector is strong | heading as expected; under it four lines of small text before the picture; the useful sentence is the bold one in the middle | | the bold sentence first | 1 |
+| Map (squares right/left and up/down) | which sector is strong | understandable: right = ahead, up = more companies strong. But the axis "points against the middle one of all 750, six months" stands in small print at the lower right, "75 of 100 companies above their own average", "half", "25", "none" are four ways of writing one scale | "25 what?" | 75, 50, 25, 0 and one line "of 100 companies above their 200-day average" | 1 |
+| same, reading line | | "Power: -9 points (-17) behind the middle of all 750" | minus and behind: two times no? | "9 points behind (17 on 1 Dec)" | 1 |
+| same, size of the squares | | number of companies; it is in the note only | | fine | - |
+| Five texts under the map (How to read it; Healthcare; Ahead can still mean down; A sector can move right without a good month) | | a screen of text between the map and the list. The same three sectors are named in the heading of the page, of the map and in two of these texts | "I have read this already" | keep the line of the picked sector, rest in the note | 2 |
+| List: Strength, Breadth, Largest, Fell 15% | four views of one list | all four change heads, bars and figures, and come back. "Fell 15%" and "Largest" as a name of a button tell nothing before I press | "fell 15% since when?" | "Largest company", "If a share fell 15%" | 1 |
+| same | second line of the table head | "Lead, 6M" above "1M", "The sector in 2026 / whole / without its largest": two heads on top of each other, small grey figures under the big one | | one column per figure | 2 |
+| Sectors / Industries | | as expected, title changes to "27 industries of ten companies or more" | | | |
+| Row opened | | as expected, rich: lead, index against companies, ten highest places with links. Close button gives the place back | | | |
+| same, "Price to profit: not sure With other companies of the kind its middle company would be at 30 times or more, nine times in ten" | a figure | nobody can read this sentence | "is it 30 or not?" | "no clear figure" | 2 |
+| same, line picture | | "its index -10.1% since 15 Jun" begins in the middle of the picture at the height of another line and must not be read from the scale | why draw it then? | leave the young index out of the picture | 2 |
+| A whole sector, or one company? | one bar per sector | bar, hollow square, upright line in one row, three things without a name on them; the key is in the note below the 18 rows | after one minute yes, not in five seconds | the key above the drawing, as in the reading line, with the same signs | 2 |
+| Who did the lifting | | as expected, clear | | | |
+| Is it my share, or its sector? | I type my share | works: search, arrows, Enter, Escape; slider; press a sector's name. Its figure is set from the share. "ITC ... 41 in every 100: it is about the middle" is a good answer | | | |
+| same | | after I move the slider the name in the field vanishes, as it must; no link from the chosen share to its page | | name as a link | 1 |
+| same | | healthcare has "67 companies" in the list and "73 companies" here; explained only at the foot of the page | "67 or 73?" | "73 a year ago" in the sentence | 1 |
+| Do profits explain it? | | as expected, clear | | | |
+| Does a lead last? | | boxes with stripes: as expected | | | |
+| Month by month (squares of many sizes) | which month was good | 18 x 13 squares; size says how much, full or empty says which way; nobody can compare them | wallpaper | a table of figures, as the years table on Indices | 2 |
+| Falls | | as expected | | | |
+
+## Watchlist (1440 px; empty, then with ITC, Railtel, Divi's, Glenmark or Suzlon)
+
+| Part | What I expect | What is there | He would think | Smallest mend | Weight |
+|---|---|---|---|---|---|
+| Empty page | where do I type | a drawing with three example dots first, the field under it under the heading "Your watchlist works on four other pages." | "first I want to put one in" | field directly under "No shares here yet.", heading "Add a share" | 2 |
+| Page menu "Shares / Yours / Due" | three places | "Shares" are my shares, "Yours" is the place to add and take off | "is the first one not mine?" | "Moves / Add or take off / Dates" | 2 |
+| Heading with shares | the news | "None of your 4 moved 10% this week." while the first row says Railtel -9.2% | "9.2% is a lot, and the page says nothing happened" | "Railtel fell 9.2% this week, the most of your 4." | 2 |
+| Week, Month, Year | | title, line, drawing and order follow; the large heading stays "this week" under Month and Year | | heading without the time, or let it follow | 1 |
+| Drawing | ahead or behind the market | clear in five seconds. Blue ground = behind the market, grey band = usual; ring = I hold it appears after the tick, with a note | | | |
+| Share beside it | | "From its 200-day average: at" | "at what?" | "level with it" | 2 |
+| same | | "230th of all 750" and under it "189th among those the rule counts" | "which is its place?" | one place | 1 |
+| same, line picture | | no scale at the left, only the reading line has figures | | two figures at the edge | 1 |
+| same, space | | with four shares the left half under the drawing is empty for 250 px, the field comes only after it | | | 1 |
+| Add, paste, questions ("Raymond is three companies. Which is yours?"), I hold it, Take off, Put it back, Copy | | all work, all can be undone, focus stays where it should | | | |
+| same | | "FOO" is two companies: Foodlink, Foods & Inns | odd question for a wrong code | | 1 |
+| same, note | | "an iPhone can empty this browser after a week without a visit" on a computer | "I have no iPhone" | show it on a phone only | 1 |
+| Due | | as expected: nothing announced, last year's days | | | |
+| Folds | | four questions; "When is a move large enough to be named?" holds five percentages and "58 of 100 weeks" nobody asks for | | two lines | 1 |
+
+## Backtest (1440 px)
+
+| Part | What I expect | What is there | He would think | Smallest mend | Weight |
+|---|---|---|---|---|---|
+| "The rule, in words": change 20 to 10 shares, place 90 to 40 or 120 | does the change help, yes or no | Heading: "No: behind before 2010 and since." Right under it: "10 or fewer both times is a no. Everything between is not shown." The figures are 33 and 2 of 100 (10 shares), 42 and 52 of 100 (place 120): by this own rule no answer. In the list below ("Every change we show here") the same changes stand as "Cannot tell" | "No or cannot tell?" | heading "Cannot tell" whenever the list says so; "No" only for both 10 or fewer | 3 |
+| same, small text | | "Ahead in how many of 100 reshuffled pasts", "Clearly only since 2010.", "In neither clearly." | three words to learn for one answer | one sentence: "With 10 shares it made 23.9% a year, with 20 it made 26.7%. That may be luck." | 2 |
+| same, figure | | "the rule 26.7%, average of five buying days", while the top says 27.2% | "26.7 or 27.2?" | the same count in both places | 2 |
+| Top table and the picture under it | the years before 2010 | table: "Before 2010: 33.8%, the strongest"; picture 150 px lower: "2000 to 2009: 25.7% a year". The reason (first six months 1999 made 116%) stands in the note under the picture | "which is right?" | table from 2000 too, or the six months as a row of their own | 3 |
+| Heading "The last three years: too close to call." beside "10.0%" and "6.8%" in the largest figures | | three points a year look clear; why it is too close stands 5,000 px lower | | a short word under the figure: "chance alone gives 14 points either way" | 2 |
+| Long picture | who was ahead | two orange lines, both dashed (▪▪▪ and ---), and one blue; over them a bracket with words, a grey field with words, a window with three more lines, a dashed frame, a yellow ground | too much for one picture | take the window out (it is the third row of the table above), one orange line thin and plain | 2 |
+| same, Before tax / After tax | all follows | line, labels, window and note follow; the large table above stays "before tax", and so does "What it gave" | | one switch for the page | 1 |
+| Mark a day (March 2000, October 2008, March 2020) | a line in the drawings | works in every drawing, "Clear the mark" appears | nice, but not asked for | | - |
+| Rules from January 2027 / until December 2026 | the page follows | follows everywhere, headings too; the address keeps it; the browser's back button leaves the page | | | 1 |
+| Page menu "Result, Doubts, Trades, Your own test" | four places | "Your own test" has a ring like a button and is a place; beside it a grey switch: three looks in one bar. In the last part ("Can it be trusted?") the menu jumps back from Trades to Doubts | | all four alike; last part its own name | 1 |
+| What to expect (chances) | | the small block "A bad year: 3 in 10 lose money; in 2 of 10 the rules end more than 10 points behind the index" with ten boxes each: as expected | | | |
+| "Your own test", "Twelve ready sets", "My tests" | three things | the first two open the same window with the same look; changing the sentence answers at once, changing in the window waits for "Apply": two ways to the same thing | "which one do I take?" | one button "More settings" | 2 |
+| Window "Your own test" | choose, run, see | choosing a set closes the list of sets and opens "Today's rule, 14 settings", where eleven settings say "as the set has it" | "what does the set have?" | show the value | 2 |
+| same | | while it runs the old results stay with a clear line above; the back button closes the window; Escape and the cross work | | | |
+| Years table and bars | | as expected. Column "Nifty Total Market" holds a dash in 23 of 28 rows | | leave it out | 1 |
+| Four waits: 58 months (back at its high), 55 (worst start), 59 (without a new lead), 27 (now); index 76 | | each in its own section, all "months", all near one another | "55, 58 or 59?" | one small table with the four | 2 |
+| The rule, or luck? | yes or no | heading: "Among ten thousand sets of rules, some look good by luck alone." | no answer | "Luck in picking hardly explains it; choosing the rule afterwards may." | 2 |
+| Month by month (squares) | | 330 squares of many sizes, as on Sectors: nothing to read; the right half empty | | fold out, or a table | 1 |
+| Every purchase, with a search | all columns | "More columns to the right: push the table sideways" at 1440 px; the last column is cut in the figure: "₹1", "₹4", "₹86" | reads a wrong price | fewer columns or narrower | 2 |
+| All 165 changes in one picture; What earlier tests found; Whose weights | | for the maker, not for the reader | | | 1 |
+| Window "Your own test", result of "Calmest 20" | the same rule has the same figures | today's rule is "₹7.5 Cr, Sharpe ratio 1.09" before I press Apply and "₹7.4 Cr, 1.08" beside my result | "why has it changed?" | one count | 2 |
+| same | | "Would the lead be there without its five best months? No lead on today's rule; on the Nifty 500 no" ; "Sharpe ratio, no interest taken off" | not a sentence; what is Sharpe? | "No." and leave Sharpe out, or "swing against gain" | 2 |
+| same | | heading "No: behind before 2010 and since. Clearly only since 2010." for a set that is ahead in 0 of 100 | here No is right; the small line weakens it | | 1 |
+
+Backtest, links: all in-page links land on the part they name. The menu entry "Your own test" lands on "Hold 20 shares ...", not on the window (weight 1).
+
+## Data (1440 px)
+
+| Part | What I expect | What is there | He would think | Smallest mend | Weight |
+|---|---|---|---|---|---|
+| Top | are the figures in order | as expected, very clear; "Two faults" is a link and leads there | | | |
+| Ten dark boxes "Fri 18, Mon 21 ..." | on Actions such boxes are buttons for a day | here they are dead: a press does nothing. They look exactly like the chosen button "Bosch" beside them | "the page does not answer" | one line "All ten last trading days are here", or outlines without a fill | 2 |
+| Check one share | search, three examples, one at random | all work; a wrong name gets a good answer; arrows, Enter, Escape fine. Bosch is chosen before I do anything | | | |
+| Share picture | | as expected: cliff and dashed line, sum line by line | | | |
+| Splits (open and full dots) | | as expected, clear | | | |
+| Two faults: two blocks "3" and "6" | | they are buttons (a press lights their dots and the block gets a thick line), nothing shows it; look like text | nobody finds it | take the press out, or underline "show" | 1 |
+| 1,469 dots, 9 yellow | which shares | nine dots in a field of 1,469; the names stand above already | pretty, tells nothing | out | 1 |
+| Age | | heading "A file can be old and still be on time." is a saying; table as expected | | "27 files, none late." (it stands in small under the table) | 1 |
+| Folds "The lists on disk" (3.3 KB, 22:40 IST), "Which mistakes have you made?" | | for the maker | | out | 1 |
+
+## Guide (1440 px)
+
+| Part | What I expect | What is there | He would think | Smallest mend | Weight |
+|---|---|---|---|---|---|
+| Top: search, ten questions, answer beside | ask and read | as expected; question at the left, answer with a picture at the right, nothing moves. The address and the back button do not know which question was chosen | | | |
+| Search "how do I sell" | the answer "When does the rule sell a share?" | first hit, and what Enter opens, is "Room: how far a share can still fall"; the right answer is third, then "How are the indices counted?" | "the search does not understand me" | the questions before the words; the word "sell" counts more than "how" | 2 |
+| Search "stuck", "sharpe", nonsense | | as expected: jumps to the word; for nonsense it says so and offers three words | | | |
+| "How far can it fall?" | | two triangles, 37% and 66%; under it eight lines with five more percentages (58%, 194%, 19%, 64%, 41%) | | the two triangles and one line | 2 |
+| "From 750 shares to 20": three large figures are buttons | | a press leaves the dots of the group bright, nothing says that they can be pressed | | "press a figure" in the note, or plain figures | 1 |
+| same, dots | | as expected: left = high place, up = near its high, line = filter | | | |
+| "Five looks back put Laurus Labs 4th." | why is it 4th | blocks of five widths and heights; "as wide as it counts, as high as the share stands above the average of all. The area together is the score"; reading line "2.2 times its own swings, +2.5 against the average of all"; "1 month 10, 3 months 30 parts" | "a lesson in sums" | five plain bars, one per span, with the rise in per cent | 2 |
+| More questions | | as expected, short first answers beside the question | | | |
+| "Twenty-six words, one line each." | a list from A to Z | three columns without an order (Passes, The paper portfolio, Momentum ...); two to five lines each, and "It does not mean:" in 25 of 26 entries | "where is Sharpe?" | from A to Z; the warning only where people do go wrong | 2 |

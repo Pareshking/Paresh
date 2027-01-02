@@ -5,3 +5,9 @@
 - New fold "Would the lead be there without its five best months?", in every result (no press needed). Server: measures.few, measures.alone. Adds 1.3 kB (23.8 to 25.1 kB), no time that can be measured (0.98 and 0.95 s).
 - What is usual stands beside it: the index by itself 13.1% a year, 9.3 without its five best; today's rule on it 14.1 and 11.2 points; in how many of 100 reshuffled pasts such a lead hangs on five months.
 - Second way: press/w6_bt/second_b.py, 3 real tests, 216 figures, none differs. Tests: 5 in test_s434_measures.py, 3 in test_s434_page.py. 413 pass.
+
+## READY c) the trades as a list and a file: **a3ab843b**
+- Fold "Every purchase and its sale", right after "What did single sales make?". Server 0.1 s (0.6 s when another test came between), 124 kB for 1,903 purchases, kept packed in 48 kB. Ten rows first, then 40 more at a press; search by name; CSV (own_test_trades.csv).
+- Second way: press/w6_bt/second_c.py reads the downloaded file: 1,817 of 1,873 results from the two closes of the price files (56 run over January 2010), 388 of 388 on the 750, none differs; its sums by pandas are those of the single sales (48 of 100, +59.7%, -13.8%, 4.07, 184 and 89 days).
+- Mended in account A's fold "single": days stood as "157.500001" for today's rule; its tables of the best and worst ran 12 px out of the sheet at 360.
+- NOT built, as told ("only the list and the file"): a count by reason ("why sold") and "did selling help" (results.by_rule is there). The reason stands with each trade and in the file.

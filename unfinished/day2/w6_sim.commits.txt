@@ -1,5 +1,25 @@
+fa7de81f Account B's second part of S434 joined: every purchase and its sale, and the file (a3ab843b)
+ee7f34b3 The own-test sheet stays in place when a field is in focus; handover of today, the first month's points closed (S430), texts for the opening
+a3ab843b A reader's own test: every purchase and its sale as a list and as a file (S434, item 5)
+7bcc4d92 Merge branch 'claude/b-joined' of https://github.com/Pareshking/Paresh into third
+958d2f9e A reader's own test: what its five best and five worst months carry of the lead (S434, item 7)
+c21e34c8 The table of questions brought up to date (S421)
+f2cf26ef One result has one day on the stock page (S369, S448)
+1236a69b Merge branch 'claude/b-joined' of https://github.com/Pareshking/Paresh into third
+b3edd280 A reader's own result tells what single sales made; the smaller companies' list leaves out who is in the 750 (S434, S451)
+e55ab7a9 Index of findings: F111
+f7ca1e38 One test for late prices on every page; the copied holidays written down (S369, 7 and 12)
+2fe39149 Holidays that the raw daily file repeats count as no session: closes at a limit, gold, index funds (S369, 12)
+7adff05c Account B's five pages joined; December in the count of the 50 strongest; the slider and the reading line keep to a new width (S436, S448)
+5664441e Backtest: a letter size from the theme (S436)
+ad406e73 Merge branch 'b6/b-portfolio' into b6/b-joined
+3d1603f9 Portfolio on the phone: the first count in one line, and the grey places of a first visit measured anew (S436)
+6ffdcf30 Merge branch 'b6/b-own-stats' into b6/b-joined
 cb40f848 Indices: a clearer join of the two closes; an older test says the new sentence (S448)
+6c7dc8c1 Backtest: the note on the head of the page says what stands there (S436)
 5f6bf23b Indices and Sectors: 46 sentences brought to what the code and the data say (S448): dividends from the exchange's own index, the next results of the list itself, a company's part of the value as the year began, a month's end before a holiday, whole years only
+496f61ec Portfolio, the rest of the finds: the Dashboard's four days, why 24 sales are 21 shares, the first count beside +44.4% (S436)
+f582e322 Backtest: what the first screen tells, and the small finds of 2 January (S436)
 3b4fb674 Indices and Sectors: what was left of the blind check (S436): ahead and behind at the first line, the key before the picture, a headline for the map, lines from names to squares, one meaning for stripes
 b82870f7 Market: what was left of the blind check (S436): the 100 strongest go to December, money in one unit, December beside November, the first day of each span, companies of 2010 that came back in another form
 5a8b4e75 To-do rows and changelog brought up to date (S433, S436, S447, S448)
