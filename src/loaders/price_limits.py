@@ -299,6 +299,18 @@ class AtLimit:
         e = e[e["date"] == pd.Timestamp(day)]
         return None if e.empty else (str(e["side"].iloc[-1]), bool(e["all_day"].iloc[-1]))
 
+    def sides(self, symbols, since) -> dict[str, dict[str, str]]:
+        """{session on file from `since` on: {share, by today's code: "L" or "H"}}, for `symbols`. A session that is not a key is not on file."""
+        since = pd.Timestamp(since)
+        out: dict[str, dict[str, str]] = {f"{d:%Y-%m-%d}": {} for d in sorted(self.held) if d >= since}
+        lately = frozenset(self.events.loc[self.events["date"] >= since, "symbol"])
+        for s in map(str, symbols):
+            if not lately.isdisjoint(self._codes(s)):
+                e = self.of(s)
+                for d, side in e.loc[e["date"] >= since, ["date", "side"]].itertuples(index=False):
+                    out[f"{d:%Y-%m-%d}"][s] = str(side)
+        return out
+
     def run(self, symbol: str, side: str = "L", all_day: bool | None = None) -> int:
         """On how many sessions running, up to `day`, it closed at that limit. Needs the calendar of sessions."""
         if self._calendar is None or not self.known or self._last.isdisjoint(self._codes(symbol)):

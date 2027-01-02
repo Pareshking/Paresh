@@ -160,7 +160,8 @@ def test_a_book_month_rule_governs_the_months_the_engine_applies_it_to():
     from src.engine.track_record import BOOK_MONTH_KEYS, TRACK_RECORD_CONFIG as cfg, config_for_month
     # nse_sector_cap_from is a book month too (S226/S198 (e), 5 Dec 2026): Nano Cap's cap on NSE's sector from the
     # January 2027 book, so October to December keep the fingerprints they were frozen under.
-    assert set(BOOK_MONTH_KEYS) == {"fill_rule_from", "nse_sector_cap_from"}
+    # buy_after_sale_from is one too, and in the configuration only once the switch of S390 is on (test_s390_buy_after_sale.py).
+    assert set(BOOK_MONTH_KEYS) == {"fill_rule_from", "nse_sector_cap_from", "buy_after_sale_from"}
     for month in pd.period_range("2026-06", "2027-12", freq="M"):
         assert ("fill_rule_from" in config_for_month(cfg, month)) == rc.last_session_fill(month, cfg["fill_rule_from"])
 
