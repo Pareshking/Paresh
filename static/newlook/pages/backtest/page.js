@@ -1209,7 +1209,22 @@ function more(Q,nth){const g=Q.got;if(!g?.yours?.st||!g.live?.st||g.beside===und
    const M=chg(me).map((v,i)=>[isoM(a+i+1),v,chg(xm)[i],chg(lm)[i]]),c=k=>M.filter(r=>r[1]-r[k]>.005).length;
    F.push(fold('months','And in which months?',`Ahead of the ${XI} in ${c(2)} of ${n} months${own?`, of today’s rule in ${c(3)}`:''}`,pic1('months')));
    P.months=h=>inSheet(h,monthsPic({n,near:true,read:'Read the months one by one',label:`Each month: a square in ${own?'the colour of the words':'orange'} where ${who} did better, in blue where the ${XI} did`,how:'the larger the square, the wider the gap between the two.',tip:i=>({h:monL(M[i][0]),r:[[C,pc(M[i][1]),who,'bx'],[BL,pc(M[i][2]),XI,'bx'],...(own?[['',pc(M[i][3]),TODAY]]:[])]})},{ink:own,M}))}
-  /* 8. what is counted when its fold is opened: the answer names what this server can count, one of before that names nothing */
+  /* 8. what five months carry of the lead, told from both ends. An answer from before it was counted has none of it */
+  if(Y.sure&&'few'in Y.sure){const Z=Y.sure.few,b5=own&&Q.kind!=='cost'?B?.few:null,V=b5&&!b5.same?b5:null,T5=own&&g.live.sure?.few,it=own?'yours':TODAY,ix='the '+XI,ask='Would the lead be there without its five best months?',
+    by=(v,o)=>Math.abs(v)<.05?'level'+(o?' with '+o:''):`${f1(Math.abs(v))} points a year ${v>0?'ahead':'behind'}${o?(v>0?' of ':' ')+o:''}`,short=(q,o)=>q.gap<.05?'no lead on '+o:`on ${o} ${q.less[0]<.05?'no':`yes, still ${f1(q.less[0])} points a year`}`,
+    /* first what carries it, then the other end: of a run that is behind, the worst months come first */
+    tell=(q,o)=>{const up=q.gap>=.05,[w,l]=up?q.less:[q.less[1],q.less[0]],[h,k]=up?[q.best,q.worst]:[q.worst,q.best],[a1,b1]=up?['best','worst']:['worst','best'],of=(r,z,m='')=>`Without its ${num(r.length)} ${z}${m&&' month'+(r.length===1?'':'s')}`;
+     return[`${of(h,a1,1)} ${it} would ${Math.abs(w)>=.05&&w>0===up?`still be ${by(w,o)} instead of ${f1(Math.abs(q.gap))}`:`be ${by(w,o)}, not ${Math.abs(q.gap)<.05?'level':f1(Math.abs(q.gap))+(up?' ahead':' behind')}`}.`,k.length?` ${of(k,b1)} it would be ${by(l)}.`:` In no month was it ${up?'behind':'ahead'}.`,
+      q.turned==null||Math.abs(q.gap)<.05?'':`<p>How usual is that? Of the reshuffled pasts in which ${it} was ${by(q.gap,o).replace(/^.*a year /,'')}, ${q.turned<1?'fewer than 1':q.turned} of 100 ${up?'had no lead without their own five best months':'were not behind without their own five worst months'}.</p>`]},
+    say5=(q,o,first)=>(([m,r,u])=>first?`<p><b>${m}</b>${r}</p>${u}`:`<p>${m}</p>`)(tell(q,o)),K=[...(V?[['On today’s rule',V]]:[]),['On '+ix,Z]],
+    five=k=>['First','Second','Third','Fourth','Fifth'].slice(0,Math.max(...K.map(q=>q[1]?.[k].length))).map((h,i)=>[h,...K.map(([,q])=>q[k][i]?`<small>${mon(q[k][i][0])}</small>${pm(q[k][i][1]-q[k][i][2])}`:NA)]);
+   F.push(!Z?fold('few',ask,'Too short to say',`<p>Five months are too large a part of ${n}. This is counted from two years on.</p>`):fold('few',ask,cap([...(V?[short(V,'today’s rule')]:[]),short(Z,ix)].join('; ')),
+    (own&&!V?`<p>${b5?'Month by month it is the same as today’s rule.':'The trades are those of today’s rule and only the cost is another, so no single month makes that gap.'}</p>`:'')+(V?say5(V,'today’s rule',1):'')+say5(Z,ix,!V)
+    +(X.alone?`<p>With shares a few months always weigh much: the ${XI} itself made ${per(X.alone[0])} a year, without its own five best months ${per(X.alone[1])}, without its own five worst ${per(X.alone[2])}.</p>`:'')
+    +figs(['The lead in points a year',...K.map(q=>q[0]),...(T5?['Today’s rule on '+ix]:[])],[['As it was',q=>q.gap],['Without the best months',q=>q.less[0]],['Without the worst months',q=>q.less[1]]].map(([h,f])=>[h,...K.map(q=>pm(f(q[1]))),...(T5?[pm(f(T5))]:[])]))
+    +figs(['Points in that month',...K.map(q=>q[0])],[['The five best'],...five('best'),['The five worst'],...five('worst')])
+    +`<p class="fine">“Without” means: in those months ${it} would have made only what the other made. Nobody can know them beforehand.</p>`))}
+  /* 9. what is counted when its fold is opened: the answer names what this server can count, one of before that names nothing */
   Object.keys(g.more||{}).forEach(k=>{if(LATER[k]){F.push(fold(k,LATER[k].q,...lateSay(k,Q)));const o=LATE.get(g.text+'|'+k)?.got;if(o&&LATER[k].p)P[k]=LATER[k].p(Q,o)}});
   const R2=[];if(A&&!A.same&&Q.kind!=='cost')R2.push(['today’s rule','',A.ahead,A.gap,A.low,A.high]);if(I)R2.push(['the '+XI,'',I.ahead,I.gap,I.low,I.high,own?'':'today’s rule less the index']);
   return[F.join(''),P,R2]}

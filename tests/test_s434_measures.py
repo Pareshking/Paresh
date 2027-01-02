@@ -240,3 +240,64 @@ def test_another_list_has_the_live_rules_over_its_own_months(site):
     got = site.run("1~list_mid150")
     assert sorted(site.ran) == ["1~from_201", "1~list_mid150"] and got["beside"]["before"] is None and got["beside"]["since"]["ahead"] >= 90
     assert got["yours"]["st"]["from"] == got["live"]["st"]["from"] == "2016-04"
+
+
+# ── what few months carry of a lead ───────────────────────────────────────────
+
+def loops(a: pd.Series, b: pd.Series, out: list[str]) -> float:
+    """Points a year of a over b by plain products of simple changes, a taking b's change in the months `out`."""
+    x = y = 1.0
+    for m, p, q in zip(a.index, np.expm1(a), np.expm1(b), strict=True):
+        x, y = x * (1 + (q if str(m) in out else p)), y * (1 + q)
+    return 100 * (x ** (12 / len(a)) - y ** (12 / len(a)))
+
+
+def test_five_months_by_a_second_way():
+    a, b = monthly(ALIKE), monthly(INDEX)
+    got = measures.few(a, b)
+    ranked = sorted(((np.expm1(p) - np.expm1(q), str(m)) for m, p, q in zip(a.index, a, b, strict=True)), reverse=True)
+    best, worst = [m for _, m in ranked[:5]], [m for _, m in ranked[::-1][:5]]
+    assert [r[0] for r in got["best"]] == best and [r[0] for r in got["worst"]] == worst
+    assert [r[1] - r[2] for r in got["best"]] == pytest.approx([100 * v for v, _ in ranked[:5]], abs=1e-3)
+    assert got["gap"] == pytest.approx(loops(a, b, []), abs=1e-3) and got["less"] == pytest.approx([loops(a, b, best), loops(a, b, worst)], abs=1e-3)
+    assert got["less"][0] < got["gap"] < got["less"][1]
+    own = measures.one(ALIKE, INDEX)["alone"]
+    still = monthly(ALIKE).sort_values()
+    grown = lambda v: 100 * (float(np.prod(1 + np.expm1(v))) ** (12 / len(still)) - 1)
+    assert own == pytest.approx([grown(still), grown(still[:-5]), grown(still[5:])], abs=1e-3)
+
+
+def test_how_usual_it_is_by_a_loop_with_another_draw():
+    a, b = monthly(BETTER), monthly(LIVE)
+    lead = (a - b).to_numpy() - (a - b).mean() + .0004          # a lead its five best months can carry
+    got = measures.few(b + lead, b)
+    rng, n, there, gone = np.random.default_rng(99), len(lead), 0, 0
+    for _ in range(3000):
+        past = [lead[(s + k) % n] for s in rng.integers(0, n, n // 12 + 1) for k in range(12)][:n]
+        if sum(past) > 0:
+            there += 1
+            gone += sum(sorted(past)[:-5]) <= 0
+    assert 2 < got["turned"] < 98 and got["turned"] == pytest.approx(100 * gone / there, abs=3)
+
+
+def test_a_lead_made_in_five_months_is_gone_without_them_and_an_even_one_stays():
+    b = monthly(LIVE)
+    bump = b.copy() * 0
+    bump.iloc[[20, 80, 140, 200, 260]] = .08
+    got = measures.few(b + bump, b)
+    assert got["gap"] > 1 and got["less"][0] == pytest.approx(0, abs=1e-6) and got["worst"] == [] and got["less"][1] == got["gap"]
+    assert sorted(r[0] for r in got["best"]) == [str(b.index[i]) for i in (20, 80, 140, 200, 260)]
+    even = measures.few(b + .002, b)
+    assert even["less"][0] == pytest.approx(even["gap"] * (len(b) - 5) / len(b), rel=.01) and even["turned"] == 0
+
+
+def test_a_run_that_was_behind_is_told_by_its_worst_months():
+    a, b = monthly(ALIKE), monthly(LIVE)
+    one, turned = measures.few(a, b), measures.few(b, a)
+    assert [r[0] for r in one["best"]] == [r[0] for r in turned["worst"]] and one["turned"] == turned["turned"]
+
+
+def test_a_handful_of_months_and_two_identical_runs_have_no_five():
+    a, b = monthly(BETTER), monthly(LIVE)
+    assert measures.few(a[-20:], b[-20:]) is None and measures.few(a, a) == {"same": True} and measures.alone(a[-20:]) is None
+    assert measures.few(a[-30:], b[-30:])["turned"] is None and measures.beside(BETTER, LIVE)["few"]["turned"] is not None

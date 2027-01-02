@@ -12,7 +12,8 @@ from src.engine.owntest import measures
 from tests.test_s388_backtest_page import SCRIPT, WHOLE, own_words
 from tests.test_s434_measures import ALIKE, BETTER, INDEX, LIVE, ends
 
-FOLDS = ["What did ₹1 lakh become?", "How sure is it?", "How rough was the ride?", "Held for one, three or five years?", "How deep did it fall, and how long?", "In which years was it ahead?", "And in which months?"]
+FEW = "Would the lead be there without its five best months?"
+FOLDS = ["What did ₹1 lakh become?", "How sure is it?", "How rough was the ride?", "Held for one, three or five years?", "How deep did it fall, and how long?", "In which years was it ahead?", "And in which months?", FEW]
 
 
 @pytest.fixture(scope="module")
@@ -108,6 +109,46 @@ def test_another_list_has_no_part_before_2010(whole):
     got = said(whole, a, {"set": None, "ch": {"list": "mid150", "ever": "20"}})
     sure = got["folds"].split("How sure is it?")[1].split("How rough was the ride?")[0]
     assert "All months" in sure and '<span class="nm">Before 2010</span>' not in sure and '<span class="nm">Since 2010</span>' not in sure
+
+
+def told_of(html: str, question: str) -> tuple[str, str]:
+    """(the answer beside the question, the words of the fold) without their marks."""
+    part = html.split(f"<b>{question}</b><span>")[1].split("</details>")[0]
+    first, rest = part.split("</span></summary>", 1)
+    return first, re.sub(r"<[^>]+>", " ", rest)
+
+
+def test_the_five_best_months_are_told_with_the_five_worst(whole):
+    a = answer(BETTER)
+    few, by_index = a["beside"]["few"], a["yours"]["sure"]["few"]
+    first, text = told_of(said(whole, a)["folds"], FEW)
+    assert first == f"On today’s rule yes, still {few['less'][0]:.1f} points a year; on the Nifty 500 yes, still {by_index['less'][0]:.1f} points a year"
+    assert f"Without its five best months yours would still be {few['less'][0]:.1f} points a year ahead of today’s rule instead of {few['gap']:.1f}." in text
+    assert f"Without its five worst it would be {few['less'][1]:.1f} points a year ahead." in text
+    assert "With shares a few months always weigh much: the Nifty 500 itself made" in text and "How usual is that? Of the reshuffled pasts in which yours was ahead of today’s rule," in text
+    assert "Today’s rule on the Nifty 500" in text and text.count("Fifth") == 2 and "better" not in text
+
+
+def test_a_run_behind_the_rule_has_no_lead_to_carry(whole):
+    a = answer(LIVE, live=BETTER)
+    few = a["beside"]["few"]
+    first, text = told_of(said(whole, a)["folds"], FEW)
+    assert first.startswith("No lead on today’s rule; on the Nifty 500 yes, still ")
+    assert f"Without its five worst months yours would still be {-few['less'][1]:.1f} points a year behind today’s rule instead of {-few['gap']:.1f}." in text and "were not behind without their own five worst months" in text
+
+
+def test_the_five_months_where_there_is_nothing_to_tell(whole):
+    """Two identical runs, only another cost, too few months, an answer from before it was counted."""
+    first, text = told_of(said(whole, answer(LIVE))["folds"], FEW)
+    assert "today’s rule" not in first and "Month by month it is the same as today’s rule." in text and "On today’s rule" not in text
+    _, text = told_of(said(whole, answer(LIVE * np.exp(-np.linspace(0, .1, len(LIVE)))), {"set": None, "ch": {"cost": "0.6"}})["folds"], FEW)
+    assert "only the cost is another, so no single month makes that gap" in text and "On today’s rule" not in text
+    first, text = told_of(said(whole, answer(*(x["2025-04-30":] for x in (BETTER, LIVE))), {"set": None, "ch": {"ever": "20", "from": "310"}})["folds"], FEW)
+    assert first == "Too short to say" and "Five months are too large a part of 20." in text
+    a = answer(BETTER)
+    for x in (a["yours"]["sure"], a["live"]["sure"], a["beside"]):
+        x.pop("few")
+    assert FEW not in dict(heads(said(whole, a)["folds"]))
 
 
 def test_an_older_answer_keeps_the_old_words(whole):
