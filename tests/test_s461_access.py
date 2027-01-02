@@ -122,3 +122,11 @@ def test_a_page_script_can_be_read(name, tmp_path):
     (tmp_path / "one.mjs").write_text("export default()=>{" + (pages.STATIC / "theme.js").read_text(encoding="utf-8") + "\nQUEUE.guard(()=>{\n" + _page(name, "js") + "\n})}", encoding="utf-8")
     done = subprocess.run([NODE, "--check", str(tmp_path / "one.mjs")], capture_output=True, text=True)
     assert done.returncode == 0, done.stderr[:900]
+
+
+def test_no_figure_of_sectors_is_cut_when_the_letters_are_twice_as_large():
+    """On a phone with letters at 200% the list was cut at the edge of the screen and could not be pushed sideways: a lead of +19 points read "+1"."""
+    css = _page("sectors", "css")
+    large = css.split("@media (max-width:19.9em){", 1)[1]       # no phone with letters of the usual size is as narrow as that
+    assert large.startswith("#list{overflow-x:visible}") and css.index("#list{overflow-x:clip}") < css.index("@media (max-width:19.9em){")
+    assert "grid-template-columns:minmax(0,7.4rem)" in large and ".se .nm small em{white-space:normal}" in large      # the name gives way, not the figure
