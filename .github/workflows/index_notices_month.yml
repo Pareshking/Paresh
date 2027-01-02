@@ -34,4 +34,4 @@ jobs:
         env:
           SINCE: ${{ inputs.since }}
           TODAY: ${{ inputs.today }}
-        run: python scripts/index_notices_month.py --again ${SINCE:+--since "$SINCE"} ${TODAY:+--today "$TODAY"}
+        run: python scripts/index_notices_month.py --again --since "$SINCE" --today "$TODAY"      # an empty one is the default

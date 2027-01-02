@@ -70,6 +70,13 @@ def test_the_month_ends_on_the_25th():
     assert im.month_before(DEC) == NOV and im.month_before(date(2027, 1, 25)) == DEC and im.month_before(date(2027, 1, 2)) == DEC
 
 
+def test_the_empty_boxes_of_the_workflow_are_the_defaults(monkeypatch):
+    asked = []
+    monkeypatch.setattr(im, "compare", lambda history, ledgers, since, today, changes, listings: asked.append((since, today)) or {})
+    assert im.main(["--since", "", "--today", "2027-01-25"]) == 0 and im.main(["--since", "", "--today", ""]) == 0
+    assert asked[0] == (DEC, date(2027, 1, 25)) and asked[1][0] == im.month_before(asked[1][1])
+
+
 def test_december_as_it_was(capsys):
     """The real ledgers and the real lists, 25 November to 25 December 2026: nothing is left for a person."""
     assert im.main(["--today", "2026-12-25", "--since", "2026-11-25"]) == 0
