@@ -68,6 +68,7 @@ def _settings_digest() -> str:
     from src.core.config import (
         HIGH_52W_MIN_OBSERVATIONS,
         MOMENTUM_MONTHS,
+        RANKING_AS_BACKTEST,
         SCREENER_WEEKLY_NSE_FILL,
     )
     from src.engine.backtester import EMA_MIN_PRINTS
@@ -118,6 +119,11 @@ def _settings_digest() -> str:
 
         parts.append(f"weekly_nse_fill:{WEEKLY_FILL_TOLERANCE}:{WEEKLY_FILL_DAILY_RUN}"
                      f":{WEEKLY_FILL_MIN_COVERAGE}")
+    # Large payouts and split-offs as in the Backtest (S402). Named only when on: a table made before the setting existed is an "off" table.
+    if RANKING_AS_BACKTEST:
+        from src.loaders.price_source import DEMERGER_MAX_GAP, PAYOUT_MATCH
+
+        parts.append(f"as_the_backtest:{PAYOUT_MATCH}:{DEMERGER_MAX_GAP}")
     payload = "|".join(str(x) for x in parts)
     return hashlib.md5(payload.encode()).hexdigest()[:8]
 

@@ -89,7 +89,7 @@ ACTION_KINDS = ("split", "bonus", "consolidation")
 # its closes while the long file took them out (S264 C02-024).
 BASIS_KINDS = ACTION_KINDS + ("demerger", "scheme", "rights", "dividend")
 # Preference shares given free are read too where NSE's whole list is at hand, as the long file's build has it (_preference_bonus).
-# The two-year store does not keep them: behind the ranking and the record a payout stays as it is until the owner decides that (S331, F80).
+# The two-year store keeps them only while config.RANKING_AS_BACKTEST is on: until then a payout stays in behind the ranking and the record (S331, F80).
 READ_KINDS = BASIS_KINDS + ("bonus_preference",)
 
 

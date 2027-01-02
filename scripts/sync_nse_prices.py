@@ -31,6 +31,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import src.engine.pipeline  # noqa: E402,F401  (import order: avoids a circular import)
+from src.core import config  # noqa: E402
 from src.engine.membership import load_history_or_none  # noqa: E402
 from src.loaders import former_members, nse_adjusted as na, nse_history as nh  # noqa: E402
 from src.loaders import nse_prices as npx  # noqa: E402
@@ -120,7 +121,8 @@ def keep_actions(actions: pd.DataFrame, symbols: set[str],
     """
     if actions.empty:
         return pd.DataFrame(columns=npx.ACTION_COLS)
-    a = na.basis_actions(actions)
+    # Bonus preference shares are a payout the ranking left in until config.RANKING_AS_BACKTEST (S402); nse_prices.load drops them when it is off.
+    a = na.basis_actions(actions, na.READ_KINDS if config.RANKING_AS_BACKTEST else na.BASIS_KINDS)
     a = a[a["symbol"].isin(symbols)]
     a = nh.dedupe_actions(a.assign(record_date=a.get("record_date"), bc_start=a.get("bc_start"),
                                    bc_end=a.get("bc_end")))

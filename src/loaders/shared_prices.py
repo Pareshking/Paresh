@@ -31,7 +31,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.core import disk_memo
+from src.core import config, disk_memo
 from src.core import startup_metrics as metrics
 
 NAME = "resolved_prices"
@@ -108,7 +108,7 @@ def disk_key(store_revision: str, symbols_key: str) -> str:
 
     About 8 MB hashed, once per in-memory miss (after a cache drop or the hour's expiry), not per rerun."""
     files = tuple((name, _content(path)) for name, path in watched_files().items())
-    return disk_memo.digest(NAME, store_revision, symbols_key, files, disk_memo.code_fingerprint(), _versions())
+    return disk_memo.digest(NAME, store_revision, symbols_key, files, disk_memo.code_fingerprint(), _versions(), config.RANKING_AS_BACKTEST)
 
 
 def resolved(store_revision: str, symbols_key: str, store: pd.DataFrame | None, symbols: list[str]):
