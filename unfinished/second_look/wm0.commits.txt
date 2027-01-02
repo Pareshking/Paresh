@@ -1,3 +1,6 @@
+c673ca72 Merge branch 'b5/s422-wm4' into b5/s415
+3d041f70 Screener, Watchlist, Data and Guide: one name for one thing, room for every letter, and no figure missing (S422)
+952224fa Tabs name their page first; no second full stop after a name that ends with one (S422)
 1ccbec77 Merge branch 'b5/s422-wm5' into b5/s415
 b77b7b44 Stock page: the reviews' rows mended (S422), and the first results of a new listing are not called late
 55213454 Data is drawn without a counted record too (S423)
@@ -7,6 +10,3 @@ b77b7b44 Stock page: the reviews' rows mended (S422), and the first results of a
 8bce3242 Speed report: the right clock time
 72443bd0 Where things stand on Backtest and Portfolio after tonight's mends (shapes)
 fc9d42ed A daily own test holds 430 MB less, same results; a choice without a file says so; every other choice was run once
-823867d4 The line above a wide table waits for the next frame (Safari said "ResizeObserver loop"); one test follows the new line
-078fdf13 Merge branch 'speed' into mend
-cc47df94 A first opening with nothing prepared: Screener, Guide and stock page in a third of the time; no figure changes
