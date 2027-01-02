@@ -212,7 +212,7 @@ def test_market_says_the_day_of_a_count_of_shares_that_is_late(world, monkeypatc
 
 def test_market_without_the_file_of_the_strongest_still_tells_the_deep_falls(world):
     answer, deep = words_of_market(market(world), "strongAnswer", "smallHead")
-    assert answer == "Not here yet: the monthly file of the strongest shares." and re.match(r"In the fall of \d{4} smaller companies fell deeper", deep)
+    assert answer == "Not here yet: the monthly file of the strongest shares." and deep.startswith("Small companies have fallen ")
 
 
 def test_market_tells_no_sector_while_that_of_many_companies_is_not_known(world):

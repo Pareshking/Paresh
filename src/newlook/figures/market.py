@@ -109,7 +109,7 @@ def foreign(nsdl: pd.DataFrame | None, dii: pd.DataFrame | None, sessions: pd.Da
     twenty = lambda d: to_show(trade[trade.index.isin(sessions[sessions <= d][-21:])].sum(), 0)  # noqa: E731
     months = [p for p in m.index if p >= first]
     before = m["equity_net"][:last - 1]
-    top = m["equity_net"].drop(index=[p for p in (last, now) if p in m.index]).max()
+    top = m["equity_net"].drop(index=last).max()          # the running month too: what it has by now is part of it
     sold = own[own < 0]
     ahead = sold[:last - 1]
     return {"to": iso(f.index[-1]), "rows": [[str(p), to_show(m.at[p, "exchange_net"], 0), to_show(m.at[p, "primary_net"], 0), to_show(m.at[p, "equity_net"], 0),
@@ -193,6 +193,15 @@ def trading_days(held: pd.DatetimeIndex, index: pd.DatetimeIndex, reach: pd.Time
     """The market's trading days. Without NSE's long file (`reach` None) the prices hold a day a week of the older years, and the trades reported on the others
     would be lost: then they are those of the Nifty 500."""
     return held if reach is not None else index[index < held[-1]].union(held)
+
+
+def same_weeks(closes: dict[str, pd.Series], fall: dict | None) -> dict | None:
+    """The fall of each index in the weeks of one `fall` (of index_past.waits): from the close it began at to its own lowest close before the new
+    record. Each index's deepest fall is counted from its own record, and those may be years apart (S448)."""
+    if not fall:
+        return None
+    parts = {n: s[fall["from"]:fall["to"]].dropna() for n, s in closes.items()}
+    return {"from": fall["from"], **{n: to_show((p.min() / p.iloc[0] - 1) * 100, 1) for n, p in parts.items()}} if all(len(p) for p in parts.values()) else None
 
 
 def by_sector(change: pd.Series, groups: dict[str, str]) -> list[list]:
@@ -475,7 +484,9 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     volume, codes = tm.volume, {"Nifty 100": ("nifty_50", "nifty_next_50"), "150 middle-sized": ("nifty_midcap_150",), "250 small": ("nifty_smallcap_250",)}
     out["deep"] = [[n, min(x["deepest"] for x in w), max(w, key=lambda x: x["months"])["months"], int(max(w, key=lambda x: x["months"])["to"] is None),
                     None if volume is None else sp.traded(tm.deep, volume, [c for k in codes[n] for c in masks[k].columns[masks[k].iloc[-1]]])] for n, w in waits.items() if w]
-    out["deep_on"] = {n: min(w, key=lambda x: x["deepest"])["on"] for n, w in waits.items() if w}
+    worst = {n: min(w, key=lambda x: x["deepest"]) for n, w in waits.items() if w}
+    out["deep_on"], out["deep_from"] = {n: w["on"] for n, w in worst.items()}, {n: w["from"] for n, w in worst.items()}
+    out["deep_same"] = same_weeks({n: until(closes.get(k), day) for n, k in (("Nifty 100", "nifty_100"), ("250 small", "nifty_smallcap_250"))}, worst.get("Nifty 100"))
 
     # sectors, by the site's own list of today
     groups = fetch_sector_map()
