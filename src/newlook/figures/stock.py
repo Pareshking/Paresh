@@ -332,6 +332,8 @@ def place(g: Ground, s: str) -> dict:
             b = y.series.table.set_index("Symbol").loc[s] if s in set(y.series.table["Symbol"]) else None
             if (live := screener.live(y)) and r[7] and str(r[7]) < live:         # bought before the record was kept day by day
                 one["afterwards"] = True
+            elif live is None and y.system in systems.COUNTED:                   # a list with no month on record yet: all it holds
+                one["counted"] = True
             one["bought"] = None if b is None else [num(b["Entry Price"], 2), shown(b["Return since Entry %"])]
         out["lists"].append(one)
     ix = everybody.market_moved(g.all.index, g.all.day, MONTHS)

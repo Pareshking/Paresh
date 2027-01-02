@@ -109,7 +109,7 @@ def test_a_small_line_has_its_own_subject():
 def test_a_share_that_left_the_exchange_is_not_told_as_one_our_lists_leave_out():
     """JBCHEPHARM: "it buys only from its three lists, and JB Chemicals is on none of them"; it left the NSE, whoever lists it."""
     gone, other = (said(on=False, lists=[], who={"kind": k})[0]["rule"] for k in ("gone", "listed"))
-    assert gone.endswith("cannot buy it:</b> it is no longer traded on the NSE.") and other.endswith("it buys only from three groups of companies, and Sai Life is in none of them.")
+    assert gone.endswith("cannot buy it:</b> it is no longer traded on the NSE.") and other.endswith("it buys only from four groups of companies, and Sai Life is in none of them.")
 
 
 def test_a_loss_has_no_profit_to_set_a_price_against():

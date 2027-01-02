@@ -206,7 +206,7 @@ def test_what_could_not_be_read_is_never_said_to_be_so():
     w, r = said(list__held=False, list__known=False, on=False)
     assert "could not be read just now,</b> so whether it holds this share is not known" in w["rule"] and "does not hold" not in w["rule"] and "could not be read" in w["nobook"] and r["sell"] is None
     w, r = said(lists=[], unread=["small"], on=False)
-    assert r is None and w["rule"].startswith("<b>Whether the rule holds it is not known just now:</b> one of our three portfolios could not be read") and w["h5"] == "Its place is not known just now." and "none" not in w["rule"] + w["s5"] + w["norules"]
+    assert r is None and w["rule"].startswith("<b>Whether the rule holds it is not known just now:</b> one of our four portfolios could not be read") and w["h5"] == "Its place is not known just now." and "none" not in w["rule"] + w["s5"] + w["norules"]
 
 
 def test_a_share_two_rules_hold():
@@ -227,7 +227,7 @@ def test_the_evening_of_a_sale_says_which_rule_sold_it_and_on_which_list():
                             "The rule for the Nifty 1000 sold it too, for the same reason. It fills free places with the best") and "does not hold" not in cupid and cupid.endswith("it closed at \u20b92,230.")
     assert "sold it at the close of 31 December:</b> at its check it was below its 200-day average. The rule for the Nifty Total Market does not hold it. It fills" in line([x("small", both)])
     assert "The rule for the 467 smaller companies</b> (on paper, no real money) <b>sold it at the close of 31 December:</b> it is no longer one of the smaller companies." in line([x("small", gone)])
-    assert ": at its check it was out of the best 90, place 112. It cannot buy it again: it buys only from three groups of companies" in line([x("tm", "out of the best 90, place 112")], lists=[]).replace("</b>", "")
+    assert ": at its check it was out of the best 90, place 112. It cannot buy it again: it buys only from four groups of companies" in line([x("tm", "out of the best 90, place 112")], lists=[]).replace("</b>", "")
     held = line([x("small", gone)], on=True, list__held=True)
     assert "has held it since" in held and held.endswith("90th</b> of the 200 shares it counts; now not among them. The rule for the 467 smaller companies sold it at the close of 31 December: it is no longer one of the smaller companies.")
     assert "sold at this close" in said(**off, sold=[x("tm", high)])[0]["nobook"] and "does not hold it.</b>" in line([])

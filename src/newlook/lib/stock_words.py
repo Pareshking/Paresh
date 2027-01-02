@@ -340,7 +340,7 @@ def _held(x: dict, day_: str) -> str:
     if x["since"] == day_:
         return _t(x) + f"<b>bought it at the close of {day(day_)}</b>" + (f", at {entry(x['bought'][0])}. " if x.get("bought") else ". ")
     return _t(x) + f"<b>has held it since {day(x['since'], pd.Timestamp(x['since']).year != pd.Timestamp(day_).year)}</b>" + \
-        (f", from {entry(x['bought'][0])}: {'level' if round(gain) == 0 else sg(gain)}" if gain is not None else "") + (", bought before the live record began: that month was worked out afterwards. " if x.get("afterwards") else ". ")
+        (f", from {entry(x['bought'][0])}: {'level' if round(gain) == 0 else sg(gain)}" if gain is not None else "") + (", bought before the live record began: that month was worked out afterwards. " if x.get("afterwards") else ", counted from past prices. " if x.get("counted") else ". ")
 
 
 def rule_of(f: SimpleNamespace) -> dict:
