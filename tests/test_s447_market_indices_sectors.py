@@ -45,7 +45,7 @@ def test_the_portfolio_is_called_a_paper_portfolio_once_and_first():
 def test_a_place_on_sectors_says_of_how_many():
     """Gland Pharma is 38th here, of all 750, and 36th on Actions, among those that pass both filters. The number comes from the figures."""
     js = JS["sectors"]
-    assert "'Its ten highest places'} of ${ALL.n}</h3>" in js and "['Place of '+ALL.n," in js and "`${ord(s[0])} of ${ALL.n}`" in js and "rank among all ${ALL.n} by" in js and "'of '+ALL.n]" in js
+    assert "'Its ten highest places'} of ${ALL.n}</h3>" in js and "['Place of '+ALL.n," in js and "`${ord(s[0])} of ${ALL.n}`" in js and "rank among all ${ALL.n} by" in js and "'Place of its middle share, of '+ALL.n" in js
     assert "of 750`" not in js and "'of 750'" not in js
 
 
