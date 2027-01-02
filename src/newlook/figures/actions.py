@@ -25,7 +25,7 @@ from src.newlook.lib.systems import System
 
 NOT_HELD = ()              # S389: past checks are counted by the Sunday job (scripts/build_rule_past.py, "checks")
 FILES = tuple(f for f in dashboard.FILES if f not in ("nsdl_fpi_daily.csv", "momentum_health.csv", "breadth_history.csv", "results_day_study.json",
-                                                      "reference/screener_quarters.csv", "reference/nse_result_parts.csv")) + (
+                                                      "reference/screener_quarters.csv", "reference/nse_result_parts.csv", "reference/results_restated.csv")) + (
     "membership_history.json", "reference/nse/corporate_actions_recent.json", "reference/nse/symbolchange.csv",
     "price_limits.json", "at_limit.csv")
 EVENINGS = 3            # past evenings of the calendar

@@ -644,6 +644,13 @@ def as_filed(rows: list[dict]) -> list[dict]:
     return out
 
 
+def counted_anew(g: Ground, s: str, day: pd.Timestamp, q: list[dict]) -> str | None:
+    """Where the two of its last four quarters end that the company has counted anew together (loaders/results_restated.py); None for nearly every company."""
+    r = g.quarters[g.quarters["symbol"] == s]
+    r = r.iloc[:0] if len(q) < 4 or "anew" not in r else r[r["anew"].le(day) & r["quarter_end"].ge(pd.Timestamp(q[-4]["e"]))]
+    return iso(r["quarter_end"].max()) if len(r) == 2 else None
+
+
 def compare(g: Ground, s: str, p: pd.Series, q: list[dict], now: float | None, lender: bool) -> dict:
     """What is paid for a year's profit today and a year ago, or two: {"when", "ago", "p": [price then, now], "e": [a year's profit of a share], "t": times,
     "g": [change of each in %]}; {"why": ...} when no year can stand beside today's. `now`: today's times by the site's one count."""
@@ -1001,6 +1008,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
         field=levels[0] if levels else None, was=w["was"], studies=g.studies, still=g.studies.get("still"), keeps=g.keeps, main=len(g.have["total_market"].ranking), limited=bool(limited), stuck=stuck, stands=stands, at_limit=_at_limit(g, w["code"], p) if len(p) else None,
         company=c, trade=trade, hours=len(g.told) > 0, state=g.fine.get("NSE_Basic_Industry", {}).get(s) == "Public Sector Bank", whose=g.whose.get(w["code"]) or g.whose.get(s), stored=g.companies is not None, many=many, parted=[at for at, _ in _parted(g, s)],
         first_check=first_check(day, FRESH_DAYS - len(p)) if len(p) < FRESH_DAYS else None, reported=rep, next_result=nxt, asked=g.asked, no_limits=not g.limits.known, worth_on=(g.worth or {}).get(s), splits_to=g.splits_to, ahead=g.ahead.get(w["code"], []), due=due, later=later, filed=filed if filed and later[0] == filed["e"] else None, missed=missed, group_too=bool(q) and not about["group"] and group_filed(g, {s, w["code"]}, day_end),
+        anew=counted_anew(g, s, day, q),
         traded=int(g.rupees[s].tail(shares.LATELY).notna().sum()) if s in g.rupees.columns else None,
         missing=int(len(g.all.sessions[g.all.sessions >= since].difference(p.index))) if len(p) else 0, taken=" and ".join(TAKEN.get(r[1], "a change of its shares") + " of " + stock_words.month(r[0]) for r in done[-3:]) or ("" if g.inputs.unknown is None and not g.unsplit else None), unlisted=s not in g.all.printed.columns,
         notes=notes_of(g, s, w, p, whole, pd.Timestamp(first) if whole else None, stock_words.came_over(whole, pr)) if len(p) else [], young=young, traded_since=first if first is not None and pd.notna(first) and len(p) and first < p.index[0] else None,
