@@ -30,9 +30,9 @@ def table(px: pd.DataFrame) -> pd.DataFrame:
         opened = px.loc[:start].tail(6).ffill().iloc[-1]
         inside = moves.loc[moves.index > start]
         ratio = np.log(px.iloc[-1] / opened) / (inside.std(ddof=0) * np.sqrt(inside.notna().sum()))
-        mid, spread = ratio.mean(), ratio.std()
+        mid, spread = ratio.mean(), ratio.std(ddof=0)
         ratio = ratio.clip(mid - 3 * spread, mid + 3 * spread)
-        z = ((ratio - ratio.mean()) / ratio.std()).clip(-3, 3)
+        z = ((ratio - ratio.mean()) / ratio.std(ddof=0)).clip(-3, 3)
         total, parts = total + z.fillna(0) * part, parts + z.notna() * part
     year = px.loc[px.index[px.index <= DAY - pd.DateOffset(years=1)][-1]:]
     high = year.max().where(year.notna().sum() >= 126)
