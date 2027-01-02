@@ -93,8 +93,17 @@ def quarters() -> pd.DataFrame:
 def steps(prices: str) -> dict[str, list[tuple[pd.Timestamp, float]]]:
     """{today's ticker: [(ex-date, how many shares one became)]} since the first quarter: splits, free shares, consolidations; to October 2024 from the
     exchange's day files. Free PREFERENCE shares are no split."""
-    from src.newlook.lib.price_to_profit import split_steps
-    out = {s: [x for x in v if x[0] > ENDS[0]] for s, v in split_steps(DAY).items()}
+    from src.engine.action_checks import load_announced
+    plain, out = {"split", "bonus", "consolidation"}, {}
+    a = pd.read_parquet(ROOT / "data" / "nse_prices" / "actions.parquet", columns=["symbol", "kind", "ex_date", "price_factor"])
+    a = a[a["kind"].isin(plain) & a["price_factor"].notna()].assign(ex_date=lambda x: pd.to_datetime(x["ex_date"])).drop_duplicates(["symbol", "ex_date", "kind"])
+    for (s, d), g in a[a["ex_date"].between(ENDS[0] + pd.Timedelta(days=1), DAY)].groupby(["symbol", "ex_date"]):
+        out.setdefault(s, []).append((d, float(1 / g["price_factor"].prod())))
+    for r in load_announced(ROOT / "data" / "corporate_actions_log.json").get("rows", []):          # those the nightly check knows and the list above lacks
+        d = pd.Timestamp(r["ex_date"])
+        if set(r["kinds"]) <= plain and (r.get("status") == "ok" or r.get("by") == "exchange") and r.get("factor") and ENDS[0] < d <= DAY \
+                and not any(abs((d - x[0]).days) < 6 for x in out.get(r["symbol"], ())):
+            out.setdefault(r["symbol"], []).append((d, 1 / r["factor"]))
     a = day_files(prices, ["split", "bonus", "consolidation"])
     a = a[a["price_factor"].notna() & ~a["purpose"].str.contains("NCRPS|PREF", na=False)]
     for (s, d), g in a.groupby(["symbol", "ex_date"]):
@@ -834,6 +843,10 @@ def step_returns(d: pd.DataFrame, prices: str, out: Path) -> None:
             print(f" {title}: average {beside(real[count].mean(), before[:, g, count].mean(axis=1))}; after costs {beside(paid[count].mean(), after[:, g, count].mean(axis=1))}; months above nought {int((real[count] > 0).sum())} of {int(count.sum())}")
             for m, x in enumerate(months):
                 print(f"   {x['bought']:%d %b} to {x['end']:%d %b}{' ' if x['counts'] else '*'} {beside(real[m], before[:, g, m])}")
+        own, moved_ = run(months, [our_place(x) for x in months], n)
+        own = gaps(own, moved_, False)[:2]
+        print(" looked at afterwards, not in the plan: fifths by our own order in place of SUE: " + "; ".join(
+            f"{GAPS[g][0]} {100 * own[g][count].mean():.2f} ({' '.join(f'{100 * v:.2f}' for v in own[g][count])})" for g in (0, 1)))
         print(" how alike, each month: names in common of the 20 and the 20 after the drop, of the 20 and the 20 of the upper half, highest fifth among the 90 (by chance, the middle); rank correlation of SUE with our order")
         for m, x in enumerate(months):
             a = shared(x, x["v"])
@@ -847,11 +860,17 @@ def shared(x: dict, v: np.ndarray) -> tuple[int, int, int]:
     return tuple(len(np.intersect1d(b[p], b[q])) for p, q in (("the 20", "20 after the drop"), ("the 20", "20 of the upper half"), ("fifth 5", "the 90")))
 
 
+def our_place(x: dict) -> np.ndarray:
+    """Each member's place in our order as a number, the best the highest; nan for those our rule does not rank."""
+    v = np.full(len(x["v"]), np.nan)
+    v[x["ours"]] = -np.arange(len(x["ours"]), dtype=float)
+    return v
+
+
 def with_ours(x: dict) -> float:
-    """The rank correlation of SUE with our order over the members that have both: 1, the same order; best first is the highest."""
-    best = pd.Series(-np.arange(len(x["ours"]), dtype=float), index=x["ours"])
-    v = pd.Series(x["v"]).reindex(best.index)
-    return alike(v[v.notna()], best[v.notna()])
+    """The rank correlation of SUE with our order over the members that have both: 1, the same order."""
+    both = pd.DataFrame({"sue": x["v"], "ours": our_place(x)}).dropna()
+    return alike(both["sue"], both["ours"])
 
 
 def main() -> None:
