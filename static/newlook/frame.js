@@ -287,9 +287,29 @@ function place() {
 /* On paresh.streamlit.app the site stands in a frame (/~/+/market) inside the page whose address the reader sees and copies (/market). Page and
    question reach that address by the app's own messages; the part does not, so it is written there, and read from there when the reader arrives. */
 const outer = () => {try {return top !== window && location.pathname.startsWith('/~/+/') && top.location.origin === location.origin ? top : null} catch {return null}};
+const shown = () => {const u = here(); u.searchParams.delete('owner'); return u.pathname.slice(4) + u.search + u.hash};
 function bar() {
-  const o = outer(); if (!o) return; const u = here(); u.searchParams.delete('owner'); const to = u.pathname.slice(4) + u.search + u.hash;
+  const o = outer(), to = shown(); if (!o) return;
   try {if (o.location.pathname + o.location.search + o.location.hash !== to) o.history.replaceState(o.history.state, '', to)} catch {}
+}
+/* There the steps of a visit are the outer page's, one for each of ours, with its address and what was kept with it (nl: {u, s}). In the frame's own history
+   they were lost with the frame: after a reload, and a phone reloads a page that lay in the background, Back did nothing as many times as there had been
+   steps. The outer page's own writing (its router's count, a push for every question the app tells it of: src/ui/host_history.py turns that into a
+   replace) keeps what stands there. Back is the outer page's in any case: a frame like this one may not undo a step of the page around it (S433) */
+const native = (w, how) => w.History.prototype[how].bind(w.history);
+function steps(o) {
+  const put = native(window, 'replaceState'), push = native(o, 'pushState'), replace = native(o, 'replaceState'), nl = s => ({u: shown(), s});
+  history.pushState = (s, t, u) => {put(s, '', u ?? location.href); push({idx: (o.history.state?.idx ?? 0) + 1, nl: nl(s)}, '', shown())};
+  history.replaceState = (s, t, u) => {put(s, '', u ?? location.href); replace({...o.history.state, nl: nl(s)}, '', shown())};
+  history.back = () => o.history.back();
+  o.history.replaceState = (s, t, u) => {const to = window.__newlook?.shown?.(); return to ? replace({...s, nl: o.history.state?.nl}, '', to) : replace(s, t, u)};
+  const had = o.history.state?.nl; if (had?.u === shown() && history.state?.y == null) put(had.s, '', location.href);      // after a reload
+}
+/* a step the outer page took, back or forward: the frame takes the address and what was kept with it, and hears of it as of a step of its own */
+function moved(e) {
+  const o = outer(), n = S.steps, had = e.state?.nl; if (!o || !S.root?.isConnected) return; const to = had?.u ?? o.location.pathname + o.location.search + o.location.hash;
+  if (!had && to === shown()) return void setTimeout(() => {if (S.steps === n) o.history.back()}, 60);       // an empty step, from before these pages stood here
+  native(window, 'replaceState')(had?.s ?? null, '', '/~/+' + to); dispatchEvent(new PopStateEvent('popstate', {state: history.state}));
 }
 /* where the reader stands, kept with the address: the height, and what he sees there, for a page that is longer or shorter when he comes back. To bring
    him there is the frame's work alone (land, stay): the browser would do it as well, Firefox softly, so that its way and the jump here added up. The
@@ -319,13 +339,6 @@ function popped(e) {
   /* a page that keeps steps of its own (the Screener's filters: a key in each) reads the address itself */
   bar(); e.stopImmediatePropagation(); if (location.search !== S.search && history.state?.key == null) again(u.hash); S.life?.pops.forEach(f => f(e));
 }
-/* The host's outer page adds a step of its own to the browser's history for each page, a moment after ours: one Back undid that step alone, and the
-   reader saw nothing move (S433, measured on the real host, 2 Jan 2027). So a step back that moved only the outer page goes on to the page before.
-   Forward is known by the outer page's own count of its steps, and left alone */
-function beyond(e) {
-  const i = e.state?.idx, was = S.idx ?? -1, n = S.steps; S.idx = i; if (i > was && was >= 0) return;
-  setTimeout(() => {if (S.steps === n && S.root?.isConnected) history.back()}, 60);
-}
 const soon = e => {const a = link(e), u = a && new URL(a.href), p = u && inside(u) && pageOf(u); if (p && S.set.pages[p]) parts(p).catch(() => {})};
 
 /* ---------- what the server sends ---------- */
@@ -344,10 +357,10 @@ function frame(c) {
     c.parentElement.append(S.root); adopt();
     /* the app's own <main> stands round the page's: for keys and screen readers there is one, the page's */
     S.around = S.root.closest('.stMain'); S.around?.removeAttribute('tabindex'); S.around?.setAttribute('role', 'none');
-    const o1 = outer(); if (o1?.location.hash && !location.hash && o1.location.pathname === location.pathname.slice(4)) history.replaceState(history.state, '', location.pathname + location.search + o1.location.hash);
+    const o1 = outer(); if (o1) steps(o1); if (o1?.location.hash && !location.hash && o1.location.pathname === location.pathname.slice(4)) history.replaceState(history.state, '', location.pathname + location.search + o1.location.hash);
     S.own = history.scrollRestoration; alone();
     into = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = intoView; S.ears = new AbortController(); const o = {signal: S.ears.signal};
-    addEventListener('click', clicked, o); addEventListener('popstate', popped, {...o, capture: true}); o1?.addEventListener('popstate', beyond, o); let rest; addEventListener('scroll', () => {if (S.stay && S.put && Math.abs(scrollY - S.put[0]) > 2 && document.documentElement.scrollHeight === S.put[1]) S.hands = true; clearTimeout(rest); rest = setTimeout(() => {if (S.drawn && S.drawn === S.key && !S.stay) mark()}, 150)}, {...o, passive: true});     // a reload brings the reader back to where he rested
+    addEventListener('click', clicked, o); addEventListener('popstate', popped, {...o, capture: true}); o1?.addEventListener('popstate', moved, o); let rest; addEventListener('scroll', () => {if (S.stay && S.put && Math.abs(scrollY - S.put[0]) > 2 && document.documentElement.scrollHeight === S.put[1]) S.hands = true; clearTimeout(rest); rest = setTimeout(() => {if (S.drawn && S.drawn === S.key && !S.stay) mark()}, 150)}, {...o, passive: true});     // a reload brings the reader back to where he rested
     for (const t of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(t, () => {S.hands = true; S.hold = false}, {...o, passive: true});
     for (const t of ['pointerover', 'touchstart', 'focusin']) addEventListener(t, soon, {...o, passive: true});
     addEventListener('change', () => setTimeout(names, 400), {...o, passive: true});       // another list is another set of tables: they want their names too
@@ -363,7 +376,7 @@ function frame(c) {
   if (key !== S.key) show(page, key);
   return () => {if (!S.root.isConnected) leave()};
 }
-function leave() {history.scrollRestoration = S.own; if (Element.prototype.scrollIntoView === intoView) Element.prototype.scrollIntoView = into; S.around?.setAttribute('tabindex', '0'); S.around?.removeAttribute('role'); S.life?.end(); stop(); S.ears.abort(); tidy(); S.key = ''; if (window.__newlook?.S === S) delete window.__newlook}
+function leave() {history.scrollRestoration = S.own; for (const k of ['pushState', 'replaceState', 'back']) delete history[k]; try {delete top.history.replaceState} catch {} if (Element.prototype.scrollIntoView === intoView) Element.prototype.scrollIntoView = into; S.around?.setAttribute('tabindex', '0'); S.around?.removeAttribute('role'); S.life?.end(); stop(); S.ears.abort(); tidy(); S.key = ''; if (window.__newlook?.S === S) delete window.__newlook}
 async function figures(c) {
   const b = c.data, cut = b.indexOf(10), head = JSON.parse(new TextDecoder().decode(b.subarray(0, cut))), key = [head.page, ...Object.values(head.asked)].join('|'), had = S.kept.get(key);
   if (had && had.v === head.v && had.sorry === head.sorry && had.busy === head.busy) return;
@@ -376,4 +389,4 @@ async function figures(c) {
 /* a page that asks the server something (a reader's own test on Backtest): it says 'newlook-ask' with its message, the answer comes back as 'newlook-told' */
 let speak = null;
 function told(c) {if (!speak) addEventListener('newlook-ask', e => speak('ask', e.detail)); speak = c.setTriggerValue; dispatchEvent(new CustomEvent('newlook-told', {detail: c.data.test}))}
-export default c => {const run = window.__newlook ||= {S, frame, figures, told}; return c.data instanceof Uint8Array ? run.figures(c) : c.data?.test ? run.told(c) : run.frame(c)};
+export default c => {const run = window.__newlook ||= {S, frame, figures, told, shown: () => outer() && shown()}; return c.data instanceof Uint8Array ? run.figures(c) : c.data?.test ? run.told(c) : run.frame(c)};
