@@ -3,6 +3,10 @@
 Read on 2 January 2027 (UTC), code of claude/a-second (5bd3da9c to 897a6862), runs of 20 December to 2 January.
 Nothing in the repository was changed, no workflow started.
 
+**Afterwards (2 January, `claude/a-third`).** Rows 1, 3, 4, 5, 6, 8, 9 and 12 are mended, each with a test; row 11 is a note in `systems.py`; rows 7 and 13 are dated
+checks (8 and 31 March); row 10 needs nothing. Row 2: the first page opened after 08:00 on the 1st makes the site count the other eleven by itself (S440),
+so one reader waits once and not the first of each page; no call was added to the outside clock.
+
 **No row of weight 1 was found:** in every case tried, no page broke. One sentence gives a figure under a date one day too late (row 1).
 
 | # | What | When it bites | What a reader sees | Smallest mend | Weight |
