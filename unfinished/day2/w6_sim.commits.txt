@@ -1,22 +1,68 @@
+76cd6aa7 Market and Indices say in each sentence on the sizes which of the two is counted: the middle share or the index
+f2e22628 Merge the word table of S447 (claude/a-third) into b6/b-sim
+9dc38464 Merge branch 'b6/b-joined' into b6/b-sim
+9654ac80 S441, S442 and the finds on Market: the words above the picture since 2009 are the Nifty 500's, names of other pictures and pages are links, counts of years and falls come from the figures, every picture has its table
 e74144c1 S437, S438, S439 Market: spans and repeated days stand in the head, every reading says what it counts and from when, the chosen row alone is bold and framed
+f9be915b S447: one word for one thing, the table for both accounts
+005749ea Test of the Data page's words for a missing file follows its new sentence (S444)
+52ee2346 Merge branch 'claude/b-joined' of https://github.com/Pareshking/Paresh into third
+b74757ab Merge commit 'a0491c72' into b6/b-joined
+a0491c72 Backtest: every reading says what it counts, names of other places can be pressed, no sentence hangs on its day
+aee3aa99 Merge commit 'b98dc4b1' into b6/b-joined
+c7fcb469 Merge branch 'claude/a-n500' of https://github.com/Pareshking/Paresh into third
+921f7da8 Merge commit '27d9f439' into b6/b-joined
 27d9f439 Finds on Indices: the list sorts by its figures and says why it is empty, every scale has figures, the record tells only of its own changes, the saved file says what the page says
+b106717d Merge branch 'claude/a-where50' of https://github.com/Pareshking/Paresh into third
+b98dc4b1 Portfolio: the selling rule by the 200-day average alone, sentences that grow old taken from the figures, the finds on the page
+18cd29b4 S446: the second count with the site's own standard deviation (ddof=0); the same 20 shares and places
+4ecc955e S448: what a page shows against the data, not against its drawing; S401 closed by the user
+b6147d03 Merge commit 'f8f2f85d' into b6/b-joined
+10bfe040 Merge commit '7e0cd644' into b6/b-joined
+dfc7304a Plan for ten hours from 11:05, 2 January; S448 and S449 on the list
+b2cde373 Merge account A's new base (c3ffa82a) into b6/b-own-stats
+f71fc7e8 Dashboard: tests of the table of the 50 (S445), its days said exactly, and every second month at very large letters
+8bc82f53 Merge commit '3fe5b729' into b6/b-joined
+3fe5b729 The test of Portfolio's own index uses the page's own words for a date
+7e0cd644 Backtest: the finds of 2 January mended, and a colour mark only for what a picture draws
+f8f2f85d A stacked picture shrinks with the page (the stock page slid sideways after a phone was turned); to-do rows S433, S438, S444
+ec91287e Data page: the split-offs still in the price file counted by its build, shares at their lowest price with their fall, a share that ended says so (S444)
 ff451844 S441, S442 Indices: pictures of years start at the last finished year, the running one says where it ends; the other parts are named by links
+1b1b6a9c S446: the one January figure of the Total Market that differs from the page of 31 December, and why
+a4e0f74e Portfolio: spans once in the heads, every reading says what it counts, the selling rule in its order, no name by a fixed rule (S437, S438, S439)
+dde8e6bd S446: a second count of January's 20 shares, the tests of the price frame, and the plan for the fourth system
+e2b45df2 Dashboard: where all 50 strongest shares are, by sector and by size, month by month (S445); the tablet's rows say "this month" and "traded a day" once
 4cc0e1c4 S437, S438, S439 Indices: spans and repeated days stand in the head, readings say what they count, the chosen row alone is bold and framed
+45019427 Merge commit 'acfbb9ec' into b6/b-joined
+17d0f897 S446: the Nifty 500 system's January 2027 portfolio, saved before 4 January, and its 2026 worked out
+947790cd S446: months rounded as the ledger stores them; the tests name the months that differ
+acfbb9ec Portfolio: the year's figure wins by its selector; the test looks for the open table of months
+5d83b714 S446: the script that works out the Nifty 500 system's 2026 and its January 2027 portfolio with the record's own code
 22b4c841 Merge commit 'c3ffa82a' into b6/b-sim
+0ccc4504 Merge commit 'c3ffa82a' into b6/b-portfolio (account A's base)
 e86bbe67 I1, I2 Indices: under Quarter by quarter the words belong to the picture shown; without finance is said, and why places stay empty
+6ccd4b79 Portfolio: every word that sends the reader elsewhere is a link that lands there (S442)
+292fdcaf Merge commit '8855e22e' into b6/b-joined
 c3ffa82a Join claude/b-sst (account B)
 d4d44e34 Join claude/b-dag (account B)
 581ca813 Join claude/b-back (account B)
+7024dad0 Merge commit '79350433' into b6/b-joined
+6a2ee0c8 Merge branch 'b6/b-sst' into b6/b-joined
 505b233b Screener: the ring of a share one holds stays as it was and stands beside the first word of the name (S437)
+79350433 S434: own test's statistics, tests and the record
 8855e22e S441, S442 Sectors: what the sector explained is counted year by year to 2026; a repeated day stands once; Back brings the open row back
+dcb44f01 Portfolio: every month in one open table, with a switch for the portfolio, the market and the difference (S443)
+e351d4d6 Join claude/b-sst
+cb227b94 Join claude/b-dag
 7d2a6059 Screener: the last word of a flagged name keeps its underline
 be189462 Screener: 'No shares that you hold' without its comma
 3d4b8453 Watchlist: the pressed span button stays in its place, spans and words kept together; Screener: ring and spans drawn plain
 c3a4a8dd S441: the Guide says the year of the first live day
 30a1ef9e Screener: smaller finds (S2, S7, S10, S12, S17 to S19), the ring on the map has its word; Stock: 'a year before' said once, chips by year stand still
+6f7649a8 Portfolio: 2026 is a year of its own beside 2022 to 2025, 2027 has begun (S441)
 c1ed881c Actions and Dashboard: what is typed and not kept is said, what one opened stays open (A3, A4, A6 and two small finds); S441 for the limits
 7d38daa2 Screener and Watchlist: a span or day of all rows stands once in the head, the mark of 'I hold it' has its words, readings and links; Back after a change of list
 eab8186a S437 to S442 on Dashboard, Actions and Guide, and the finds D2, D3, D4, D6, A1, A2, A5
+d926cc04 S434: a reader's own test gets its statistics, server and sheet (tests follow)
 cd76ee5b S438: the ring on the Screener stays as it is (to do)
 4880f79c After a reload Back still brings the page before: the steps of a visit stand in the outer page's history (S433)
 a49b389e S438: marks, too, say what they mean (to do)

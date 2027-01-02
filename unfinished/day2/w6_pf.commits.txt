@@ -1,3 +1,5 @@
+96b8e28e Portfolio: one word for one thing, the paper portfolio and no more lists
+e58baff5 Portfolio: what it says of its rules, its first live day and its 750 is what the code does
 636892fb Merge remote-tracking branch 'origin/claude/a-third' into b6/b-portfolio
 f9be915b S447: one word for one thing, the table for both accounts
 005749ea Test of the Data page's words for a missing file follows its new sentence (S444)

@@ -41,3 +41,18 @@ Final pictures taken again from b98dc4b1 (final_*.png).
 
 ## READY 2
 READY 2: b98dc4b1. nptests.sh: 1906 passed.
+
+## READY portfolio A: **e58baff5**
+- "same rules and costs to December 2026" is gone in both places: the costs are the same throughout, the rules changed in December 2026 and January 2027, with a link to "How was each month made?", which tells it in full from track_record's own dated settings (no more back to 5% each month, only the 750 scored, averages from 30 closes, high of 365 days).
+- Live: "from the close of 30 September", and in the fold, the key and under the picture of the shares "The first live portfolio was bought on 1 October; what that day made is still September's."
+- Healthcare's 20 points: by the 750 of 1 July, and the sentence now says so. Chosen because the table, the other fold and the page Sectors count by the members at the start of a span; today's 750 would favour those that came in because they rose.
+- A place: the Guide's sentence, shorter. Set back to 5%: what holds since November too (March and September; none past 15% at other checks).
+- Figures from the settings or the page's figures: 2,000 and 1,000 crore, 12 and 16 November, end of the first year, 10 crore, 90 days, 20 shares, 40th place, 50 days.
+- The statistician's two: the 61 of 100 hangs on January to September 2026 (told only while the years before stand behind the middle random one), and the 49 stretches overlap.
+- Left: names of the practice portfolios ("30 shares, kept to 90th place") are typed; they are names, and theirs are other rules.
+
+## READY portfolio B: **96b8e28e**
+- All about 130 places with "list" are written anew (page, pictures, readings, tables, files, words for a screen reader): "The paper portfolio" first, then "the portfolio"; "in the Total Market portfolio too"; "no longer in its index"; "at each check"; random lists are "random portfolios"; "January's shares, left alone"; file column "portfolio %", the third file is called "Portfolios" (file name portfolio_lists.csv stays).
+- Heading "When it fell, did the market fall too?"; the question of the luck part is shorter, so no heading has a line more at 360, 390 or 1440. One line more only in the first column of the practice table and the heads of one small table, both in folds.
+- The two older tests (s372, s409) are mended, and those that pinned "random lists", "the list", "list left alone".
+- Stays: addresses, ids, keys, file names, the disclaimer. theme.js still says "this list" in SMALLPOOL; Portfolio no longer uses it, Actions and Dashboard do.
