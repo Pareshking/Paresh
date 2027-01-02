@@ -353,8 +353,8 @@ def test_a_year_that_begins_earlier_than_the_markets_is_told_with_its_day():
 
 def test_a_list_it_never_kept_to_is_told_as_all_its_weeks():
     week = [[f"2026-12-{d:02d}", p, 200, "both conditions failed"] for d, p in ((4, None), (11, 120), (18, None))]
-    assert "In all 3 weeks it stood below 90th place or did not pass." in said(d__week=week)[0]["s5"]
-    assert "In 2 of 3 weeks it stood below 90th place" in said()[0]["s5"]
+    assert "In all 3 weeks it stood past 90th place or did not pass." in said(d__week=week)[0]["s5"]
+    assert "In 2 of 3 weeks it stood past 90th place" in said()[0]["s5"]
 
 
 def test_the_groups_accounts_are_named_where_ours_are_of_the_company_alone():

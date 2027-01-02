@@ -150,7 +150,7 @@ def test_a_share_that_came_from_another_exchange_was_not_listed_that_day():
 
 def test_no_split_is_denied_of_a_share_our_list_leaves_out():
     """BN Agrochem split its shares in ten in November 2026, and its page said "no split or new shares to adjust for": our list does not hold it. So for 1,110 shares."""
-    assert said(taken="", unlisted=True)[0]["checks"].endswith("; our list of splits and new shares leaves it out")
+    assert said(taken="", unlisted=True)[0]["checks"].endswith("; not checked for splits and new shares, which our list does not have for it")
     assert said(taken="", unlisted=False)[0]["checks"].endswith("; no split or new shares to adjust for") and "the split of March" in said(taken="the split of March 2026", unlisted=True)[0]["checks"]
 
 
