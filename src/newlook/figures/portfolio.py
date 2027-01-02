@@ -19,6 +19,7 @@ from src.core import once
 from src.core.logger import logger
 from src.engine.track_record import SHADOWS
 from src.newlook.figures import dashboard
+from src.newlook.figures.actions import in_order
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import limit_trades, listed, names, past_prices, record, version, yardstick
 from src.newlook.lib.kept import Kept
@@ -437,7 +438,7 @@ def make(site: Any) -> dict:
         out["fall"], out["together"] = None, together(px, prices, pool(day), [h["s"] for h in held], None, None)
 
     # its trades, and how much money it could carry
-    out["trades"] = record.trades(tm, start, sessions)
+    out["trades"] = [[*r[:7], in_order(r[7]), r[8]] for r in record.trades(tm, start, sessions)]
     limits = price_limits.AtLimit(day, sessions)
     out["at_limit"] = limit_trades.count(tm, out["trades"], start, limits, tm.deep)
     out["limited"] = limit_trades.limited(limits, [h["s"] for h in held])
