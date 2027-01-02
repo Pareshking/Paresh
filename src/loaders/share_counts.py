@@ -1,10 +1,17 @@
-"""How many shares each company has, now and on past days (S389).
+"""How many shares each company has, now and on past days (S389, S461).
 
-Two files, one row for each change of a company's number of shares:
+Two files with the exchange's number, one row for each change of it:
   nse_index_rebuild/shares/counts.csv   since the 1990s, collected by hand to 24 December 2026, each with its source (S335, its README)
   data/share_changes.csv                every change seen since, written each night by scripts/build_price_limits.py from the exchange's own list of
                                         securities: date (the evening it was seen), symbol, shares, before (the evening the old number was last
                                         seen; empty where the hand-made file was already behind)
+
+And the companies' own number, from their ownership filings:
+  data/reference/nse/shares_filed.csv   the total of each filing, of its own day (scripts/collect_filed_shares.py)
+
+The exchange counts a new share once it is admitted to trading, which can be half a year after the company made it: on 1 January 2027 its list had
+24.78 crore shares of Granules, the company's filing of 30 September 27.28. Where the two differ the company's own number counts from the day of its
+filing, until the exchange's list has caught up (`joined`).
 
 A number is that of its own day, before later splits. `steps` ({symbol: [(ex-date, how many shares one became)]}, price_to_profit.split_steps) turns
 it into today's shares. The two numbers around a split carry its date; other changes are dated by the evening or the month end they were first seen.
@@ -22,6 +29,7 @@ from src.core.logger import logger
 ROOT = Path(__file__).resolve().parents[2]
 BY_HAND = ROOT / "nse_index_rebuild" / "shares" / "counts.csv"
 CHANGES = ROOT / "data" / "share_changes.csv"
+FILED = ROOT / "data" / "reference" / "nse" / "shares_filed.csv"
 COLUMNS = ["date", "symbol", "shares", "before"]
 
 
@@ -57,14 +65,63 @@ def rows(by_hand: Path = BY_HAND, changes: Path = CHANGES) -> pd.DataFrame:
     return d.drop_duplicates(["symbol", "date"], keep="last").sort_values(["symbol", "date"], kind="stable").reset_index(drop=True)
 
 
-def by_company(symbols: Iterable[str] | None = None, until=None, **paths) -> dict[str, list[tuple[pd.Timestamp, float]]]:
+def filings(path: Path | None = FILED) -> pd.DataFrame:
+    """date, symbol (today's code), shares (all), paid (those fully paid), one row for each filing, oldest first; empty without the file: the pages then
+    count with the exchange's list alone."""
+    from src.loaders import app_pack
+    none = pd.DataFrame({"date": pd.Series(dtype="datetime64[ns]"), "symbol": pd.Series(dtype=str), "shares": pd.Series(dtype="float64"), "paid": pd.Series(dtype="float64")})
+    if path is None:
+        return none
+    try:
+        d = pd.read_csv(app_pack.resolve(path), usecols=["symbol", "date", "shares", "paid"], keep_default_na=False)
+        d["date"] = pd.to_datetime(d["date"], format="%Y-%m-%d", errors="coerce")
+        d["shares"], d["paid"] = pd.to_numeric(d["shares"], errors="coerce"), pd.to_numeric(d["paid"], errors="coerce")
+    except (OSError, ValueError, KeyError) as exc:
+        logger.warning("shares_filed.csv: the companies' own numbers of shares could not be read (%s); the exchange's list counts alone.", type(exc).__name__)
+        return none
+    d["symbol"] = d["symbol"].replace(later_codes())
+    return d.loc[d["date"].notna() & (d["shares"] > 0) & (d["paid"] > 0), ["date", "symbol", "shares", "paid"]].sort_values(["symbol", "date"], kind="stable").reset_index(drop=True)
+
+
+SAME = .003         # two numbers of shares are one: a page shows no difference of this size
+WRONG = 3           # a filing so many times the list, or so small a part of it, is of another size of share or a slip: the list counts
+
+
+def joined(listed: list[tuple[pd.Timestamp, float]], filed: list[tuple[pd.Timestamp, float, float]]) -> list[tuple[pd.Timestamp, float]]:
+    """One company's numbers, (from, shares): the exchange's list, and the company's own number from the day of a filing that differs from it.
+
+    The list takes over again when it reaches the company's number or goes past it, when it grows (more new shares) or is cut to a part (shares put
+    together), or when a later filing agrees with it. What it says on the way there, a part of the new shares admitted, is not the number of all."""
+    close = lambda a, b: abs(a / b - 1) <= SAME  # noqa: E731
+    out: list[tuple[pd.Timestamp, float]] = []
+    list_, own = None, None                   # what each of the two says; `own` only while it counts
+    for day, _, n, paid in sorted([(d, 0, n, n) for d, n in listed] + [(d, 1, n, paid) for d, n, paid in filed]):
+        if _:
+            if list_ is None:
+                continue                      # a company the list has no number of: nothing to hold the filing against
+            own = None if close(n, list_) or close(paid, list_) or not 1 / WRONG < n / list_ < WRONG else n
+        else:
+            was, list_ = list_, n
+            if own is not None and was is not None and (close(n, own) or (n > own) != (was > own) or n > max(was, own) * (1 + SAME) or n < min(was, own) * .7):
+                own = None
+        now = list_ if own is None else own
+        if not out or out[-1][1] != now:
+            if out and out[-1][0] == day:
+                out.pop()
+            out.append((day, now))
+    return out
+
+
+def by_company(symbols: Iterable[str] | None = None, until=None, filed: Path | None = FILED, **paths) -> dict[str, list[tuple[pd.Timestamp, float]]]:
     """{symbol: [(from, shares in crore)]}, the form price_to_profit.Inputs.counts reads."""
-    r = rows(**paths)
+    r, f = rows(**paths), filings(filed)
     if symbols is not None:
-        r = r[r["symbol"].isin(set(symbols))]
+        r, f = r[r["symbol"].isin(set(symbols))], f[f["symbol"].isin(set(symbols))]
     if until is not None:
-        r = r[r["date"] <= pd.Timestamp(until)]
-    return {s: list(zip(g["date"], g["shares"] / CRORE, strict=True)) for s, g in r.groupby("symbol", sort=False)}
+        r, f = r[r["date"] <= pd.Timestamp(until)], f[f["date"] <= pd.Timestamp(until)]
+    own = {s: list(zip(g["date"], g["shares"] / CRORE, g["paid"] / CRORE, strict=True)) for s, g in f.groupby("symbol", sort=False)}
+    return {s: joined(list(zip(g["date"], g["shares"] / CRORE, strict=True)), own.get(s, [])) if s in own else list(zip(g["date"], g["shares"] / CRORE, strict=True))
+            for s, g in r.groupby("symbol", sort=False)}
 
 
 FEWER = 50      # under this part of its next number, a company had not yet made the shares it came to the exchange with
