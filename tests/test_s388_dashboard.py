@@ -138,20 +138,20 @@ def test_prices_that_are_being_read_are_not_called_late():
 
 
 def test_the_list_in_an_address_has_one_spelling():
-    """total, nifty1000 and small are what every page writes; older words still open the same list."""
+    """total, nifty1000, nifty500 and small are what every page writes; older words still open the same list."""
     if NODE is None:
         pytest.skip("node is not installed")
     lists, keys = SCRIPT[SCRIPT.index("const LISTS={"):SCRIPT.index("for(const k in LISTS)")], "const KEYS=Object.keys(LISTS);"
     names = SCRIPT[SCRIPT.index("named=q=>"):].split("\n")[0].rstrip(";")
     link = next(line for line in SCRIPT.splitlines() if line.startswith("const toList="))
-    asked = ["total", "nifty1000", "small", "total_market", "nifty_1000", "smaller_companies", "tm", "n1000", "1000", "nano", "x", None]
+    asked = ["total", "nifty1000", "nifty500", "small", "total_market", "nifty_1000", "nifty_500", "smaller_companies", "tm", "n1000", "n500", "1000", "500", "nano", "x", None]
     js = f"{lists}{keys}const {names};{link}console.log(JSON.stringify([{json.dumps(asked)}.map(q=>named(q)??''),KEYS.map(k=>toList('actions',k,'moves'))]))"
     done = subprocess.run([NODE, "-e", js], capture_output=True, text=True)
     assert done.returncode == 0, done.stderr[-800:]
     found, links = json.loads(done.stdout)
-    three = ["total_market", "nifty_1000", "smaller_companies"]
-    assert found == [*three, *three, *three[:2], *three[1:], "", ""]
-    assert links == ["actions#moves", "actions?list=nifty1000&sys=1000#moves", "actions?list=small&sys=nano#moves"]
+    four = ["total_market", "nifty_1000", "nifty_500", "smaller_companies"]
+    assert found == [*four, *four, *four[:3], *four[1:], "", ""]
+    assert links == ["actions#moves", "actions?list=nifty1000&sys=1000#moves", "actions?list=nifty500&sys=500#moves", "actions?list=small&sys=nano#moves"]
 
 
 def test_the_page_says_nothing_of_the_drawing():

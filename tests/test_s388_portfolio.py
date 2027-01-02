@@ -124,8 +124,8 @@ def test_in_a_month_without_a_share_the_two_other_lists_are_told(monkeypatch, ho
     assert told == {"smaller_companies": {"volume": "smaller_companies", "mom": 0}, "nifty_1000": None}
 
 
-def test_the_page_keeps_its_three_buttons_when_another_list_is_there():
+def test_the_page_keeps_its_buttons_when_another_list_is_there():
     js = (PAGE / "page.js").read_text(encoding="utf-8")
     stops = [line for line in js.split("\n") if line.startswith("if(F.none")]
     assert len(stops) == 2 and "some(Boolean)" in stops[0] and "'.pick,#kinds" in stops[0]                    # no list at all: nothing to choose from
-    assert ".pick" not in stops[1] and "young('small')" in stops[1] and "young('n1000')" in stops[1]
+    assert ".pick" not in stops[1] and "['small','n1000','n500'].map(young)" in stops[1]
