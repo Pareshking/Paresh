@@ -155,7 +155,7 @@ def test_what_is_typed_and_not_kept_is_said():
     js = script("actions")
     assert "if(f.u&&q===0){bad.push([p,`no shares; write how many, or only ${f.u.s}`]);return}" in js
     assert "w.textContent=bad?'Not kept: a price is a number over 0.':''" in js and "m.price=good?+v:null" in js
-    assert "${/your list is unchanged$/.test(BAD[0][1])?'.':'. Write the exchange’s symbol" in js
+    assert "${/what you hold is unchanged$/.test(BAD[0][1])?'.':'. Write the exchange’s symbol" in js
 
 
 def test_what_one_has_opened_stays_open():

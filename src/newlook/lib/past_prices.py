@@ -65,6 +65,44 @@ def tested_since_1999(path: Path = TESTED) -> dict | None:
         return None
 
 
+EXPECTED_LEAD = 5           # points a year before tax that we expect of the rule, a little under half of its past lead (S386, docs/archive/S386_ODDS/README.md)
+SURE = 1.645 + .842         # a lead counts as told from luck at 5 in 100, and is found so in 8 of 10 cases
+
+
+def years_to_tell(path: Path = TESTED) -> dict | None:
+    """In how many years a lead of EXPECTED_LEAD stands clear of luck in 8 of 10 cases, to the nearest five: {"lead", "years"}. The sum behind the
+    sentence of the Backtest page ("about 65 years"), from that page's own months since July 1999; None without its file."""
+    try:
+        months = pd.DataFrame([[r[1], r[3]] for r in _held(path)["months"]], columns=["rule", "index"]).astype(float)
+        lead = np.log1p(months["rule"] / 100) - np.log1p(months["index"] / 100)
+        swing = float(lead.std(ddof=1)) * 12 ** .5 * 100
+        return {"lead": EXPECTED_LEAD, "years": int(5 * round((SURE * swing / EXPECTED_LEAD) ** 2 / 5))} if len(months) > 60 else None
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+        logger.warning("%s: its months could not be read (%s); the Dashboard names no years for it.", path.name, type(exc).__name__)
+        return None
+
+
+def rule_by_weather(index: pd.Series, near: str, path: Path = TESTED) -> dict | None:
+    """The rule's lead over the Nifty 500, in points a month, after months that ended with the index above and below its 200-day average: {"long": since
+    2010, "near": since the month `near`, "near_from"}. From the months of the Backtest page's file (shares of the Nifty 500); None without it."""
+    try:
+        held = pd.DataFrame([[r[0], r[1] - r[3]] for r in _held(path)["months"]], columns=["month", "lead"])
+    except (OSError, ValueError, KeyError, TypeError, IndexError):
+        return None
+    s = index.dropna().sort_index()
+    above = (s > s.ewm(span=200, min_periods=160).mean())[159:]      # the site's average: recent days count more
+    above = above.groupby(above.index.to_period("M")).last()
+    lead = pd.Series(held["lead"].to_numpy(float), index=pd.PeriodIndex(held["month"], freq="M"))
+    before = pd.Series(above.reindex(lead.index - 1).to_numpy(), index=lead.index)
+    halves = lambda a: [lead[a:][before[a:] == w] for w in (True, False)]  # noqa: E731
+    long, late = halves("2010-01"), halves(near)
+    if min(map(len, [*long, *late])) < 12:
+        return None
+    return {"long": [to_show(x.mean()) for x in long], "near": [to_show(x.mean()) for x in late], "near_from": near}
+
+
 def in_cash(path: Path = TESTED) -> list[list]:
     """[[month, % of the money in cash at its end]]: each time a fifth or more of the rule's money lay idle since July 1999, its fullest month.
     Counted from the Backtest page's own month ends (Nifty 500), with that page's line of a fifth (S378). [] without its file."""
