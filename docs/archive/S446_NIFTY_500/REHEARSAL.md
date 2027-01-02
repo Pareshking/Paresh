@@ -10,7 +10,6 @@ copy, on the real prices to 1 January and made-up ones after.
 | after the run of 6 January, 00:30 IST | whoever merges | The code goes to `main`. Earlier is safe but noisy: that job runs five nights from the 2nd, and each would end red, saying the Nifty 500's record has not begun | The night job makes `rankings_500.parquet`, three nights in a row |
 | by 14 January | **the user says yes**, then whoever works | The first write (below) | 12 months "worked out" equal `months_2026.csv`; the job's own replay of the 12 is green |
 | 20 January | whoever works | The rehearsal again, on that day's code and prices (below, 4 minutes) | Its last line reads `fourth list: ok` |
-| before 28 January | **the user** | What January is called (below) | One line in `docs/TODO.md`, and the constant says the same |
 | 28 January, evening | whoever works | February's plan is saved on GitHub before it is bought (S358) | A file with GitHub's time |
 | 29 January, evening | whoever works | NSE's list of the evening against that of the 28th | No warning about `nifty_500` in the night's log |
 | 2 to 6 February, 00:30 IST | the job, by itself | January is locked for the Total Market, Nifty 1000, Ultra Nano and Nifty 500 | One new month in each of the four files |
@@ -38,22 +37,15 @@ If an evidence file cannot be stored, neither file in `data/` is written. The ot
 as a whole: it can hold that night's prices of former members too. The evidence files stay on R2 and harm nobody. From then on the job refuses the Nifty 500 again, until a new first write.
 
 **The user says yes to:** (1) twelve months of 2026 in the record, called worked out, not to be rewritten in silence afterwards; (2) 135 MB on R2, and
-11 MB more each month; (3) the name of January, next.
+11 MB more each month; (3) is settled: January is live, next.
 
 ## What January 2027 is called
 
-One constant decides it: `RECORDED_FROM` in `src/engine/extra_universe.py`, now `"2027-02"`. Tried with both values on the same freeze: **one word of
-one row differs**, the returns and the evidence are the same.
-
-| | `"2027-02"`, as it is now | `"2027-01"` |
-|---|---|---|
-| January's row in the record | `"origin": "backfill"`, worked out | `"origin": "recorded"`, live |
-| First live month; the live return is counted from | February; the close of 29 January | January; the close of 31 December |
-| A member without a close on 30 December, or a list changed after it | named in the log | stops the freeze (neither happened) |
-| 2026 | worked out | worked out |
-
-Recommended: `"2027-02"`. The shares were fixed on 2 January, after they were bought on 31 December. **It must be settled before the freeze of 2 February:** a
-locked month is never rewritten, and a forced rewrite always says "worked out".
+**Live, as for the other lists** (the user, 2 January, evening: "not by 29 Jan, but as others same date"). One constant says it: `RECORDED_FROM` in
+`src/engine/extra_universe.py`, now `"2027-01"`. January's row in the record reads `"origin": "recorded"`, the twelve months of 2026 `"backfill"`, worked out.
+Tried before with `"2027-02"` on the same freeze: one word of one row differs, the returns and the evidence are the same. As a live month January waits
+for a member without a close on 30 December and for a list changed after it; neither happened. A locked month is never rewritten, and a forced rewrite
+always says "worked out": so `--force` is for the first write in January alone.
 
 ## The rehearsal
 

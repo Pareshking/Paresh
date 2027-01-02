@@ -90,7 +90,7 @@ closes (S278, case "A-late"); they must differ, or the case proves nothing.
 `fourth-list` (S446; a sandbox fresh from `init`, not under faketime: it calls `faketime` itself) goes through January 2027
 for the Nifty 500 beside the others: the closes made up to 12 January and the first write of 2026 (--force --note), then the
 nights of 28 and 29 January and 1 February and January's freeze, as the workflow's two freeze steps run it. 2026 must read
-"backfill", with an evidence file a month; on the real store its December evidence must hold the 20 shares of
+"backfill" and January "recorded", with an evidence file a month; on the real store its December evidence must hold the 20 shares of
 docs/archive/S446_NIFTY_500/january_2027.json; every list that still has a record must get its January. Then the same freeze
 again with one fault at a time (FAULTS): a member of the Nifty 500 without a close on the signal day, NSE's files changed
 after the signal night with no notice, the evidence file of December gone. Each must stop the Nifty 500 alone and say why,
@@ -1242,6 +1242,7 @@ def fourth_list(sandbox: Path, cache: Path, url: str, store: Path, closes: Path,
         say(f"{s}: " + (", ".join(f"{k} {clean[s][k]['strategy']:+.2%} {clean[s][k]['origin']}" for k in new) or "no new month"))
         if new != ([] if s == "combined" else [STRUCK]):
             bad.append(f"{s} got {', '.join(new) or 'no month'}, not {STRUCK}")
+        bad += [f"{s} calls {k} {clean[s][k]['origin']}" for k in new if clean[s][k]["origin"] != "recorded"]
     books_ = json.loads((data / "record_books.json").read_text(encoding="utf-8"))
     bought = {r["Symbol"] for s in FREEZES for m in (books_.get(s) or {}).values() for r in m["book"]}
     rank = pd.read_parquet(serve / "rankings_500.parquet")

@@ -95,10 +95,10 @@ def test_a_change_with_its_notice_or_looked_at_by_a_person_passes(notices, monke
 
 
 def test_a_worked_out_month_is_not_asked_about_its_signal_night(notices, monkeypatch):
-    """January's shares were fixed on 2 January: with February as the first month live, a change of 31 December is no stop."""
-    assert late("2026-12-31", months=13) is None
-    monkeypatch.setitem(xu.RECORDED_FROM, xu.SYSTEM_500, "2027-01")
+    """January 2027 is the first live month: a change of 31 December stops it. Were it worked out, it would not."""
     assert "signal night of 30 Dec 2026" in late("2026-12-31", months=13)
+    monkeypatch.setitem(xu.RECORDED_FROM, xu.SYSTEM_500, "2027-02")
+    assert late("2026-12-31", months=13) is None
 
 
 # -- what January is called ------------------------------------------------------------------------------------------------
