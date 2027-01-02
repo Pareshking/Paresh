@@ -21,7 +21,7 @@ h1 em.paper{white-space:nowrap;text-decoration-color:var(--yours);text-decoratio
 #pairs td b{display:block;font-size:var(--f-h2);line-height:1;font-weight:var(--w-big);font-stretch:90%}
 #pairs td i{display:block;block-size:.4rem;margin-block-start:.15rem;border-radius:var(--r-mark);inline-size:calc(var(--v)*100%);background:var(--stripe)}#pairs td i.m{background:var(--mkt)}
 /* the two parts of the whole time are smaller than it; the line under the last three years belongs to them; the deepest falls have no bar */
-#pairs .in td b{font-size:clamp(1.5rem,2vw,1.9rem)}#pairs tr.sub>*{border:0;padding-block:0 .4rem;font-size:var(--f-small);font-weight:var(--w-text);color:var(--ink2)}#pairs .sub td b{font-size:inherit;font-stretch:100%;font-weight:var(--w-name);color:var(--ink)}#pairs .fl td b{font-size:var(--f-lead);font-stretch:100%;font-weight:var(--w-name);white-space:nowrap}
+#pairs .in td b{font-size:var(--f-fig)}#pairs tr.sub>*{border:0;padding-block:0 .4rem;font-size:var(--f-small);font-weight:var(--w-text);color:var(--ink2)}#pairs .sub td b{font-size:inherit;font-stretch:100%;font-weight:var(--w-name);color:var(--ink)}#pairs .fl td b{font-size:var(--f-lead);font-stretch:100%;font-weight:var(--w-name);white-space:nowrap}
 /* ---- the long line: dark, from edge to edge ---- */
 .bt .hero{padding-block:var(--s4) var(--s6)}
 .hero .viz{margin-inline:0;position:relative}
