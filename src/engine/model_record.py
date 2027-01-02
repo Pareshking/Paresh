@@ -9,7 +9,7 @@ import pandas as pd
 import streamlit as st
 
 from src.core.disk_memo import value_fingerprint
-from src.engine import freeze_bundle
+from src.engine import buy_after_sale, freeze_bundle
 from src.engine.backtester import run_backtest
 from src.engine.corporate_actions import load_events
 from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_NANO
@@ -323,12 +323,13 @@ def record_run_uncached(adj_close: pd.DataFrame, benchmark_close: pd.Series | No
         from src.core.logger import logger
         logger.warning("%s: stored books not held (%s)", system, exc)
         pinned = None
+    after_sale = buy_after_sale.for_run(cfg, prices)          # None while the switch is off (S390)
     result = run_backtest(
         # The membership too (S233): it is passed as _membership, which the cache does not hash, so a
         # membership change with the same prices served the old run until a pull cleared the cache.
         f"trackrec_{system}_{known_fingerprint(prices)}_{actions_digest(events)}_{months}"
         f"_{value_fingerprint(membership)[:16]}"
-        f"_{_benchmark_key(benchmark_close, start)}",
+        f"_{_benchmark_key(benchmark_close, start)}{buy_after_sale.digest(after_sale)}",
         prices,
         **run_backtest_kwargs(cfg),
         sector_map=sector_map,
@@ -347,6 +348,7 @@ def record_run_uncached(adj_close: pd.DataFrame, benchmark_close: pd.Series | No
         pinned_books=pinned,
         # Combined's record ends with December 2026: no January book on the 31 Dec night (S309 L9).
         last_book=str(last_month(system)) if last_month(system) is not None else None,
+        _after_sale=after_sale,
     )
     result = result or {}
     if system == SYSTEM_1000 and result:
@@ -417,6 +419,8 @@ def with_live_month(result: dict) -> dict:
     as_of = meta.get("as_of")
     fills = [(f["fill_date"], f["changes"]) for f in (result.get("pending_changes") or [])
              if f.get("fill_date") is not None and isinstance(f.get("changes"), pd.DataFrame)]
+    # A later evening of a review, when a locked sale finished (S390): the day of the review it belongs to, kept beside its rows.
+    review_of = {pd.Timestamp(f["fill_date"]): f["review"] for f in (result.get("pending_changes") or []) if f.get("review") is not None}
     if not fills:
         fills = [(meta.get("fill_date"), result.get("month_changes"))]
     fills = [(pd.Timestamp(f), c) for f, c in fills
@@ -441,6 +445,7 @@ def with_live_month(result: dict) -> dict:
                 "Return %": r.get("Return %"),
                 "Weight %": r.get("Weight %"),
                 "Reason / Signal": r.get("Reason"),
+                **({"Review": review_of[fill]} if fill in review_of else {}),
             })
     live = pd.DataFrame(rows)
     starts = {f for f, _ in fills}

@@ -133,11 +133,17 @@ def month_books(prices: pd.DataFrame, tradebook: pd.DataFrame, *, membership=Non
     Rows: every name bought or retained at the month's signal date. Columns hold the
     start and end rank, whether each gate held at start and end, and what the next
     rebalance did (HOLD, SELL, or "Held to date" for the month in progress).
+
+    A month's book is the one its review struck. A locked share sold on a later evening of it (S390, the rows with
+    a "Review") reads "Sold" with that sale's reason; what was bought for it is in the trade history alone.
     """
     if tradebook is None or tradebook.empty:
         return {}
     tb = tradebook.copy()
     tb["Period Start"] = pd.to_datetime(tb["Period Start"])
+    later = tb.iloc[0:0]
+    if "Review" in tb.columns:
+        later, tb = tb[tb["Review"].notna()], tb[tb["Review"].isna()]
     sig = _signal_dates(prices, tb)
     starts = sorted(sig)
     last_day = prices.index[-1]
@@ -152,6 +158,9 @@ def month_books(prices: pd.DataFrame, tradebook: pd.DataFrame, *, membership=Non
         a, b = at[sig[s]], at[ends[s]]
         recs = []
         fates = {f["Symbol"]: f for f in reversed(nxt.to_dict("records"))}
+        if len(later):
+            gone = later[(pd.to_datetime(later["Review"]) == s) & later["Action"].str.contains("SELL", na=False)]
+            fates |= {f["Symbol"]: f for f in gone.to_dict("records")}
         for r in book.to_dict("records"):
             sym = r["Symbol"]
             fate = fates.get(sym)

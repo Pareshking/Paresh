@@ -64,7 +64,7 @@ from src.engine.index_universe import index_history  # noqa: E402
 from src.engine.systems import unpriced_members  # noqa: E402,F401  (also read as utr.unpriced_members)
 from src.engine import membership as membership_mod  # noqa: E402
 from src.engine.membership import describe  # noqa: E402
-from src.engine import freeze_bundle  # noqa: E402
+from src.engine import buy_after_sale, freeze_bundle  # noqa: E402
 from src.engine import rebalance_calendar  # noqa: E402
 from src.loaders import former_members, nse_prices, price_source  # noqa: E402
 from src.loaders import extra_universe_loader as xl  # noqa: E402
@@ -169,7 +169,7 @@ def _code_sha() -> str:
 def _archive_months(added, ledger, *, system_key, as_of, frame, benchmark, membership,
                     store_bytes, store_source, kwargs, sector_map, actions, backtest_months,
                     cfg, fingerprint, result, force, publish=True, publisher=None,
-                    books_path=None, sector_before=None, no_buy_list=None):
+                    books_path=None, sector_before=None, no_buy_list=None, after_sale=None):
     """Build and publish one evidence bundle per added month (S185); return the books.
 
     Raises on any failure, before anything is written. On success each added
@@ -204,7 +204,7 @@ def _archive_months(added, ledger, *, system_key, as_of, frame, benchmark, membe
                          "benchmark": float(bench.loc[period]) if period in bench.index else None,
                          "ledger_strategy": row["strategy"], "ledger_benchmark": row["benchmark"],
                          "ledger_alpha": row["alpha"]},
-                book=book_rows, code_sha=code_sha, no_buy_list=no_buy_list,
+                book=book_rows, code_sha=code_sha, no_buy_list=no_buy_list, after_sale=after_sale,
             )
             revision = publisher(data, system=system_key, month=month, code_sha=code_sha,
                                  workdir=Path(tmp)) if publish else None
@@ -258,7 +258,7 @@ def _books_formed_then(result: dict, pinned: dict, added: list[str], *, system: 
     stored_days = {f"{pd.Timestamp(start):%Y-%m-%d}" for start in (pinned or {})}
     for month in sorted(added):
         before = str(pd.Period(month, freq="M") - 1)
-        books = sorted({f"{rebalance_calendar.fill_book(pd.Timestamp(r['Period Start'])):%Y-%m}"
+        books = sorted({f"{freeze_bundle.period_month(r['Period Start'], r.get(freeze_bundle.REVIEW)):%Y-%m}"
                         for r in freeze_bundle.month_book(tradebook, month)
                         if f"{pd.Timestamp(r['Period Start']):%Y-%m-%d}" not in stored_days})
         why = None
@@ -618,9 +618,11 @@ def main() -> int:
     # C10-047; {} until the first), and nano's NSE sector from the January 2027 book (S226), earlier books kept
     # on the labels they were struck with (model_record.record_cap).
     sector_map, sector_before = record_cap(adj_close.columns, system, cfg)
+    # "Buy only after a sale" (S390): the closes at a price limit its months read. None while the switch is off.
+    after_sale = buy_after_sale.for_run(cfg, adj_close)
     try:
         result = run_backtest(
-            f"trackrecord_{system}{f'_shadow_{book.key}' if book else ''}_{as_of:%Y%m%d}_{months}",
+            f"trackrecord_{system}{f'_shadow_{book.key}' if book else ''}_{as_of:%Y%m%d}_{months}{buy_after_sale.digest(after_sale)}",
             adj_close,
             **run_kwargs,
             sector_map=sector_map,
@@ -630,6 +632,7 @@ def main() -> int:
             _membership=membership,
             _actions=actions,
             _no_buy_list=no_buy,
+            _after_sale=after_sale,
         )
     except IndexListMissing as exc:
         print(f"✗ refusing to freeze {book.name if book else system}: {exc}, and its rules buy nothing from that index")
@@ -707,6 +710,9 @@ def main() -> int:
     # carried BSE closes (S89). A --force rebuild is the deliberate exception.
     refusal = pin_refusal or freeze_refusal(parity)
     aliases = (membership or {}).get("aliases")
+    # A day on which the book changed between two reviews is stored, but it is no month's book (S390): the gate compares the reviews'.
+    evenings = freeze_bundle.later_evenings(freeze_bundle.load_books(books_path).get(freeze_bundle.system_key(ledger_file))) if pinned else set()
+    pinned = {day: weights for day, weights in pinned.items() if day not in evenings}
     if refusal and not pin_refusal and added and not args.force:
         refusal = _new_book_gate(refusal, parity, result, pinned, added, aliases=aliases,
                                  system=freeze_bundle.system_key(ledger_file), archive_dir=args.archive_dir)
@@ -717,6 +723,9 @@ def main() -> int:
                                    archive_dir=args.archive_dir, prior=prior_months, aliases=aliases, strict=False)
         if moved:
             refusal = f"the new book is not the one formed at the time ({moved})"
+    # A month is frozen on the exchange's own list of who closed at a limit, never on one worked out or missing (S390).
+    if added and not refusal and (unread := buy_after_sale.months_without_limits(result, added)):
+        refusal = "no list of the shares at their price limit for " + "; ".join(f"{m}: {', '.join(days)}" for m, days in unread.items())
     if refusal and added and not args.force:
         print(f"✗ refusing to freeze {', '.join(added)}: {refusal}")
         return 1
@@ -770,7 +779,7 @@ def main() -> int:
                 frame=adj_close, benchmark=benchmark, membership=membership,
                 store_bytes=store_bytes, store_source=store_source, kwargs=run_kwargs,
                 sector_map=sector_map, sector_before=sector_before, actions=actions, backtest_months=months, cfg=cfg,
-                fingerprint=fingerprint, result=result, force=args.force, no_buy_list=no_buy,
+                fingerprint=fingerprint, result=result, force=args.force, no_buy_list=no_buy, after_sale=after_sale,
                 publish=not args.no_archive, books_path=books_path,
                 publisher=freeze_bundle.local_publisher(args.archive_dir) if args.archive_dir else None,
             )
