@@ -46,8 +46,8 @@ def test_the_years_2022_to_2025_on_the_750_stand_near_the_top_and_turn_with_the_
     assert four == {"from": int(held["years"][0][0]), "to": int(held["years"][-1][0]), "rule": held["four_years"][0], "index": held["four_years"][1]}
     told = lambda w, old=False: sentences(w, old)["deep"].replace("\u00a0", " ")
     whole = lambda a, b: {**WHOLE, "R": {**WHOLE["R"], "old": {**WHOLE["R"]["old"], "wider": {"n": 750, "fall": -41.0, "year": [2025, -27.9], "luck": [61, "2021-11"], "four": {"from": 2022, "to": 2025, "rule": a, "index": b}}}}}
-    assert "it was behind: from 2022 to 2025 the rule until December 2026 made 28% in all, their own index 61%." in told(whole(27.8, 60.6))
-    assert "this rule made 28% in all" in told(whole(27.8, 60.6), True) and "it was ahead: " in told(whole(70, 60.6)) and "made \u22125% in all" in told(whole(-5, 60.6))
+    assert "the rule until December 2026 was behind: from 2022 to 2025 it made 28% in all, their own index 61%. Today’s rule on those shares: Portfolio." in told(whole(27.8, 60.6))
+    assert "this rule was behind: from 2022 to 2025 it made 28% in all" in told(whole(27.8, 60.6), True) and " was ahead: " in told(whole(70, 60.6)) and "made \u22125% in all" in told(whole(-5, 60.6))
     monkeypatch.setattr(past_prices, "counted", lambda *_: {**held, "four_years": None})
     assert backtest.older_rules_on_the_750("2026-12-31")["four"] is None
     gone = whole(1, 2)
@@ -72,7 +72,7 @@ def test_every_sale_is_counted_or_said_not_to_be():
 def test_what_is_followed_on_paper_is_what_the_record_follows():
     from src.engine.track_record import SHADOWS
     told = page("[$('#found').innerHTML,SAID['found-s'],$('#found-n').innerHTML]")
-    assert backtest.followed_on_paper()["n"] == len(SHADOWS) and "three are followed on paper" in told[1] and " portfolios are followed on paper in all: <a href=\"portfolio#four\">" in told[2]
+    assert backtest.followed_on_paper()["n"] == len(SHADOWS) and "three are followed on paper" in told[1] and " portfolios are followed on paper for practice: <a href=\"portfolio#four\">" in told[2]
     assert "Followed on paper since November\u00a02026, with 30 shares; not taken as the rule" in told[0] and "undefined" not in "".join(told) and "since December 2026'" not in SCRIPT
 
 

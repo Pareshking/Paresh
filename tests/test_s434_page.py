@@ -160,7 +160,7 @@ def test_an_older_answer_keeps_the_old_words(whole):
     a.pop("beside")
     got = said(whole, a)
     assert got["folds"] is None and got["small"] is None and got["head"][0] in ("Higher, on paper.", "About the same, on paper.") and "What luck could do" in got["luck"]
-    assert "Sharpe ratio, no interest taken off" in got["table"]
+    assert "Return for its swing (Sharpe ratio)" in got["table"]
     page = SCRIPT[SCRIPT.index("function ownResult()"):SCRIPT.index("let PICS=")]
     assert "What ₹1 lakh became</h3><figure class=\"viz\" id=\"o-line\"></figure>" in page and "else grow($('#o-line')" in page
 

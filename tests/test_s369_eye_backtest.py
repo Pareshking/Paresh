@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
+from tests.test_s388_backtest_page import sentences
 from tests.test_s434_backtest_finds import SCRIPT, WHOLE, page
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,3 +44,25 @@ def test_the_list_of_purchases_stands_whole_on_a_wide_screen():
     assert "Closed because" not in table and table.split("</thead>")[0].count("<th ") == 11 and "${m||P()||b[2]?`<small>${cap(RUL[b[5]])}</small>`" in SCRIPT
     css = (ROOT / "static/newlook/pages/backtest/page.css").read_text(encoding="utf-8")
     assert "@media (min-width:64em){#t-all thead th{white-space:normal" in css
+
+
+def test_what_first_readers_could_not_follow_is_said_plainly():
+    got = page("[SAID,$('#found').innerHTML,CH.shares[3],headline(solve({set:null,ch:{shares:'10'}}))]", "say();")
+    said, found, five, _ = got
+    jan, limit = WHOLE["R"]["jan"], "a share at its price limit waits"
+    assert f"{limit}, gives {jan['deep10'][0]:.1f}%" in found                                         # 36.8% stood against 33.0% on the same page, the same rule and the same years
+    assert sentences(WHOLE)["luck-h"] == "Hardly luck in picking shares. Perhaps luck in choosing the rule."
+    assert "They did not double more often than the others: " in five or "They doubled more often than the others: " in five
+    assert "90 of 100 reshuffled pasts (the years cut up and put together again by chance) it made" in said["otherdays"] and "dealt out" not in SCRIPT and "alarm" not in said["alarm"]
+    assert SCRIPT.count("data-o=\"live\">Back to today’s rule</button>") == 1
+
+
+def test_back_at_today_s_rule_says_so():
+    """After two tests and a press on "Today's rule" the sheet said "You have not run a test yet"."""
+    told = lambda c: page("$('#o-stat').innerHTML", f"BOX.c={c};ST.done=null;ST.run=null;ST.note=null;ST.d={{set:null,ch:{{}}}};stat();")
+    assert "You have not run a test yet." in told("[]") and "You are back at today’s rule." in told("['a','b']") and "not run a test" not in told("['a']")
+
+
+def test_the_size_groups_carry_nse_s_own_names():
+    assert "{'largest 100':'Nifty 100','next 150':'Midcap 150','rest':'Smallcap 250'}" in SCRIPT
+    assert "by company value on the day" in SCRIPT, "the groups are cut by company value, and the table says so"

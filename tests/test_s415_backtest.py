@@ -117,7 +117,7 @@ def test_none_and_one_that_waited_are_said_in_words(whole):
 
 def test_the_falls_of_the_index_are_named_as_picked_with_their_size(whole):
     said = sentences(whole)
-    assert said["own-t"] == "Its own eleven falls of 20% or more, and nine of the index that we picked, of 16% to 68%"
+    assert said["own-t"] == "The rule fell by 20% or more eleven times. And when the index fell?"
     assert said["guide37"].startswith("We picked these nine; the index had others of 10% and more.")
 
 
@@ -125,7 +125,7 @@ def test_no_reader_is_told_of_a_page_he_never_saw(whole):
     for old in (False, True):
         assert not [t for t in sentences(whole, old).values() if "Our page until" in t or "Until December it did not" in t]
     assert "page until December" not in HTML
-    assert "the same rule on the Nifty 500 makes 23.5% a year" in sentences(whole)["fresh"] and "gave 24.4 and 24.6%" in sentences(whole)["fresh"]
+    assert "23.5% begun anew at the end of 2009" in sentences(whole)["fresh"] and "gave 24.4 and 24.6%" in sentences(whole)["fresh"]
 
 
 def test_a_listed_share_has_the_name_of_the_other_pages(whole):

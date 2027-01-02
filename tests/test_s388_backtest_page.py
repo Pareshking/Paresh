@@ -178,13 +178,13 @@ def test_two_years_keeps_the_year_before_at_a_years_end(whole):
 def test_the_alarm_and_the_bad_starts_turn_with_their_figures(whole):
     r = whole["R"]["jan"]
     r["alarm"] = {"limit": -1.42, "now": 2.61, "runs": [["2025-05", "2026-07"]], "false": 30}
-    assert "and that lead is 2.8 points a year" in sentences(whole)["alarm"]
+    assert "It was behind by more than 1.6 points a year from May 2025 to July 2026; now it is 2.8 points ahead." in sentences(whole)["alarm"]
     r["alarm"]["now"] = .3
-    assert "but that lead is about nil" in sentences(whole)["alarm"]
+    assert "now it is about level." in sentences(whole)["alarm"]
     r["alarm"]["now"] = -1.2
-    assert "but the rule is 1.3 points a year behind; it rings at 1.6" in sentences(whole)["alarm"]
+    assert "now it is 1.3 points behind." in sentences(whole)["alarm"]
     r["alarm"]["now"] = -2.0
-    assert "It rings now." in sentences(whole)["alarm"]
+    assert ", and is now." in sentences(whole)["alarm"]
     for spells, words in (([6, 0], "six bad spells."), ([5, 1], "five bad spells and one single month."), ([1, 2], "one bad spell and two single months.")):
         r["st"]["spells"] = spells
         assert sentences(whole)["spells"].endswith(words)
