@@ -682,7 +682,7 @@ def finalize_months(
 ) -> tuple[dict[str, Any], list[str], list[str]]:
     """Write newly CLOSED months into the ledger. Never rewrite a stored one.
 
-    `recorded_from`: the first month a system was live (systems.recorded_from; the Nifty 500's is February 2027, S446). An
+    `recorded_from`: the first month a system was live (systems.recorded_from; the Nifty 500's is January 2027, S446). An
     earlier month is worked out, also when it is the one that has just closed.
 
     `until`: the last month a retired system's record holds (systems.last_month; Combined's is December 2026,
