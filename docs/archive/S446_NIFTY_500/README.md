@@ -1,7 +1,7 @@
 # The Nifty 500 as a fourth system: 2026 worked out, and the January 2027 portfolio (S446)
 
-Worked out on 2027-01-02 10:46:47 IST, by the code at commit `947790cdd0`. The time GitHub received this folder is the proof
-that the 20 shares were fixed before the market opened on Monday 4 January 2027, 09:15 IST. **It is not a proof that they were
+Worked out on 2027-01-02 10:46:47 IST, by the code at commit `947790cdd0`. GitHub received this folder on 2 January 2027 at
+10:47:51 IST (05:17:51 UTC, its own record: `repos/pareshking/paresh/activity?ref=refs/heads/claude/a-n500`, commit `17d0f897`): the proof that the 20 shares were fixed before the market opened on Monday 4 January 2027, 09:15 IST. **It is not a proof that they were
 fixed before they were bought:** the purchase date is 31 December 2026 and this was worked out two days later. One session
 of January, Friday the 1st, was over as well. So January 2027 can be followed live only from 4 January. Nothing on the site and nothing in `data/` was changed.
 
@@ -93,12 +93,19 @@ because no system's record reads it.
 ## Tests of the 20 shares
 
 - **No later price was read:** with every price after 31 December cut away, the same 20 shares and the same weights.
-- **Other price frames** (the shares that left the list: since 2010, since 2021, or 2026 only; the Total Market's shares added): the same
-  January portfolio each time. Only the first month moves: with fewer leavers Eicher Motors stands in January 2026 in the place of UPL, and January reads
-  +1.43% instead of +0.96%, February +0.91% instead of +0.80%. From March on nothing moves.
+- **A second count:** the rule written out again in plain code (`scripts/research/s446_second_count.py`, nothing of the engine in it) on NSE's
+  long price file as corrected on 2 January gives the same 20 shares and the same 20 places; 149 shares pass. It starts from December's 20 and does
+  not count the weights. None of the 20 is near a line: the closest to the one-year line is Bosch, 14% below its high. Shyam Metalics is under its
+  50-day average and stays only by the rule in force since this signal (it is above its 200-day average).
+- **Other price frames:** before the signal of 30 November 2026 the score is measured against every share in the price frame, not only
+  the members, so what else is in the frame can move an old month. January 2027 is the same in all five frames tried. With fewer leavers of
+  the list in it, January 2026 holds Eicher Motors for UPL: +1.43% instead of +0.96%, February +0.91% instead of +0.80%, nothing after. With
+  the smaller companies in it, January to August move by up to 1.4 points a month, nothing after. Kept: the frame made as the Total Market's is, the
+  system's own list and those that left it.
 - **Closes:** all 500 members have a close on 30 and on 31 December, equal to NSE's own daily file to the paisa; the 498 found in BSE's file are
   within 1% of it, the 21 shares above within 0.05%.
-- **The list:** `data/indices/ind_nifty500list.csv` holds the same 500 as NSE's file fetched on 2 January 2027.
+- **The list:** `data/indices/ind_nifty500list.csv` holds the same 500 as NSE's file fetched on 2 January 2027. The change for January (Dhoot
+  Transmission in, HEG Advanced Materials out) was in this repository on 30 December at 23:43 IST, before the purchase.
 
 ## Not checked
 

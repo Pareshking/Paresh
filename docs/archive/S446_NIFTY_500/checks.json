@@ -1,5 +1,5 @@
 {
- "made": "2027-01-02 10:47:12 IST",
+ "made": "2027-01-02 10:52:00 IST",
  "the_750": {
   "months": {
    "2026-01": {
@@ -170,6 +170,79 @@
    "largest_weight_gap_points": 0.0,
    "earlier_months_with_other_shares": {},
    "months_that_differ_here_and_there": {}
+  },
+  "Ultra Nano's shares in the frame as well, as the freeze would read them today (its fallback for a system it does not know)": {
+   "bought_at": "2026-12-31",
+   "in_both": 20,
+   "only_here": [],
+   "only_in_january_2027_json": [],
+   "largest_weight_gap_points": 0.0,
+   "earlier_months_with_other_shares": {
+    "2026-01-01": [
+     "ABCAPITAL",
+     "CUMMINSIND",
+     "EICHERMOT",
+     "MUTHOOTFIN",
+     "TITAN",
+     "UPL"
+    ],
+    "2026-02-01": [
+     "BEL",
+     "KARURVYSYA",
+     "MUTHOOTFIN",
+     "TITAN"
+    ],
+    "2026-03-02": [
+     "TATASTEEL",
+     "TITAN"
+    ],
+    "2026-05-04": [
+     "CUMMINSIND",
+     "VTL"
+    ],
+    "2026-06-01": [
+     "CUMMINSIND",
+     "THERMAX"
+    ],
+    "2026-07-01": [
+     "APARINDS",
+     "THERMAX"
+    ]
+   },
+   "months_that_differ_here_and_there": {
+    "2026-01": [
+     0.009592,
+     0.014167
+    ],
+    "2026-02": [
+     0.00801,
+     -0.005586
+    ],
+    "2026-03": [
+     -0.116362,
+     -0.112912
+    ],
+    "2026-04": [
+     0.118898,
+     0.118072
+    ],
+    "2026-05": [
+     0.081491,
+     0.091071
+    ],
+    "2026-06": [
+     0.034868,
+     0.029704
+    ],
+    "2026-07": [
+     -0.014696,
+     -0.007348
+    ],
+    "2026-08": [
+     0.070252,
+     0.073512
+    ]
+   }
   },
   "no price after 31 December 2026 read": {
    "bought_at": "2026-12-31",

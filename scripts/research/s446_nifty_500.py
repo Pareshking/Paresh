@@ -41,7 +41,7 @@ from src.engine.membership import HISTORY_PATH, members_on  # noqa: E402
 from src.engine.track_record import (LEDGER_PATH, RECORD_CONFIG, calendar_month_returns,  # noqa: E402
                                      config_fingerprint_for_month, config_for_month, load_ledger, months_to_cover,
                                      run_backtest_kwargs)
-from src.loaders import former_members, nse_prices, price_source  # noqa: E402
+from src.loaders import extra_universe_loader, former_members, nse_prices, price_source  # noqa: E402
 from src.loaders.price_loader import fetch_benchmark_history  # noqa: E402
 
 SYSTEM_500 = "500"
@@ -206,9 +206,12 @@ def check(out: Path, store: pd.DataFrame, bench: pd.Series) -> int:
         register(since)
         against(name, live(SYSTEM_500, c500, bench, stored=False))
         systems.membership_for = model_record.membership_for = original
-    wide = closes_for(SYSTEM_750, store)
-    against("the 750's shares in the frame too, only the Nifty 500's may be held",
-            live(SYSTEM_500, pd.concat([c500, wide[[c for c in wide.columns if c not in c500.columns]]], axis=1), bench, stored=False))
+    wide = pd.concat([c500, c750[[c for c in c750.columns if c not in c500.columns]]], axis=1)
+    against("the 750's shares in the frame too, only the Nifty 500's may be held", live(SYSTEM_500, wide, bench, stored=False))
+    smaller = [s for s in extra_universe_loader.members()["Symbol"] if s not in wide.columns]
+    wide = pd.concat([wide, store.xs("Close", axis=1, level=-1).reindex(columns=smaller).astype(float)], axis=1)
+    against("Ultra Nano's shares in the frame as well, as the freeze would read them today (its fallback for a system it does not know)",
+            live(SYSTEM_500, wide, bench, stored=False))
     cut("2026-12-31")
     against("no price after 31 December 2026 read", live(SYSTEM_500, c500.loc[:"2026-12-31"], bench.loc[:"2026-12-31"], stored=False))
     result = {"made": f"{datetime.now(IST):%Y-%m-%d %H:%M:%S} IST", "the_750": {"months": months, "stored_portfolios": books, "january_2027": january},
