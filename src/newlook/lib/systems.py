@@ -182,7 +182,7 @@ class System:
         from src.engine.rebalance_calendar import next_rebalance
         from src.ui.model_plan import model_plan
         return Plan([], [], [], []) if self.emptied or self.unread else model_plan(self.book, self.record, self.ranking, self.deep, self._bench, self.system,
-                          next_rebalance(self.as_of)[0])
+                          next_rebalance(self.as_of)[0], self.ledger)
 
 
 def in_cash(y: System):

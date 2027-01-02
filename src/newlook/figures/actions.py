@@ -148,7 +148,7 @@ def one_list(y: System, index: pd.Series, read: dict[str, System | None]) -> dic
     from src.loaders.nse_classification import fetch_sector_map
     from src.ui.views import actions_page as today
 
-    p = today.gather("Model book", y.ranking, y.deep, y._bench, y.system)
+    p = today.gather("Model book", y.ranking, y.deep, y._bench, y.system, ledger=y.ledger)
     if p is None:
         return {"none": True}
     if p.ended:

@@ -591,7 +591,8 @@ AC_CSS = """
 
 
 def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_close, system: str,
-           my_symbols: list | None = None, my_since: dict | None = None, capital: float | None = None) -> Plan | None:
+           my_symbols: list | None = None, my_since: dict | None = None, capital: float | None = None,
+           ledger: dict | None = None) -> Plan | None:
     from src.core.market_time import ist_now
     from src.engine import dashboard_insights as di
     from src.engine.systems import successor_line
@@ -617,8 +618,9 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
         if book is None or book.empty:
             return None
         symbols = book["Symbol"].tolist()
-        plan = model_plan(book, record, rank_df, adj_close, benchmark_close, system, check)
-        ledger = load_ledger(ledger_path(system), inception(system))
+        # `ledger`: the finished months of a list whose record has no file yet, as the page counted them (S446)
+        ledger = load_ledger(ledger_path(system), inception(system)) if ledger is None else ledger
+        plan = model_plan(book, record, rank_df, adj_close, benchmark_close, system, check, ledger)
         series = book_series(book, record, ledger, rank_df, adj_close, benchmark_close, MODEL_BOOK_CAPITAL)
         uninv = None
         if series is not None:

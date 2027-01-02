@@ -59,6 +59,25 @@ def test_a_record_without_a_month_is_counted_as_one_that_is_not_here(a_list, mon
     assert a_list(SYSTEM_500, json.dumps(kept)).ledger == kept
 
 
+def test_actions_values_the_shares_by_the_months_the_other_pages_count(a_list, monkeypatch):
+    """Actions read the record's file itself. The Nifty 500 has none yet, so its value there was 20% short of Portfolio's and every count of shares with it."""
+    from src.newlook.figures import actions
+    from src.ui import book_series, model_plan
+    from src.ui.views import actions_page
+    counted, asked = {"months": {"2026-12": {"origin": "backfill"}}}, []
+    monkeypatch.setattr(systems.System, "_counted", lambda y, began: counted)
+    monkeypatch.setattr(book_series, "book_series", lambda book, record, ledger, *a: asked.append(ledger))
+    y = a_list(SYSTEM_500, None)
+    actions_page_gather = actions_page.gather
+    monkeypatch.setattr(actions_page, "gather", lambda *a, ledger=None, **k: asked.append(ledger))
+    assert actions.one_list(y, pd.Series(dtype=float), {}) == {"none": True}
+    book_series.book_equity(y.book, y.record, y.ranking, y.deep, None, SYSTEM_500, y.ledger)
+    monkeypatch.setattr(model_plan, "model_plan", lambda *a: asked.append(a[-1]))
+    y.__dict__["emptied"] = None
+    assert y.plan is None and asked == [counted] * 3
+    assert "ledger" in actions_page_gather.__code__.co_varnames[:actions_page_gather.__code__.co_argcount]
+
+
 def read(page: str, name: str = "page.js") -> str:
     return (PAGES / page / name).read_text(encoding="utf-8")
 
