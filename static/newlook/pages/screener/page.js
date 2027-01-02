@@ -656,7 +656,9 @@ function own(){
 }
 /* the five periods come when they are wanted: the fold is opened (by a touch, a link, the address), a weight is touched, a weighting was kept. Who touched a weight before they were here gets his answer when they are, in its place */
 let MISSED=0,ASKING=0;
-const months=()=>{if(periods()||ASKING)return;ASKING=1;MISSED=0;const w=FIGURES._take?.(['~months']),end=()=>{ASKING=0;if(!document.getElementById('bd'))return;MISSED=periods()?0:1;if(!same(TRY,SITE())){const f=document.activeElement?.closest?.('#f-order button'),k=f&&['pre','step','do'].find(k=>f.dataset[k]);steady('#f-order summary',own);if(k)refocus(document,`#f-order [data-${k}="${f.dataset[k]}"]`)}};w?w.then(end):end()};
+/* what the chosen weights change is said once (S464) */
+const sayOrder=()=>{$('#say').textContent=($('#f-order .own2')?.textContent??'').replace(' instead of the open dots','')};
+const months=()=>{if(periods()||ASKING)return;ASKING=1;MISSED=0;const w=FIGURES._take?.(['~months']),end=()=>{ASKING=0;if(!document.getElementById('bd'))return;MISSED=periods()?0:1;if(!same(TRY,SITE())){const f=document.activeElement?.closest?.('#f-order button'),k=f&&['pre','step','do'].find(k=>f.dataset[k]);steady('#f-order summary',own);if(k){refocus(document,`#f-order [data-${k}="${f.dataset[k]}"]`);sayOrder()}}};w?w.then(end):end()};
 $('#f-order').addEventListener('toggle',e=>{if(e.target.open)months()});
 function useOrder(w){
   if(w&&!periods()){want(['~months'],()=>{if(!periods())return;TRY=[...w];useOrder(w);KEPT=kept();MAPPED=MAPPED?'x':MAPPED;notices();draw();own()});return}
@@ -795,7 +797,7 @@ document.addEventListener('click',e=>{
   if(d.k){inPlace(t,`[data-k="${d.k}"][data-v="${CSS.escape(d.v)}"]`,()=>{set(d.k,d.v);go()});refocus(inSheet?$('#sheet'):$('#fb'),`[data-k="${d.k}"][data-v="${CSS.escape(d.v)}"]`)}
   else if(d.r){const w=READY()[+d.r],on=onReady(w);Object.keys(w.f).forEach(k=>delete S.f[k]);if(on){if(w.sort&&S.sort===w.sort){S.sort='place';S.dir=1}}else{Object.assign(S.f,JSON.parse(JSON.stringify(w.f)));if(w.sort){S.sort=w.sort;S.dir=1}}inPlace(t,`[data-r="${d.r}"]`,()=>go());refocus(inSheet?$('#sheet'):$('#fb'),`[data-r="${d.r}"]`)}
   else if(d.tab){S.group=d.tab;fbar();refocus(document,'#fa-'+d.tab)}
-  else if(d.drop){delete S.f[d.drop];if(d.drop==='mix'){S.sort='place';S.dir=1}go();refocus(document,'#chosen button')}
+  else if(d.drop){delete S.f[d.drop];if(d.drop==='mix'){S.sort='place';S.dir=1}go();refocus(document,'#chosen button');}
   else if(d.g){if(d.g==='more')d.g=G.find(g=>KS.some(k=>has(k)&&K[k].g===g.id))?.id||'ready';if(d.g==='order'){if(!barQ.matches)openSheet('order');else{const h=$(`#th [data-sort="${S.sort}"]`);if(h)pop(h,'<b>The order.</b> Press the head of a column to change it. Press it again to turn it round.','order')}}else if(!barQ.matches)openSheet(d.g);else{S.group=d.g;fbar();if(t.closest('details'))$('#list').scrollIntoView({block:'start',behavior:'instant'});$('#fb button')?.focus({preventScroll:true})}}
   else if(d.sort){const k=d.sort;if(d.first!=null){S.sort=k;S.dir=C[k].d;S.shown=50;inPlace(t,`[data-sort="${k}"]`,draw);refocus($('#sheet'),`[data-sort="${k}"]`)}else{reSort(k);S.shown=50;S.open=null;const y=$('#tb').getBoundingClientRect().top;draw();if(y<-40)$('#rows').scrollIntoView({block:'start',behavior:'instant'});const h=$(`#th [data-sort="${k}"]`);if(h){h.focus({preventScroll:true});if(e.detail===0||touch||lastTouch)pop(h,headNote(k),k)}$('#say').textContent=orderWords()}}
   else if(d.more){const n=S.shown;S.shown=d.more==='all'?FIT.length:S.shown+50;const y=scrollY;table();save();scrollTo({top:y,behavior:'instant'});const r=$$('#bd tr.r')[n];if(r&&e.detail===0){roving(r.dataset.s);r.focus()}}
@@ -803,8 +805,8 @@ document.addEventListener('click',e=>{
   else if(d.hit)take(HITS[+d.hit]);
   else if(d.sheet)openSheet(d.sheet);
   else if(d.wish){const[k,v]=d.wish.split('=');clear();S.f[k]=[v];S.view='table'/* the button promises the table */;go();$('#list').scrollIntoView({block:'start',behavior:'instant'})}
-  else if(d.pre){TRY=[...(PRE[+d.pre][1]||SITE())];months();steady(`[data-pre="${d.pre}"]`,own);refocus(document,`[data-pre="${d.pre}"]`)}
-  else if(d.step){const[i,v]=d.step.split(',').map(Number);shift(i,v);months();steady(`[data-step="${d.step}"]`,own);refocus(document,`[data-step="${d.step}"]`)}
+  else if(d.pre){TRY=[...(PRE[+d.pre][1]||SITE())];months();steady(`[data-pre="${d.pre}"]`,own);refocus(document,`[data-pre="${d.pre}"]`);sayOrder()}
+  else if(d.step){const[i,v]=d.step.split(',').map(Number);shift(i,v);months();steady(`[data-step="${d.step}"]`,own);refocus(document,`[data-step="${d.step}"]`);sayOrder()}
   else if(d.do==='lists')jump('f-lists');
   else if(d.do==='mapfirst'){S.view=S.view==='map'?'table':'map';if(MAPPED===null)MAPPED=0;draw();if(DIRTY)drawMap(1);if(S.view==='map')$('#list').scrollIntoView({block:'start',behavior:'instant'});else $('#map').scrollIntoView({block:'start',behavior:'instant'});$('#mapfirst').focus({preventScroll:true});here();$('#say').textContent=S.view==='map'?'The map stands first now':'The table stands first now'}
   else if(d.do==='find'){$('#list').scrollIntoView({block:'start',behavior:'instant'});$('#find').focus({preventScroll:true})}

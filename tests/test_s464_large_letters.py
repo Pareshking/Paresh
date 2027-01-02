@@ -144,3 +144,36 @@ def test_the_answer_beside_the_dots_lies_on_no_words_when_the_letters_are_larger
     on = re.search(r"const b=\$\('#bargain'\),box=svg\.parentNode,on=([^;]*?)/\*", _page("dashboard", "js"))[1]
     got = _node("const out=[];for(const em of [90,72,60,51]){const g={S:{wide:true}},matchMedia=q=>({matches:em<=+q.match(/max-width:([\\d.]+)em/)[1]});out.push(" + on + ")}console.log(JSON.stringify(out))")
     assert got == [True, True, False, False]       # 1440 px with letters at 100, 125, 150 and 175%
+
+
+# ---------- 6. an answer that changes is said ----------
+def _line(name: str, start: str) -> str:
+    return re.search(rf"^ *{re.escape(start)}.*$", _page(name, "js"), re.M)[0].strip()
+
+
+def test_what_other_weights_change_is_said_once():
+    """Screener, "What if the months counted otherwise?": a ready set or a step changed the twenty names below it, and who listens heard only the button."""
+    got = _node("""const say={},own={textContent:'2 of the strongest 20 would be others: A and B instead of the open dots.'},$=s=>s==='#say'?say:s==='#f-order .own2'?own:null;
+""" + _line("screener", "const sayOrder=") + "sayOrder();console.log(JSON.stringify(say.textContent))")
+    assert got == "2 of the strongest 20 would be others: A and B."      # the dots are for the eye
+    for press in ("else if(d.pre)", "else if(d.step)"):
+        assert _line("screener", press).count("sayOrder()") == 1
+    assert "`);sayOrder()}}};w?w.then(end):end()};" in _line("screener", "const months=")     # the five periods came later: their answer is said then
+
+
+def test_what_was_held_on_a_date_is_said_when_the_date_changes():
+    """Backtest, "What did it hold on my date?": month and year changed the list without a word. A day marked in the picture above sets them too; that is said there."""
+    js = _page("backtest", "js")
+    code = re.search(r"ly\.onchange=lm\.onchange=\(\)=>\{.*?\};show\(\);", js)[0]
+    got = _node("""let own=false,n=19;const ly={},lm={},say={textContent:''},head={},$=s=>s==='#say'?say:head,show=()=>{head.textContent=`${++n} shares, with their part of the money`};const out=[];
+""" + code + "out.push(say.textContent);lm.onchange();out.push(say.textContent);ly.onchange();out.push(say.textContent);console.log(JSON.stringify(out))")
+    assert got == ["", "21 shares, with their part of the money", "22 shares, with their part of the money"]
+
+
+def test_how_many_changes_fit_a_word_is_said_once_the_typing_rests():
+    """Backtest, "Find a change": the list grew shorter at every letter, in silence."""
+    code = re.search(r"let rest=0;\$\('#find2'\)\.addEventListener\('input',.*?\},500\)\}\)", _page("backtest", "js"))[0]
+    got = _node("""let on;const say={set textContent(t){said.push(t)}},said=[],$=s=>s==='#say'?say:{addEventListener:(_,f)=>on=f},tab=q=>['stop loss','stop 10%','sector'].filter(x=>x.includes(q)).length,
+waits=[];globalThis.setTimeout=(f,ms)=>waits.push([f,ms]);globalThis.clearTimeout=i=>{if(i)waits[i-1]=null};const type=w=>{for(let i=1;i<=w.length||i===1;i++)on({target:{value:w.slice(0,i)}});waits.splice(0).forEach(w=>w&&w[0]())};
+""" + code + ";type('stop');type('zzz');type('');console.log(JSON.stringify(said))")
+    assert got == ["2 found", "No change by that word", "All 3 changes"]
