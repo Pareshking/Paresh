@@ -152,7 +152,7 @@ def test_what_is_gone_for_good_stays_gone():
 
 
 def test_the_page_names_the_ratio_too():
-    assert "['Sharpe ratio: average return divided by swing, no interest taken off',2],['Sortino ratio: the same by the swings downward only, no interest taken off',2]" in SCRIPT
+    assert "['Sharpe ratio: average return divided by swing, no interest taken off',2],['Sortino ratio: the same by the swings downward only',2]" in SCRIPT
 
 
 def test_a_picture_has_one_version():

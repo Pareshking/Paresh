@@ -143,4 +143,4 @@ def test_a_price_no_file_gives_cannot_be_chosen_to_no_effect(whole):
     site (S425). Said at the choice and before the run; when the panel gets its opens, both sentences go."""
     from src.engine.owntest import files
     said = own_words(whole, mixes([{"fill": "open"}, {"fill": "next"}]) + ".map(d => bads(d).map(b => b[1]).join(' '))")
-    assert ("opens=" in inspect.getsource(files)) != ("cannot be tested yet" in said[0]) and said[1] == ""
+    assert ("opens=" in inspect.getsource(files)) != ("cannot be tested: no file of opening prices" in said[0]) and said[1] == ""
