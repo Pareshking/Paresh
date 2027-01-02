@@ -953,6 +953,8 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
     rep, nxt = meetings(g, {s, w["code"]}, day_end)
     last_ = day_end if day_end is not None else g.end - pd.Timedelta(days=100)         # without any quarter here, what it reported of late
     later, filed = told_since(g, {s, w["code"]}, last_), newest_filed(g, {s, w["code"]}, last_)
+    if filed and later and later[0] == filed["e"]:       # one quarter, one day: the day it was told, not the day our file of it came (CEINSYS: 12 November, not 8 December)
+        filed["at"] = later[1]
     if filed and (later is None or filed["e"] > later[0]):          # of what it announced and what it filed, the later quarter (Rajratan: June told, September filed)
         later = [filed["e"], filed["at"]]
     newest = pd.Timestamp(later[0]) if later else day_end
