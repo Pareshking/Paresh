@@ -154,13 +154,14 @@ ANY = "const ANY=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'
 OWN = """const $=()=>ANY,$$=()=>[],el=()=>ANY,ico=()=>'',phone=matchMedia(),SEEN=[],QUEUE=ANY,seek=ANY,frame=ANY,HALO=()=>'',put=(k,t)=>{T_[k]=t},console={warn(){},error(w,e){throw e}};"""
 
 
-def written(page: str, figures: dict, last: str, run: str, first: str = "const D=FIGURES.data") -> dict[str, str]:
+def written(page: str, figures: dict, last: str, run: str, first: str = "const D=FIGURES.data", clock: str = "") -> dict[str, str]:
     """{place: what the page's own script writes there, without its marks}. `first`, `last`: where the part of the script with the words begins and ends;
-    `run`: what starts them."""
+    `run`: what starts them. `clock`: the hour it is there, else this machine's own."""
     from tests.test_s388_second_reader import NODE, WORDS, cut
     if NODE is None:
         pytest.skip("node is not installed")
-    script = f"const out=(FIGURES=>{{const T_={{}};{ANY}{WORDS};{{{OWN}{{{cut(page, first, last)};{run}}}}};return T_}})({json.dumps(figures)});process.stdout.write(JSON.stringify(out))"
+    hour = f"Date.now=()=>Date.parse('{clock}');" if clock else ""
+    script = f"{hour}const out=(FIGURES=>{{const T_={{}};{ANY}{WORDS};{{{OWN}{{{cut(page, first, last)};{run}}}}};return T_}})({json.dumps(figures)});process.stdout.write(JSON.stringify(out))"
     done = subprocess.run([NODE, "-"], input=script, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr[-800:]
     told = {k: re.sub(r"<[^>]*>", "", str(v)).replace("\u00a0", " ") for k, v in json.loads(done.stdout).items()}
@@ -354,8 +355,8 @@ def data_page(**other) -> dict[str, str]:
          "pay": {"n": 1, "over3": 0, "to": "2026-12-31", "one": ["AAA", 14.5, -22.9, -26.5]}, "ages": {"looked": "2026-12-31", "quarter": "2026-09-30", "results": 2, "base": "2026-09-30"},
          "history": {"first": "2008-01-01", "gone": 180, "failed": 94, "bought": [], "in_2010": 790, "in_2010_on": "2010-01-04", "of_today_in_2010": 263, "members": 500, "lines": {"d": [], "m": [], "t": [], "rates": [10, 15, 12]}},
          "elsewhere": [0, []], "halves": [], "again": None, "codes": 0, "stuck": [], "began": {"later": 1, "year": 0, "n500": "1999-06-07", "market": "2021-10-14", "m750": "2021-10-29", "m1000": None, "m500": "2009-12-31"}, **other}
-    evening = "Date.now=()=>Date.parse('2026-12-31T21:00:00+05:30');"      # the figures end that day; by the real clock the page says that later prices have not come
-    return written("data", {"D": d, "NAMES": names}, "const TWO2=", "folds1();age()", evening + "const D=FIGURES.D")
+    # the figures end on 31 December: by the real clock the page says, rightly, that later prices have not come
+    return written("data", {"D": d, "NAMES": names}, "const TWO2=", "folds1();age()", "const D=FIGURES.D", "2026-12-31T21:00:00+05:30")
 
 
 def test_data_with_all_its_files():
