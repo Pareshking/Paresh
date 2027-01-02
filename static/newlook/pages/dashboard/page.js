@@ -144,7 +144,7 @@ function hero(v,k,L){
   $('#days').innerHTML=v.days.map(d=>{const s=SCHED.find(x=>x.includes(d)),told=(L.results||[]).filter(([q,c])=>q===d&&L.by[c]).map(([,c])=>L.by[c].z),t=!s?told.length?`Results: ${told.length<3?and(told):num(told.length)+' shares'}`:'Nothing due':v.phase==='late'?(s[0]===d?(gone(d,v.now)?'The check was due':'The check is due'):gone(d,v.now)?'The trades were due':'Trades due at the close'):s[0]===d?'<span class="wide">Next check at the close</span><span class="slim">Next check: the rule ranks again</span>':v.phase==='between'?'<span class="wide">Trades at the close</span><span class="slim">It buys and sells at the close</span>':'New list bought at the close';
     return `<div${s?' class="on"':''}><span class="d">${WD[dt(d).getUTCDay()].slice(0,3)} <b>${dt(d).getUTCDate()}</b></span><span class="w">${t}</span></div>`}).join('');
   put('stop1',v.late?'<b>That is all we know</b> until new prices arrive.':'<b>That is today.</b> You can stop here.');
-  put('done',`<b>That is everything.</b> The next reason to open this page is ${v.phase==='late'||v.phase==='bought'||v.wait?'the arrival of new prices':v.phase==='between'?(soonDay(W,v)===day(W)?'the close of '+day(W):wday(W)+'\u2019s close'):'the close of '+day(B,{wd:1})}.`);
+  put('done',`<b>That is everything.</b> The next reason to open this page is ${v.phase==='late'||v.phase==='bought'||v.wait?'the arrival of new prices':v.phase==='between'?(soonDay(W,v)===longDay(W)?'the close of '+longDay(W):wday(W)+'\u2019s close'):'the close of '+day(B,{wd:1})}.`);
   liveChart(v,L);
 }
 /* how rare is this fall: four-day falls only, one count everywhere */

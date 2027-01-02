@@ -713,7 +713,7 @@ history.scrollRestoration='manual';
 let LOCK=1,SIL=0;const now=()=>history.state||{},keyOf=()=>query().replace(/[?&]open=[^&]*$/,'')+'~'+(S.w||'');
 /* the first part holds one list only: a link to another one keeps its address, and leads there when the rest has come */
 let LATER=M.part&&!DATA.lists[listAsked()]?listAsked():null;
-const write=(o,push)=>{if(push){LATER=null;if(LOST.length){LOST=[];notices()}}history[push?'pushState':'replaceState']({...o,key:keyOf(),open:S.open||null,w:S.w,shown:S.shown},'',LATER||LOST.length?location.href:query()||location.pathname)};
+const write=(o,push)=>{if(push){LATER=null;if(LOST.length){LOST=[];notices()}}history[push?'pushState':'replaceState']({...o,key:keyOf(),open:S.open||null,w:S.w,shown:S.shown,list:S.list},'',LATER||LOST.length?location.href:query()||location.pathname)};
 const stepOff=()=>{SIL=1;history.back()},stood=()=>history.replaceState({...now(),y:Y0},'');
 /* where the reader stood when he chose: before anything is drawn anew, and the page perhaps shorter */
 let Y0=0;QUEUE.do($('#bar'),()=>{Y0=scrollY});['click','change','submit','keydown'].forEach(t=>addEventListener(t,()=>{Y0=scrollY},true));
@@ -795,7 +795,7 @@ document.addEventListener('click',e=>{
   else if(d.do==='clear'){clear();go();if(!inSheet)refocus(document,'#fa [aria-selected=true]')}
   else if(d.do==='close')$('#sheet').close();else if(d.do==='shut')shut();
   else if(d.do==='file')file();else if(d.do==='keep')keep();
-  else if(d.do==='link'){const u=location.href;(navigator.clipboard?.writeText(u)||Promise.reject()).then(()=>tell('The link is copied: it opens this choice, at the newest prices.'),()=>tell('The address of this page opens this choice, at the newest prices: copy it from the top of the browser.'))}
+  else if(d.do==='link'){const a=new URL(location.href);if(!a.searchParams.has('list'))a.searchParams.set('list',listWord(S.list));const u=a.href;(navigator.clipboard?.writeText(u)||Promise.reject()).then(()=>tell('The link is copied: it opens this choice, at the newest prices.'),()=>tell('The address of this page opens this choice, at the newest prices: copy it from the top of the browser.'))}
   else if(d.do==='use'){steady('#f-order [data-do="use"]',()=>{useOrder(TRY);S.sort='place';S.dir=1;MAPPED=MAPPED?'x':MAPPED;notices();draw();if(DIRTY)drawMap(1);own()});refocus($('#f-order'),'[data-do="site"]');tell('The list now stands in your own order.')}
   else if(d.do==='site'){const f=!!t.closest('#f-order');steady(f?'#f-order [data-do="site"]':'#rows',()=>{TRY=[...SITE()];useOrder(null);MAPPED=MAPPED?'x':MAPPED;notices();draw();if(DIRTY)drawMap(1);own()});if(f)refocus($('#f-order'),'[aria-pressed="true"]');tell('Back to the site’s own order.')}
   else if(d.do==='unlose'){const o=JSON.parse(WAS);if(o.list!==S.list)setList(o.list);S.f=o.f;S.sort=o.sort;S.dir=o.dir;go();tell('Your choice is back.')}
