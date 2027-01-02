@@ -200,7 +200,7 @@ const RP=F.rule,EL=F.elsewhere,M3Y=s=>MN(s).slice(0,3)+' '+YR4(s),/* a span coun
 /* the worked-out gain: the stretch of months that made it, and what the others made together */
 const STRETCH=(()=>{const fine=m=>(F.made.find(q=>q[0]===m)||[])[4],G=(L)=>(L.reduce((a,r)=>a*(1+(fine(r[0])??r[2])/100),1)-1)*100/* from the months before they were rounded, as the quarters are: 9.5, not 9 */;let best=null;for(let i=0;i<OUT.length;i++)for(let j=i;j<OUT.length;j++){const g=G(OUT.slice(i,j+1));if(!best||g>best.g)best={g,i,j}}if(!best)return null;const rest=OUT.filter((r,k)=>k<best.i||k>best.j);return{from:MN(OUT[best.i][0]),to:MN(OUT[best.j][0])+(OUTY===YR4(END)?'':' '+OUTY),n:rest.length,rest:G(rest)}})();
 /* how long a rule that is truly better can stay behind: the part of the bell curve under zero, from how much its lead has swung from month to month */
-const WAITS=B?(()=>{const v=[...B.months.map(r=>r[3]),...M0.filter(r=>r[1]!=='running'&&r[4]!=null).map(r=>r[4])],m=sum(v)/v.length,s=Math.sqrt(sum(v,x=>(x-m)**2)/(v.length-1)),erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y},N=y=>50*(1+erf(-5/12*12*y/(s*Math.sqrt(12*y))/Math.SQRT2)),P=v=>[[10,'1 of 10'],[20,'1 of 5'],[25,'1 of 4'],[30,'3 of 10'],[33.3,'1 of 3'],[40,'4 of 10'],[50,'half']].sort((a,b)=>Math.abs(a[0]-v)-Math.abs(b[0]-v))[0][1];return`A rule truly 5 points a year better is still behind after one year in ${P(N(1))} cases, after five in ${P(N(5))}.`})():'';
+const WAITS=B?(()=>{const v=[...B.months.map(r=>r[3]),...M0.filter(r=>r[1]!=='running'&&r[4]!=null).map(r=>r[4])],m=sum(v)/v.length,s=Math.sqrt(sum(v,x=>(x-m)**2)/(v.length-1)),erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y},N=y=>50*(1+erf(-5/12*12*y/(s*Math.sqrt(12*y))/Math.SQRT2)),P=v=>[[10,'1 time in 10'],[20,'1 time in 5'],[25,'1 time in 4'],[30,'3 times in 10'],[33.3,'1 time in 3'],[40,'4 times in 10'],[50,'half the time']].sort((a,b)=>Math.abs(a[0]-v)-Math.abs(b[0]-v))[0][1];return`Even a rule 5 points a year better, before tax, is behind after one year ${P(N(1))}, after five ${P(N(5))}.`})():'';
 const AL=F.alone||[],ALW=AL.map(r=>`${r[0]==='old'?`from ${OUTW}, worked out`:'live'} it made ${pc(r[1])}, the rules ${pc(r[2])}`);
 const CA=F.carry,THIN=CA&&CA.thin,CR=CA?[...CA.now].filter(v=>v!=null).sort((a,b)=>a-b):[],CRW=CR.length?[...new Set(CR.map(v=>v<10?v.toFixed(1):String(Math.round(v))))].join(' to '):null,CL=CA?CA.lists.filter(r=>r[1]!=null):[],D100=CR.length?[...new Set(CR.map(v=>Math.ceil(100/v)).sort((a,b)=>a-b))].join(' to '):'';
 /* the recorded months: a few by name, many from the first to the last */
@@ -297,8 +297,7 @@ const recordPart=()=>`
       <p class="q asked">When it fell, did the market fall too?</p>
       <h2 class="big2">${fallsHead()}</h2>
       ${FL&&F.fall?one(`${fellOf()}.${FL.b!=null&&F.fall.all<FL.b-2?` The index was held up by its largest companies; the average of the 750 shares lost ${flat(F.fall.all)}%.`:` The average of the 750 shares ${F.fall.all<0?'lost':'gained'} ${flat(F.fall.all)}%.`}`):''}
-      ${fallsTable()}
-      ${fig('c-falls',' pic')}
+      <div class="pic">${fig('c-falls')}${fallsTable()}</div>
       ${B?'':notyet('the deepest fall of the years before by the rules until December 2026','')}
     </div>
     ${asks('More about the falls',
@@ -321,7 +320,7 @@ const doubts=()=>`
     </div>
     <div class="part" id="luck">
       <p class="q asked">Skill or luck?</p>
-      ${B?`<h2 class="big2">Too early to say. Live it beat ${(v=>v<5?'almost no random portfolio':v>95?'almost every random portfolio':`about ${Math.round(v/10)||1} in 10 random portfolios`)(B.strips.at(-1)[8])}${(r=>!r?'':`, in ${r[0]} ${r[8]<1?'almost none':r[8]<99.95?'only '+Math.round(r[8])+' in 100':'all of them'}`)(LUCKY)}.</h2>
+      ${B?`<h2 class="big2">Too early to say. Live it beat ${(v=>v<5?'almost no random portfolio':v>95?'almost every random portfolio':`about ${10*(Math.round(v/10)||1)} of 100 random portfolios`)(B.strips.at(-1)[8])}${(r=>!r?'':`, in ${r[0]} ${r[8]<1?'almost none':r[8]<99.95?'only '+Math.round(r[8])+' of 100':'all of them'}`)(LUCKY)}.</h2>
       ${LUCKN||LUCKOUT.length?one((LUCKN?`Counted so far ${LUCKN>1?'are its first '+num(LUCKN)+' live months':'is its first live month'}.`:'')+(LUCKOUT.length?` ${monthsOf(LUCKOUT)} ${LUCKOUT.length>1?'are':'is'} recorded too, but not in this count yet: the random portfolios are drawn again each Sunday.`:'')):''}
       ${one(`Over all the worked-out months since ${MN(B.months[0][0])} ${YR4(B.months[0][0])} it did better than ${Math.round(B.all_months)} of every 100 random portfolios${B.all_months<95?', which chance alone can do':', which chance alone seldom does'}. ${RESTS}${B.live_to<NEWDAY?'Both by the rules until December 2026.':'The live months to December 2026 and all worked-out ones by the rules of that time, those since then by the new ones.'}`)}`:`<h2 class="big2">Too early to say.</h2>${one(`${cap(many(SEEN.length,'finished live month'))}: ahead in ${AHEAD?num(AHEAD):'none'}. ${SEEN.length<12?'Chance alone does that often.':''}`)}`}
       ${AL.length?say(`<b>The shares of ${MNY(ML[0])}, left alone,</b> did ${AL.map(r=>`${r[1]>r[2]?'better':'worse'} ${r[0]==='old'?`from ${OUTS} (${pc(r[1])} against ${pc(r[2])})`:`live (${pc(r[1])} against ${pc(r[2])})`}`).join(', ')}. They pay no costs in this count.`):''}
@@ -329,11 +328,10 @@ const doubts=()=>`
       ${B?fig('c-luck',' pic'):notyet('how many random portfolios it beat','They are drawn from the shares that passed the same filters.')}
     </div>
     <div class="part" id="sell">
-      <p class="q asked">How much money does it take, and how much can it carry?</p>
+      <p class="q asked">How much money, at least and at most?</p>
       <h2 class="big2">${HEAD(CRW?`${F.whole?`At least ${lakh1(F.whole.all)} holds all ${RU.n}. `:''}About ₹${CRW} Cr could be sold in one day.`:'What is traded in its shares could not be read just now.')}</h2>
       ${F.whole?say(wholeLine(F.whole)):''}
-      ${CRW?one(`Sold in one day: with no more than a tenth of a usual day’s trading. ₹100 Cr would take ${D100} days.`):''}
-      ${THIN?say(`One thin share decides, ${brief(THIN[0])}: ${(()=>{const v=[THIN[1],THIN[2]].filter(x=>x!=null).map(x=>x<10?x.toFixed(1).replace(/\.0$/,''):String(Math.round(x))),u=[...new Set(v)];return`about ₹${u.sort((a,b)=>a-b).join(' to ')} Cr a day`})()}.`):''}
+      ${CRW?one(`Sold in one day: with no more than a tenth of a usual day’s trading. ₹100 Cr would take ${D100} days.${THIN?` One thin share decides, ${brief(THIN[0])}: ${(()=>{const v=[THIN[1],THIN[2]].filter(x=>x!=null).map(x=>x<10?x.toFixed(1).replace(/\.0$/,''):String(Math.round(x))),u=[...new Set(v)];return`about ₹${u.sort((a,b)=>a-b).join(' to ')} Cr a day`})()}.`:''}`):''}
       ${CL.length?certain('How sure?',wide('The tenth is a rule of thumb, and trading dries up in a bad week. ')+`At the ${num(CL.length)} checks since ${MN(CL[0][0])} ${YR4(CL[0][0])} the same sum gave between ₹${Math.min(...CL.map(r=>r[1]))} and ${Math.max(...CL.map(r=>r[1]))} Cr.`):''}
       ${CRW?fig('c-sell',' pic'):''}
     </div>
@@ -408,7 +406,7 @@ function strip(id,label){const cut=stripCut($('#'+id).clientWidth),D=[...MB.slic
 /* ================= 1. the 39 shares since 30 September, by name ================= */
 function who(){
   const A=WHO,G=[A.filter(r=>r[3]),A.filter(r=>!r[3])],TOT=G.map(L=>sum(L,r=>r[2])),nh=G[0].length,twice=new Set(TR.filter(r=>r[2]&&r[2]>LIVE0).map(r=>r[0])),R=[...G[0],...G[1]],on=Object.fromEntries(F.held.map(h=>[h.s,h.d]));
-  fr('c-who',{n:R.length,near:true,read:`Read the ${R.length} shares one by one`,rest:{h:`All ${R.length} together since ${LD(LIVE0)}`,r:[[YO,sp(sum(R,r=>r[2])),'points before costs','ful'],[null,sp(F.who.costs),'costs of buying and selling'],...(Math.abs(F.who.rest)>=.05?[[null,sp(F.who.rest),'not in the record: prices corrected later']]:[]),[null,sg(liveA),'the portfolio, rounded']]},
+  fr('c-who',{n:R.length,near:true,read:`Read the ${R.length} shares one by one`,rest:{h:`All ${R.length} together since ${LD(LIVE0)}`,r:[[YO,sp(sum(R,r=>r[2])),'points before costs','ful'],[null,sp(F.who.costs),'costs of buying and selling'],...(Math.abs(F.who.rest)>=.05?[[null,sp(F.who.rest),'prices corrected later']]:[]),[null,sg(liveA),'the portfolio, rounded']]},
     label:'Points each share added to the portfolio since '+LD(LIVE0)+'. '+firstOf(R.map(r=>`${nm(r[0])} ${sp(r[2],2)}`)),
     tip:i=>({h:nm(R[i][0])+(i<nh?(twice.has(R[i][0])?', bought again ':', bought ')+DY(on[R[i][0]]):', sold since'),r:[[YO,sp(R[i][2],2),'points since '+LD(LIVE0),'ful'],[null,'',R[i][1]]]}),
     how:'one bar is one share: points of the value on '+LD(LIVE0)+' it added, or took, before costs. '+LIVEDAY+(t=>t?' '+t:'')(salesWhy()),
@@ -625,7 +623,7 @@ function years(){
 }
 /* six strips of random lists: a thin line is one list in a hundred; the mark is the rule in the same time */
 function luck(){
-  const Q=B.shape,R=B.strips,K=['B','B','B','B','A','L'],LG=[12,12,12,12,9,Math.max(1,Math.round((dt(B.live_to)-dt(LIVE0))/864e5/30.4))].map((m,i)=>m+(m===1?' month':' months')+(i===5&&B.live_to!==END?', to '+day(B.live_to):'')),NMS=R.map(r=>r[0]),BT=R.map((r,i)=>r[8]>=99.95?'beat all '+B.lists.toLocaleString('en-IN'):r[8]<1?'beat almost none':i===5&&r[8]>=5&&r[8]<95?`beat about ${Math.round(r[8]/10)||1} in 10`:'beat '+Math.round(r[8])+' of 100');
+  const Q=B.shape,R=B.strips,K=['B','B','B','B','A','L'],LG=[12,12,12,12,9,Math.max(1,Math.round((dt(B.live_to)-dt(LIVE0))/864e5/30.4))].map((m,i)=>m+(m===1?' month':' months')+(i===5&&B.live_to!==END?', to '+day(B.live_to):'')),NMS=R.map(r=>r[0]),BT=R.map((r,i)=>r[8]>=99.95?'beat all '+B.lists.toLocaleString('en-IN'):r[8]<1?'beat almost none':i===5&&r[8]>=5&&r[8]<95?`beat about ${10*(Math.round(r[8]/10)||1)} of 100`:'beat '+Math.round(r[8])+' of 100');
   const read=i=>({h:NMS[i].replace('January to September','Jan to Sep').replace('30 September','30 Sep')+', '+(i<5?'worked out':'live'+(B.live_to===END?'':', to '+day(B.live_to)))+': '+BT[i]+(/none/.test(BT[i])?' of the random portfolios':' random portfolios'),r:[[YO,sg(R[i][2]),K[i]==='B'?'the rule':'the portfolio',KEY[K[i]]],[null,sg(R[i][5]),'the middle random one'],[null,sg(R[i][3])+' to '+sg(R[i][7]),'90 of 100 of them']]});
   fr('c-luck',{n:6,near:true,rest:read(5),tip:read,read:'Read the six strips',label:NMS.map((q,i)=>`${q}, ${LG[i]}: ${BT[i].replace('almost none','almost no')} random portfolios`).join('; ')+'.',
     how:'a thin line is one in a hundred random portfolios, further right the better; orange is the rule. Compare each mark with its own strip only: the lengths of time differ. From '+BYEARS+' a strip runs from January’s first purchase to the next, <a class="inl" href="#years">the picture of the years</a> by calendar year'+(d=>Math.abs(d)<.05?'':': so '+B.years[0][0]+' stands '+(Math.abs(d)<3?'a little ':'')+(d<0?'lower':'higher')+' here')(R[0][2]-B.years[0][1])+'.',

@@ -178,3 +178,9 @@ def test_the_year_stands_once_above_its_rows():
     assert said(piece, [dict(L=L)]) == ["|2026: worked out on 2026-10-01|2026-08 2026-09 |2026: live|2026-10 |2027: live|2027-01 "]
     js = (ROOT / "static/newlook/pages/portfolio/page.js").read_text(encoding="utf-8")
     assert all(f"byHead({x}" in js for x in ("F.quarters,", "M0,", "F.made,")) and "'Month','Kind'" not in js
+
+
+def test_how_long_a_good_rule_can_be_behind_is_said_in_plain_words():
+    js = (ROOT / "static/newlook/pages/portfolio/page.js").read_text(encoding="utf-8")
+    assert "Even a rule 5 points a year better, before tax, is behind after one year ${P(N(1))}, after five ${P(N(5))}." in js and " cases, after five in " not in js
+    assert " in 10 random portfolios" not in js and "`beat about ${10*(Math.round(r[8]/10)||1)} of 100`" in js      # one way of counting in one column
