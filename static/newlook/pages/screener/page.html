@@ -7,7 +7,7 @@
       <button class="menu-btn" type="button" popovertarget="menu" aria-controls="menu"><svg class="ic"><use href="#i-menu"/></svg>Screener</button>
       <ul id="menu" class="menu" popover="auto"><li><a href="./">Dashboard</a></li><li><a href="actions">Actions</a></li><li><a href="#list" aria-current=page>Screener</a></li><li><a href="portfolio">Portfolio</a></li><li><a href="market">Market</a></li><li><a href="indices">Indices</a></li><li><a href="sectors">Sectors</a></li><li><a href="watchlist">Watchlist</a></li><li><a href="backtest">Backtest</a></li><li><a href="data">Data</a></li><li><a href="guide">Guide</a></li></ul>
     </nav>
-    <fieldset class="pick"><legend class="vh">Which list to show</legend>
+    <fieldset class="pick"><legend class="vh">Which companies to show</legend>
       <div class="seg" id="lists">
         <label><input type="radio" name="list" value="tm" checked><span>Total Market<small class="wide" data-n="tm"></small></span></label>
         <label><input type="radio" name="list" value="n1000"><span>Nifty 1000</span></label>
@@ -15,7 +15,7 @@
       </div>
     </fieldset>
     <nav class="stops" id="stops" aria-label="Parts of this page">
-      <a href="#list" aria-current="true"><b>List</b></a>
+      <a href="#list" aria-current="true"><b>Table</b></a>
       <a href="#map"><b>Map</b></a>
       <a href="#more"><b>More</b></a>
     </nav>
@@ -29,7 +29,7 @@
   <div id="notices"></div>
   <div class="head">
     <div class="hl">
-      <p class="kick"><b>Screener</b> <span class="wide">Every share of three lists, by your own choice.</span> <span>No advice: shares can lose you money.</span></p>
+      <p class="kick"><b>Screener</b> <span class="wide">Every share of three groups of companies, by your own choice.</span> <span>No advice: shares can lose you money.</span></p>
       <h1 id="h1"></h1>
       <p class="under1" id="under1"></p>
     </div>
@@ -78,7 +78,7 @@
   <details class="qa fold" id="f-made"><summary><b>How is a place made?</b><span data-t="made0"></span></summary><div data-t="made1"></div></details>
   <details class="qa fold" id="f-order"><summary><b>What if the months counted otherwise?</b><span data-t="order0"></span></summary><div data-t="order1"></div></details>
   <details class="qa fold" id="f-marks"><summary><b>What does the flag beside a name say?</b><span data-t="marks0"></span></summary><div data-t="marks1"></div></details>
-  <details class="qa fold" id="f-lists"><summary><b>What are the three lists, and what is set for them?</b><span data-t="lists0"></span></summary><div data-t="lists1"></div></details>
+  <details class="qa fold" id="f-lists"><summary><b>Which companies stand here, and what is set for them?</b><span data-t="lists0"></span></summary><div data-t="lists1"></div></details>
   <details class="qa fold" id="f-absent"><summary><b>My share is not here. Why?</b><span data-t="absent0"></span></summary><div data-t="absent1"></div></details>
   <p class="sure last"><b>What this page cannot tell you:</b> which of these will rise, or whether a choice works. Try enough, and one looks good by chance.</p>
   <p class="out end"><a id="to-actions" href="actions#tonight">What the rule would do: Actions <svg class="ic"><use href="#i-right"/></svg></a><a href="sectors">Which sectors lead: Sectors <svg class="ic"><use href="#i-right"/></svg></a></p>
@@ -87,9 +87,9 @@
 
 <footer class="foot" id="footer"><div class="wrap"><div class="ftop">
   <details class="look" id="ages"><summary><b>How old each figure is</b> <span data-t="ages0"></span></summary><div class="more"><h2 class="h3 deskhead">How old each figure is</h2><table class="ages"><tbody data-t="ages1"></tbody></table><p class="fine" data-t="ages2"></p></div></details>
-  <details class="look" id="kinds"><summary><b>What the marks mean</b> <span>Blue: the market’s shares. Orange: on the list.</span></summary><div class="more"><h2 class="h3 deskhead">What the marks mean</h2><ul class="kinds">
+  <details class="look" id="kinds"><summary><b>What the marks mean</b> <span>Blue: the market’s shares. Orange: in the paper portfolio.</span></summary><div class="more"><h2 class="h3 deskhead">What the marks mean</h2><ul class="kinds">
     <li><i class="dk m"></i><span><b>Blue:</b> the market, and each of its shares</span></li>
-    <li><i class="dk y"></i><span><b>Orange:</b> on the list. The rule holds it, on paper</span></li>
+    <li><i class="dk y"></i><span><b>Orange:</b> in the portfolio. The rule holds it, on paper</span></li>
     <li><i class="dk i"></i><span><b>The colour of the text:</b> words, lines of the rules, and the shares you hold</span></li>
     <li><svg class="ic"><use href="#i-flag"/></svg><span><b>A flag beside a name:</b> read one of its figures with care. Press it, or open the row, to see why</span></li></ul></div></details>
 </div><p class="fine legal"><b>Not investment advice.</b> This is a personal website, for my own use: a test of a rule-based (quant) strategy. I am not registered with SEBI as a research analyst or an investment adviser. The ranks, the lists, the model book and every “buy” or “sell” here are what the test’s rules give, not recommendations: do not use them to buy, sell or hold any share. The returns of the model book and the backtests are on paper, and past returns do not promise future ones. Prices and figures can be late or wrong. Shares can lose you money: do your own research, or ask a SEBI-registered adviser, before you invest.</p></div></footer>

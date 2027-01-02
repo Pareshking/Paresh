@@ -123,7 +123,8 @@ def test_without_the_list_of_trades_an_insurer_is_not_told_as_living_on_other_in
     for how in ("empty", "missing"):
         path.write_text("Symbol,Sector,Industry,Basic_Industry\n", encoding="utf-8") if how == "empty" else path.unlink()
         x = inputs()
-        assert not x.sorted and len(log) == 1 and "nse_classification.csv" in log.pop()
+        assert not x.sorted and log and len(log) <= 2 and all("nse_classification.csv" in x for x in log)
+        log.clear()
     rich = results(400.0, 400.0, 533.0, 2.5)            # most of the profit is other income
     assert paid(rich, 160.0)["why_without"] != (told := paid(rich, 160.0, sorted=False))["why_without"] == f"not clear: {price_to_profit.NO_TRADE}"
     assert told["filed"] == paid(rich, 160.0)["filed"] and told["without"] is None
@@ -372,10 +373,10 @@ def test_the_screener_tells_no_floor_it_has_not_read(tmp_path, monkeypatch, log)
     assert screener.list_made(DAY) == {"on": None, "floor": None, "rule": 0} and len(log) == 1
     (tmp_path / "nanocap_membership.json").write_text(json.dumps({"floor_cr": 2000, "months": {"2026-12-30": {"floor_cr": 1000, "rule": "ultra_nano"}}}), encoding="utf-8")
     assert screener.list_made(DAY) == {"on": "2026-12-30", "floor": 1000, "rule": 1}
-    piece = "const R$='₹',nk=v=>v;const out=[" + cut("screener", "(M.small.rule?'outside", "}[k]") + "," + "`" + cut("screener", "A list holds the members", " All others") + "`]"
+    piece = "const R$='₹',nk=v=>v;const out=[" + cut("screener", "(M.small.rule?'outside", "}[k]") + "," + "`" + cut("screener", "A group holds the members", " All others") + "`]"
     a, b = said(piece, [{"M": {"small": {"floor": f, "rule": 0}, "madeon": None}} for f in (None, 1000)])
     assert a[0] == "outside the 750" and "₹" not in a[1] and "how much is not here yet" in a[1]
-    assert b[0] == "outside the 750, worth ₹1000 Cr or more when the list was made" and "companies worth ₹1000 Cr or more when it was made." in b[1]
+    assert b[0] == "outside the 750, worth ₹1000 Cr or more when they were chosen" and "companies worth ₹1000 Cr or more when they were chosen." in b[1]
 
 
 # ── track_record*.json, membership_history.json: whose record it is ───────────

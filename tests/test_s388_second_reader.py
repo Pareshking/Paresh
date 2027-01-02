@@ -125,18 +125,21 @@ def test_a_result_whose_last_day_has_passed_is_not_still_to_come():
 
 # ── a place, a split, a reason ────────────────────────────────────────────────
 
-def _placed(among: int, passing: int, fails=()) -> str:
+def _placed(among: int, passing: int, fails=(), ranked=None) -> dict:
     w: dict = {}
-    one = {"k": "tm", "among": among, "pass": passing, "place": 1, "of": 750, "buffer": 90}
+    one = {"k": "tm", "among": among, "pass": passing, "place": 1, "of": 750, "buffer": 90, "held": bool(fails), "ranked": ranked}
     stock_words._place(w, NS(lists=[one], unread=[], who={"kind": "share"}, d={"sec": ["Healthcare", 67, 1, 1], "week": [], "per": [], "q": None},
                              price={"sessions": 300}, sector="Healthcare", still=None, fails=list(fails), day=T("2027-01-22")))
-    return w["h5"]
+    return w
 
 
 def test_a_held_share_that_fails_a_filter_is_not_said_to_pass():
-    assert _placed(25, 460) == "25th of the 460 that pass both filters."
-    assert _placed(1, 5, ["average"]) == _placed(6, 5).replace("6th", "1st") == "1st of those that pass both filters, and shares of the list that are past no selling line."
-    assert _placed(1, 1) == "The only one that passes both filters."
+    """One sentence for every state (S448): Shyam Metalics, 124th, failed the 50-day filter and was past the 90th place, and the page said neither."""
+    w = _placed(25, 460)
+    assert w["h5"] == "25th of the 460 shares the rule counts." and w["s5"].startswith("It counts the 460 that pass both filters. The selling line at 90th is a place among these; among all 750 it is 1st.")
+    w = _placed(124, 217, ["average"], 219)
+    assert w["h5"] == "124th of the 219 shares the rule counts." and w["s5"].startswith("It counts the 217 that pass both filters, and two more that the portfolio holds: this share is one of them.")
+    assert "pass both filters, and one more that the portfolio holds: this share." in _placed(6, 5, ["average"])["s5"] and _placed(1, 1)["h5"] == "The only share the rule counts."
 
 
 def test_a_split_whose_day_has_passed_is_no_longer_to_come(monkeypatch):

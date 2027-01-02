@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 
 from src.newlook.figures import stock
-from src.newlook.lib import stock_words
+from src.newlook.lib import rule_numbers, stock_words
 from tests.test_s404_stock_page import ENDS, PAGE, page, quarter, share
 
 BARS = [["1 month", "2026-11-30", 5.0, -3.0, 1.0], ["3 months", "2026-09-30", 9.0, -4.0, 2.0], ["6 months", "2026-06-30", -9.0, 4.0, 2.0], ["12 months", "2025-12-31", 12.0, 8.0, 7.0]]
@@ -34,7 +34,11 @@ def test_the_places_before_stand_in_a_table_with_the_spans_in_its_head():
 
 def test_the_rule_that_sells_has_the_words_of_every_page():
     words = open(stock_words.__file__, encoding="utf-8").read()
-    assert '"below its 200-day average, unless it is above its 50-day average"' in words and '"Below its 200-day average and not above its 50-day one"' in words
+    assert "unless it is above" not in words and "not above its 50-day one" not in words       # S438: the short rule
+    at = {"high": 90.0, "averages": 95.0, "e50": 95.0, "e200": 101.0}
+    now = rule_numbers.rule_figures(pd.Timestamp("2027-01-01"))
+    assert stock_words.average_line(at, 100.0, now) == (50, ", which keeps it while it is below its 200-day one")      # the one exception, where it holds
+    assert stock_words.average_line(at, 102.0, now) == (50, "") and stock_words.average_line(at | {"e50": 120.0, "averages": 101.0}, 110.0, now) == (200, "")
     assert not re.search(r"under both its averages|Below both averages", words) and "both its averages" not in PAGE
 
 
@@ -44,7 +48,7 @@ def test_another_list_s_first_day_of_an_older_year_has_its_year():
 
 
 def test_readings_say_what_they_count():
-    assert "'in that quarter'" in PAGE and "shares that pass both filters" in PAGE and "'on the trading day after the result of '" in PAGE and "'traded on a usual day'" in PAGE
+    assert "'in that quarter'" in PAGE and "shares the rule counts" in PAGE and "'on the trading day after the result of '" in PAGE and "'traded on a usual day'" in PAGE
 
 
 def test_the_money_of_a_week_is_no_day_s():

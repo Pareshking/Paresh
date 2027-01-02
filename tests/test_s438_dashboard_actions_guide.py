@@ -21,6 +21,9 @@ def script(page: str) -> str:
 def test_the_rule_is_never_told_as_both_averages(page):
     text = script(page)
     assert not re.search(r"below both|both (?:its )?averages|and 50-day averages|averages, of", text)
+    if page == "guide":         # S448: the short rule, and here alone its one exception
+        assert "stays while it is above its ${RU.buy}-day one" in text and "unless it is above" not in text
+        return
     assert re.search(r"-day average(?:</b>)?, unless it is above its (?:50|\$\{RU\.buy\})-day average", text)
 
 
