@@ -343,6 +343,7 @@ function frame(c) {
     addEventListener('click', clicked, o); addEventListener('popstate', popped, {...o, capture: true}); let rest; addEventListener('scroll', () => {if (S.stay && S.put && Math.abs(scrollY - S.put[0]) > 2 && document.documentElement.scrollHeight === S.put[1]) S.hands = true; clearTimeout(rest); rest = setTimeout(() => {if (S.drawn && S.drawn === S.key && !S.stay) mark()}, 150)}, {...o, passive: true});     // a reload brings the reader back to where he rested
     for (const t of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(t, () => {S.hands = true; S.hold = false}, {...o, passive: true});
     for (const t of ['pointerover', 'touchstart', 'focusin']) addEventListener(t, soon, {...o, passive: true});
+    addEventListener('change', () => setTimeout(names, 400), {...o, passive: true});       // another list is another set of tables: they want their names too
   }
   /* an address that is no page (S415): the page it means (/Screener), else the Dashboard, with a line that says so. Streamlit may have put the Dashboard's address there before this runs */
   if (d.lost) {
