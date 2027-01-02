@@ -89,7 +89,7 @@ def test_the_lead_of_a_style_says_ahead_or_behind_and_of_whom():
 def test_the_other_readings_have_their_words():
     """the first day of a line is no "0.0% since that day"; "ahead" and "behind" name the index; "public", "counted" and "staying" say what of."""
     for s in ("[null,'here','the line starts']", "'its 200-day average','thin'", "'ahead of'} the Nifty 500 in ${r.led}", "'since its first public day'", "'companies counted'", "'the money of '+mthOf(R[0].month_end)+', staying'",
-              "' was not public for the whole year'", "'the middle one of the lists'", "' times','on its middle day'", "', counted another way than today'", "'under that lead now'"):
+              "' was not public for the whole year'", "'the middle one of the portfolios'", "' times','on its middle day'", "', counted another way than today'", "'under that lead now'"):
         assert s in JS, s
     for s in ("'too young'", "'not public yet'", "'an older count'", "'its middle day'", "'from it']", "'the measure today'", "'days were cheaper'", "'in the year','sq'"):
         assert s not in JS, s

@@ -116,7 +116,7 @@ def test_the_thin_lines_of_a_phone_stand_at_a_round_number_the_bars_reach():
 
 def test_the_long_list_of_style_indices_opens_short_everywhere():
     """All 24 on a computer left its words half a screen above the picture."""
-    assert "let all24=false" in JS["indices"] and "[0,'A short list']" in JS["indices"]
+    assert "let all24=false" in JS["indices"] and "[0,'A few']" in JS["indices"]
 
 
 # ── Sectors ───────────────────────────────────────────────────────────────────

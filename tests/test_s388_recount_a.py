@@ -15,7 +15,7 @@ T = pd.Timestamp
 
 def sentence(first: str, asked: list[dict]) -> list[str]:
     """What one of the page's sentences reads for each day `asked`."""
-    return said("let T='';const put=(k,v)=>{T=v};(" + cut("indices", first, ")},\n") + ")})();const out=T;", asked, "const " + cut("indices", "full=s=>", ",months=") + ";" + cut("indices", "const ofLists=", "\n"))
+    return said("let T='';const put=(k,v)=>{T=v};(" + cut("indices", first, ")},\n") + ")})();const out=T;", asked, "const " + cut("indices", "full=s=>", ",months=") + ";" + cut("indices", "const ofChance=", "\n"))
 
 
 def test_a_week_with_a_holiday_goes_back_to_the_same_weekday():
@@ -47,10 +47,10 @@ def test_one_share_picked_at_random_is_each_of_them_once():
 def test_a_count_next_to_fifty_is_about_half():
     days = [dict(HELD=dict(blind={"2024": dict(lists_ahead_of_100=a), "2025": dict(lists_ahead_of_100=b)}), YEAR="2026", YEAREND=0, NOW="2026-12-31") for a, b in ((94, 15), (52, 15), (94, 48), (53, 1))]
     assert [t.replace("&nbsp;", " ") for t in sentence("()=>{const R=Object.entries(HELD.blind", days)] == [
-        "One year decides too much. In 2024, 94 of 100 lists drawn by chance beat the Nifty 500. In 2025 only 15 did.",
-        "One year decides too much. In 2024, about half of the lists drawn by chance beat the Nifty 500. In 2025 only 15 did.",
-        "One year decides too much. In 2024, 94 of 100 lists drawn by chance beat the Nifty 500. In 2025 about half did.",
-        "One year decides too much. In 2024, 53 of 100 lists drawn by chance beat the Nifty 500. In 2025 almost none did."]
+        "One year decides too much. In 2024, 94 of 100 chance portfolios beat the Nifty 500. In 2025 only 15 did.",
+        "One year decides too much. In 2024, about half of the chance portfolios beat the Nifty 500. In 2025 only 15 did.",
+        "One year decides too much. In 2024, 94 of 100 chance portfolios beat the Nifty 500. In 2025 about half did.",
+        "One year decides too much. In 2024, 53 of 100 chance portfolios beat the Nifty 500. In 2025 almost none did."]
 
 
 def test_records_are_counted_from_the_day_of_the_markets_top():
