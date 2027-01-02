@@ -1,0 +1,3 @@
+be5b7949 UEL: the free shares went to the outside owners alone (F116)
+484ff238 A company's own number of shares: the finding, the catalogue and the changelog (F116, S461)
+07ef7f09 HMT's filing is taken back by its own note, and a file that is not there ends no reading (S461)

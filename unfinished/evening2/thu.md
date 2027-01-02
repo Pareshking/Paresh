@@ -13,3 +13,6 @@
 - S390's engine (b-s390-february baa594ed) replays December's evidence of this record: same month, same January 20. It clashes with this branch in scripts/update_track_record.py, newlook/lib/version.py, TODO.md (for Saturday).
 - 20:17 First write twice: second run red at that step in 18 s ('exists: done once'), no record byte changed; the scheduled run after it green, nothing new. No R2: 'nothing written', checked. Dry run (step 1 of the description): 4 s, 0 files changed.
 - NSE's closes late (end 29 Jan, shares file to 1 Feb): January written, the same figures.
+- 20:22 Both price files end 29 Jan: no January that night, green; next night all four, same figures. Shares file two evenings behind (ends 28 Jan), NSE's there: Nifty 500, 750, 1000 the same; the SMALLER COMPANIES' January locked as +1.16 instead of +1.00: 63 of its 798 shares (4 in the portfolio: ARYAMAN, FREDUN, KOVAI, SUNRAKSHAK) are not in NSE's two-year file, so their 28 Jan close stands for 29 Jan, for good. Not of this branch: the same on main. Not mended, for the parent.
+- NSE's closes two evenings behind: whole job red at the Total Market's step, nothing written; next night to read.
+- 20:27 a-one-file's code gives the same twelve months (dry run). Smaller companies' finding confirmed on Wednesday's code (+1.16). Whole suite running: n500/thu_all.log

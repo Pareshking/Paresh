@@ -1,0 +1,5 @@
+pages 138 parts before, 203 after; only before: ['made/names-f36034f84153/0.bin', 'made/screener-aeab56d03060/0.bin', 'made/screener-aeab56d03060/1.bin', 'made/screener-aeab56d03060/10.bin', 'made/screener-aeab56d03060/11.bin'] only after: ['data.json', 'made/data-5ae615fec9d6/0.bin', 'made/data-5ae615fec9d6/1.bin', 'made/data-5ae615fec9d6/10.bin', 'made/data-5ae615fec9d6/11.bin']
+  parts that differ: 6
+stock 3214 parts before, 3214 after; only before: [] only after: []
+  parts that differ: 863
+18768 differences written

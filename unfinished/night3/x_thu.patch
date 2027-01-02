@@ -460,7 +460,7 @@ index a5030c0c..31438c51 100644
  | F100 | NSE's dividend yield of its indices changes its count on three days, with no notice found (29 Dec 2026, S353) | **Not one basis.** In NSE's daily all-indices files (price move taken out): 31 Mar 2021, 48 of 66 indices fell by more than 2%, median -17% (Nifty 500 1.12 to 0.95; the day P/E changed, F48); **9 Oct 2026, 120 of 145 rose by more than 2%, median +26%** (Nifty 500 1.04 to 1.31, Nifty 50 1.24 to 1.52); 27 Oct 2026, 53 of 145 fell by more than 2% (Nifty 50 1.51 to 1.43, Nifty 500 1.33 to 1.28), where it stayed. P/E and P/B did not jump on either October day. So a yield of today beside one from before 9 October, or a usual range across these days, says nothing; the styles' yield gaps moved with it (value 1.21 to 1.86 overnight). Indices prints "one basis throughout" and an earlier reading for the owner ("1.5% in 2012, 1.1% in 2026") mixed them: S351 (9). NSE Indices' notices of 23 and 27 October are about bond indices only; a public market diary found the same two October days and no announcement either. Not known: which count is right. Rule: draw the breaks, no range across them. |
  | F101 | Profit per share of a share that issued new ones: four answers (29 Dec 2026, S359) | RATNAVEER, July to September 2026 against 2025: **+11%** (3.24 against 2.91), the quarter's profit over the average number of shares in it. Our quarterly table says -1% (2.87 against 2.89): it divides by the shares of the quarter's **end**. The company's filings say +5.5% (3.24 against 3.07), but the 3.07 of September 2025 divides by 5.03 crore shares when 5.3 crore existed all quarter (our dated counts, and the paid-up capital in the same filing). Total profit +56%. SAILIFE +15% and ITC -19% agree everywhere: no large issue. **Rule for the pages:** profit of the quarter over the average number of shares in it, from our dated counts; the filed figure is the check (within 1% in 7 of 9 cases). The count changed by over 2% inside this or last year's quarter for 64 of 747 shares: they are marked. The new Dashboard prints the growth of the **whole** profit (Ratnaveer +60% in our table, rounded), with no word that a share got a fifth of it: to be put to the user with the stock page. |
 diff --git a/docs/HANDOVER.md b/docs/HANDOVER.md
-index 5d1dd711..cfdf1469 100644
+index 5d1dd711..bfc0218a 100644
 --- a/docs/HANDOVER.md
 +++ b/docs/HANDOVER.md
 @@ -7,7 +7,7 @@ The full text up to 24 Dec 2026, with every closed approval, its evidence and th
@@ -488,7 +488,7 @@ index 5d1dd711..cfdf1469 100644
  | 9 Jan 15:20 | S326: all ~1,557 stocks at one a second from GitHub, by re-running #886's job (user, 26 Dec: "schedule both full tests"); moved from 2 Jan on 31 Dec, after the launch week; it asks for nothing after 15 Jan or within three hours of another Screener job (audit) | `trig_01SFeysbTvgwQZhjV5sEMbLS` |
  | 10 Jan 12:20 | S326: the second full test, as on 9 Jan; both passed, the nightly pace changes after the freeze, watched for five nights (audit) | `trig_01SFvwhh9G3sq3VeYnebAV7c` |
 -| 12, 14, 20, 25, 28 Jan | S446, the fourth system: the night job ranks it (12), 2026 written and marked worked out (14), rehearsal (20), pages shown to the user (25), its plan saved before its first trades (28, evening) ([plan](archive/S446_NIFTY_500/PLAN.md)). Read on these days by the hourly or the Monday check | - |
-+| 12, 14, 20, 28 Jan | S446, the fourth system: the night job ranks it (12), 2026 written and marked worked out, by a run the user says yes to (by 14), rehearsal (20), its plan saved before its first trades (28, evening) ([how](archive/S446_NIFTY_500/REHEARSAL.md)). Read on these days by the hourly or the Monday check | - |
++| 12, 14, 20, 28 Jan | S446, the fourth system: the night job ranks it (12), 2026 written and marked worked out, by a run the user says yes to (7 or 8, at the latest 14), rehearsal (20), its plan saved before its first trades (28, evening) ([how](archive/S446_NIFTY_500/REHEARSAL.md)). Read on these days by the hourly or the Monday check | - |
  | 11 Jan 09:40 | Promises that had no date: S316, S362 (five nights), S314, S413, S420, S425, S427 (log after a week), S429 (test app deleted) (audit) | `trig_01Bi4EbbrLjn7u1V1bzEiqVt` |
  | 15 Jan 10:20 | GitHub minutes, 1-14 January, against the estimate in PENDING_ALL F10 (audit) | `trig_015gj8JofxhqoxVY4vCgtRsX` |
  | 21 Jan 09:40 | Ready for the 28 Jan signal, the first with no start by hand; S390 on `main`? (by 20 Jan, or `BUY_AFTER_SALE_FROM` moves a month: February's freeze stops without it) | `trig_013HdUn1B1LWDPQz8ECMUcrz` |
@@ -507,7 +507,7 @@ index 5d1dd711..cfdf1469 100644
  | 31 Mar 10:20 | S430: index lists made by hand, and split-offs, against NSE (audit) | `trig_01ABECWsM9CGw9czawP4hu4N` |
  | October 2027, April 2028 | S370: the test's own trades on the stock page and a year's risk on Portfolio; then the first whole tax year. No task yet: the check of the 5th sets it (audit) | - |
 diff --git a/docs/TODO.md b/docs/TODO.md
-index 03a5ee74..8c95f113 100644
+index 03a5ee74..1aadb38a 100644
 --- a/docs/TODO.md
 +++ b/docs/TODO.md
 @@ -8,9 +8,9 @@ The one list of what is still open. Tick an item when it is done and verified,
@@ -543,7 +543,7 @@ index 03a5ee74..8c95f113 100644
  | S427 | **No error page when new code arrives while readers are on the site** (the user's log of the live site, 2 Jan, 07:02 IST: 3 error pages in 85 updates since 25 Dec) | The next log, a week after the opening: none | [~] Mended, live since the second merge (`tests/test_s427_a_pull_with_readers.py`, [trials](archive/S422_SKILLS/updates_with_readers.md)). Left: the log a week after the opening |
  | S429 | **The finished pages tried on the real host before the opening**: a second Streamlit app, new look on (the user, 2 Jan: "Good idea") | Seconds, memory and three browsers read there; the app deleted after the opening (reminder: 11 Jan) | [~] Runs since 2 Jan, 07:40: no page error, at most 1,492 MB ([read](archive/S388_BUILD/live_speed_31_dec.md)). Its address is never written here or on #914 |
 -| S446 | **The Nifty 500 as a fourth system in the switch** (the user, 2 Jan, 10:02, 10:04, 10:06: "as 4 the system like total market, 1000, smaller etc", "purchase date will be same as others, we are not changing rules"): its own shares by the same rule, its own record, beside the Nifty 500 itself. | 2026 worked out as the 750's was, and marked; January locked with the others; rehearsed before 28 Jan; four buttons at 360 px | **Followed from January's purchase, like the others** (the user, 2 Jan, 20:57 IST: "Told clearly make nifty 500 portfolio, follow it, not by 29 Jan, but as others same date"): its record begins with January 2027, [20 shares](archive/S446_NIFTY_500/january_2027.json) in public since 2 Jan, 10:47; 2026 is calculated and written once by hand between 7 and 14 Jan ([plan](archive/S446_NIFTY_500/PLAN.md)). Pages: in the merge of 2 Jan, night. Left: the first write; January locked with the others in February |
-+| S446 | **The Nifty 500 as a fourth system in the switch** (the user, 2 Jan, 10:02, 10:04, 10:06: "as 4 the system like total market, 1000, smaller etc", "purchase date will be same as others, we are not changing rules"): its own shares by the same rule, its own record, beside the Nifty 500 itself. | 2026 worked out as the 750's was, and marked; January locked with the others; rehearsed before 28 Jan; four buttons at 360 px | **Followed from January's purchase, like the others** (the user, 2 Jan, 20:57 IST: "Told clearly make nifty 500 portfolio, follow it, not by 29 Jan, but as others same date"): its record begins with January 2027, [20 shares](archive/S446_NIFTY_500/january_2027.json) in public since 2 Jan, 10:47; its job comes with Thursday's group; 2026 is written once, when the user starts it, by 14 Jan ([how](archive/S446_NIFTY_500/REHEARSAL.md)). Pages: since 2 Jan. Left: that write; January locked with the others in February |
++| S446 | **The Nifty 500 as a fourth system in the switch** (the user, 2 Jan, 10:02, 10:04, 10:06: "as 4 the system like total market, 1000, smaller etc", "purchase date will be same as others, we are not changing rules"): its own shares by the same rule, its own record, beside the Nifty 500 itself. | 2026 worked out as the 750's was, and marked; January locked with the others; rehearsed before 28 Jan; four buttons at 360 px | **Followed from January's purchase, like the others** (the user, 2 Jan, 20:57 IST: "Told clearly make nifty 500 portfolio, follow it, not by 29 Jan, but as others same date"): its record begins with January 2027, [20 shares](archive/S446_NIFTY_500/january_2027.json) in public since 2 Jan, 10:47; its job comes with Thursday's group; 2026 is written once, after the user's yes, 7 or 8 Jan ([how](archive/S446_NIFTY_500/REHEARSAL.md)). Pages: since 2 Jan. Left: that write; January locked with the others in February |
  | S449 | **Audits after the opening, each with its mends** (the user, 2 Jan, 11:01: "once we go live you do different audits and fix everything") | Seven, one a day from the opening: figures against outside sources; speed and memory under real readers (S393); security on the live site (S424, step 3); text against code again (S448); phone and computer by a reader who never saw it; readers who cannot see; the evening jobs of the first five nights. Each: a dated report, every find mended or named | [ ] From the opening day |
  | S450 | **What changed since the evening before** (the blind reader, 2 Jan: "my first question every evening"; proposed by account A, the user to say yes) | One line on the Dashboard and on Actions: which shares crossed a line or came within reach, which places moved most, against the trading day before | [ ] Proposed for the days after the opening |
  | S452 | **A link at the foot to the site as it was** (the user, 2 Jan, 17:56 IST: "opens in new tab", "must not preload") | Nothing asked for before the press; menu, shares and a reload stay in the earlier form; the new pages as fast beside it | [~] On `main` since 2 Jan, 19:59 (#935, `tests/test_s452_earlier_form.py`), tried on the real host 19:22. Left: on 31 Jan the user says whether the earlier pages stay |
@@ -764,10 +764,10 @@ index 5d9a2846..751061a5 100644
  | after the opening | Part A: point 1, then systems, freeze, night, tests. No page names it | The three others' rankings, portfolios and months are the same to the last digit, before and after |
 diff --git a/docs/archive/S446_NIFTY_500/REHEARSAL.md b/docs/archive/S446_NIFTY_500/REHEARSAL.md
 new file mode 100644
-index 00000000..e42bdb04
+index 00000000..84f75fe4
 --- /dev/null
 +++ b/docs/archive/S446_NIFTY_500/REHEARSAL.md
-@@ -0,0 +1,103 @@
+@@ -0,0 +1,106 @@
 +# The Nifty 500's monthly record: the first write, the rehearsal, the way back (S446)
 +
 +Written on 2 January 2027. Nothing of it has run on the real record: no file in `data/` was changed, no job started. The rehearsal ran in a
@@ -778,7 +778,7 @@ index 00000000..e42bdb04
 +| Day | Who | What | Done when |
 +|---|---|---|---|
 +| after the run of 6 January, 00:30 IST | whoever merges | The code goes to `main`. Earlier is safe but noisy: that job runs five nights from the 2nd, and each would end red, saying the Nifty 500's record has not begun | The night job makes `rankings_500.parquet`, three nights in a row |
-+| by 14 January | **the user says yes**, then whoever works | The first write (below) | 12 months "worked out" equal `months_2026.csv`; the job's own replay of the 12 is green |
++| 7 or 8 January, at the latest the 14th | **the user says yes**, then whoever works | The first write (below) | 12 months "worked out" equal `months_2026.csv`; the job's own replay of the 12 is green |
 +| 20 January | whoever works | The rehearsal again, on that day's code and prices (below, 4 minutes) | Its last line reads `fourth list: ok` |
 +| 28 January, evening | whoever works | February's plan is saved on GitHub before it is bought (S358) | A file with GitHub's time |
 +| 29 January, evening | whoever works | NSE's list of the evening against that of the 28th | No warning about `nifty_500` in the night's log |
@@ -857,11 +857,14 @@ index 00000000..e42bdb04
 +| Nobody asks for the first write | The job refuses the Nifty 500 and ends red each of its five nights; the others are written. The pages go on counting 2026; January stays "not final yet" |
 +| January's month end (closes made up from 4 January) | All four get January, the Nifty 500 −0.32% beside −2.64%, as recorded. Against the branch without the Nifty 500 on the same closes, every other list's months, shares and evidence are the same bytes |
 +| A day late (3 instead of 2 February, 00:30) | The same January to the last digit; only the dates and the evidence's names differ |
-+LATE
++| The shares' price file ends on 29 January, or NSE's closes do | January is written the same night from the other file, the same figures. Both end there: nothing new that night, green; January the next night |
++| The shares' price file ends two evenings before | The Nifty 500, the Total Market and the Nifty 1000 as on time. The smaller companies' January is locked as +1.16% instead of +1.00%: 63 of their shares are not in NSE's file, and their close of 28 January stands for the 29th. So on `main` before this branch too |
++| NSE's closes end two evenings before, the index ends on 29 January, or the shares' price file cannot be read | Red, nothing written for any list; January the next night, the same figures |
 +| No place for the evidence | "nothing written", red |
 +| The way back below | `record_books.json` without the part "500" is the same bytes as before the write |
 +
-+**When to write:** before Monday 11 January, while the prices are those of this table; a file of prices that changes later can move a worked-out month. If a figure differs from the table on the day, stop and look first.
++**When to write:** 7 or 8 January. The branches that come after it do no harm: with the one price file's code (`a-one-file`, from the 11th) the twelve months are the same, and the engine of S390
++(`b-s390-february`, the 9th) makes December's month and January's 20 shares again from the evidence. If a figure differs from the table on the day, stop and look first.
 +
 +## The way back
 +
