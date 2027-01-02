@@ -27,7 +27,7 @@ For a session that takes over from "Paresh's six PRs" (user, 31 Dec: "if this ch
    **The user is shown nothing unfinished:** one message when all is ready, with the steps: `NEW_LOOK = "owner"` as the very first line of Streamlit's Secrets (the user's hand), a look on a computer and a phone, finds mended, then `"on"`
    (Sunday evening, or Tuesday 5 January if the work ends on Sunday night). The questions for the user go in that message as one table (S421).
    **Done so far:** the audit's finds mended; each account's code read by the other (7 and 17 finds, mended); the [figures beside NSE, BSE, NSDL and the filings](archive/S422_OUTSIDE_CHECK_2027-01-02.md), no wrong one; security step 1 (S424); all [skill rounds](archive/S422_SKILLS/).
-   **Waits for the user's yes:** about 60 older price corrections (S426, `claude/a-corrections`); they move no rank, month or book, only Backtest and all-time highs.
+   **In the second merge with the user's yes (2 Jan, 06:43 IST):** about 60 older price corrections (S426, `claude/a-corrections`); they move no rank, month or book, only Backtest and all-time highs.
    **Not in it:** parts 3, 4 and 6 of `claude/vibrant-shannon-i0iq0d` (user, 1 Jan: old and new figures first), new versions of Streamlit and numpy (#915).
 3. **Two accounts work here by one timetable to Monday 4 January** (S408; user, 1 Jan): [issue #914](https://github.com/Pareshking/Paresh/issues/914)'s first post is the board: who does what, both five-hour
    limits, what has a fixed time. Helpers' branches pushed as backups (user, 1 Jan), not merged: `claude/a-eyes`, `a-days` (S401), `a-filings` (S398), `a-owners` (S400), `a-sandbox` (how another day is played).

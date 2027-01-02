@@ -19,16 +19,27 @@ def test_the_records_months_are_compared_as_the_page_writes_them():
     assert wrong == ["2026-01: the page shows \u22120.3%, the record holds \u22120.2%"]
 
 
+def test_the_records_own_table_is_read_and_not_the_years_before_it():
+    """Portfolio's picture of every month lists January 2024 to December 2025 too, as worked out: the check called that a wrong record."""
+    text = ("Month\tThe list or rule\tKind\nJanuary 2026\t-0.2%\tworked out\nDecember 2025\t+1.0%\tworked out\n\n"
+            "Month or quarter\tThe list\nJanuary 2026\t-0.2%\nFebruary 2026\t+0.7%\nJanuary to March\t-9.5%\nApril 2026\t+18.8%\n\nDecember 2024\tno row of it\n")
+    assert qa.record_months(text) == ["January 2026", "February 2026", "April 2026"] and qa.record_months("nothing") == []
+
+
 def test_one_date_of_the_prices_and_not_an_old_one():
     today = date(2026, 12, 31)
     assert qa.judge_dates({"a": "2026-12-30", "b": "2026-12-30"}, "2026-12-30", today) == []
     assert qa.judge_dates({"a": "2026-12-30", "b": "2026-12-29"}, "", today)
     assert qa.judge_dates({"a": "2026-12-29"}, "2026-12-30", today)
     assert qa.judge_dates({"a": "2026-12-01"}, "", today)
+    # Backtest ends with a finished month: it may stand behind the others, but not for ever
+    assert qa.judge_dates({"a": "2026-12-30", "backtest": "2026-11-30"}, "2026-12-30", today) == []
+    assert len(qa.judge_dates({"a": "2026-12-30", "backtest": "2026-09-30"}, "2026-12-30", today)) == 1
 
 
 def test_the_date_of_the_prices_is_read_off_the_header():
     assert qa.day_of("Prices to the close of Close of Wed 30\xa0Dec\xa02026") == "2026-12-30"
+    assert qa.day_of("Tested on prices to Prices to 31\xa0December 2026") == "2026-12-31"
     assert qa.day_of("") == ""
 
 
