@@ -29,6 +29,7 @@ SIZES = (("Nifty 50", "nifty_50"), ("Next 50", "nifty_next_50"), ("150 middle-si
          ("250 micro", "nifty_microcap_250"))
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = ()              # S389: whether the strongest shares inside each size led is counted by the monthly job (scripts/build_strong_by_size.py)
+NSE = {"150 middle-sized": "Midcap 150", "250 small": "Smallcap 250", "250 micro": "Microcap 250"}
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "breadth_history.csv", "momentum_health.csv", "nsdl_fpi_daily.csv", "nse_dii.csv",
          "results_calendar.csv", "results_calendar_meta.json", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "reference/screener_quarters.csv", "reference/nse_result_parts.csv",
          "reference/nse_classification.csv", "reference/nse/holidays.csv", "gold.csv", "fear_bonds_cash.csv", "at_limit_study.json", "strong_by_size.csv", "momentum_health_750.csv",
@@ -295,14 +296,14 @@ def by_size_and_year(prices: pd.DataFrame, masks: dict[str, pd.DataFrame], close
     large = pd.DataFrame(wide(a) | wide(b), index=a.index, columns=prices.columns)
     rest = pd.DataFrame(wide(c) & ~large.reindex(c.index).fillna(False).to_numpy(bool), index=c.index, columns=prices.columns)
     lists = {**{n: masks[k] for n, k in SIZES}, "All 500": c, "All 750": masks[MARKET], "Nifty 100": large, "The other 400": rest}
-    levels = {n: until(closes.get(k), prices.index[-1]) for n, k in SIZES} | {"All 500": broad, "All 750": until(closes.get(MARKET), prices.index[-1])}
+    levels = {n: until(closes.get(k), prices.index[-1]) for n, k in SIZES} | {"All 500": broad, "All 750": until(closes.get(MARKET), prices.index[-1]), "Nifty 100": until(closes.get("nifty_100"), prices.index[-1])}
     rows = sp.year_by_size(prices, lists, levels)
     of = {(r["y"], r["size"]): r for r in rows}
     pairs = []
     for y in sorted({r["y"] for r in rows}):
         x, z, i = of.get((y, "Nifty 100")), of.get((y, "The other 400")), of.get((y, "All 500"))
         if x and z and i:
-            pairs.append([y, x["mid"], z["mid"], number(z["mid"] - x["mid"]), i["ix"]])
+            pairs.append([y, x["mid"], z["mid"], number(z["mid"] - x["mid"]), i["ix"], x["ix"]])
     return {"rows": [[r["y"], r["size"], r["n"], r["lo"], r["mid"], r["hi"], r["rose"], r["ix"]] for r in rows if r["size"] != "Nifty 100"], "pairs": pairs}
 
 
@@ -440,7 +441,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["windows"] = {str(m): mf.three_ways(px, set(members[m]), market, d, day) for m, d in ago.items()}
     out["beat_usual"] = sp.usual_beat(px, masks[MARKET], market) if reach is not None else None
     money, sheet = (bf.market_money(closes), bf.weighed(market.index[-1])) if len(market) else (None, None)
-    out["weights"] = None if money is None else {**{n: bf.whole_numbers(money)[n] for n in ("Nifty 50", "250 micro")}, "on": iso(sheet[0]) if sheet else None}
+    out["weights"] = None if money is None else {**{n: bf.whole_numbers(money)[n] for n in money if n in ("Nifty 50", "250 micro", "Microcap 250")}, "on": iso(sheet[0]) if sheet else None}
     past = _past(px, masks, broad, reach) if reach is not None and len(broad) and histories[BROAD] else {}
     out.update(come=past.get("come"), kept_for=past.get("kept"), y2010=past.get("y2010"), flat=past.get("flat"))
     # without NSE's long file the prices are not daily: what needs every day of many years is not counted
@@ -540,7 +541,16 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     if out["quick"]:
         out["quick"]["most_fall"] = _fell_with(px, masks[BROAD], broad.pct_change())
     out["shut"] = shut(day)
-    return {"as_of": iso(day), "data": out}
+    return {"as_of": iso(day), "data": nse_names(out)}
+
+
+def nse_names(x: Any) -> Any:
+    """The sizes by the exchange's own names, wherever they come from (account A, 2 January 2027): "250 small" is the Smallcap 250."""
+    if isinstance(x, dict):
+        return {NSE.get(k, k): nse_names(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [nse_names(v) for v in x]
+    return NSE.get(x, x) if isinstance(x, str) else x
 
 
 def _fell_with(prices: pd.DataFrame, members: pd.DataFrame, change: pd.Series, limit: float = -.02) -> int | None:

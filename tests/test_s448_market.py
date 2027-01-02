@@ -27,11 +27,12 @@ def test_a_fall_is_set_beside_another_only_over_the_same_weeks():
 def test_the_page_names_the_month_each_fall_is_counted_from(world):  # noqa: F811
     d = market(world)
     head, say = words_of_market(d, "smallHead", "smallDeep")
-    assert d["deep_from"].keys() == d["deep_on"].keys() and "In the fall of" not in head and "counted from" in say
-    d = {**d, "deep_from": {**d["deep_from"], "250 small": "2018-01-15", "Nifty 100": "2020-01-17"}, "deep_same": {"from": "2020-01-17", "Nifty 100": -38.1, "250 small": -43.5}}
+    assert d["deep_from"].keys() == d["deep_on"].keys() and "In the fall of" not in head and ", from " in say
+    d = {**d, "deep_from": {**d["deep_from"], "Smallcap 250": "2018-01-15", "Nifty 100": "2020-01-17"}, "deep_same": {"from": "2020-01-17", "Nifty 100": -38.1, "Smallcap 250": -43.5}}
     say = words_of_market(d, "smallDeep")[0]
-    assert "counted from January 2018" in say and "From the same day, 17 January 2020, it was 44% and 38%." in say, say
-    d["deep_from"]["250 small"] = "2020-01-17"
+    assert "from January 2018 to" in say and re.search(r"the Nifty 100 \d+%, from January 2020\.", say), say
+    assert "as the Nifty 100, ${sg(SAME[A[i][0]],0)}" in SCRIPT                 # the fall from the same day stands in the reading of the picture
+    d["deep_from"]["Smallcap 250"] = "2020-01-17"
     assert "From the same day" not in words_of_market(d, "smallDeep")[0]
 
 

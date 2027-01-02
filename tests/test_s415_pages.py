@@ -146,7 +146,7 @@ def test_a_running_month_of_indian_money_says_that_it_counts_fewer_of_them():
     got = said(piece, [{"n": {"indian_to": "2026-12-29"}, "nm": "December", "same": False}, {"n": {"indian_to": None}, "nm": "December", "same": False}, {"n": {"indian_to": None}, "nm": "November", "same": True}],
                "let out;const put=(k,v)=>{out=v};")
     assert got[0].startswith("<b>In December the Indian figure counts banks, insurers and mutual funds only.</b>") and got[1:] == ["", ""]
-    assert 'data-t="indianKind"' in script("market", "html") and "in part</small>" in script("market")
+    assert 'data-t="indianKind"' in script("market", "html") and "<span>in part</span></small>" in script("market")
 
 
 def test_a_share_without_a_close_today_names_the_day_of_its_own_last_one(monkeypatch):
@@ -401,12 +401,11 @@ def test_a_table_that_opens_later_has_a_name():
 # ── Market ────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("average, index, say", [
-    (0.0, 0.0, "their lead is at its best now, against the average share and against the Nifty 500."),
-    (0.0, -2.5, "against the average share their lead is at its best now, against the Nifty 500 2.5% below its best."),
-    (-4.0, -2.5, "against the average share their lead is 4.0% below its best, against the Nifty 500 2.5% below its best.")])
+    (0.0, 0.0, "Yes. Their lead over the average share has never been larger; over the Nifty 500 it is at its best."),
+    (0.0, -2.5, "Yes. Their lead over the average share has never been larger; over the Nifty 500 it is 2.5% below its best."),
+    (-4.0, -2.5, "Their lead over the average share is 4.0% below its best; over the Nifty 500 it is 2.5% below its best.")])
 def test_the_lead_of_the_strongest_is_not_told_twice(average, index, say):
     """3 June 2024: "against the average share their lead is at its best now, against the Nifty 500 at its best now" (S423)."""
-    line = cut("market", "put('strongAnswer',G.part?", "\n").replace("put('strongAnswer',", "const out=(", 1)
-    at = cut("market", "at=v=>v>-.05?G.part", ",wa=")
+    line = cut("market", "const far=v=>", "\n")
     case = {"G": {"part": True}, "lm": "May", "z": ["d", average, index]}
-    assert said(f"const un=v=>Math.abs(v).toFixed(1)+'%',{at};{line}", [case]) == ["Worked out, before costs: " + say]
+    assert said("let out;const put=(k,v)=>{out=v},un=v=>Math.abs(v).toFixed(1)+'%';" + line, [case]) == [say]
