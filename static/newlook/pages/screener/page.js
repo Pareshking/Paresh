@@ -249,10 +249,12 @@ function lineUnder(){
   $('.hl').style.setProperty('--ul',barQ.matches?Math.max(0,lines()-1):0);
 }
 /* ---------- the bar of filters and the choices of the open one ---------- */
-const chipB=(o,x)=>{const on=S.f[o.k]?.includes(o.v),c=left(o);return`<button type="button" class="ch" aria-pressed="${!!on}" data-k="${o.k}" data-v="${o.v}"${!c.n&&!on?' data-zero':''}>${o.l}<small>${c.add?'+':''}${nk(c.n)}${usual(o.k==='moved'&&o.v==='new')}</small></button>`};
+/* a count beside its choice: a margin parts the two for the eye, this for the ear ("Nifty 50" and 50 was heard as "Nifty 5050") */
+const BESIDE='<span class="vh">: </span><small>';
+const chipB=(o,x)=>{const on=S.f[o.k]?.includes(o.v),c=left(o);return`<button type="button" class="ch" aria-pressed="${!!on}" data-k="${o.k}" data-v="${o.v}"${!c.n&&!on?' data-zero':''}>${o.l}${BESIDE}${c.add?'+':''}${nk(c.n)}${usual(o.k==='moved'&&o.v==='new')}</small></button>`};
 /* 22 new ones in a month is no news: the usual number stands beside it, as long as no other wish is set */
 const usual=on=>on&&tm1()&&KS.filter(has).every(k=>k==='moved')?`, usually ${ST.fresh50[0]}`:'';
-const readyB=(w,i,slim)=>{const on=onReady(w),n=readyLeft(w);return`<button type="button" class="ch" aria-pressed="${on}" data-r="${i}"${!n&&!on&&!w.always?' data-zero':''}>${slim&&w.s||w.l}<small>${nk(n)}${usual(w.usual)}${w.many&&!slim&&tm1()&&!wished()?`, usually ${w.many}`:''}</small></button>`};
+const readyB=(w,i,slim)=>{const on=onReady(w),n=readyLeft(w);return`<button type="button" class="ch" aria-pressed="${on}" data-r="${i}"${!n&&!on&&!w.always?' data-zero':''}>${slim&&w.s||w.l}${BESIDE}${nk(n)}${usual(w.usual)}${w.many&&!slim&&tm1()&&!wished()?`, usually ${w.many}`:''}</small></button>`};
 const groupB=g=>g.id==='ready'?`<div class="chs">${READY().map((w,i)=>readyB(w,i)).join('')}</div>`:g.o().map(a=>Array.isArray(a)?`<div class="chs">${a.map(chipB).join('')}</div>`:`<div class="chs"${a.h?` role="group" aria-label="${a.h}"`:''}>${a.h?`<b>${a.h}</b>`:''}${a.a.map(chipB).join('')}</div>`).join('');
 const MIXED=()=>READY().some(q=>q.f.mix)?' Best mix: a practice rule, not the one the paper portfolio follows.':'';
 const readyNote=()=>{const w=READY().find(onReady);if(w?.f.mine)return mine.size?'The shares you ticked “I hold it” in a row. Kept in this browser only.':'Tick “I hold it” in an opened row, or paste your symbols in the field here; it is kept in this browser only.';return w?.n||(w?.f.mix?C.mix.x():w?.f.fresh?G.find(g=>g.id==='high').n():null)||(barQ.matches&&!roomQ.matches&&wideQ.matches?`${wished()?'The rule':TESTLINE+' The rule'} buys only shares at most ${RULE.high}% below the one-year high and above the ${D50}.${alone()?'':' <a href="#f-moved">Who came in, who left</a>.'}`:`${wished()?'':TESTLINE+' '}The rule’s two filters: at most ${RULE.high}% below the one-year high, and above the ${D50}. It buys only from these.${alone()?'':' <a href="#f-moved">Who came into the strongest 50, and who left</a>.'}`)+(w?'':MIXED())};
@@ -337,7 +339,7 @@ function after(n,show){
 function nothing(){
   const a=KS.filter(has).map(k=>{const f={...S.f};delete f[k];return[k,L.rows.filter(r=>fits(r,f)).length]}).sort((x,y)=>y[1]-x[1]);
   const some=a.filter(x=>x[1]),f=S.f.mine&&!mine.size;
-  return`<div class="nofit"><h3>${f?'You have ticked no share yet.':'Nothing fits this choice.'}</h3><p class="say">${f?'Open a row and tick “I hold it”, or <button type="button" class="tx in" data-g="ready">paste your symbols</button>. They are kept in this browser and sent nowhere.':some.length?'Drop one part of it, and so many come back:':'No single part brings one back. Clear the choice and start again.'}</p><div class="chs">${(f?[]:some).map(([k,n])=>`<button type="button" class="ch" data-drop="${k}">without “${K[k].c(S.f[k])}”<small>${nk(n)}</small></button>`).join('')}<button type="button" class="ch" data-do="clear">Clear all<small>${nk(L.N)}</small></button></div></div>`;
+  return`<div class="nofit"><h3>${f?'You have ticked no share yet.':'Nothing fits this choice.'}</h3><p class="say">${f?'Open a row and tick “I hold it”, or <button type="button" class="tx in" data-g="ready">paste your symbols</button>. They are kept in this browser and sent nowhere.':some.length?'Drop one part of it, and so many come back:':'No single part brings one back. Clear the choice and start again.'}</p><div class="chs">${(f?[]:some).map(([k,n])=>`<button type="button" class="ch" data-drop="${k}">without “${K[k].c(S.f[k])}”${BESIDE}${nk(n)}</small></button>`).join('')}<button type="button" class="ch" data-do="clear">Clear all${BESIDE}${nk(L.N)}</small></button></div></div>`;
 }
 /* ---------- the card of a row ---------- */
 const SIG=M.signs,hiP=r=>r.hi;
