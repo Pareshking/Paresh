@@ -72,7 +72,7 @@ Not counted again: the line of the Nifty 500 with the members of the time (about
 
 **Smaller companies, October (-5.7% recorded, -6.6% by its own shares; the page said "we do not know why"):** STL Networks had no prices when the month was recorded and was left out (F110). First guess, closes of the other exchange: wrong, tested with BSE's files.
 
-# Account B's pages, counted by account A (11:50 to 12:00)
+# Account B's pages, counted by account A (11:52 to 11:57)
 
 ## Sectors
 | What | Counted | Differ |
