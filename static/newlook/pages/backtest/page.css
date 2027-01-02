@@ -331,3 +331,5 @@ html:has(#sheet[open]){overflow:hidden;scrollbar-gutter:stable}
 .choose{scroll-margin-block:.75rem}
 /* the luckiest try is a ring in the picture, so it is a ring in its key */
 #c-luck .rd i.ring{background:none!important;box-shadow:inset 0 0 0 2.25px var(--ink)}
+/* letters up to twice as large on a phone (S464) */
+@media (max-width:16em){.asof b{font-stretch:80%}}

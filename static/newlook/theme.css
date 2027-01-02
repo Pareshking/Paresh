@@ -531,3 +531,8 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
 /* a reading longer than the screen breaks in two; a shorter one still moves to the next line whole (S422) */
 @media (max-width:47.99em){.rd span{white-space:normal}}
 @media (max-width:19.9em){.seg{flex-wrap:wrap}.seg label>span,.nb,.chips span,.btn{white-space:normal}}
+/* and with letters up to twice as large (S464). No phone with letters of the usual size is as narrow as these, so there nothing changes.
+   The names at the foot stand in two rows, clear of the host's corner; each is as high as a finger needs, which does not grow with the letters */
+@media (max-width:19.9em){.stops{flex-wrap:wrap}.stops a{min-block-size:48px}}
+/* "Close of" stands over its day, not on the page's name */
+@media (max-width:16em){.asof a{line-height:1.2;padding-block:.35rem}.asof .slim{display:block}}
