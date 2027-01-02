@@ -121,6 +121,8 @@ def test_every_shadow_ledger_has_a_row_before_the_freeze_writes_it():
     for them, every CI run was red from that night. A shadow added to track_record.SHADOWS needs its row now."""
     due = set(dd.due_files())
     assert "data/track_record_shadow_high90.json" in due and "data/track_record_shadow_mid25.json" in due
+    # The fourth list's ledger (S446): played in a copy on 2 Jan 2027, its first write left every later CI run red here.
+    assert "data/track_record_500.json" in due
     missing = due - dd.listed_files()
     assert not missing, f"no row for {sorted(missing)}: rerun `python scripts/data_dictionary.py`"
 

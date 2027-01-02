@@ -238,6 +238,8 @@ def due_files() -> dict[str, str]:
                       ("index_funds.json", "nse_long_prices"), ("rule_on_past_prices.json", "backtest_reference"), ("strong_by_size.csv", "momentum_health")):
         out[f"data/{name}"] = f"{job}, first in its run after S389 is merged"
     out["data/reference/nse/total_market_notices.json"] = "nse_reference_sync and daily_sync, first in their run after S330 is merged"
+    # the Nifty 500's ledger: a person starts its first write (S446), and the job commits it with [skip ci]
+    out["data/track_record_500.json"] = "monthly_track_record, first in the run a person starts with 2026 in its box, January 2027 (S446)"
     return out
 
 

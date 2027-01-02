@@ -18,7 +18,7 @@ Membership is point in time for every system:
   Nifty 1000 NSE's constituents, data/membership_history.json indices.nifty_1000,
              reconstructed from 30 Oct 2026 until NSE's first list (S175)
   Nifty 500  NSE's constituents, data/membership_history.json indices.nifty_500, from
-             31 Dec 2009 (S446; known to the programs, on no page yet)
+             31 Dec 2009 (S446; on the new pages, src/newlook)
 """
 
 from __future__ import annotations
