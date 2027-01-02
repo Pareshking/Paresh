@@ -235,3 +235,8 @@ def test_no_sentence_is_right_only_for_the_day_it_was_written():
     piece = "const out=`" + cut("indices", "${Math.round(f.stay_late)===", "By days the Nifty 500 fell") + "`;"
     got = said(piece, [{"f": {"stay": -61, "stay_late": v, "rule_late": -22}} for v in (-30, -61.2)], "const u=v=>Math.abs(Math.round(v))+'%';")
     assert got == ["The great falls came before 2013: since then it was 22% against 30%. ", ""]
+
+
+def test_the_middle_share_beside_an_index_says_why_the_two_differ():
+    """"The Microcap 250 gained 7.7%" above "only the large held up" of Market: the index counts by size, the middle share counts each company once."""
+    assert "textContent=`In an index the largest companies count most. ${side(q[0])===side(far.d.year)?'The':'But the'} middle share of the ${far.n}" in JS

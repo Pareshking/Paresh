@@ -165,7 +165,7 @@ def test_the_size_that_led_over_both_times_is_named_once():
     sizes = {"SIZEN": {"Nifty 50": "the Nifty 50", "250 micro": "the 250 micro companies"}, "NA": "–"}
     got = said(piece, [{"a": ["Nifty 50"], "bs": ["Nifty 50"], "fr": "31 December", **sizes}, {"a": ["250 micro"], "bs": ["Nifty 50"], "fr": "30 September", **sizes},
                        {"a": ["Nifty 50"], "bs": None, "fr": None, **sizes}])
-    assert got == ["Over 12 months, and since 31 December too, the Nifty 50 led.", "Over 12 months the 250 micro companies led; since 30 September the Nifty 50.", "Over 12 months the Nifty 50 led."]
+    assert got == ["By index, over 12 months, and since 31 December too, the Nifty 50 led.", "By index, over 12 months the 250 micro companies led; since 30 September the Nifty 50.", "By index, over 12 months the Nifty 50 led."]
 
 
 def test_a_day_of_results_that_has_passed_is_not_still_to_come():

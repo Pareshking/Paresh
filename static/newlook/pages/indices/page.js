@@ -127,7 +127,7 @@ part('sizes',()=>$('#sizes').append(...SIX.map(s=>row(s.n,`<span class="nm"><b>$
 /* the middle share of a size beside its index: of the size the headline names (furthest from the market in a year), and of the small and the micro companies for who owns a few shares. A sentence without its figure goes */
 const MID=HELD.mid||{},side=v=>Math.sign(Math.round(v)),UP={'-1':'fell',0:'stood still',1:'rose'},WON={'-1':'lost',0:'stood still',1:'gained'},ofOne=(W,v)=>W[side(v)]+(side(v)?` ${Math.abs(Math.round(v))}%`:'');
 {const mk=SIX.find(s=>s.m).d.year,far=mk==null?null:SIX.filter(s=>!s.m&&s.d.year!=null).sort((a,b)=>Math.abs(b.d.year-mk)-Math.abs(a.d.year-mk))[0],q=far&&MID[far.n],a=MID['Smallcap 250']?.[0],b=MID['Microcap 250']?.[0];
- if(q){const u=Math.round(q[1]);$('#itsmid').textContent=`${side(q[0])===side(far.d.year)?'The':'But the'} middle share of the ${far.n} ${ofOne(UP,q[0])}: ${!u?'almost none':u===100?'almost all':u+' of 100'} rose. `}
+ if(q){const u=Math.round(q[1]);$('#itsmid').textContent=`In an index the largest companies count most. ${side(q[0])===side(far.d.year)?'The':'But the'} middle share of the ${far.n} ${ofOne(UP,q[0])}: ${!u?'almost none':u===100?'almost all':u+' of 100'} rose. `}
  const S1='the middle small one',S2='the middle micro one',two=a==null&&b==null?'':a==null?`${S2} ${ofOne(WON,b)}`:b==null?`${S1} ${ofOne(WON,a)}`:side(a)!==side(b)?`${S1} ${ofOne(WON,a)}, ${S2} ${ofOne(WON,b)}`:Math.round(a)===Math.round(b)?`${S1} and ${S2} both ${ofOne(WON,a)}`:`${S1} ${ofOne(WON,a)}, ${S2} ${Math.abs(Math.round(b))}%`;
  $('#ownmid').textContent=two?`Own a few shares? In a year ${two}. `:''}
 /* a whole year's profit by the exchange's count: twelve months, and since September 2024 */
