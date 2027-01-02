@@ -16,7 +16,8 @@ name: Backtest page figures (monthly)
 #            price was corrected, and within limits; if not, a person looks and starts the job with `accept`
 # A refusal ends the run red, names its reason on the run's page, and the file on main stays: the page keeps its older month and says so. The failure
 # alert opens an issue; the next Sunday tries again by itself. The catch-up never starts this job (src/core/datasets.py): what was refused once would be
-# refused eight times a day. No rank, record or book is read or written.
+# refused eight times a day. No rank, record or book is read or written. The app pack follows it (app_pack.yml), whose second job makes the figures of
+# Dashboard, Guide and Portfolio again.
 #
 # By hand: `again` counts the month the file already ends on once more (after a mended price), `trial` does everything but the commit and leaves the
 # new file on the run's page.
@@ -37,7 +38,7 @@ on:
 
 permissions:
   contents: write
-  actions: write   # the last step has the other pages' figures made again
+  actions: write   # S300: the last step starts what chains on a run GitHub's own token started
 
 concurrency:
   group: backtest_page
@@ -130,18 +131,16 @@ jobs:
           retention-days: 14
 
       - name: Commit
-        id: commit
         if: steps.due.outputs.due == 'yes' && inputs.trial != 'yes'
         run: |
-          before=$(git rev-parse HEAD)
           cp new/backtest_page.json data/backtest_page.json
           git add data/backtest_page.json
           # A file that came onto main while this one was counted stays (--main): it was put there by a person.
           bash scripts/commit_and_push.sh -m "chore(data): the Backtest page's figures [skip ci]" \
             --what "the Backtest page's figures" --main data/backtest_page.json data/backtest_page.json
-          if git diff --quiet "$before" HEAD -- data/backtest_page.json; then echo "changed=no"; else echo "changed=yes"; fi >> "$GITHUB_OUTPUT"
-      # Dashboard, Guide and Portfolio read the file, and their figures are made ahead by the app pack's second job. Only when the file is new: a
-      # chain on this workflow's name would start it on every Sunday that had nothing to do.
-      - name: Have the other pages' figures made again
-        if: steps.commit.outputs.changed == 'yes'
+      # As in every job the app pack follows: a run GitHub's own token started chains to nothing by itself.
+      - name: Start what chains on this run, after a run the catch-up started (S300)
+        if: success() && github.event_name == 'workflow_dispatch' && github.triggering_actor == 'github-actions[bot]'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: bash scripts/start_successors.sh app_pack.yml

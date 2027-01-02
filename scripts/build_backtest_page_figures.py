@@ -472,12 +472,13 @@ def five_days(runs: Runs, got: dict[tuple, dict], level: pd.Series, equal_months
 
 def three_years_taxed(runs: Runs, level: pd.Series) -> dict:
     """The last three years begun afresh, week by week: what is left of 100 if everything is sold on that day and the tax is paid. Each week is a
-    run of its own that ends there, so the last point is the run's own figure and no line drops on its last day by the tax kept back till then."""
+    run of its own that ends there, so the last point is the run's own figure and no line drops on its last day by the tax kept back till then.
+    The first point is the month's end at which it begins, a Friday or not: the page draws no line that begins elsewhere."""
     begin = {"from": str(runs.to - 36)}
     whole = {k: runs.go(s, **begin) for k, s in BOTH.items()}
     ix = rs.beside(level, whole["jan"].line)
     last = ix.index[-1]
-    days = [q.index[-1] for _, q in ix.groupby(pd.Grouper(freq="W-FRI")) if len(q)]
+    days = [ix.index[0], *(q.index[-1] for _, q in ix[1:].groupby(pd.Grouper(freq="W-FRI")) if len(q))]
     sold = {k: [1.0 if d == ix.index[0] else float((whole[k] if d == last else ac.run(runs.p, runs.rules(s, **begin), end=d)).taxed.iloc[-1] / whole[k].taxed.iloc[0]) for d in days]
             for k, s in BOTH.items()}
     sold["ix"] = [1.0 if d == ix.index[0] else float(rs.index_after_tax(ix[d] / ix.iloc[0])) for d in days]

@@ -26,6 +26,7 @@ on:
       - Screener daily price sync (overnight)
       - NSE reference feeds sync
       - NSE classification (monthly)
+      - Backtest page figures (monthly)
     types: [completed]
   push:
     branches: [main]

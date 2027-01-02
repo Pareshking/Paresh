@@ -5,6 +5,7 @@ import copy
 import json
 import re
 
+import pandas as pd
 import pytest
 
 from src.engine.owntest import settings as st
@@ -40,9 +41,10 @@ def test_no_word_of_the_readers_own_test_calls_past_sums_live(whole):
 
 def test_the_last_months_end_is_told_as_not_traded(whole):
     """Cupid stood 38% under its high and "still held": the test makes no orders at its last month's end, and its list is the one before."""
-    assert whole["ord"][-1][:2] == ["2026-12", 0] and sorted(x[0] for x in whole["lists"][-1][2]) == sorted(x[0] for x in whole["lists"][-2][2])
+    assert whole["ord"][-1][:2] == [whole["months"][-1][0], 0] and sorted(x[0] for x in whole["lists"][-1][2]) == sorted(x[0] for x in whole["lists"][-2][2])
     said = sentences(whole)
-    assert "At the end of November 2026. The end of December 2026 is not traded in this test, so its shares are those of November 2026" in said["tail"]
+    before, last = (f"{pd.Period(m[0], 'M'):%B %Y}" for m in whole["months"][-2:])
+    assert f"At the end of {before}. The end of {last} is not traded in this test, so its shares are those of {before}" in said["tail"]
     whole["ord"][-1][1:4] = [5, 2, 3]                        # a file whose last month's end is traded says nothing
     assert "tail" not in sentences(whole) or not sentences(whole)["tail"]
 
@@ -123,7 +125,7 @@ def test_the_falls_of_the_index_are_named_as_picked_with_their_size(whole):
 def test_no_reader_is_told_of_a_page_he_never_saw(whole):
     assert not [t for t in sentences(whole).values() if "Our page until" in t or "Until December it did not" in t]
     assert "page until December" not in HTML
-    assert "23.5% begun anew at the end of 2009" in sentences(whole)["fresh"] and "gave 24.4 and 24.6%" in sentences(whole)["fresh"]
+    assert f"{whole['J']['fresh'][1]:.1f}% begun anew at the end of 2009" in sentences(whole)["fresh"] and "gave 24.4 and 24.6%" in sentences(whole)["fresh"]
 
 
 def test_a_listed_share_has_the_name_of_the_other_pages(whole):

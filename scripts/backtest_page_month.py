@@ -103,7 +103,7 @@ def ends() -> list[tuple[str, Any]]:
             ("The table of days at a price limit", lambda: own_test_tables.Tables.read(folder / own_test_tables.FILE).through),
             ("The closes of the Nifty 500", lambda: _last(benchmark_store.read()["nifty500"])), ("The closes of the Nifty 50", lambda: _last(benchmark_store.read()["nifty50"])),
             ("The closes of the Nifty Total Market", level("nifty_total_market")), ("The closes of the Nifty 200 Momentum 30", level("nifty200_momentum_30")),
-            ("The Nifty 500 with dividends", lambda: _last(index_total_return.read()["nifty_500"])), ("The lists of members, by the day they were last asked for,", fetched),
+            ("The Nifty 500 with dividends", lambda: _last(index_total_return.read()["nifty_500"])), ("The lists of members, by the day they were last asked for", fetched),
             (EARLY[0], lambda: _last(frame(files.EARLY))), (EARLY[1], lambda: _last(frame(files.EARLY_VALUE)))]
 
 
@@ -120,11 +120,11 @@ def inputs(last: pd.Timestamp) -> list[str]:
             if pd.isna(end):
                 raise ValueError("it holds no day")
         except Exception as bad:  # noqa: BLE001  whatever is wrong with a file, it is named and the rest are looked at too
-            wrong.append(f"{name} could not be read ({type(bad).__name__}).")
+            wrong.append(f"{name}: could not be read ({type(bad).__name__}).")
             continue
-        told.append(f"{name} ends on {say(end)}.")
+        told.append(f"{name}: to {say(end)}.")
         if end < (pd.Timestamp("2009-12-31") if early else last):
-            wrong.append(f"{name} ends on {say(end)}, before {'the end of 2009' if early else f'the month’s last session, {say(last)}'}.")
+            wrong.append(f"{name}: the last day is {say(end)}, before {'the end of 2009' if early else f'the month’s last session, {say(last)}'}.")
     if not wrong:
         close = pd.read_parquet(folder / nse_long.CLOSE_FILE)
         close.index = pd.DatetimeIndex(close.index)
@@ -236,6 +236,9 @@ def to_the_month(old: dict, new: dict, last: pd.Timestamp) -> None:
     want = [str(m) for m in pd.period_range(old["months"][0][0], last, freq="M")]
     if [m[0] for m in new["months"]] != want:
         raise No(f"The new file’s months are not every month from {want[0]} to {want[-1]}.")
+    begin, three = next((r[0] for r in new["lists"] if r[0].startswith(want[-37])), None), new["F"]["taxed3"]["w"]
+    if [three[0], three[-1]] != [begin, f"{last:%Y-%m-%d}"]:
+        raise No(f"The last three years after tax run from {say(three[0])} to {say(three[-1])}. The page draws them only from the month’s last session, {say(begin)}, to the file’s last day.")
 
 
 def agrees(new: dict, old: dict) -> None:
@@ -355,7 +358,7 @@ def check(old: dict, new: dict, last: pd.Timestamp, now: dict | None, accept: st
 def table(old: dict, new: dict) -> str:
     """Before and now, for the run's page."""
     one = lambda d: {"Last day": say(d["F"]["last"]), "Months": f"{len(d['months'])}", "Purchases": f"{len(d['buys']):,}",
-                     **{f"{name.capitalize()}, % a year since July 1999": f"{d['R'][k]['pairs'][0][0]:.2f}" for name, k in (("the rule", "jan"), ("the rule until December 2026", "old"))},
+                     **{f"{name[0].upper()}{name[1:]}, % a year since July 1999": f"{d['R'][k]['pairs'][0][0]:.2f}" for name, k in (("the rule", "jan"), ("the rule until December 2026", "old"))},
                      "The Nifty 500, % a year": f"{d['F']['ix']['a_year'][0]:.2f}", "Deepest fall of the rule, %": f"{-d['own']['sets'][0]['fall']:.1f}",
                      "Changes that pass, of all": f"{d['J']['ch']['pass']} of {d['J']['ch']['n']}", "Size, KB": f"{len(json.dumps(d, ensure_ascii=False, separators=(',', ':'))) / 1024:.0f}"}
     a, b = one(old), one(new)

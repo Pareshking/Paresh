@@ -128,20 +128,20 @@ def folder(tmp_path, monkeypatch, close_to="2027-01-29", thin=0) -> Path:
 def test_all_there(tmp_path, monkeypatch):
     folder(tmp_path, monkeypatch)
     told = bm.inputs(pd.Timestamp("2027-01-29"))
-    assert any("NSE’s long price file ends on 29 January 2027" in t for t in told) and len(told) == 12
+    assert any("NSE’s long price file: to 29 January 2027." in t for t in told) and len(told) == 12
 
 
 def test_an_input_a_month_old_is_named(tmp_path, monkeypatch, capsys):
     folder(tmp_path, monkeypatch, close_to="2026-12-31")
     assert bm.main(["inputs", "--last", "2027-01-29"]) == 1
     said = capsys.readouterr().out
-    assert "::error::NSE’s long price file ends on 31 December 2026, before the month’s last session, 29 January 2027." in said and "keeps the file it has" in said
+    assert "::error::NSE’s long price file: the last day is 31 December 2026, before the month’s last session, 29 January 2027." in said and "keeps the file it has" in said
 
 
 def test_a_price_file_cut_off_is_named(tmp_path, monkeypatch):
     path = folder(tmp_path, monkeypatch) / "nse_long_close.parquet"
     path.write_bytes(path.read_bytes()[:-400])
-    with pytest.raises(bm.No, match="NSE’s long price file could not be read"):
+    with pytest.raises(bm.No, match="NSE’s long price file: could not be read"):
         bm.inputs(pd.Timestamp("2027-01-29"))
 
 
@@ -150,7 +150,7 @@ def test_an_input_without_a_day_is_no_input(tmp_path, monkeypatch):
     folder(tmp_path, monkeypatch)
     there = bm.ends()
     monkeypatch.setattr(bm, "ends", lambda: [*there[:3], ("The closes of the Nifty 500", lambda: bm._last(pd.Series(dtype=float, index=pd.DatetimeIndex([])))), *there[4:]])
-    with pytest.raises(bm.No, match="The closes of the Nifty 500 could not be read"):
+    with pytest.raises(bm.No, match="The closes of the Nifty 500: could not be read"):
         bm.inputs(pd.Timestamp("2027-01-29"))
 
 
@@ -197,6 +197,7 @@ def test_the_same_month_again_is_taken():
     (lambda d: d["months"].__setitem__(40, ["1999-01", *d["months"][40][1:]]), "not every month from"),
     (lambda d: d["months"].__setitem__(-1, [d["months"][-1][0], None, *d["months"][-1][2:]]), "no believable figure"),
     (lambda d: d["months"].__setitem__(-1, [*d["months"][-1][:3], d["months"][-1][3] + 2]), "does not agree"),
+    (lambda d: d["F"]["taxed3"]["w"].__setitem__(0, "2024-01-05"), "after tax run from 5 January 2024"),
     (lambda d: d.update(codes=d["codes"][:-1]), "The page cannot read the new file"),
 ])
 def test_a_broken_file_is_refused(fault, says):
@@ -319,10 +320,10 @@ def test_the_job_checks_before_it_writes_and_writes_one_file():
     steps = flow["jobs"]["build"]["steps"]
     names = [s.get("name") for s in steps]
     order = ["Has a month closed that the file lacks?", "The prices, once", "Does every file it reads reach the month's end?", "The two long runs, side by side", "The figures",
-             "May it take the old one's place?", "Commit", "Have the other pages' figures made again"]
+             "May it take the old one's place?", "Commit"]
     assert [n for n in names if n in order] == order
-    for s in steps[names.index("The prices, once"):]:
-        assert "steps.due.outputs.due == 'yes'" in s["if"] or s["name"] == order[-1], s["name"]
+    for s in steps[names.index("The prices, once"):names.index("Commit") + 1]:
+        assert "steps.due.outputs.due == 'yes'" in s["if"], s["name"]
         assert not s.get("continue-on-error"), "a refusal is told"
     commit = steps[names.index("Commit")]
     assert "always()" not in commit["if"] and "cancelled()" not in commit["if"] and "inputs.trial != 'yes'" in commit["if"]
