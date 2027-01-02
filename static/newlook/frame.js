@@ -49,11 +49,13 @@ function scope(whole = () => {}) {
     querySelectorAll: s => {const all = S.root.querySelectorAll(s); return all.length ? all : document.querySelectorAll(s)}};
   /* an observer that still watches something keeps its whole page in memory */
   const watch = Kind => class extends Kind {constructor(...a) {super(...a); signal.addEventListener('abort', () => this.disconnect())}};
+  /* what a page draws anew when its width changes moves what stands below, which is watched too: in the next frame, or Safari reports a loop */
+  const Sized = watch(ResizeObserver), Later = class extends Sized {constructor(fn) {super((...a) => requestAnimationFrame(() => alive(fn)(...a)))}};
   /* how the reader came decides what is drawn first; in the frame that is not the browser's own word for it. 'drawn': the queue is empty */
   const came = [{type: S.hold ? 'back_forward' : 'navigate'}], clock = {now: () => performance.now(), mark: (n, o) => n === 'drawn' ? signal.aborted || whole() : performance.mark(n, o),
     getEntriesByType: t => t === 'navigation' ? came : performance.getEntriesByType(t), getEntriesByName: (...a) => performance.getEntriesByName(...a)};
   return {pops, end() {c.abort()}, names: {performance: clock,
-    ResizeObserver: watch(ResizeObserver), IntersectionObserver: watch(IntersectionObserver), MutationObserver: watch(MutationObserver),
+    ResizeObserver: Later, IntersectionObserver: watch(IntersectionObserver), MutationObserver: watch(MutationObserver),
     addEventListener: on(window), removeEventListener: off(window),
     document: new Proxy(document, {get(d, k) {if (its[k]) return its[k]; const v = d[k]; return typeof v === 'function' ? v.bind(d) : v}, set(d, k, v) {d[k] = v; return true}}),
     matchMedia: q => {const m = matchMedia(q); return {media: q, get matches() {return m.matches}, addEventListener: on(m), removeEventListener: off(m)}},

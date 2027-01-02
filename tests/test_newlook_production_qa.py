@@ -25,10 +25,14 @@ def test_one_date_of_the_prices_and_not_an_old_one():
     assert qa.judge_dates({"a": "2026-12-30", "b": "2026-12-29"}, "", today)
     assert qa.judge_dates({"a": "2026-12-29"}, "2026-12-30", today)
     assert qa.judge_dates({"a": "2026-12-01"}, "", today)
+    # Backtest ends with a finished month: it may stand behind the others, but not for ever
+    assert qa.judge_dates({"a": "2026-12-30", "backtest": "2026-11-30"}, "2026-12-30", today) == []
+    assert len(qa.judge_dates({"a": "2026-12-30", "backtest": "2026-09-30"}, "2026-12-30", today)) == 1
 
 
 def test_the_date_of_the_prices_is_read_off_the_header():
     assert qa.day_of("Prices to the close of Close of Wed 30\xa0Dec\xa02026") == "2026-12-30"
+    assert qa.day_of("Tested on prices to Prices to 31\xa0December 2026") == "2026-12-31"
     assert qa.day_of("") == ""
 
 

@@ -27,6 +27,8 @@ LEGAL = ("Not investment advice", "I am not registered with SEBI", "past returns
 MIN_FIGURES = 10
 PAGE_S = 240
 MAX_AGE_DAYS = 7
+# Backtest ends on the last session of a finished month and is counted again by hand; the page itself calls it late after this many days.
+OWN_DATE_DAYS = {"backtest": 75}
 # The Dashboard's first screen in a fresh browser, on a server that has drawn it before: twice today's budget for the
 # page (production_qa.PAGE_BUDGETS_S), since the cloud's wrapper stands around it. UMIYA_FIRST_SCREEN_S overrides.
 FIRST_SCREEN_S = 12.0
@@ -99,8 +101,8 @@ def record_figures(text: str, record: dict) -> tuple[int, list[str]]:
 
 
 def day_of(header: str) -> str:
-    """2026-12-30 from a new page's header, "Prices to the close of Wed 30 Dec 2026"; "" when it states none."""
-    found = re.search(rf"(\d{{1,2}})\s({'|'.join(m[:3] for m in MONTHS)})\s(20\d\d)", header)
+    """2026-12-30 from a new page's header, "Prices to the close of Wed 30 Dec 2026" or "Tested on prices to 31 December 2026"; "" when it states none."""
+    found = re.search(rf"(\d{{1,2}})\s({'|'.join(m[:3] for m in MONTHS)})[a-z]*\s(20\d\d)", header)
     if not found:
         return ""
     month = [m[:3] for m in MONTHS].index(found.group(2)) + 1
@@ -263,11 +265,14 @@ def deep_link(page, url: str, part: str) -> list[str]:
 
 
 def judge_dates(dates: dict[str, str], floor: str, today: date) -> list[str]:
-    """One date on every page, not older than the market caps the served commit holds, nor than a week."""
+    """One date on every page, not older than the market caps the served commit holds, nor than a week; a page of OWN_DATE_DAYS by its own measure."""
+    own = [f"{page}: its prices end on {dates[page]}, more than {days} days ago" for page, days in OWN_DATE_DAYS.items()
+           if dates.get(page) and (today - date.fromisoformat(dates[page])).days > days]
+    dates = {page: d for page, d in dates.items() if page not in OWN_DATE_DAYS}
     shown = sorted({d for d in dates.values() if d})
     if not shown:
-        return []
-    bad = [f"the pages disagree on the date of the prices: {dates}"] if len(shown) > 1 else []
+        return own
+    bad = own + [f"the pages disagree on the date of the prices: {dates}"] if len(shown) > 1 else []
     if floor and shown[0] < floor:
         bad.append(f"the prices are of {shown[0]}, older than the site's market caps of {floor}")
     if (today - date.fromisoformat(shown[0])).days > MAX_AGE_DAYS:
