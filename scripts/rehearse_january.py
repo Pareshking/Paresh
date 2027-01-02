@@ -100,10 +100,10 @@ day late: `freeze --trial --out first.json`, `prepare --through` the next sessio
 month, its book and the next book must be the same. A bundle of the month before in BUNDLES
 (freeze_<record>_<month>.zip) is the one the freeze's gate compares the new book with (`_books_formed_then`).
 
-`freeze-faults` (S311; a sandbox prepared --through the first session of a month, before its freeze) meets the two
+`freeze-faults` (S311; a sandbox prepared --through a first session of a month, or the day after, before its freeze) meets the two
 nights a freeze must survive and that `prepare`'s complete files never show it (audit of 23 Dec 2026, L1 and L2):
-- a benchmark a session behind the prices: data/benchmarks.csv is cut before its last date and the 750's freeze is
-  run into a folder. It must refuse, with no ledger changed. The file is put back;
+- a benchmark behind the prices: data/benchmarks.csv is cut at the finished month's end (a session, on the first freeze
+  night; two when the freeze is a day late) and the 750's freeze is run into a folder. It must refuse, with no ledger changed. The file is put back;
 - a queued freeze run: two copies of the sandbox on a local bare origin, both started from the same commit. The
   first freezes and pushes with the workflow's own commit step; the second then checks out what the workflow's
   checkout names (the branch's tip; no `ref` is its trigger commit) and freezes. It must write nothing.
@@ -808,12 +808,13 @@ def _freeze(root: Path, env: dict[str, str], archive: Path, log: Path) -> int:
 
 
 def lagging_benchmark(sandbox: Path, env: dict[str, str], work: Path, freeze=_freeze) -> list[str]:
-    """L1: the freeze on a benchmarks.csv cut a session short. The faults found, none when it refused."""
+    """L1: the freeze on a benchmarks.csv that ends with the finished month, short of the new month's sessions (one, on the
+    first freeze night). The faults found, none when it refused."""
     path = sandbox / "data" / "benchmarks.csv"
     whole, before = path.read_bytes(), _ledgers(sandbox)
     lines = whole.decode("utf-8").splitlines()
     last = lines[-1].split(",")[0]
-    kept = [line for line in lines if line.split(",")[0] != last]
+    kept = [line for line in lines if line[:7] != last[:7]]
     log = work / "lagging_benchmark.log"
     try:
         path.write_text("\n".join(kept) + "\n", encoding="utf-8")
@@ -825,7 +826,7 @@ def lagging_benchmark(sandbox: Path, env: dict[str, str], work: Path, freeze=_fr
             (sandbox / "data" / name).write_bytes(content)
     faults = []
     if rc == 0:
-        faults.append(f"the freeze ended green with the benchmark at {kept[-1].split(',')[0]}, a session behind the "
+        faults.append(f"the freeze ended green with the benchmark at {kept[-1].split(',')[0]}, behind the "
                       f"prices ({last}): a month nobody froze would raise no alert")
     elif "✗ the benchmark ends" not in log.read_text(encoding="utf-8"):
         faults.append(f"the freeze failed (rc {rc}) for another reason than the benchmark")
@@ -916,7 +917,7 @@ def freeze_faults(sandbox: Path, cache: Path, url: str) -> int:
     # As the workflow's job: read this checkout, not the published app pack.
     env = {**night_env(cache.resolve(), url), "APP_PACK_OFF": "1"}
     bad = 0
-    for label, step in (("a benchmark a session behind", lagging_benchmark), ("a queued freeze run", queued_freeze)):
+    for label, step in (("a benchmark behind the prices", lagging_benchmark), ("a queued freeze run", queued_freeze)):
         faults = step(sandbox, env, work)
         bad += bool(faults)
         print(f"  {label}: {'FAILED' if faults else 'ok'}" + "".join(f"\n    {f}" for f in faults), flush=True)

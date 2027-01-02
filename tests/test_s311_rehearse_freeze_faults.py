@@ -67,6 +67,14 @@ def test_a_freeze_that_refuses_a_short_benchmark_passes_and_the_file_is_put_back
     assert (sandbox / "data" / "benchmarks.csv").read_bytes() == whole
 
 
+def test_the_benchmark_is_short_of_the_new_month_on_a_second_night_too(sandbox, tmp_path):
+    """A freeze a day late: cut by one session only, the benchmark still held the month, the freeze rightly saved it and the
+    rehearsal called that a fault (S458)."""
+    with (sandbox / "data" / "benchmarks.csv").open("a", encoding="utf-8") as fh:
+        fh.write("2027-01-04,4\n")
+    assert rj.lagging_benchmark(sandbox, _env(), tmp_path, freeze=_freeze) == []
+
+
 def test_a_green_freeze_on_a_short_benchmark_is_named_and_the_ledger_put_back(sandbox, tmp_path):
     before = (sandbox / "data" / "track_record.json").read_bytes()
 
