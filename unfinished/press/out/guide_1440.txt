@@ -1,0 +1,149 @@
+# guide 1440: 90 controls in 71 kinds; height 11118
+  KIND - a .skip x1: Skip to the first part
+  KIND site a . x11: Dashboard | Actions | Screener | Portfolio
+  KIND stops a . x4: Ask | A place | More | Words
+  KIND bar a . x1: Prices to the close of Fri
+  KIND first input:text . x1: A word or a question
+  KIND first button .qr x1: Is this advice? Should I b
+  KIND first button .qr x1: What does “place 4 of 750”
+  KIND first button .qr x1: It rose more. Why is it lo
+  KIND first button .qr x1: Will it go on doing better
+  KIND first button .qr x1: Why is the 7th not on the 
+  KIND first button .qr x1: When does the rule sell a 
+  KIND first button .qr x1: When does the list change?
+  KIND first button .qr x1: Is the record real?
+  KIND first button .qr x1: How far can it fall?
+  KIND first button .qr x1: Are the returns after tax?
+  KIND first a . x2: Eternal | From 750 shares to 20
+  KIND c-in button .figs x1: Figures: The first 100 sha
+  KIND made button .bl3 x2: 750 in order, by five look | 217 pass both filters on 1
+  KIND made button .or3 x1: 20 are on the list, held o
+  KIND c-cloud button .figs x1: Figures: 750 shares
+  KIND sum button .mini x3: Laurus Labs | Quality Power | Aurobindo Pharma
+  KIND sum button .mini x1: One at random
+  KIND sum input:text . x1: Name or code of a share
+  KIND c-sum button .figs x1: Figures: Laurus Labs
+  KIND rules summary . x1: The rules in full Order, t
+  KIND rules a . x2: Coming in, as a picture | Leaving, as a picture
+  KIND formula summary . x1: The sum, for those who che
+  KIND formula a . x1: Any share’s sum, as a pict
+  KIND averages summary . x1: What are the two averages 
+  KIND c-avg button .figs x1: Figures: ITC over a year
+  KIND new summary . x1: Why is my new share not th
+  KIND places2 summary . x1: Why do I see two places fo
+  KIND cash summary . x1: Does it move to cash? Only
+  KIND three summary . x1: What are the three lists? 
+  KIND three a . x1: Their results, on Portfoli
+  KIND others summary . x1: How is this different from
+  KIND price summary . x1: Why is your price not the 
+  KIND price a . x1: A split, on Data
+  KIND low summary . x1: “It was ₹38 once. Can it g
+  KIND c-low button .figs x1: Figures: Vodafone Idea in 
+  KIND costs summary . x1: What do the costs cover? 0
+  KIND costs a . x1: Are the returns after tax?
+  KIND sell summary . x1: Can I always sell at the p
+  KIND sell a . x1: Which shares closed at the
+  KIND sizes summary . x1: What do large, small and m
+  KIND c-size button .figs x1: Figures: What the middle c
+  KIND profit summary . x1: “79 times its profit”: whi
+  KIND loss summary . x1: Why were so many shares so
+  KIND loss a . x1: Every sale, on Portfolio
+  KIND counting summary . x1: How are the indices counte
+  KIND counting a . x2: What a point is | Quarter by quarter, on Ind
+  KIND before2021 summary . x1: What was the index before 
+  KIND before2021 a . x1: The long line, on Market
+  KIND who summary . x1: Who sees what I type? Can 
+  KIND who a . x1: Your list, on Watchlist
+  KIND charts summary . x1: What draws the charts? On 
+  KIND words a .nb x1: See it: Passes
+  KIND words a .nb x1: See it: The rule, its list
+  KIND words a .nb x1: See it: Momentum
+  KIND words a .nb x1: See it: Nifty Total Market
+  KIND words a .nb x1: See it: Close
+  KIND words a .nb x1: See it: The top 90
+  KIND words a .nb x1: See it: Live
+  KIND words a .nb x1: See it: Worked out
+  KIND words a .nb x1: See it: Tried on past pric
+  KIND words a .nb x1: See it: Swings
+  KIND words a .nb x1: See it: Stuck
+  KIND words a .nb x1: See it: Split, free shares
+  KIND words a .nb x1: See it: Split-off
+  KIND words a .nb x1: See it: Deepest fall
+  KIND words a . x1: The list today: Dashboard
+001 stops a "Ask": no part changed
+002 stops a "A place": no part changed || JUMP -45px
+003 stops a "More": no part changed
+004 stops a "Words": no part changed
+005 bar a "Prices to the close of Fri 1 Jan 2027": no part changed
+006 first input:text "A word or a question": no part changed || OVER ten 26x16 "ITC:" | "The order" ; OVER ten 17x16 "its own page" | "The order" ; OVER advice 94x17 "its own page" | "Is this advice? Should I buy these?" ; OVER place 42x15 "Sundrop Brands:" | "What does “place 4 of 750” mean?" ; OVER place 94x15 "its own page" | "What does “place 4 of 750” mean?"
+007 first button "Is this advice? Should I buy these?": first: P5Fw→P4w; c-in: PFw→- || page 11118→11078
+     NOT BACK after undoing: first: P5Fw→P4w; c-in: PFw→-
+008 first button "What does “place 4 of 750” mean?": first: 1011→987px; c-in: PFw→-; c-place: -→PFw || page 11118→11095
+     NOT BACK after undoing: first: 1011→987px; c-in: PFw→-; c-place: -→PFw
+009 first button "It rose more. Why is it lower?": first: 1011→975px; c-in: PFw→-; c-rise: -→PFw || page 11118→11083
+     NOT BACK after undoing: first: 1011→975px; c-in: PFw→-; c-rise: -→PFw
+010 first button "Will it go on doing better than the others?": first: 1011→970px; c-in: PFw→-; c-goon: -→PFw || page 11118→11078
+     NOT BACK after undoing: first: 1011→970px; c-in: PFw→-; c-goon: -→PFw
+011 first button "Why is the 7th not on the list?": no part changed
+012 first button "When does the rule sell a share?": first: 1011→981px; c-in: PFw→-; c-leave: -→PFw || page 11118→11088
+     NOT BACK after undoing: first: 1011→981px; c-in: PFw→-; c-leave: -→PFw
+013 first button "When does the list change?": first: 1011→970px; c-in: PFw→-; c-when: -→PFw || page 11118→11078
+     NOT BACK after undoing: first: 1011→970px; c-in: PFw→-; c-when: -→PFw
+014 first button "Is the record real?": first: 1011→984px; c-in: PFw→-; c-record: -→PFw || page 11118→11092
+     NOT BACK after undoing: first: 1011→984px; c-in: PFw→-; c-record: -→PFw
+015 first button "How far can it fall?": first: 1011→1143px; c-in: PFw→-; c-deep: -→PFw || page 11118→11251
+     NOT BACK after undoing: first: 1011→1143px; c-in: PFw→-; c-deep: -→PFw
+016 first button "Are the returns after tax?": first: 1011→970px; c-in: PFw→-; c-tax: -→PFw || page 11118→11078
+     NOT BACK after undoing: first: 1011→970px; c-in: PFw→-; c-tax: -→PFw
+017 c-in button "Figures: The first 100 shares that pass, in ": first: P5Fw→P5FTw; c-in: PFw→PFTw || page 11118→11436
+018 made button "750 in order, by five looks back": no part changed
+019 made button "217 pass both filters on 1 January": no part changed
+020 made button "20 are on the list, held on paper": no part changed
+021 c-cloud button "Figures: 750 shares": made: PFw→PFTw; c-cloud: PFw→PFTw || page 11118→11436
+022 sum button "Laurus Labs": no part changed
+023 sum button "Quality Power": no part changed
+024 sum button "Aurobindo Pharma": no part changed || JUMP -46px
+025 sum button "One at random": no part changed
+026 sum input:text "Name or code of a share": no part changed
+027 c-sum button "Figures: Laurus Labs": sum: PFw→PFTw; c-sum: PFw→PFTw || page 11118→11360
+028 rules summary "The rules in full Order, two filters, a list": more: 6788→6174px; rules: 676→62px || page 11118→10505
+029 rules a "Coming in, as a picture": no part changed || JUMP 2786px
+030 rules a "Leaving, as a picture": first: 1011→981px; c-in: PFw→-; c-leave: -→PFw || JUMP 2756px ; page 11118→11088
+031 formula summary "The sum, for those who check it Rise divided": more: 6788→6444px; formula: 405→61px || page 11118→10774
+032 formula a "Any share’s sum, as a picture": no part changed || JUMP 1436px
+033 averages summary "What are the two averages and the one-year h": more: P3F3w→P2F2w; averages: PFw→w; c-avg: PFw→- || page 11118→10640
+034 c-avg button "Figures: ITC over a year": more: P3F3w→P3F3Tw; averages: PFw→PFTw; c-avg: PFw→PFTw || page 11118→11436
+035 new summary "Why is my new share not there? A place after": more: 6788→6654px; new: 195→61px || page 11118→10984
+036 places2 summary "Why do I see two places for one share? Of al": more: 6788→6679px; places2: 170→61px || page 11118→11010
+037 cash summary "Does it move to cash? Only when fewer than 2": more: 6788→6574px; cash: 275→61px || page 11118→10904
+038 three summary "What are the three lists? The best 20 of 750": more: 6788→6489px; three: 360→61px || page 11118→10820
+039 others summary "How is this different from other momentum in": more: 6788→6608px; others: 241→61px || page 11118→10939
+040 price summary "Why is your price not the one in my app? Oft": more: 6788→6611px; price: 239→62px || page 11118→10942
+041 low summary "“It was ₹38 once. Can it go back?” A low pri": more: P3F3w→P2F2w; low: PFw→w; c-low: PFw→- || page 11118→10730
+042 c-low button "Figures: Vodafone Idea in December 2018 and ": more: P3F3w→P3F3Tw; low: PFw→PFTw; c-low: PFw→PFTw || page 11118→11285
+043 costs summary "What do the costs cover? 0.3% for a purchase": more: 6788→6540px; costs: 309→61px || page 11118→10871
+044 costs a "Are the returns after tax?": first: 1011→970px; c-in: PFw→-; c-tax: -→PFw || JUMP 5973px ; page 11118→11078
+045 sell summary "Can I always sell at the price shown? No. At": more: 6788→6540px; sell: 309→61px || page 11118→10871
+046 sizes summary "What do large, small and micro mean? The exc": more: P3F3w→P2F2w; sizes: PFw→w; c-size: PFw→- || page 11118→10751
+047 c-size button "Figures: What the middle company of each gro": more: P3F3w→P3F3Tw; sizes: PFw→PFTw; c-size: PFw→PFTw || page 11118→11398
+048 profit summary "“79 times its profit”: which profit? After t": more: 6788→6532px; profit: 317→61px || page 11118→10862
+049 loss summary "Why were so many shares sold at a loss? It s": more: 6788→6611px; loss: 238→61px || page 11118→10942
+050 counting summary "How are the indices counted? Large companies": more: 6788→6220px; counting: 629→61px || page 11118→10550
+051 counting a "What a point is": no part changed || JUMP -1749px
+052 counting a "Quarter by quarter, on Indices": goes to /indices#quarters
+053 before2021 summary "What was the index before October 2021? The ": more: 6788→6586px; before2021: 263→61px || page 11118→10916
+054 who summary "Who sees what I type? Can I spoil the lists?": more: 6788→6637px; who: 213→62px || page 11118→10967
+055 charts summary "What draws the charts? On some pages a free ": more: 6788→6679px; charts: 170→61px || page 11118→11010
+056 words a "See it: Passes": no part changed || JUMP 8223px
+057 words a "See it: The rule, its list of 20": no part changed || JUMP 9006px
+058 words a "See it: Momentum": first: 1011→970px; c-in: PFw→-; c-goon: -→PFw || JUMP 8965px ; page 11118→11078
+059 words a "See it: Nifty Total Market": no part changed || JUMP 784px
+060 words a "See it: The top 90": first: 1011→981px; c-in: PFw→-; c-leave: -→PFw || JUMP 9091px ; page 11118→11088
+061 words a "See it: Live": first: 1011→984px; c-in: PFw→-; c-record: -→PFw || JUMP 9162px ; page 11118→11092
+062 words a "See it: Worked out": first: 1011→984px; c-in: PFw→-; c-record: -→PFw || JUMP 9162px ; page 11118→11092
+063 words a "See it: Tried on past prices": first: 1011→1143px; c-in: PFw→-; c-deep: -→PFw || JUMP 9345px ; page 11118→11251
+064 words a "See it: Swings": first: 1011→975px; c-in: PFw→-; c-rise: -→PFw || JUMP 9269px ; page 11118→11083
+065 words a "See it: Stuck": no part changed || JUMP 2979px
+066 words a "See it: Split, free shares (a bonus issue)": no part changed || JUMP 4067px
+067 words a "See it: Deepest fall": first: 1011→1143px; c-in: PFw→-; c-deep: -→PFw || JUMP 9712px ; page 11118→11251
+pressed 67; done

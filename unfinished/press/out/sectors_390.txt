@@ -271,3 +271,40 @@
 134 s-telecommunication summary "Telecom 12 companies −14 −5": list: P21F21Tw→P20F20Tw; s-telecommunication: PFTw→s || page 53219→51257
 135 s-telecommunication button "Figures: Telecom": list: 41713→42030px; s-telecommunication: 2016→2334px || page 53219→53536
 136 s-telecommunication summary "Its index and its companies over twelve mont": list: P21F21Tw→P22F22Tw; s-telecommunication: PFTw→P2F2Tw || page 53219→53852
+137 s-telecommunication summary "Over other spans": list: 41713→41914px; s-telecommunication: 2016→2217px || page 53219→53420
+138 s-telecommunication summary "Its finer kinds": list: 41713→41959px; s-telecommunication: 2016→2263px || page 53219→53466
+139 s-telecommunication summary "The exchange’s index for it": list: 41713→41921px; s-telecommunication: 2016→2225px || page 53219→53428
+140 s-telecommunication summary "All 12: returns, falls, volume, filters Push": list: 41713→42515px; s-telecommunication: 2016→2819px || page 53219→54021
+141 s-telecommunication button "Close telecom": list: P21F21Tw→P20F20Tw; s-telecommunication: PFTw→s || CONTROL GONE ; page 53219→51257
+     NOT BACK after undoing: list: P21F21Tw→P20F20Tw; s-telecommunication: PFTw→s
+142 s-construction summary "Construction 23 companies −18 −4": list: P21F21Tw→P20F20Tw; s-construction: PFTw→s || page 53219→51251
+143 s-construction button "Figures: Construction": list: 41713→42030px; s-construction: 2022→2340px || page 53219→53536
+144 s-construction summary "Its index and its companies over twelve mont": list: P21F21Tw→P22F22Tw; s-construction: PFTw→P2F2Tw || page 53219→53831
+145 s-construction summary "Over other spans": list: 41713→41914px; s-construction: 2022→2224px || page 53219→53420
+146 s-construction summary "The exchange’s index for it": list: 41713→41921px; s-construction: 2022→2231px || page 53219→53428
+147 s-construction summary "All 23: returns, falls, volume, filters Push": list: 41713→42515px; s-construction: 2022→2825px || page 53219→54021
+148 s-construction button "Close construction": list: P21F21Tw→P20F20Tw; s-construction: PFTw→s || CONTROL GONE ; page 53219→51251
+     NOT BACK after undoing: list: P21F21Tw→P20F20Tw; s-construction: PFTw→s
+149 list button "Four more, not ranked: fewer than ten compan": list: 41713→41894px; s-media-entertainment-publication: -→s; s-utilities: -→s; s-diversified: -→s; s-forest-materials: -→s || page 53219→53400
+150 list select:select-one "Pick a sector": no part changed
+151 c-map button "Figures: 18 sectors": list: 41713→42051px; c-map: PFw→PFTw || page 53219→53557
+152 list button "Metals and mining": no part changed
+153 c-one button "Figures: 18 sectors in 2026": list: 41713→42030px; c-one: PFw→PFTw || page 53219→53536
+154 lift summary "Who did the lifting since 30 September? Fina": list: P21F21Tw→P20F20Tw; lift: PFw→w; c-lift: PFw→- || page 53219→52288
+155 c-lift button "Figures: Points each sector added to the Nif": list: 41713→42030px; lift: PFw→PFTw; c-lift: PFw→PFTw || page 53219→53536
+156  a "Is it my share?": no part changed || JUMP -388px
+157 share input:text "My share": no part changed || OVER ownsay 22x17 "ITC" | "It sets the sector and the change over t" ; OVER ownsay 19x17 "ITC" | "It sets the sector and the change over t"
+158 share input:range "My share’s change over the year, in percent": no part changed
+159 c-share button "Figures: One dot is one company": share: PFw→PFTw; c-share: PFw→PFTw || page 53219→53536
+160 c-prof button "Figures: Change of price and of profit of th": profit: PFw→PFTw; c-prof: PFw→PFTw || page 53219→53536
+161 c-last button "Figures: How often the three leading sectors": past: 7168→7462px; c-last: PFw→PFTw || page 53219→53513
+162 months summary "Month by month Each sector against the middl": past: P5F5Tw→P4F4Tw; months: PFw→w; c-mon: PFw→- || page 53219→52447
+163 c-mon button "Figures: Each sector in each month against t": past: 7168→7485px; months: PFw→PFTw; c-mon: PFw→PFTw || page 53219→53536
+164 falls summary "Falls: how deep, how long? Since 2012 state-": past: P5F5Tw→P2F2Tw; falls: P3F3w→w; c-deep: PFw→-; c-forty: PFw→-; c-held: PFw→- || page 53219→50805
+165 c-deep button "Figures: The deepest fall and the longest wa": past: 7168→7485px; falls: P3F3w→P3F3Tw; c-deep: PFw→PFTw || page 53219→53536
+166 c-forty button "Figures: 16 times a sector index stood 40% b": past: 7168→7485px; falls: P3F3w→P3F3Tw; c-forty: PFw→PFTw || page 53219→53536
+167 c-held button "Figures: In which of 14 falls each sector fe": past: 7168→7485px; falls: P3F3w→P3F3Tw; c-held: PFw→PFTw || page 53219→53536
+168 how summary "How to read this page, and what is too young": past: P5F5Tw→P5F5w; how: Tw→w || page 53219→50755
+169 ages summary "How old each figure is Prices of 1 January 2": ages: Tw→w || page 53219→52899
+170 kinds summary "What the marks mean Blue is the market or an": kinds: 465→80px || JUMP 8px ; page 53219→52834
+pressed 170; done
