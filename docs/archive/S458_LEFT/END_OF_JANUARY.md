@@ -26,12 +26,12 @@ Check of the tool itself: December 2026 made again on today's files gave all ten
 
 | Step | What came out | Against the rules |
 |---|---|---|
-| 28 January, evening | The 750: PVRINOX (96th) and SHYAMMETL (123rd) leave, HONASA and ITCHOTELS come. Nifty 1000: KRISHANA (119th) leaves, HONASA comes. Smaller companies: MANAKSTEEL leaves (below ₹1,000 Cr), SCPL comes | Worked out a second time from NSE's long file, with averages, highs, the sector limit and the 90 places counted apart from the site's code: the same in all three |
+| 28 January, evening | The 750: PVRINOX (96th) and SHYAMMETL (123rd) leave, HONASA and ITCHOTELS come. Nifty 1000: KRISHANA (119th) leaves, HONASA comes. Smaller companies: MANAKSTEEL leaves (below ₹1,000 Cr), SCPL comes | Worked out a second time from NSE's long file, with averages, highs, the sector limit and the 90 places counted apart from the site's code (the score itself is the site's): the same in all three |
 | Its pages, new and earlier form (24) | All drawn, no error. "Decided tonight: two leave, two come in. It changes at the close of Fri 29 Jan" | Right |
 | 29 January, evening | Every trade as planned in all three lists, at that day's close | Right |
 | 1 February, evening | January stands as finished, not yet saved; next check 25 February | Right |
-| The saving, 1 February 19:00 | 13 records run: January in 12 of them, nothing in Combined, which ended in December. No older month moved. The stored January and February books are the traded ones | January counted apart from the stored book and NSE's closes: the 750 −0.89% before costs, −0.91% saved; the same for the other eleven |
-| Practice books | 25 shares, long look back and "Best mix" get their first month (since the close of 31 December). Best mix +0.33%, 1.2 points ahead of the 750's list | The nine books' sells and buys of 29 January worked out apart: the same in all nine |
+| The saving, 1 February 19:00 | 13 records run: January in 12 of them, nothing in Combined, which ended in December. No older month moved. The stored January and February books are the traded ones | January counted apart from the stored book and NSE's closes: the 750 −0.89% before costs, −0.91% saved; the other eleven fit too, their costs taken off |
+| Practice books | 25 shares, long look back and "Best mix" get their first month (since the close of 31 December). Best mix +0.33%, 1.2 points ahead of the 750's list | The nine books' sells and buys of 29 January worked out apart, on the site's score: the same in all nine |
 | The ranking after the saving (S419) | The saving publishes NSE's closes. Where that fills a hole, the app ranks anew for each first visitor ("price fingerprint differs"); after the next daily sync the stored one fits again | As built |
 | 2 February, evening | February so far, January "final since 1 February", the practice table with nine books | Right |
 
@@ -80,7 +80,7 @@ No rank, saved month or book of today moves: on today's files the plan, the asse
 
 ## The Nifty 500 (S446)
 
-Both branches merge with this one without a conflict. Their record joins the saving as a fourteenth run, and the tool reads it from the workflow. Their own rehearsal step stands. Nothing of theirs was run here.
+Both branches merge with this one but for two neighbouring lines of `src/newlook/lib/stock_words.py`: theirs for `norules` ("our four groups"), this branch's for `rulehead`; a test says if it went wrong. Their record joins the saving as a fourteenth run, and the tool reads it from the workflow. Their own rehearsal step stands. Nothing of theirs was run here.
 
 ## Once a month, all notices (S197 (b))
 
