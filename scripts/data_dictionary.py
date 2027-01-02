@@ -233,6 +233,7 @@ def due_files() -> dict[str, str]:
                     f"(its first month, {shadow.inception.strftime('%b %Y')})")
     for name in ("screener_companies.csv", "screener_companies_read.json"):
         out[f"data/reference/{name}"] = "screener_earnings, first in the run after S359 is merged; every company from 9 Jan 2027"
+    out["data/reference/screener_missing.csv"] = "screener_missing, started by hand after the launch (S420)"
     # the nightly files of the new pages (S389): each is written the first time its job runs after the merge
     for name, job in (("results_days.csv", "results_calendar"), ("closes_beside.csv", "nse_long_prices"), ("highest_close.json", "nse_long_prices"),
                       ("index_funds.json", "nse_long_prices"), ("rule_on_past_prices.json", "backtest_reference"), ("strong_by_size.csv", "momentum_health")):
