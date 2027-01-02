@@ -385,7 +385,9 @@ function steps(o) {
   o.history.replaceState = (s, t, u) => {const to = window.__newlook?.shown?.(); return to ? replace({...s, nl: o.history.state?.nl}, '', to) : replace(s, t, u)};
   /* after a reload. The app names its page to the outer one before this runs, and that page's answer wipes the note off the step: then the copy in this tab counts */
   let had = o.history.state?.nl; if (!had && o.performance?.getEntriesByType('navigation')[0]?.type === 'reload') try {had = JSON.parse(sessionStorage.getItem('newlook-step'))} catch {}
-  if (had?.u === shown()) put(had.s, '', location.href);
+  /* and it goes back on the step: a step without a note that leads to the address already shown counts as an empty one (moved), and Forward to this page after the reload
+     turned back at once where Firefox had moved the frame first (2 January 2027) */
+  if (had?.u === shown()) {put(had.s, '', location.href); if (!o.history.state?.nl) replace({...o.history.state, nl: had}, '', shown())}
   /* Firefox, after a reload, loads this frame anew at a step back or forward, and then at the address the frame had under another step. The frame before it wrote down where that
      step leads (moved): one that began to load within a second and a half of it goes there (2 January 2027: Forward after a reload stayed on the page) */
   try {const go = JSON.parse(sessionStorage.getItem('newlook-go')); sessionStorage.removeItem('newlook-go'); if (go && Math.abs(performance.timeOrigin - go.at) < 1500 && go.u !== shown()) location.replace('/~/+' + go.u)} catch {}
