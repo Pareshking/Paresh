@@ -116,7 +116,7 @@
 .beneath.pair>.both{margin-block-end:var(--s2)}
 @media (max-width:47.99em){.pf .wrap>.part:not(:first-child){margin-block-start:var(--s8)}.twenty .mini thead th{max-inline-size:4.4rem}.start>*{min-inline-size:0}.start{grid-template-columns:minmax(0,1fr)}}
 .tabs-wait .stops:not(:focus-within){translate:0 110%}
-.only-small,.only-n1000{display:none}
+.only-small,.only-n1000,.only-n500{display:none}
 :root[data-list=small] .only-small,:root[data-list=n1000] .only-n1000,:root[data-list=n500] .only-n500{display:block}
 :root[data-list=small] .only-tm,:root[data-list=n1000] .only-tm,:root[data-list=n500] .only-tm{display:none!important}
 .can{display:grid;gap:var(--s5) var(--cgap);margin-block-start:var(--s5)}
@@ -163,7 +163,7 @@
 @media (max-width:24.3em){.twenty .mini :is(td,thead th){font-stretch:84%;padding-inline-start:.25rem}} /* a phone of 360: five columns stood 13 px past the edge */
 @media (max-width:22.4em){.twenty .mini{font-size:var(--f-min)}.twenty .mini thead th{font-size:var(--f-min);max-inline-size:3.6rem}.twenty .mini th,.twenty .mini td{padding-inline-start:.2rem}}
 @media (max-width:47.99em){.words>.slim{display:block}}
-#c-small .scroll :is(th,td),#c-n1000 .scroll :is(th,td){padding-inline:.35rem}
+#c-small .scroll :is(th,td),#c-n1000 .scroll :is(th,td),#c-n500 .scroll :is(th,td){padding-inline:.35rem}
 /* A head stands over its numbers: the room for the sort arrow goes before the words of a number column, not after them. */
 .wide-t th:not(.t):not(:first-child)>.sort::after{order:-1;text-align:start}
 /* On a phone the column of names is wide enough for a long name in two lines. */

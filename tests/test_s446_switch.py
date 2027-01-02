@@ -37,3 +37,28 @@ def test_four_whole_names_have_room_on_a_small_phone():
     css = (pages.STATIC / "theme.css").read_text(encoding="utf-8")
     assert "@media (max-width:47.99em){.pick .seg{flex-wrap:wrap}}" in css
     assert re.search(r"max-width:23\.9em\)\{\.pick \.seg label>span\{font-stretch:88%", css) and re.search(r"max-width:22\.4em\)\{\.pick \.seg label>span\{font-stretch:78%", css)
+
+
+# a list a share of the Nifty 500 is never said to be "mainly" in (Stock), and one a sold share cannot have moved to (Screener)
+WITHOUT = {"stock": 2, "screener": 1}
+
+
+@pytest.mark.parametrize("page", [*WITH_SWITCH, "stock", "watchlist", "guide"])
+def test_no_table_of_names_forgets_the_fourth_list(page):
+    """Portfolio's had two: the tab of the browser and the word a reader with a screen reader hears said "undefined"."""
+    js = (pages.STATIC / f"pages/{page}/page.js").read_text(encoding="utf-8")
+    left = [m for m in re.findall(r"\{[^{}]*\b(?:n1000|nifty_1000):'[^{}]*\}", js) if not re.search(r"\b(n500|nifty_500):", m)]
+    assert len(left) == WITHOUT.get(page, 0), left
+
+
+def test_a_part_of_one_list_is_hidden_on_the_other_three():
+    """The Nifty 500's stood open under each of the others."""
+    css = (pages.STATIC / "pages/portfolio/page.css").read_text(encoding="utf-8")
+    assert ".only-small,.only-n1000,.only-n500{display:none}" in css
+    for k in ("small", "n1000", "n500"):
+        assert f":root[data-list={k}] .only-{k}" in css and f":root[data-list={k}] .only-tm" in css
+
+
+def test_months_under_the_curve_have_room():
+    """Twelve of them printed over each other at 390 px: one is named 46 px after the last at the earliest."""
+    assert "x(i)-at>=46&&x(n-1)-x(i)>=46" in (pages.STATIC / "pages/dashboard/page.js").read_text(encoding="utf-8")

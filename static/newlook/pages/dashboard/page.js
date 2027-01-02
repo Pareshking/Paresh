@@ -187,7 +187,7 @@ function liveChart(v,L){
       const sm=w<560,h=sm?272:Math.min(360,Math.max(280,innerHeight*.36)),l=sm?g+40:44,r=sm?g+66:L.ix.own?98:92,t=10,b=sm?44:46;
       const x=i=>l+(w-l-r)*i/(n-1),y=q=>t+(h-t-b)*(hi-q)/(hi-lo);
       let s='';for(let q=Math.ceil(lo/5)*5;q<=hi;q+=5)s+=sm?H(0,w,y(q),q===0?'base':'grid')+T(g,y(q)-4,q===0?'0%':sg(q,0),'num'):H(l,w-r,y(q),q===0?'base':'grid')+T(l-8,y(q)+5,q===0?'0%':sg(q,0),'num','end');
-      rows.forEach(([d],i)=>{if(i>5&&i<n-(sm?11:7)&&d.slice(0,7)!==rows[i-1][0].slice(0,7))s+=T(x(i),h-b+20,day(d),'','middle')});
+      let at=l+17;/* a month is named where there is room for it: twelve of them printed over each other on a phone */rows.forEach(([d],i)=>{if(i>5&&i<n-(sm?11:7)&&d.slice(0,7)!==rows[i-1][0].slice(0,7)&&x(i)-at>=46&&x(n-1)-x(i)>=46){at=x(i);s+=T(at,h-b+20,day(d),'','middle')}});
       s+=T(l,h-b+20,day(rows[0][0]))+T(x(n-1),h-b+20,day(rows[n-1][0]),'n','middle');
       /* the last four days: a bracket under the chart, no band */
       if(n>4)s+=`<path d="M${x(n-5).toFixed(1)} ${h-b+27}v5H${x(n-1).toFixed(1)}v-5" style="fill:none;stroke:var(--ink2);stroke-width:1.5"/>`+T(x(n-1),h-b+46,v.late?'four days to '+day(v.asOf):'last four days','','end');
