@@ -1,4 +1,4 @@
-# S458: the whole to-do list before the opening (2 January 2027, 20:50 IST)
+# S458: the whole to-do list before the opening (2 January 2027, 20:45 IST)
 
 The user, 2 January 2027, 20:31 IST: "I suggest fixing everything plus our to do list". All 103 open numbers of `docs/TODO.md` were read and put in one of six groups.
 Nothing in groups 3 to 6 can be finished earlier by more work; none of it holds the opening.
