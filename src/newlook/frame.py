@@ -154,6 +154,10 @@ class Look:
     def __init__(self, page: pages.Page):
         self.page, self.shown, self.stands = page, "", False     # the version already sent; whether the reader has figures
 
+    def tab(self, title: str | None) -> str | None:
+        """The name for the browser's tab until the page's own script has one: the stock page names its share, not "Stock link"."""
+        return str(st.query_params.get("stock", "") or "").strip().upper()[:20] or "Stock" if self.page.name == "stock" else title
+
     def _module(self) -> Any:
         return importlib.import_module(f"src.newlook.figures.{self.page.name}")
 

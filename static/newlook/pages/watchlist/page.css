@@ -88,7 +88,7 @@
 .tools{display:grid;gap:.5rem var(--s5);align-items:center;margin-block-start:var(--s5)}.tools .fine{max-inline-size:52rem}
 .tools #pastebox:not([hidden]){display:grid;gap:.6rem;max-inline-size:44rem;grid-column:1/-1}#asks{display:grid;gap:.9rem}#asks:empty{display:none}.ask1{display:grid;gap:.5rem;align-content:start}.note1{margin-block-start:var(--s3);max-inline-size:none}
 /* the list: who is on it, what is held, and that it is kept */
-#own,#held{gap:var(--s3)}#held{display:grid;grid-template-columns:minmax(0,1fr)}#add{max-inline-size:44rem}
+#own,#held{gap:var(--s3)}#own{align-content:start}/* beside a taller part the rows were drawn out, and the button went down 27 px when a share was taken off */#held{display:grid;grid-template-columns:minmax(0,1fr)}#add{max-inline-size:44rem}
 .lst>.off{grid-template-columns:minmax(0,1fr) auto}.lst>.off span{color:var(--ink2)}.lst>.off .lk{justify-self:end}
 .keepbar:not([hidden]){display:flex;align-items:center;min-block-size:3.6rem;line-height:1.25;border-radius:var(--r-box);color:var(--ink);border:1.5px solid var(--hair);padding:.3rem .9rem}
 .fresh{padding-block-start:0}.fresh .part{gap:var(--s3) var(--cgap)}.fresh #own{max-inline-size:none;margin-block:0 var(--s5)}.fresh .tools{margin-block-start:0}
