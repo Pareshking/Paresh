@@ -33,12 +33,12 @@ def test_the_frame_tells_a_wrong_address_and_keeps_the_line():
 
 # ── the chosen list goes with the reader ──────────────────────────────────────
 
-def listed(address: str, kept: str | None) -> list:
-    """[the list a page starts with, its address after]."""
+def listed(address: str, kept: str | None, state: dict | None = None) -> list:
+    """[the list a page starts with, its address after]. `state`: what this entry of the browser's history was seen with."""
     a = THEME.index("const listWord=")
     words = THEME[a:THEME.index("\n", THEME.index("const listFirst=", a))]
-    stubs = "let A='';const location={get search(){return new URL(A).search},get hash(){return new URL(A).hash},get href(){return A}},history={state:null,replaceState:(s,t,u)=>{A=String(u)}},localStorage={getItem:()=>KEPT,setItem:(k,v)=>{KEPT=v}};"
-    return said("A=U;" + words + ";const out=[listFirst(),A];", [dict(U=address, KEPT=kept)], stubs)[0]
+    stubs = "let A='';const location={get search(){return new URL(A).search},get hash(){return new URL(A).hash},get href(){return A}},history={state:STATE,replaceState:(s,t,u)=>{history.state=s;A=String(u)}},localStorage={getItem:()=>KEPT,setItem:(k,v)=>{KEPT=v}};"
+    return said("A=U;" + words + ";const out=[listFirst(),A];", [dict(U=address, KEPT=kept, STATE=state)], stubs)[0]
 
 
 def test_a_page_opened_from_the_menu_shows_the_list_chosen_last_and_says_so_in_its_address():
@@ -46,6 +46,16 @@ def test_a_page_opened_from_the_menu_shows_the_list_chosen_last_and_says_so_in_i
     assert listed("https://x.in/actions", None) == ["tm", "https://x.in/actions"]
     assert listed("https://x.in/actions?list=nifty1000", "small") == ["n1000", "https://x.in/actions?list=nifty1000"]
     assert listed("https://x.in/portfolio#months", "small") == ["tm", "https://x.in/portfolio#months"]       # a link to a part means the Total Market
+
+
+def test_back_shows_the_list_this_page_was_seen_with_and_a_link_names_it():
+    """Actions with the Total Market, then Portfolio with Smaller companies, then Back: Actions showed Smaller companies, because its address named no list (S422)."""
+    assert listed("https://x.in/actions", "small", {"y": 300, "list": "tm"}) == ["tm", "https://x.in/actions"]
+    assert listed("https://x.in/actions", "total", None) == ["tm", "https://x.in/actions?list=total"]          # chosen by hand: a link sent to somebody says it
+    keep = THEME[THEME.index("const listKeep="):THEME.index("const listFirst=")]
+    assert "delete('list')" not in keep and "{...history.state,list:k}" in keep
+    screener = (pages.STATIC / "pages/screener/page.js").read_text(encoding="utf-8")
+    assert "shown:S.shown,list:S.list}" in screener and "a.searchParams.set('list',listWord(S.list))" in screener
 
 
 def test_every_page_with_three_lists_starts_with_it_and_keeps_it():
