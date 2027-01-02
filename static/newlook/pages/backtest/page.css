@@ -324,3 +324,8 @@ html:has(#sheet[open]){overflow:hidden;scrollbar-gutter:stable}
   .oo.own .ol{gap:.5rem;padding-block-start:.55rem}.oo.own>input{margin-block-start:.6rem}
   .oo.own .ol>label{position:relative;justify-self:start}.oo.own .ol>label::after{content:"";position:absolute;inset:-.95rem -1rem -.5rem -2.2rem}
 }
+/* two tests side by side: a long name takes three lines, no more */
+.otab .nm3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.otab .key+.nm3{display:inline}
+/* in the answer a picture keeps the margin of its words, on the phone as well (there every picture is drawn 1rem in from its edges) */
+@media (max-width:47.99em){#answer .viz>.plot{margin-inline:calc(-1*var(--gut))}}
+.choose{scroll-margin-block:.75rem}
