@@ -208,7 +208,7 @@ function headline(){
   for(let k=p.length;k>0&&full();k--){if(k<p.length)put(p,k);if(full()&&sh[0]!==p[0])put(sh,k)}
   if(full()&&p.length>1)put(sh,1,' more');
   if(full())set(`${n?count:'No'} ${pl(n,'share','shares')}, ${word('more',num(p.length)+' filter'+(p.length>1?'s':''),1)}${n?', '+o:''}.`);
-  document.title=(wished()?`${nk(n)} of ${nk(L.N)} shares fit`:`All ${nk(L.N)} shares`)+': Screener';
+  document.title='Screener: '+(wished()?`${nk(n)} of ${nk(L.N)} shares fit`:`${nk(L.N)} shares`);
 }
 /* one quiet line under the headline. A wish that chooses by place or by gains is told what such a choice was worth (S10) */
 const TESTLINE=`The list: ${RULE.places} shares by a rule. On paper, no real money.`;

@@ -512,7 +512,7 @@ function render(){
   add('s1',WHY+(d.px.length?' and do not know why it moved.':'.'));add('s11',PLEDGED);{if(all100(HUNDRED[co]))add('s2',w.taxed);const k=all100(HUNDRED[co])?'s2':d.q.length?'s6':MONEY[co]?'s9':'';if(k)add(k,CHECKED)}
   if(y?.[0]===12&&y[2]>=100&&META.twice){const T_={up:[META.twice.up[0],0,META.twice.up[1]],fell:[META.twice.fell[0],0,META.twice.fell[1]],since:META.since},n=v=>Math.round(v);w.twice=`Of 100 shares that had doubled in a year, ${n(T_.up[0])} stood higher a year later, of all shares ${n(T_.up[2])}. ${n(T_.fell[0])>=n(T_.fell[2])?'But':'And only'} ${n(T_.fell[0])} once fell 30% from a later high, of all ${n(T_.fell[2])}. <small>Nifty 500 since ${T_.since}.</small>`}
   
-  NAMES.forEach(k=>{put(k,fill(w[k]||''));document.querySelectorAll('p[data-t='+k+']').forEach(e=>e.hidden=!w[k])});document.title=w.full+': one share, five questions';
+  NAMES.forEach(k=>{put(k,fill(w[k]||''));document.querySelectorAll('p[data-t='+k+']').forEach(e=>e.hidden=!w[k])});document.title=w.full+': Stock';
   if(d.limited){put('s12',(w.s12||'')+' '+limitedLine());$('p[data-t=s12]').hidden=false}
   
   {const g=selling();put('room',!g?'':!g.out.length?`<i style="--w:${Math.max(0,Math.min(1,g.gap/20)).toFixed(3)}"></i><u></u><span>It can fall <b>${un(g.gap,0)}</b> before it reaches its selling line. The rule looks once a month, so it can fall much further before it is sold; there is no stop-loss.</span>`:`<svg class="ic"><use href="#i-care"/></svg><span>${g.out.join('. ')}</span>`);$('#ruled .near1').classList.toggle('past',!!g&&g.out.length>0)}

@@ -220,3 +220,15 @@ def test_each_way_on_has_its_own_name():
 
 def test_a_paragraph_over_the_whole_page_is_no_wider_than_it_can_be_read():
     assert re.search(r"\.across>\.say\{max-inline-size:48rem\}", CSS) and json.dumps(HTML).count("On the list") == 0
+
+
+def test_a_name_that_ends_with_a_full_stop_gets_no_second_one():
+    """"Today that is its parent company, John Cockerill S.A.." stood on two pages."""
+    source = Path(stock_words.__file__).read_text(encoding="utf-8")
+    assert """{whom[:1].lower() + whom[1:]}".removesuffix(".") + ".\"""" in source
+
+
+def test_a_tab_names_its_page_first():
+    pages = Path(stock_words.__file__).parents[3] / "static/newlook/pages"
+    for name, title in (("screener", "document.title='Screener: '+"), ("stock", "document.title=w.full+': Stock'")):
+        assert title in (pages / name / "page.js").read_text(encoding="utf-8")

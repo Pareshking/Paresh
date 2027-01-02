@@ -1014,7 +1014,7 @@ def _owners(w: dict, f: SimpleNamespace) -> None:       # noqa: C901, PLR0912 - 
             head += f", {ago} {_of100(p0, p1)}." if p0 else f", {ago} none."
         w["_who"], theirs = head, head
         # the one who owns it today may have bought it within the year: those who held it then were others (JSW Dulux, Evonik); so the change is told of "its main owners"
-        today = f"Today {'that is' if one else 'those are'} {whom[:1].lower() + whom[1:]}."
+        today = f"Today {'that is' if one else 'those are'} {whom[:1].lower() + whom[1:]}".removesuffix(".") + "."          # "John Cockerill S.A."
         if many and p0:
             n1, n0 = many[-1] * p1 / 100, many[x["each"].index(x["was"])] * p0 / 100
             less = p1 - p0 <= -.5
