@@ -14,6 +14,7 @@
 - After a month is locked, the ranking is stored again the same night, so a first visitor does not wait while it is worked out (S419).
 - Actions: coming splits and dividends are known to the day NSE's list was asked for, not only to the last date in it, so the page no longer calls later days a gap (S415).
 - Data: the table of files names the record of the Nifty 1000's momentum too (S416).
+- After a restart the site prepares its pages by itself, so the first readers wait less; what one reader chooses on Indices no longer changes what others see (S440).
 - **Corrections on today's pages** (owner, 29 and 30 Dec; S351, S379, S380). No rank, record or book changes.
   - Dashboard: the record's two tiles say which months were worked out later; the count of signals "to a stronger month" and "Better months for momentum next" are gone; the typical stock counts the members of a year ago; foreign money is counted by trading day; the strip on every page says "Within 20% of 52W high".
   - Actions and Watchlist: a missing board-meeting file is said, not shown as "none announced". Actions: what swaps have added keeps the worked-out and live months apart and leaves the first list out; the line under the buys says what the sells free, what the buys take and that the rest is cash.
