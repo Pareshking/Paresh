@@ -145,3 +145,36 @@ def test_the_kind_of_a_trade_stands_once_above_the_trades():
     piece = js.split("tb('t-trades',")[1].split("\n")[0]
     assert "'Kind'" not in piece and "held:'Still held'" in piece and 'colspan="8"' in piece
     assert "[null,V(d[3]),'Momentum 50']" in js and "[I2,V(d[3])" not in js and "[I2,z(d[3])" not in js      # no sign in the key for a line that is not drawn
+
+
+def test_each_practice_portfolio_says_what_it_does_otherwise():
+    """Under three portfolios nine more names stood, and nobody said what they are. A new one in the engine needs its line here."""
+    import re
+
+    from src.engine.track_record import SHADOWS
+
+    js = (ROOT / "static/newlook/pages/portfolio/page.js").read_text(encoding="utf-8")
+    line = next(r for r in js.split("\n") if r.startswith("const PRDIFF={"))
+    told = dict(re.findall(r"(?:'([^']+)'|(?<=\{)\w+):'([^']+)'", line)) | {"Recommendation": re.search(r"\{Recommendation:'([^']+)'", line)[1]}
+    assert {s.name.removesuffix(" (shadow)") for s in SHADOWS.values()} <= set(told)
+    c = {k: s.config for k, s in SHADOWS.items()}
+    assert c["recommendation"]["ema_period"] == 200 and "200-day" in told["Recommendation"]
+    assert c["high90"]["high_pct"] == .9 and "10%" in told["Near-high 90%"] and SHADOWS["breadth_long"].breadth_rule == (.6, .5)
+    assert c["mid25"]["buffer_n"] == 75 and "75th" in told["Mid lookback, 25 names"] and c["long20"]["buffer_n"] == 60 and "60th" in told["Long lookback, 20 names"]
+    assert c["best_mix"]["no_buy_index"] == "nifty_100" and all(c[k]["score_skip"] == 5 for k in ("skip5", "loose_exit_skip5", "best_mix"))
+
+
+def test_the_smallest_sum_comes_before_the_crores():
+    js = (ROOT / "static/newlook/pages/portfolio/page.js").read_text(encoding="utf-8")
+    part = js.split('<div class="part" id="sell">')[1].split("</div>\n")[0]
+    assert part.index("lakh1(F.whole.all)") < part.index("Cr could be sold in one day") < part.index("wholeLine(F.whole)") < part.index("a usual day")
+
+
+def test_the_year_stands_once_above_its_rows():
+    """ "2026" broke every month over two lines, and "worked out" with one date stood nine times under each other."""
+    piece = "const OUTK='worked out',YR4=s=>s.slice(0,4),longDay=s=>s;" + cut("portfolio", "const byHead=", ";\n") + ";" + cut("portfolio", "const madeHead=", ";\n") + \
+        ";const out=byHead(L,madeHead,5,r=>r[0]+' ').replace(/<[^>]+>/g,'|').replace(/\\|+/g,'|');"
+    L = [["2026-08", "worked out", 0, "2026-10-01"], ["2026-09", "worked out", 0, "2026-10-01"], ["2026-10", "live", 0, "2026-11-03"], ["2027-01", "running", 0, None]]
+    assert said(piece, [dict(L=L)]) == ["|2026: worked out on 2026-10-01|2026-08 2026-09 |2026: live|2026-10 |2027: live|2027-01 "]
+    js = (ROOT / "static/newlook/pages/portfolio/page.js").read_text(encoding="utf-8")
+    assert all(f"byHead({x}" in js for x in ("F.quarters,", "M0,", "F.made,")) and "'Month','Kind'" not in js
