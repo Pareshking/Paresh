@@ -14,7 +14,7 @@ from typing import Any
 
 import pandas as pd
 
-from src.core import disk_memo
+from src.core import disk_memo, once
 from src.core.logger import logger
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import market_figures as mf
@@ -348,9 +348,10 @@ WHY_NOT_CLEAR = {"hardly": "hardly any profit is left without other income", "ou
 
 def with_index(lists: dict[str, Any], closes: pd.DataFrame) -> dict[str, Any]:
     """The lists whose own index has a column of closes. One without is told as not read, as on Portfolio and Actions: it took the page down for every list (S446)."""
-    lack = [k for k in lists if yardstick.INDEX[k][0] not in closes]
+    lack = [k for k in lists if not yardstick.there(k, closes)]
     if lack:
         logger.warning("Dashboard: no closes of the index beside %s; told as not read.", ", ".join(lack))
+        once.amiss()
     return {k: y for k, y in lists.items() if k not in lack}
 
 

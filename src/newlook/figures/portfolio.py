@@ -429,6 +429,7 @@ def young_lists(read: dict, day: pd.Timestamp, index: Any, volume: Any) -> dict:
             out[k] = young(y, yardstick.of(k, index.close, day), market, mom, n500, tm, volume(k)) if fits else None
         except (KeyError, IndexError, ValueError):          # a share it holds without a price in any file, its index not here: this list's fault, not the page's (S446)
             logger.exception("Portfolio: the list %s is left out, its figures could not be made.", k)
+            once.amiss()
             out[k] = None
         if out[k] and (f := left_out(k, out[k].get("months") or [])):
             out[k]["left_out"] = f
