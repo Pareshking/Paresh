@@ -81,7 +81,7 @@ def test_the_freeze_runs_both_checks_before_it_backtests():
     assert "missing_sessions(adj_close.index, as_of, start, months, skip=in_ledger)" in main
 
 
-# ── a price file behind, for the members no other file prices (S446, Thursday's rehearsal) ─────────────────────────
+# ── a price file behind, for the members no other file prices (S466, Thursday's rehearsal) ─────────────────────────
 
 AHEAD = pd.DatetimeIndex([d for d in pd.bdate_range("2026-12-01", "2027-02-01")
                           if d.strftime("%m-%d") not in ("12-25", "01-26")])

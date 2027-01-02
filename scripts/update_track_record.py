@@ -377,7 +377,7 @@ def missing_sessions(index: pd.DatetimeIndex, as_of: pd.Timestamp, start: pd.Per
 
 
 def whole_until(closes: pd.DataFrame) -> pd.Timestamp:
-    """The share file's own last session for a list: the last one nearly all its shares have a close of (S446).
+    """The share file's own last session for a list: the last one nearly all its shares have a close of (S466).
 
     Not its last row: when Screener stops a walk partway the smaller companies, fetched last, have no close there (S311).
     Not each share's last close: a suspended share, or one that left, is a share in twenty at most, and holds no month back.
@@ -390,7 +390,7 @@ def late_closes(files: dict[str, tuple[pd.Timestamp, list[str]]], membership: di
                 start: pd.Period, months: int, skip: set[str] | frozenset[str] = frozenset(),
                 until: pd.Period | None = None) -> list[str]:
     """Why a month may not be written yet: some members' closes come from one price file alone, and it ends before the
-    month's last session (S446). A line for each month and file; nothing when every file is there.
+    month's last session (S466). A line for each month and file; nothing when every file is there.
 
     `files`: {a file's name: (its last session, the shares no other file prices)}. Asked of the members the month was ranked
     on and of the next month's, whose portfolio is bought at that last close. `skip`: months in the ledger; `until`: the
@@ -671,7 +671,7 @@ def main() -> int:
         print("✗ refusing to freeze a month without all its sessions (a frozen month is never rewritten); the next "
               "NSE price update reads the last 14 days again, and the next scheduled freeze run tries again")
         return 1
-    # S446: nor while some members' closes, held by one file alone, do not reach the month's last session.
+    # S466: nor while some members' closes, held by one file alone, do not reach the month's last session.
     late_files = late_closes({
         "the share file": (share_file_to, info.get("screener_only_names", []) + info["other_source_names"]),
         "NSE's file": (pd.Timestamp(info["last_session_on_file"]), info.get("base_only_names", [])),
