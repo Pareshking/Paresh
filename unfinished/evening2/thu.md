@@ -16,3 +16,4 @@
 - 20:22 Both price files end 29 Jan: no January that night, green; next night all four, same figures. Shares file two evenings behind (ends 28 Jan), NSE's there: Nifty 500, 750, 1000 the same; the SMALLER COMPANIES' January locked as +1.16 instead of +1.00: 63 of its 798 shares (4 in the portfolio: ARYAMAN, FREDUN, KOVAI, SUNRAKSHAK) are not in NSE's two-year file, so their 28 Jan close stands for 29 Jan, for good. Not of this branch: the same on main. Not mended, for the parent.
 - NSE's closes two evenings behind: whole job red at the Total Market's step, nothing written; next night to read.
 - 20:27 a-one-file's code gives the same twelve months (dry run). Smaller companies' finding confirmed on Wednesday's code (+1.16). Whole suite running: n500/thu_all.log
+- 20:29 Coordinator: mend the late share file (smaller companies' January locked on 28 January's closes), own commit, test first, guard by the file's last session.

@@ -29,10 +29,18 @@ index b52e15d9..6cafb0f5 100644
          if: ${{ !cancelled() }}
          run: |
 diff --git a/CHANGELOG.md b/CHANGELOG.md
-index e0fec9b8..6e918320 100644
+index cc4ec7e8..6e918320 100644
 --- a/CHANGELOG.md
 +++ b/CHANGELOG.md
-@@ -10,7 +10,6 @@
+@@ -3,7 +3,6 @@
+ ## 2027-01-02
+ - **A fourth paper portfolio, the Nifty 500, for the new pages.** A button beside the Total Market, the Nifty 1000 and the smaller companies: its own 20 shares by the same rule and on the same days, beside the Nifty 500 itself. From the close of 30 September 2026 to 1 January 2027 it is up 6.5%, its index 7.0%. Its months of January to September 2026 are calculated from past prices and stand on a card of their own. No figure of the other three changes (S446).
+ - **The Nifty 750's list now follows NSE's notices of who joins and leaves, as the Nifty 1000's does.** NSE changes its own file during the night before a change takes effect. On a review night our run could come before it, and Actions could then name one trade too few or too many. Both lists now take a change that reaches the new month's book on the review night itself. No list, rank, book or recorded month of today changes (S330).
+-- **A company's number of shares is its own.** NSE's list has new shares only once they trade and bought-back ones late, and one counts free shares for all that only the outside owners got. Where a company's latest ownership filing says otherwise, the filing counts: 41 companies' values change, eight by 10% or more (UEL 2,389 crore, not 5,970; Ashika 2,989, not 1,808; Granules 22,317, not 20,274). Price to profit, who holds more or fewer shares and "more shares in a year" follow. No rank, list, portfolio or recorded month uses this number (F116, S461).
+ - **The all-time high is one figure, with one day, on every page.** It is counted from every close since August 1997, on NSE and, before a company came to NSE, on BSE. Before, the pages took it from a list that began about ten years ago, so some old highs were missing: MMTC's is Rs 1,348 of January 2008, not Rs 121 of July 2024. 257 of the 1,467 ranked shares change by more than 1%. Where the figure is not certain, the page says why: our closes begin later, or a part was split off since and the price before it rests on our own measure. No rank, list or record uses it, and none changes (S368).
+ - **Backtest: the index with its dividends is shown beside the index without them.** From January 2010 the Nifty 500 made 10.8% a year, 12.0% with dividends, so the live rule's lead is 12.7 points a year against it and not 13.9. It is on the first three tiles, the growth chart, the table and in section 4; before, the page gave an estimate. The other universes show their own index the same way (S331).
+ - **Two index levels that NSE's files printed too low are right now**: Nifty100 Low Volatility 30 from 6 October 2016 to 3 May 2017 (about 4%) and Nifty100 Equal Weight on 29 May and 1 June 2015. They come from the index company's own history. Low Volatility's year 2017 is 2.9 points behind the Nifty 100, not 1.7 ahead (F113, S461).
+@@ -11,7 +10,6 @@
  - **About sixty more old splits of companies, bonuses and rights issues are taken out of the Backtest's prices and the all-time highs.** The live rule on the Nifty 500 since July 1999, with a locked share waiting: 27.24% a year, not 27.17%; since January 2010 23.46%, not 23.35%. Shankara's all-time high is Rs 350, not Rs 555. No rank, record or book moves ([old and new, each one](docs/archive/S426_CORRECTIONS_LIVE_2027-01-02.md), S426).
  - Stock page: the split of GNRL (5 November) and of Bnagrochem (16 November) and Evonile's rights issue (11 November) are named; the page said there was none. The list now keeps the actions of every share on our lists (S426).
  - Stock page: splits, bonuses and rights issues are named up to the latest session, and under a company's present name. Eleven companies that stopped consolidating show their latest results after the next results run (S331).
@@ -40,30 +48,67 @@ index e0fec9b8..6e918320 100644
  - Dashboard on a phone: no empty band stays under a chart after the phone is turned, or when the page loads slowly (up to 300 px before).
  - The Backtest opens on the newest live rules by itself when they change (S334).
  - Backtest: after a past price is corrected, a reader's own test is counted again from the new prices. Before, the same settings could show the earlier result until the site was started again (S456).
+diff --git a/docs/BACKTEST_RECORD.md b/docs/BACKTEST_RECORD.md
+index 6818b167..8babe900 100644
+--- a/docs/BACKTEST_RECORD.md
++++ b/docs/BACKTEST_RECORD.md
+@@ -351,7 +351,6 @@ About 4,400 rule sets were read by S317 to S329, after about 5,000 in October to
+ | Dips, losers, value, quality, low volatility | None beats momentum. Gold as a fifth: 2 points less a year, a fall of 27% for 33% |
+ | Stocks that slip out and come back | 23.0% in the next year against 26.3% for new names |
+ | Results days | A bad reaction is followed by a weak month (t -5.4), worth 0.4 a year in a book of 20 |
+-| Earnings momentum **by the price's move around the result, the only measure tried** (S360, 1 Jan 2027; rule fixed first): the weaker half of the list dropped, neither bought nor kept | **Does not pass.** Nifty 500 after costs: +2.0 a year in 2010-18, **-2.9 in 2019-26**, -0.3 over all; beats 903 of 1,000 random halves, 950 asked. Kept from buying only, looked at and not the test: +2.8 over all, +1.3 over five review days, no better than a random half in 2010-18: only months to come can settle it. [Result](archive/S360_EARNINGS_MOMENTUM_RESULT_2027-01-01.md). **SUE, the surprise in profit itself, is not tested: open, S465** |
+ 
+ **Open, and worth something only when it comes:** the months from January 2027, another country's list, dated company profits, surveillance lists, pledges, India VIX.
+ 
 diff --git a/docs/DATA_CATALOGUE.md b/docs/DATA_CATALOGUE.md
-index f9c969d8..945c6fa9 100644
+index 9efced1c..945c6fa9 100644
 --- a/docs/DATA_CATALOGUE.md
 +++ b/docs/DATA_CATALOGUE.md
-@@ -119,7 +119,6 @@ Each file's date, rule and writer are also in `src/core/datasets.py` (S248), whi
- | `results_told.csv` | The hour each company's quarterly results became known, a line a result, since 2019 (S397; `src/loaders/results_told.py`). 61,381 results, 2 MB. From NSE's announcements: the years behind once (R2 `events/nse_announcements`, `--all`), each night the last days. A bare "Outcome of Board Meeting" counts where the list of filed results or `results_calendar.csv` says the meeting was on results. Read by the new stock page, "What did the price do after each result?" | `results_calendar`, nightly, after its own file (`scripts/collect_results_told.py`) |
- | `index_funds.json` | The exchange-traded funds of each NSE index by the exchange's own list, and ₹ crore traded in each on a usual day (S389, 7 KB). Read by Indices | `nse_long_prices`, first evening of a month (`scripts/build_index_funds.py`) |
- | `reference/nse/index_weights.csv`, `founders.csv` | The weight of each sector and of the ten largest companies in the Nifty 50, 500 and Total Market at each month's end from Dec 2026, from the index company's sheets (~4.6 KB a month), read by `src/loaders/index_weights.py` for Indices, and for how much of the market is the Nifty 50 and the 250 micro companies (Market, Dashboard, Portfolio); the part of each company its founders hold as filed since 23 Dec 2026 (rows on a change), read with `promoters.csv` by `src/loaders/founders.py` for Sectors' "who lifted the market" (S389) | `nse_reference_sync` (`scripts/collect_index_weights.py`, `collect_founders_part.py`) |
--| `reference/nse/shares_filed.csv` | How many shares each company says it has, from its ownership filings at NSE since June 2025, a line a filing: the day it counts, all shares, those fully paid, the day it was filed (S461, 397 KB). Companies that file only at BSE are not in it. Read by `src/loaders/share_counts.py`: a company's value, its owners' shares a year ago, "more shares in a year" | read once, 3 Jan 2027 (`scripts/collect_filed_shares.py`); each night from 6 Jan |
- | `reference/nse/owner_kinds.csv` | What kind of owner each company has, a line a company (S400, about 155 KB): the Government (of India or a state, through which company), a parent company by its name, a family, people, a trust; its part and all promoters' part in %; the day of the count, the day it was filed, and what in the filing said so. No private person's name. Rules: [`S359_COMPANIES/rules.md`](archive/S359_COMPANIES/rules.md) O10 to O19. Read by `src/loaders/owner_kinds.py` for the stock page, "Who holds it?" | `nse_reference_sync`, nightly (`scripts/build_owner_kinds.py renew`): a filing is opened only where the promoters' part changed, a company is new, or after a year. The first filling from R2 `fundamentals/nse_owner_files` and, for 65 companies NSE has no filing of, from BSE (`collect_owner_files.py read-bse`) |
- | `reference/nse/holidays.csv`, `special_sessions.csv` | NSE's published trading holidays (its holiday-master API; 2025 from its circular of 13 Dec 2024, added 11 Dec 2026; 2027 from its circular NSE/CMTR/78111 of 22 Dec 2026) and the weekend sessions it announced (Muhurat, Budget days, special Saturdays), for the calendar check `src/loaders/nse_calendar.py` | by hand / audit (3 Oct 2026); also the Actions session count (`nse_calendar.sessions`) |
- | `results_calendar.csv`, `results_calendar_meta.json` | NSE's board meetings: announced ahead (`api/event-calendar`, about four weeks) and held in the last 60 days (`api/corporate-board-meetings`); one row per company and day, `results` = 1 when the purpose includes financial results; the meta file holds the fetch date. Read by the Dashboard's "Coming up for the book" | `results_calendar` 16:23 daily (`scripts/collect_results_calendar.py`; refuses an empty or halved forward calendar) |
+@@ -77,7 +77,6 @@ Each file's date, rule and writer are also in `src/core/datasets.py` (S248), whi
+ | `benchmarks.csv` | Nifty 500 and Nifty 50 daily closes from 7 Jun 1999 (NSE rows win, then SS, then the Kaggle NSE dataset's index files, then Screener) | `daily_sync` (`build_benchmarks.py --update`); Kaggle rows once (#344); NSE's own closes from 21 Feb 2012 once, from `nse_indices_history.parquet` (`--nse-history`, S168, 24 Nov 2026): 3,645 NSE rows, 12 dates NSE has no file for keep Kaggle or SS |
+ | `reference/nse/index_total_return.csv` | NSE's index levels with every dividend put back in (total return), from niftyindices.com: Nifty 500 from 1 Jun 1999, Nifty 50 from 30 Jun 1999, Nifty 100 from 2003, the size indices from Apr 2005. All 6,856 sessions of `benchmarks.csv` | `nse_reference_sync` daily (`sync_index_total_return.py`; a day held is never rewritten) | Backtest, Indices, Market (`src/loaders/index_total_return.py`) |
+ | `reference/nse/index_total_return_styles.csv` | The same for the 24 style indices that Indices sets against the Nifty 500, each from its first public day (S461). An index that nears five years of public life is added by the next run | `nse_reference_sync` daily (the same script; a day held is never rewritten) | Indices; without it the page estimates these dividends from the published yield and says so |
+-| `reference/nse/shares_filed.csv` | How many shares each company says it has: the total of each ownership filing at NSE since June 2025, and of the newest at BSE for the 65 companies that file there alone or first, on the day it counts (symbol, date, shares, those fully paid, day filed). Where it differs from NSE's own list it counts until the list has caught up (F116, S461) | read once on 2 Jan 2027, BSE's from the filings of 1 Jan (`--ask-nothing`); from 6 Jan 2027 `nse_reference_sync` adds the last ten days' filings each morning (`scripts/collect_filed_shares.py`) | Every page with a company's value, price to profit, owners' shares or "more shares in a year", by `src/loaders/share_counts.py`; without it NSE's list counts alone |
+ | `benchmark_indices.csv` | Long table (date, index, close, source): Nifty Total Market (the live benchmark from Jan 2026), Nifty 200, and NSE's momentum indices (Nifty200 Momentum 30, Nifty500 Momentum 50, Midcap150 Momentum 50, Smallcap250 Momentum Quality 100, Total Market Momentum Quality 50). NSE's own daily closes from each index's launch (S168's store, source `nse_close_all`; 24 rows `nse_close_all_derived` for days NSE has no file); Screener's index chart only for sessions after the store's last (Total Market daily from 14 Oct 2021, Nifty 50 and Nifty 200 from 21 Feb 2012). Screener and NSE compared on every shared session each night; each index also checked against an ETF that tracks it | `daily_sync` (`build_benchmark_indices.py --update`); seeded 20 Nov 2026 with `--seed` (S148, S149); NSE rows from 21 Nov 2026 (S167 (b)) |
+ | `breadth_history.csv` | Breadth on the members of each date, leavers included (date, universe, above_200, above_50, net_new_highs, beat_share, beat_gap; for `total_market` also the Market page's chart readings: `ema_`/`sma_` 10, 20, 50, 100, 200 and `hl52/126/252_highs, _lows, _total`, read by Today's charts, S263 C-F6). `total_market`: NSE's Total Market members from 29 Oct 2021; `nifty500`: from 2010. Prices from the backtest's long NSE file | `nse_long_prices`, every night after the daily sync's night run, straight after the long file gains the session (`build_breadth_history.py`) (S150; daily since 21 Nov 2026, owner: before that it ran in `daily_sync` on the Saturday-only long file and could be up to a week behind) |
+ | `book_exposure.csv` | The 750 book's industry and size at each rebalance (date, kind `industry`/`size`, name, weight %). Size by NSE's index lists on that date; industry the record's own (`model_record.record_sector_map`). Rows for a date once written are never rewritten (`book_exposure.merge`); the page works out the live month itself | `monthly_track_record` (`update_track_record.py`) (S151) |
+diff --git a/docs/DATA_CORRECTNESS.md b/docs/DATA_CORRECTNESS.md
+index c94030b8..a996bea0 100644
+--- a/docs/DATA_CORRECTNESS.md
++++ b/docs/DATA_CORRECTNESS.md
+@@ -148,7 +148,7 @@ the ticker, the file name and the symptom (`grep -n "F27 \|PTCIL" docs/DATA_FIND
+   issues · F31 Screener "ours moved" level shifts · F32 Yahoo values demergers differently
+ - F13, F14 closes and averages outside the day's range (T0 rows, lakh rounding) · F15 "fake" and "disputed" big moves ·
+   F45 the nine moves with a human verdict · F46 a face-value cut flagged as a split
+-- F48 eight faults in NSE's all-indices archive (dates, units; P/E and P/B basis changes) · F100 its dividend yield counted anew on 31 Mar 2021, 9 and 27 Oct 2026 · F101 profit per share after new shares: over the quarter's average count, not its end · F102 a share's highest close has two values after a demerger (ITC, ABFRL, PTC); ours is the decided rule's · F103 momentum indices below their funds on 30 Dec 2026: members changed at that close · F106 loans on a company page include leases (PVR Inox: 6,020 of 6,779 Cr) · F107 NSE's list of filed results has the data file's hour, a session late in 10 of 27; the news's is in its announcements · F108 price corrections written as done and never live (all live since 2 Jan 2027) · F109 why they passed nine audit limits · F49 High Beta 50 at half its level, nine · F110 the smaller companies' October was recorded without STLNETWORK, which had no prices then (-5.72% for -6.72%) · F111 58 holidays counted as sessions in the closes at a price limit; the raw file's copies are now out of every reader · F112 dividends made from NSE's yield are too high, by 2.8 points a year for the Value 50: use its own level with dividends · F113 NSE's daily files have the 100 Low Volatility 30 4% too low from Oct 2016 to May 2017 · F116 NSE's list of shares lags new and bought-back shares by up to half a year and counts free shares of a part of the owners for all (UEL): a company's own filing counts where the two differ
++- F48 eight faults in NSE's all-indices archive (dates, units; P/E and P/B basis changes) · F100 its dividend yield counted anew on 31 Mar 2021, 9 and 27 Oct 2026 · F101 profit per share after new shares: over the quarter's average count, not its end · F102 a share's highest close has two values after a demerger (ITC, ABFRL, PTC); ours is the decided rule's · F103 momentum indices below their funds on 30 Dec 2026: members changed at that close · F106 loans on a company page include leases (PVR Inox: 6,020 of 6,779 Cr) · F107 NSE's list of filed results has the data file's hour, a session late in 10 of 27; the news's is in its announcements · F108 price corrections written as done and never live (all live since 2 Jan 2027) · F109 why they passed nine audit limits · F49 High Beta 50 at half its level, nine · F110 the smaller companies' October was recorded without STLNETWORK, which had no prices then (-5.72% for -6.72%) · F111 58 holidays counted as sessions in the closes at a price limit; the raw file's copies are now out of every reader · F112 dividends made from NSE's yield are too high, by 2.8 points a year for the Value 50: use its own level with dividends · F113 NSE's daily files have the 100 Low Volatility 30 4% too low from Oct 2016 to May 2017
+   indices starting late · F50 Total Market closes on wrong dates (month-first dates)
+ - F54 a large dividend left in Screener, taken out of the long file (FMGOETZE) · F8 dividends filed as INTDIV / SPLDIV
+ 
 diff --git a/docs/DATA_DICTIONARY.md b/docs/DATA_DICTIONARY.md
-index e9a824a9..2b61e569 100644
+index 6961aab5..2b61e569 100644
 --- a/docs/DATA_DICTIONARY.md
 +++ b/docs/DATA_DICTIONARY.md
 @@ -79,7 +79,6 @@ change, from a clone with that history; do not edit by hand. What each dataset m
  | `data/reference/nse/nifty1000_notices.json` | 5 keys | index, source, since, notices, parser |  | nse_reference_sync |
  | `data/reference/nse/owner_kinds.csv` | 1,520 | ticker, kind, name, through, part, all, day, filed, why | `day` 2026-09-30 to 2026-12-30 | nse_reference_sync (`scripts/build_owner_kinds.py`, S400); the first filling by hand from the filings read once, 1 Jan 2027 |
  | `data/reference/nse/results_filed.parquet` | 57,857 | symbol, quarter, filed |  | read once, 28 Dec 2026, for `scripts/build_results_day_study.py` (S389) |
--| `data/reference/nse/shares_filed.csv` | 8,018 | symbol, date, shares, paid, filed | `date` 2025-06-30 to 2026-12-27 | read once, 3 Jan 2027, by `scripts/collect_filed_shares.py` from R2 and NSE (S461); each night by nse_reference_sync from 6 Jan |
+-| `data/reference/nse/shares_filed.csv` | 8,083 | symbol, date, shares, paid, filed | `date` 2025-06-30 to 2026-12-29 | read once, 3 Jan 2027, by `scripts/collect_filed_shares.py` from R2, NSE and, for 65 companies, BSE (S461); each night by nse_reference_sync from 6 Jan |
  | `data/reference/nse/special_sessions.csv` | 20 | date, description, evidence | `date` 2009-10-17 to 2026-02-01 | nse_reference_sync |
  | `data/reference/nse/symbolchange.csv` | 1,096 | NAME OF THE COMPANY, OLD SYMBOL, NEW SYMBOL, EFFECTIVE DATE | `EFFECTIVE DATE` 1999-09-15 to 2026-12-30 | nse_reference_sync |
  | `data/reference/nse_classification.csv` | 2,492 | Symbol, Macro, Sector, Industry, Basic_Industry, Source, Checked |  | nse_classification |
+diff --git a/docs/DATA_FINDINGS.md b/docs/DATA_FINDINGS.md
+index 6adc033f..a5030c0c 100644
+--- a/docs/DATA_FINDINGS.md
++++ b/docs/DATA_FINDINGS.md
+@@ -121,7 +121,6 @@ A new finding: add a row at the end of the first table with the next F-number, a
+ | F111 | 58 market holidays passed for sessions in the closes at a price limit (2 Jan 2027, S369, 12) | The raw daily file repeats the day before on 73 holidays, 13 May 2021 to 14 Sep 2026. `price_limits.sessions` knew a copy by the sum of all volumes; rows the exchange's file left out were added to the real days alone, so 58 copies differed by a few rows and stayed: 7,304 of 279,842 rows of `at_limit_history.parquet`. Without them, counted on the pack of 24 Dec 2026: 29,053 days at one price for 29,937; free the next day after a day that still moved **62** of 100 for 61; a year after three or more days running the middle share was **7% lower** for 4%. `gold.csv` held all 73, `index_funds.json` counted them; no figure of a page changes by these two | One test of a copy for all readers: nine of ten shares with the close and the volume of the day before, the same 73 days as `nse_adjusted.copied_sessions`. The night job takes the rows out of what was written before and makes the study again. `weekly_fill_nano.parquet` has 28 of them, which its reader leaves out |
+ | F112 | Dividends added from NSE's published yield overstate what an index was paid (2 Jan 2027, S461) | The yield is the past twelve months' dividends of the companies in the index that day, those paid before they came in too, over today's price. An index that picks companies which have just paid much shows a yield it never earns: the Nifty500 Value 50 printed 5.3% a year on average in 2020 to 2023 (4.59 on 31 Dec 2020, 6.37 a day later, its price up 1.1%), while the gap between its level with dividends and its price index says 2.4%. From its first public day the estimate made 22.4% a year, NSE Indices' own level 19.6%; of the 23 other style indices none is off by more than 0.5 points, the Nifty 500 by 0.2. Indices and, for the Nifty 500 since 2008, Market (79.9 lakh by the estimate, 78.2 by NSE) read NSE's own levels since (`reference/nse/index_total_return_styles.csv`, `index_total_return.csv`); the yield stays only where NSE gives no level, and the page says so. | niftyindices.com, `getTotalReturnIndexString`, 24 style indices from their first public day to 1 Jan 2027, read 2 Jan 2027; NSE's daily all-indices files for price and yield. That the jump of 1 Jan 2021 is a change of members is inferred from its date, not read in a notice |
+ | F113 | Two style indices printed wrong in NSE's daily all-indices files for a time (2 Jan 2027, S461). Mended the same day | Nifty100 Low Volatility 30 stands 3.9 to 4.2% too low on 141 sessions, 6 Oct 2016 (6621.23; NSE Indices' history 6890.54) to 3 May 2017 (6910.28; 7209.68): a fall of 4.2% and a rise of 4.7% in a day that its level with dividends and the Nifty 100 did not make. Nifty100 Equal Weight on 29 May and 1 Jun 2015: 10485.21 and 10477.77, for 10625.06 and 10619.50. Its one visible effect: the year 2017 of Low Volatility on Indices, 1.7 points ahead of the Nifty 100, by the right level 2.9 behind. Mended as F49 was (the owner's "Yes" of 10 Dec 2026): the store keeps NSE's prints, the app's copy has the provider's closes for the 143 days (`reference/nse_index_withheld.csv`, `nse_index_replaced.csv`), without a P/E, P/B or yield on them | niftyindices.com, `getHistoricaldatatabletoString`, read 2 Jan 2027: every other session of 11 Jul 2016 to 30 Jun 2017 and 20 May to 10 Jun 2015 is equal. The other 22 style indices move within 1% of their level with dividends on every day |
+-| F116 | NSE's list of shares is late, and in places wrong (2 Jan 2027, S461). Mended the same day: a company's own filing counts where the two differ | NSE counts a new share once it is admitted to trading, up to half a year after the company made it, and takes bought-back ones out late: on 1 Jan 2027 Granules stood with 24.78 crore shares (its filing of 30 Sep: 27.28), Zee with 96.05 (18 Dec, after its buyback: 89.46). One is wrong by far: UEL gave two free shares for each in October 2025 to its outside owners alone (13.34 crore after it), the list counts them for all (33.34), its value 5,970 Cr for 2,389. Of 8,009 filings since June 2025, 89% agree with the list of their day; today 41 of 1,606 companies on our lists get another number, eight by 10% or more (UEL, Ashika, GNRL, Swaraj Suiting, Yatharth, BPL Pharma, Granules, United Polyfab). Read wrong before: value, price to profit per share, "founders hold fewer shares than a year ago". The filing counts from its own day until the list has caught up; one that lies on the other side of a split, or is three times the list, does not; HMT's (120.41 crore) is taken back by its own note and never counts. No rank, list or portfolio reads the number. For the 65 companies that file at BSE alone or there first (Ashika 7.39 crore shares, not 4.47; its value 2,989 Cr, not 1,808) the newest filing at BSE counts, read on 1 Jan; the next is read there after each quarter. A company with no filing at either keeps the list's number | `reference/nse/shares_filed.csv`: the "all shareholders" line of each ownership filing at NSE, 8,018 of 2,383 companies, read 2 Jan 2027 by `scripts/collect_filed_shares.py`; 6,928 of 6,933 equal to a second reading by other code, the other five corrected by the company later. Zee's buyback of 65,934,065 shares is the whole of its difference |
+ 
+ ## Decisions in force: the full text of the long ones
+ 
 diff --git a/docs/HANDOVER.md b/docs/HANDOVER.md
 index 5d1dd711..49dfc95d 100644
 --- a/docs/HANDOVER.md
@@ -89,7 +134,7 @@ index 5d1dd711..49dfc95d 100644
     limits, what has a fixed time. Helpers' branches pushed as backups (user, 1 Jan), not merged: `claude/a-eyes`, `a-days` (S401), `a-filings` (S398), `a-owners` (S400), `a-sandbox` (how another day is played).
  4. **Nothing saved is deleted until three days live and clean** (user, 1 Jan; S405, S406: tax numbers in two saved files on R2 and two GitHub downloads; check 5 Jan, 19:07).
 diff --git a/docs/TODO.md b/docs/TODO.md
-index 03a5ee74..6486ddfb 100644
+index 81840ba1..6486ddfb 100644
 --- a/docs/TODO.md
 +++ b/docs/TODO.md
 @@ -8,9 +8,9 @@ The one list of what is still open. Tick an item when it is done and verified,
@@ -99,12 +144,17 @@ index 03a5ee74..6486ddfb 100644
 -_Last updated: 2027-01-03_
 +_Last updated: 2027-01-02_
  
--**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S465.
+-**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S466.
 +**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S427.
  
  ## Now
  
-@@ -112,17 +112,16 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
+@@ -108,22 +108,20 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
+ | S425 | **Opening prices for the own test's "next day's open"** (told 2 Jan, 03:20 IST): the choice never ran, no file holds them | R2's daily files since 2008 read once (before: on file); a small file each night; both sentences go | [~] Built by account B (`claude/b-own-test-opens`, full test green). It changes the nightly price job, so it joins after the opening and before Saturday 9 Jan, whose run writes the file; until then the page says so |
+ | S427 | **No error page when new code arrives while readers are on the site** (the user's log of the live site, 2 Jan, 07:02 IST: 3 error pages in 85 updates since 25 Dec) | The next log, a week after the opening: none | [~] Mended, live since the second merge (`tests/test_s427_a_pull_with_readers.py`, [trials](archive/S422_SKILLS/updates_with_readers.md)). Left: the log a week after the opening |
+ | S429 | **The finished pages tried on the real host before the opening**: a second Streamlit app, new look on (the user, 2 Jan: "Good idea") | Seconds, memory and three browsers read there; the app deleted after the opening (reminder: 11 Jan) | [~] Runs since 2 Jan, 07:40: no page error, at most 1,492 MB ([read](archive/S388_BUILD/live_speed_31_dec.md)). Its address is never written here or on #914 |
+-| S446 | **The Nifty 500 as a fourth portfolio** (the user, 2 Jan, 10:02 to 10:06 IST; [full row](archive/TODO_DONE.md)): the same rule and purchase dates, beside the Nifty 500 itself | 2026 calculated as the 750's was, and marked; January locked with the others; rehearsed before 28 Jan | [~] **Followed from January's purchase** (the user, 2 Jan, 20:57 IST), [20 shares](archive/S446_NIFTY_500/january_2027.json) in public since 2 Jan, 10:47. Pages on `main` (#936). Left: 2026 written once by hand between 7 and 14 Jan ([plan](archive/S446_NIFTY_500/PLAN.md)); January locked in February |
++| S446 | **The Nifty 500 as a fourth system in the switch** (the user, 2 Jan, 10:02, 10:04, 10:06: "as 4 the system like total market, 1000, smaller etc", "purchase date will be same as others, we are not changing rules"): its own shares by the same rule, its own record, beside the Nifty 500 itself. | 2026 worked out as the 750's was, and marked; January locked with the others; rehearsed before 28 Jan; four buttons at 360 px | **Followed from January's purchase, like the others** (the user, 2 Jan, 20:57 IST: "Told clearly make nifty 500 portfolio, follow it, not by 29 Jan, but as others same date"): its record begins with January 2027, [20 shares](archive/S446_NIFTY_500/january_2027.json) in public since 2 Jan, 10:47; 2026 is calculated and written once by hand between 7 and 14 Jan ([plan](archive/S446_NIFTY_500/PLAN.md)). Pages: in the merge of 2 Jan, night. Left: the first write; January locked with the others in February |
  | S449 | **Audits after the opening, each with its mends** (the user, 2 Jan, 11:01: "once we go live you do different audits and fix everything") | Seven, one a day from the opening: figures against outside sources; speed and memory under real readers (S393); security on the live site (S424, step 3); text against code again (S448); phone and computer by a reader who never saw it; readers who cannot see; the evening jobs of the first five nights. Each: a dated report, every find mended or named | [ ] From the opening day |
  | S450 | **What changed since the evening before** (the blind reader, 2 Jan: "my first question every evening"; proposed by account A, the user to say yes) | One line on the Dashboard and on Actions: which shares crossed a line or came within reach, which places moved most, against the trading day before | [ ] Proposed for the days after the opening |
  | S452 | **A link at the foot to the site as it was** (the user, 2 Jan, 17:56 IST: "opens in new tab", "must not preload") | Nothing asked for before the press; menu, shares and a reload stay in the earlier form; the new pages as fast beside it | [~] On `main` since 2 Jan, 19:59 (#935, `tests/test_s452_earlier_form.py`), tried on the real host 19:22. Left: on 31 Jan the user says whether the earlier pages stay |
@@ -117,14 +167,16 @@ index 03a5ee74..6486ddfb 100644
 -| S459 | **One tax rule for the times of profit and the charts** (question 3; the user, 2 Jan, 20:57 IST: "You decide logically"; [full row](archive/TODO_DONE.md)) | Old and new figures, ten counted by hand | [~] On `main` 2 Jan (#936): 131 of 1,211 figures move. Left: seen on the test app |
 +| S459 | **One tax rule for the times of profit and the charts** (question 3; the user, 2 Jan, 20:57 IST: "You decide logically") | A quarter taxed below 0 or over 60 of 100 counts with 25 in both (NTPC 10.9 to 12.7); old and new figures, ten counted by hand, the pages compared | [ ] Built 2 Jan, 21:20 IST (`claude/a-oddtax`, `docs/archive/S459_ONE_TAX_RULE`): 131 of 1,211 figures move, nine say "not clear", two come; twelve by hand agree. Symphony's chart mended beside it. On `main` 2 Jan, 21:57 IST (#936). Left: seen on the test app |
  | S460 | **What is built and waits joins after the opening, one group a day** (both accounts, 2 Jan, 21:30 IST) | Each group of [the handover's list](HANDOVER.md) on `main` by its day, or its row says why not | [ ] First: Wednesday 6 January |
- | S461 | **Four places where the new pages disagree with the outside world** (all pages' figures against NSE, BSE, NSDL and filings, 2 Jan, 22:07 IST; every close, change and portfolio result agreed) | Before the opening: (1) who holds more or fewer shares, and (2) a company's value, by the company's own count where NSE's list lags (Granules 27.28 crore shares, not 24.78); (3) style indices by NSE's own levels with dividends (Value 50: +5.3, not +7.8); (4) Foseco's 55 times says "the company alone"; each seen on the page | [~] Begun 2 Jan, 22:10 IST: (3) and (4) built; (1) and (2) need the filed totals: 26 companies differ, UEL by a slip in NSE's list (2,389 Cr, not 5,970). Joins by Sunday 15:00 |
+-| S461 | **Four places where the new pages disagree with the outside world** (all pages' figures against NSE, BSE, NSDL and filings, 2 Jan, 22:07 IST; every close, change and portfolio result agreed) | Before the opening: (1) who holds more or fewer shares, and (2) a company's value, by the company's own count where NSE's list lags (Granules 27.28 crore shares, not 24.78); (3) style indices by NSE's own levels with dividends (Value 50: +5.3, not +7.8); (4) Foseco's 55 times says "the company alone"; each seen on the page | [~] All four built; 41 companies' values change (UEL 2,389 Cr, not 5,970). Joins by Sunday 15:00. Left: the next filings at BSE, after 21 January |
++| S461 | **Four places where the new pages disagree with the outside world** (all pages' figures against NSE, BSE, NSDL and filings, 2 Jan, 22:07 IST; every close, change and portfolio result agreed) | Before the opening: (1) who holds more or fewer shares, and (2) a company's value, by the company's own count where NSE's list lags (Granules 27.28 crore shares, not 24.78); (3) style indices by NSE's own levels with dividends (Value 50: +5.3, not +7.8); (4) Foseco's 55 times says "the company alone"; each seen on the page | [~] Begun 2 Jan, 22:10 IST: (3) and (4) built; (1) and (2) need the filed totals: 26 companies differ, UEL by a slip in NSE's list (2,389 Cr, not 5,970). Joins by Sunday 15:00 |
  | S462 | **A share without a close on the evening of a check** (found in the rehearsal of 28 Jan to 2 Feb, 2 Jan): (1) of the 750 or the 1000, when the first price source misses it and NSE has it, Actions sells what the record keeps; (2) one smaller company without a close holds its whole list's ranking back a day | To the user by 20 Jan, as it moves places: NSE's close where the first source has none, as the user settled it for the smaller companies (S324) | [ ] [The rehearsal](https://github.com/Pareshking/Paresh/blob/claude/a-left-month/docs/archive/S458_LEFT/END_OF_JANUARY.md). A third fault, a held share missing from the plan, is mended there; joins 9 Jan. Tried on S402's file, 2 Jan: both stay, for the ranking does not read it |
  | S463 | **The user's own filings project has read the ownership and results filings since March 2025** (user, 2 Jan, 23:30 IST: "Our other repo already have it"): look there before any new reading | Its figures beside ours for quarters, group accounts and owners (S421, 8 and 9); what may be published is the user's word | [ ] After the opening. Share totals compared on 2 Jan (S461) |
 -| S464 | **Eleven places hard for readers with large letters, keys only or a screen reader** (account B, 3 Jan; what they could not use at all is mended, `tests/test_s461_access.py`) | Each of [the list](https://github.com/Pareshking/Paresh/blob/claude/b-unfinished/unfinished/evening2/access.md) mended, or why not | [ ] After the opening; the phone at 200% first |
+-| S465 | **Earnings momentum by SUE, alone and with our price momentum** (the user, 3 Jan: "correct one uses SUE scores"; "One more test is EM + Price momentum"). S360 tried only the price's move around the result | First the last three quarters, "check data first": every profit per share seen in two sources, units, group or company alone, splits. Then quarters back to 2016, from the filings; rule and pass mark before the run; ranks change only with a yes | [ ] March, June and September 2026 can be scored from what we hold (1,259 to 1,298 companies); cleaning rules from the user's two filing projects |
  | S386 | **What to expect from the rules, in odds** (user, 31 Dec) | Checked by a second statistician [x] 31 Dec; live with the new Backtest page | [~] [Answer](archive/S386_ODDS/README.md); drawn, approved 31 Dec |
  | S387 | One count of price to profit on Dashboard, Screener, Stock, Guide (31 Dec: Greaves 21, 51, 142) | One function, four pages equal, ten shares by hand | [~] [Rows 1-3, 21](archive/S353_PAGES/final_round/together_figures.md) |
  | S388 | **The new pages built sooner** (user, 31 Dec: "yes to both") | All 12 live together when S422 is done: **Tuesday 5 Jan, morning** (the user's yes, 2 Jan, 20:21 IST: "we can open it as soon as you finish everything"); [rules](PAGE_MOVES.md) | [~] All [built](archive/S388_BUILD/README.md); on main 1 Jan, 19:58 IST (#917, #918, #919), switch off. Left: `"owner"` on the live site, 3 Jan; Monday evening's prices through the last version; then `"on"`, the user's own hand |
-@@ -130,7 +129,7 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
+@@ -131,7 +129,7 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
  | S394 | **Pages as plain files, without Streamlit: a trial of one page** (user, 31 Dec) | [Plan](archive/S388_BUILD/plain_files_trial.md): timed against the live page; the user decides | [~] Built and measured 2 Jan, not published ([report](https://github.com/Pareshking/Paresh/blob/claude/a-left-plain/docs/archive/S458_LEFT/PLAIN_FILES.md)): Market, Guide and Dashboard the same as on the site; first words on a slow phone-sized window 1.7 s, not 18.9. Left: one reading on the user's phone after the opening (question 17), then the decision for ten pages |
  | S395 | **The nightly file of days at a price limit for Backtest's own test** (told 1 Jan) | Last step of `nse_long_prices.yml`, alone by `own_test_tables.yml`; page and live test on the same files | [~] [How](archive/S388_BUILD/step_24_release.md); first night's step green (run 53205631290). Left: seen with the page |
  | S396 | **7 approved items missing on the new pages, 13 half there** (told 1 Jan) | [The list](archive/S388_BUILD/step_17_row_check.md) closed; each fold opened by `newlook_check.mjs` | [~] [Built 1 Jan](archive/S388_BUILD/step_18_missing_rows.md), off |
@@ -133,21 +185,188 @@ index 03a5ee74..6486ddfb 100644
  | S405 | **Ownership files on R2: the copy replaced by one without tax numbers** (told 1 Jan; 42 lines; run 53076537566) | Cleaned copy on R2, read back, 1,591,012 lines; then the old one deleted | [ ] Waits for three days live and clean (user, 1 Jan); check 5 Jan 19:07. GitHub's download deleted 1 Jan |
  | S406 | **Result filings: the same** (told 1 Jan; 3 of 9,474 files, field `PANOfCounterParty`; run 53065940162) | Cleaned copy on R2, 9,474 files, **the later version of 858 in it**, read back; then the old one and the two GitHub downloads deleted | [ ] Waits as S405; the downloads end by themselves on 8 Jan |
  | S408 | **Two accounts by one timetable, 1 to 4 January** (user, 1 Jan) | Every fixed job done by one and looked at by the other; no START later than 20 minutes after a reset | [~] [Board](https://github.com/Pareshking/Paresh/issues/914); ends Mon 4 Jan, midnight |
+diff --git a/docs/archive/S360_EARNINGS_MOMENTUM_RESULT_2027-01-01.md b/docs/archive/S360_EARNINGS_MOMENTUM_RESULT_2027-01-01.md
+deleted file mode 100644
+index 54532a87..00000000
+--- a/docs/archive/S360_EARNINGS_MOMENTUM_RESULT_2027-01-01.md
++++ /dev/null
+@@ -1,121 +0,0 @@
+-# S360: the test of earnings momentum (1 January 2027)
+-
+-**Read first (added 3 January 2027).** This tests one measure: how the price moved around the result. It says nothing of SUE, the surprise in the profit itself (the change in a quarter's profit per share from a year before, over how much that change usually varies), which most papers mean by earnings momentum. SUE needs about ten quarters before its first score, and 13 were held. The user, 3 January: "correct one uses SUE scores". It is open as S465.
+-
+-**Written in two steps.** Part 1 was committed before any return of the test was read; part 2 came after. [The plan](S360_EARNINGS_MOMENTUM_PLAN_2026-12-29.md), section C, fixed the pass rule on 29 December 2026; it is not changed here. Code: `scripts/research/earnings_momentum.py`.
+-
+-## 1. What is counted, exactly (fixed before the run)
+-
+-**The pass rule.** The filter passes only if all three hold: (a) its return a year after costs is above the live rule's in 2010-2018 **and** in 2019-2026; (b) it beats at least 950 of 1,000 random filters of the same size; (c) its worst calendar year is no more than two points below the live rule's worst. Anything else is "no improvement".
+-
+-| Point | Definition |
+-|---|---|
+-| The live rule | "Sell later" with the January 2027 settings, as the Backtest page opens: Nifty 500, 20 shares, kept to place 90 and above the 200-day average, within 20% of the 52-week high, 0.3% a round trip, in the site's own engine (`run_backtest`) |
+-| The list | Nifty 500, members of each date, those that left included (`data/membership_history.json`) |
+-| The day of each rank | The second-last session of each month, bought at the last session's close, as the live rule does; the list is that of the first day of the month held. First rank 30 December 2009, last month November 2026 |
+-| A result's day | The first announcement on NSE that tells the quarter's result. Quarters from December 2018: `data/results_told.csv`. Before: NSE's announcements, read by `results_told.told`, without bare "Outcome of Board Meeting" and without words that say a result WILL be published (type "Publish Audited Results", common to 2012). Told at 15:30 or later, or on a day without trading: the next session |
+-| The move | The share's rise from the close two sessions before the result's session to the close of the session after it (three days' moves: the day before, the day, the day after, as Brandt and others), less the Nifty 500's rise between the same two closes |
+-| Known in time | Only when the close of the session after the result is on or before the day of the rank. Until then the quarter before counts |
+-| The latest result | That of the newest quarter told. Out once the rank's day is past the sixth month end after the quarter's end |
+-| Two tellings of one quarter | The first counts (the company alone before the group, a corrected filing after): later ones change nothing |
+-| The half that is dropped | All members with a counting move, sorted by it; the lower half, rounded down, leaves the list for that month: **neither bought nor kept**. Equal moves: by ticker. The live rule then runs on what is left |
+-| No result, or too old | The share keeps its place. The same when a close is missing: the first close may be at most five sessions old, the second must be of the result's session or the one after |
+-| Tickers, mergers | One company under all its tickers (NSE's renames and the issuer's part of the ISIN). A company that was taken over ends with its last price; its result is never given to the buyer. Splits, bonuses, rights, demergers: the prices are adjusted |
+-| Random filters | 1,000. Each gives every company's result a random number in place of its move; all else is the same: the same shares can be dropped, the same number each month, and a draw lasts until the next result, so a random filter trades no more often for being random |
+-| Its place (b) | Counted on the return of 2019-2026, the stretch that decides. That of 2010-2018 and of all years is told beside it |
+-| The two stretches | One run from January 2010, cut at the close of 31 December 2018 |
+-| Worst year | Calendar years 2010 to 2026, the last to 30 November |
+-
+-**Looked at, without a pass mark:** the filter on buying only; the move to the close of the result's own session; a random half drawn afresh each month; the filter within the Nifty 100 alone and within the other 400 alone; five days of review; after tax; the other lists; how often shares change hands; how far the move and the live rank say the same; the next month of the stronger half against the weaker.
+-
+-**For how many members is a result known?** (counted before the run; 101,601 member-months)
+-
+-| | 2010 | 2011 | each year 2012-18 | each year 2019-26 | 2010-18 | 2019-26 |
+-|---|---|---|---|---|---|---|
+-| Of 100 members | 65 | 99 | 100 | 98 to 99 | 95.9 | 99.0 |
+-
+-To October 2010 the exchange's list held the results of about 60 of 100 members; from December 2010 nearly all. Enough for the test. Most often without one: MCX, Abbott India, Bayer CropScience and Nestlé India, which told NSE little or nothing for years; they keep their places.
+-
+-## 2. The result
+-
+-**No improvement: the filter does not pass.** % a year after costs, Nifty 500:
+-
+-| | 2010-18 (supports) | 2019-26 (decides) | All years | Worst year | Deepest fall |
+-|---|---|---|---|---|---|
+-| Live rule | 20.6 | **29.4** | 24.6 | -15.7 (2018) | -33.0 |
+-| Weaker half dropped (the test) | 22.5 | **26.5** | 24.4 | -10.6 (2018) | -35.3 |
+-| Of 1,000 random filters it beats | 848 | **903** | 957 | 912 | |
+-| Random filters, middle (best 5 of 100 from) | 20.3 (23.7) | 23.0 (27.4) | 21.5 (24.3) | -16.0 | |
+-
+-| The rule of 29 December | | |
+-|---|---|---|
+-| (a) better in both stretches | 2.0 points ahead in the first, **2.9 behind in the second** | **fails** |
+-| (b) beats 950 of 1,000 | 903 in the stretch that decides | **fails** |
+-| (c) worst year at most two points worse | five points better | holds |
+-
+-Neither stretch is beyond luck: the lead a month is +0.13% (t 0.7), then -0.18% (t -0.9).
+-
+-**Why.** The move does say something: the stronger half of the list beat the weaker by 0.55% in the next month in 2010-18 and 0.44% in 2019-26 (t 4.0 and 3.1; the test of 25 December pointed the same way). But the live rule knows most of it: only 27 of 100 of its holdings stood in the weaker half. Dropping half of the list costs more than that in the years that decide: in 2019-26 a random half takes 6 points a year off, and the move wins back about half of them. In 2010-18 a random half cost almost nothing.
+-
+-| % a year | Live | Test | Lead | Buying only | Nifty 500 |
+-|---|---|---|---|---|---|
+-| 2010 | 35.8 | 40.7 | +4.9 | 35.6 | 14.1 |
+-| 2011 | -4.3 | -5.1 | -0.8 | -7.8 | -27.2 |
+-| 2012 | 40.1 | 37.4 | -2.7 | 47.6 | 31.8 |
+-| 2013 | 3.2 | 3.0 | -0.2 | 1.1 | 3.6 |
+-| 2014 | 88.3 | 84.0 | -4.3 | 77.7 | 37.8 |
+-| 2015 | 13.6 | 24.3 | +10.7 | 21.9 | -0.7 |
+-| 2016 | -5.2 | 0.5 | +5.8 | -2.1 | 3.8 |
+-| 2017 | 67.6 | 60.1 | -7.4 | 76.6 | 35.9 |
+-| 2018 | -15.7 | -10.6 | +5.1 | -16.1 | -3.4 |
+-| 2019 | 23.0 | 19.2 | -3.8 | 23.8 | 7.7 |
+-| 2020 | 35.1 | 29.0 | -6.1 | 34.0 | 16.7 |
+-| 2021 | 98.2 | 107.9 | +9.7 | 137.5 | 30.2 |
+-| 2022 | 17.1 | 13.9 | -3.1 | 20.6 | 3.0 |
+-| 2023 | 50.8 | 40.8 | -10.0 | 51.0 | 25.8 |
+-| 2024 | 20.1 | 9.7 | -10.4 | 17.8 | 15.2 |
+-| 2025 | -14.5 | -6.8 | +7.7 | -7.5 | 6.7 |
+-| 2026 (to November) | 29.1 | 22.7 | -6.4 | 31.7 | 2.2 |
+-
+-The test is ahead in 4 of 9 years, then in 2 of 8.
+-
+-## 3. Looked at, without a pass mark
+-
+-| % a year after costs | Live | Test | Buying only |
+-|---|---|---|---|
+-| After tax too, sold at the end | 20.8 | 20.2 | 23.5 |
+-| Mean of five days of review: 2010-18 / 2019-26 / all | 21.7 / 27.4 / 24.3 | 25.1 / 24.6 / 24.9 | 22.9 / 28.9 / 25.7 |
+-| The 750, from November 2021 | 23.8 | 28.5 | 31.7 |
+-| Midcap 150, from April 2016 | 21.9 | 22.9 | 21.0 |
+-| Smallcap 250, from April 2016 | 28.9 | 24.5 | 29.2 |
+-| Microcap 250, from October 2021 | 36.9 | 28.8 | 31.0 |
+-| Nifty 100, from January 2010 | 12.7 | 12.1 | 12.5 |
+-| Bought a year; turned over | 49; 233% | 61; 291% | |
+-
+-Of the five review days the test is ahead on all five in 2010-18 and on one, by 0.1, in 2019-26. The move to the close of the result's own session: 23.2 and 27.5, behind in the second stretch too. The filter within the Nifty 100 alone: 22.6 and 32.7; within the other 400 alone: 20.3 and 28.0. The stronger half dropped instead: 14.9 and 17.1. A random half drawn afresh each month is easier to beat (195 of 200 in 2019-26), for it trades for nothing. The move and the live score agree at 0.31 (1 would be the same order).
+-
+-**"Buying only", said openly, because it looks better than the test.** The weaker half is not bought, but a holding stays. Part 1 names it as looked at, not as the test; "dropped" was fixed there as neither bought nor kept. On the site's own day it makes 21.7 and 34.3 (27.4 over all years), worst year -16.1, and beats 999 of 1,000 random halves in 2019-26: as the test, it would have met all three lines. Against it:
+-- in 2010-18 it beats only 298 of 1,000 random halves, so the move added nothing there;
+-- over five review days its lead is 1.3 a year, not 2.8; in 2019-26 one of the five is behind and one level;
+-- without 2021 its lead in 2019-26 is 1.9 a year, not 4.8;
+-- it is behind the live rule on three of the five other lists;
+-- these years have now been read for it, so they cannot prove it. Only months still to come can. (Its random filters, review days and other lists were counted after its first figure was seen.)
+-
+-## 4. Checked
+-
+-- The live rule gives its known 24.6% a year and a fall of 33.0% before the filter is added. The quick account of the random filters equals the site's engine at all 204 month ends, for the live rule and the test. The head figures were counted again from the lists of picks and results alone: the same.
+-- **No look ahead:** of 98,870 uses none was told, or its move complete, after the rank's close. On four rank days the half was built again from what was known then: the same shares.
+-- **The days are the right ones:** on the result's session 17.5 of 100 shares moved over 5% against the index in 2010-18 and 19.3 in 2019-26; on sessions two or more before, 3 to 4.
+-- **Twenty days drawn at random,** ten of each stretch: all right by the announcement's own words. The ten older ones stand at BSE on the same session (one on the Saturday before). Nine of the ten newer have the company's data file on the same day or the next; New India Assurance has none.
+-- Random halves trade a little more than the real one (329% turned over a year against 291%), worth about 0.1 a year: it does not change the count.
+-
+-## 5. Not checked
+-
+-- The 35 of 100 members without a result in 2010 (to October): nobody looked for them elsewhere. Without any: MCX, Abbott India, Bayer CropScience, SpiceJet; Nestlé India to October 2023, Westlife to July 2023, Hotel Leela 2011 to 2016. They keep their places.
+-- Whether a result was known before NSE had it (another exchange, the press). The session before is inside the measured move.
+-- Hours of 2010-18 beyond the ten days held against BSE.
+-- The plan's other looks were not run: the move as a list of its own, as a fifth of the score, the change in profit (13 quarters held), both together. The 250 largest and the other 500 apart became the Nifty 100 and the other 400, which reach back to 2010.
+-- Random filters for the other lists and review days. Sales at closes where a share was locked at its limit count as made, as on the site's Backtest page.
+-- The Nifty 500's closes before February 2012 are from an outside dataset.
+-
+-No rank on the site changes.
 diff --git a/docs/archive/TODO_DONE.md b/docs/archive/TODO_DONE.md
-index 8f019d73..42694edb 100644
+index c811a332..42694edb 100644
 --- a/docs/archive/TODO_DONE.md
 +++ b/docs/archive/TODO_DONE.md
-@@ -634,5 +634,3 @@ Moved from `docs/TODO.md` by the 14 Dec trim (S298); each row's full text before
+@@ -600,7 +600,7 @@ Moved from `docs/TODO.md` by the 14 Dec trim (S298); each row's full text before
+ | S349 | Backtest: a share locked at its price limit waits: no purchase at the upper, no sale at the lower (user, 28 and 31 Dec) | On by default, can be turned off; no run trades at a locked price | [x] Built with S388 on both price files: on by default, can be turned off. The live record is S390. Closed 2 Jan. |
+ | S352 | The new Dashboard: **Design D** (user, 29 Dec: "D is my choice") | 22 items on it; each moved item live before it leaves; no chart moves when touched; Safari, Firefox, a phone, a screen reader | [x] Final 29 Dec; built as S388. Closed 2 Jan. |
+ | S353 | The other pages, the same way (user, 29 Dec) | [The eight steps and the moves](../PAGE_MOVES.md), per page | [x] All drawn by 31 Dec ([mock-ups](MOCKUPS.md)); built as S388. Closed 2 Jan. |
+-| S360 | Earnings momentum (user, 29 Dec) | [Plan](S360_EARNINGS_MOMENTUM_PLAN_2026-12-29.md); ranks change only with the user's yes | [x] Tested 1 Jan by the price's move around the result only: does not pass ([result](S360_EARNINGS_MOMENTUM_RESULT_2027-01-01.md)); ranks stay. SUE is not tested: S465. The figures are shown with S359. Closed 2 Jan. |
++| S360 | Earnings momentum (user, 29 Dec) | [Plan](S360_EARNINGS_MOMENTUM_PLAN_2026-12-29.md); ranks change only with the user's yes | [x] Tested 1 Jan: does not pass (`claude/b-earnings-momentum`); ranks stay. The figures are shown with S359. Closed 2 Jan. |
+ | S400 | **The kind of owner named: founders, parent company, Government** (user, 1 Jan: "Yes for above") | NSE's files read once, kept on R2; 20 companies checked | [x] 1 Jan: 1,520 companies, 16 unknown; of the 100 largest all but Eicher ([how](S388_BUILD/step_23_owners.md)); shown with the new pages. Closed 2 Jan. |
+ | S245 | Rebalance at month-end (owner, 1 Dec 2026): from the January 2027 book, rank at the second-last close, buy at the last; frozen months untouched | December carries none of January's cost, the first January session does | [x] Live 31 Dec: 48 trades at NSE's closes. December locked 1 Jan without January's cost. 1 Jan's session read 2 Jan: by hand from NSE's closes −0.43% before costs, about −0.47% with the two purchases and two sales; the page says −0.5%. [notes](TODO_NOTES_2026-12.md#s245) |
+ | S160 | Residual momentum, skipping the last days, vol-managed exposure (owner, 20 Nov 2026) | Pass rule fixed before results (`docs/archive/MOMENTUM_ABC_2026-11-20.md`); the owner decides on the lead | [x] Skip 5: December frozen 1 Jan (068033dd), seen on the live Portfolio 2 Jan ("1 month, from Dec 2026"). The review after twelve months has its own check, 7 Dec 2027. [notes](TODO_NOTES_2026-11.md#s160) |
+@@ -634,6 +634,3 @@ Moved from `docs/TODO.md` by the 14 Dec trim (S298); each row's full text before
  | S339 | Backtest results kept on R2 (owner, 27 Dec: "With your recommendation") | A default run from before 2010 opens on the live site from R2 without `compute_gate`; R2 holds two copies at most | [x] Not built: "You decide" (the user, 2 Jan, 20:57 IST). The new Backtest page opens from its own file in about 3 s; two copies of each run on R2 would serve nobody |
  | S410 | **Within 20% of the all-time high in place of the one-year high: which is better?** (user, 1 Jan, 15:30 IST) | Counted since 1999 and 2010, in [BACKTEST_RECORD](BACKTEST_RECORD.md); the live rule stays | [x] Counted 1 Jan: not proven better. No practice portfolio: "No" (the user, 2 Jan, 20:57 IST) |
  | S455 | **A tab left open while the switch goes to "on"** (account B, 2 Jan, 18:26 IST: the new page hung on its loading picture until it was loaded again, 4 of 4 times on a server just started) | Tried on the version that opens, server just started: off, a page open, on, the next press draws the new page | [x] Mended 2 Jan (#935), a test for each way in; tried again on the version of #936 by account B, 21:42 IST: off to on, to owner and back to off, seven pages, nothing hangs |
 -| S453 | **"Live", "worked out", "old rules" leave all pages** (the user, 2 Jan, 18:01 to 18:08 IST: "not required in any pages, my family members will get confused ... Share preview here"); Backtest: "Why two tabs? Let's have single one"; "Add old rules in ready set" | 124 places seen on a phone: none left but one plain line on Portfolio (that the record begins in October 2026 and earlier months were calculated); a list of each figure that goes; Backtest shows today's rule only, the old one is a ready set by that name | [~, full row before the trim of 3 Jan] The user's yes to the preview 2 Jan, 18:20 IST; on `main` the same evening (#935, `tests/test_s453_*.py`). What left each page and where it still stands: [Backtest](archive/S453/BACKTEST.md), [Portfolio](archive/S453/PORTFOLIO.md), [the other nine](archive/S453/OTHER_PAGES.md). Left: the user's look on the test app |
 -| S459 | **One tax rule for the times of profit and the charts** (question 3; the user, 2 Jan, 20:57 IST: "You decide logically") | A quarter taxed below 0 or over 60 of 100 counts with 25 in both (NTPC 10.9 to 12.7); old and new figures, ten counted by hand, the pages compared | [full row before the trim of 3 Jan] Built 2 Jan, 21:20 IST (`claude/a-oddtax`, `docs/archive/S459_ONE_TAX_RULE`): 131 of 1,211 figures move, nine say "not clear", two come; twelve by hand agree. Symphony's chart mended beside it. On `main` 2 Jan, 21:57 IST (#936). Left: seen on the test app |
+-| S446 | **The Nifty 500 as a fourth system in the switch** (the user, 2 Jan, 10:02, 10:04, 10:06: "as 4 the system like total market, 1000, smaller etc", "purchase date will be same as others, we are not changing rules"): its own shares by the same rule, its own record, beside the Nifty 500 itself. | 2026 worked out as the 750's was, and marked; January locked with the others; rehearsed before 28 Jan; four buttons at 360 px | [full row before the trim of 3 Jan] **Followed from January's purchase, like the others** (the user, 2 Jan, 20:57 IST: "Told clearly make nifty 500 portfolio, follow it, not by 29 Jan, but as others same date"): its record begins with January 2027, [20 shares](archive/S446_NIFTY_500/january_2027.json) in public since 2 Jan, 10:47; 2026 is calculated and written once by hand between 7 and 14 Jan ([plan](archive/S446_NIFTY_500/PLAN.md)). Pages: in the merge of 2 Jan, night. Left: the first write; January locked with the others in February |
 diff --git a/scripts/collect_filed_shares.py b/scripts/collect_filed_shares.py
-index c19ab1fe..0ebd8193 100644
+index a0e43c16..0ebd8193 100644
 --- a/scripts/collect_filed_shares.py
 +++ b/scripts/collect_filed_shares.py
-@@ -140,6 +140,15 @@ def unsure(d: pd.DataFrame, held: dict[str, list]) -> set[str]:
+@@ -2,7 +2,6 @@
+ """How many shares each company says it has, from its ownership filings at NSE: data/reference/nse/shares_filed.csv (S461)
+ 
+     python scripts/collect_filed_shares.py --kept nse_owner_files.parquet --since 2024-09-30 --out shares_filed.csv
+-    python scripts/collect_filed_shares.py --kept bse.parquet --ask-nothing       # only what is in hand, into the file
+     python scripts/collect_filed_shares.py                    # the filings of the last days, one by one, into the file (nightly)
+ 
+ The number of shares on our pages comes from NSE's daily list, which has a new share only once it is admitted to trading. That can be half a year
+@@ -13,9 +12,6 @@ said that its founders hold fewer shares than a year ago, when they hold more. A
+ of every company; those between and before, back to `--since`, only of a company whose number differs from NSE's list on one of the two days or moved
+ in between. One request at a time, 1.5 seconds apart, the end at the third refusal in a row.
+ 
+-`--ask-nothing`: for the companies that file with BSE alone, whose newest filings `collect_owner_files.py read-bse` and `join` have put in one file.
+-On 1 January 2027 the list had 4.47 crore shares of Ashika, its filing at BSE 7.39.
+-
+ Columns: symbol, date (the day the filing counts), shares (all of them: each owner's part is of these), paid (those fully paid, the ones a market
+ value counts), filed. Read by src/loaders/share_counts.py.
+ """
+@@ -111,11 +107,6 @@ def read(s, todo: list[dict], minutes: float) -> tuple[pd.DataFrame, bool]:
+         time.sleep(files.PAUSE)
+         try:
+             a = s.get(r["url"], timeout=90)
+-            if a.status_code == 404:        # the list names it, the file is not there: no refusal, and a later run would stop at the same one
+-                print(f"{r['symbol']} {r['quarter']}: no such file", flush=True)
+-                continue
+-            if a.status_code != 200:
+-                print(f"{r['symbol']} {r['quarter']}: HTTP {a.status_code}", flush=True)
+             got = files.lines(a.content) if a.status_code == 200 else None
+         except (OSError, ET.ParseError) as exc:
+             print(f"{r['symbol']} {r['quarter']}: {type(exc).__name__}", flush=True)
+@@ -149,23 +140,26 @@ def unsure(d: pd.DataFrame, held: dict[str, list]) -> set[str]:
      return out
  
  
@@ -163,7 +382,24 @@ index c19ab1fe..0ebd8193 100644
  def main(argv: list[str] | None = None) -> int:
      from src.core import nse_web
      from src.core.market_time import ist_today
-@@ -181,8 +190,10 @@ def main(argv: list[str] | None = None) -> int:
+     from src.loaders import share_counts
+     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+     ap.add_argument("--kept", type=Path)
+-    ap.add_argument("--ask-nothing", action="store_true")
+     ap.add_argument("--since", default="2024-09-30")
+     ap.add_argument("--minutes", type=float, default=20)
+     ap.add_argument("--most", type=int, default=400)
+     ap.add_argument("--out", type=Path, default=OUT)
+     a = ap.parse_args(argv)
+-    if a.ask_nothing:
+-        had, new = pd.read_csv(a.out), kept(a.kept or ap.error("--ask-nothing needs --kept"))
+-        write(d := tidy(pd.concat([had, new])), a.out)
+-        print(f"shares as filed: {len(d) - len(had):,} filings more, of {d['symbol'].nunique() - had['symbol'].nunique():,} more companies")
+-        return 0
+     today = pd.Timestamp(ist_today())
+     try:
+         s, base = nse_web.session_for(owners.PAGE)
+@@ -196,8 +190,10 @@ def main(argv: list[str] | None = None) -> int:
          todo = [r for e in sorted(x for x in days if pd.notna(x)) for r in of_day(got, f"{e:%Y-%m-%d}") if (r["symbol"], r["quarter"], r["sent"][:10]) not in have]
          new, _ = read(s, todo[:a.most], a.minutes)
          if len(new):
@@ -175,6 +411,815 @@ index c19ab1fe..0ebd8193 100644
          return 0
      except (RuntimeError, OSError, ValueError) as exc:
          print(f"::warning::shares as filed were not read ({type(exc).__name__}: {exc}); the file keeps what it had")
+diff --git a/scripts/research/earnings_momentum.py b/scripts/research/earnings_momentum.py
+deleted file mode 100644
+index 24e0ed3c..00000000
+--- a/scripts/research/earnings_momentum.py
++++ /dev/null
+@@ -1,618 +0,0 @@
+-"""S360, the test of earnings momentum: the live rule with the half of the list dropped whose move around its latest result was the weaker.
+-Plan: docs/archive/S360_EARNINGS_MOMENTUM_PLAN_2026-12-29.md, section C. Definitions, fixed before any return was read, and the result:
+-docs/archive/S360_EARNINGS_MOMENTUM_RESULT_2027-01-01.md. Read-only research: nothing on the site imports it.
+-
+-    python scripts/research/earnings_momentum.py ANN PRICES OUT coverage      for how many member-months a result day is known (no return is read)
+-    python scripts/research/earnings_momentum.py ANN PRICES OUT hand          20 result days drawn at random, with the exchange's own words
+-    python scripts/research/earnings_momentum.py ANN PRICES OUT engine        the live rule and the main test in the site's own engine
+-    python scripts/research/earnings_momentum.py ANN PRICES OUT random        1,000 random halves of the same size
+-    python scripts/research/earnings_momentum.py ANN PRICES OUT beside        what is only looked at
+-
+-ANN: nse_announcements.parquet (artifact `nse-announcements`, R2 events/nse_announcements). PRICES: a folder with nse_long_close.parquet.
+-OUT: a scratch folder for what the steps hand to each other.
+-"""
+-from __future__ import annotations
+-
+-import logging
+-import pickle
+-import re
+-import sys
+-import warnings
+-from pathlib import Path
+-
+-import numpy as np
+-import pandas as pd
+-
+-ROOT = Path(__file__).resolve().parents[2]
+-sys.path.insert(0, str(ROOT))
+-
+-from src.engine import index_universe as iu  # noqa: E402
+-from src.engine import rebalance_calendar as rc  # noqa: E402
+-from src.engine.membership import members_on  # noqa: E402
+-from src.loaders import results_told  # noqa: E402
+-
+-SPLIT, FIRST, LAST = pd.Timestamp("2018-12-31"), pd.Timestamp("2009-12-31"), pd.Timestamp("2026-11-30")
+-TOLD_FROM = pd.Timestamp("2018-12-31")      # quarters from this one on: data/results_told.csv; before: read here from the announcements
+-BEFORE, AFTER = 2, 1                        # from the close two sessions before the result's session to the close of the session after it
+-STALE_BASE = 5                              # sessions a missing close before the result may be old
+-GROWS_OLD = 6                               # months after its quarter's end a result still counts
+-# words of a company that says when or how it WILL publish (type "Publish Audited Results" to 2012): not a result
+-WILL = (r"(?:will|shall|would|propos\w+ to|intend\w* to|opt(?:ed|s)? to|decided to|expected to)\s+(?:be\s+|additionally\s+)?"
+-        r"(?:publish|submit|declar|announc|furnish|file|approv)")
+-
+-
+-def companies(ann: pd.DataFrame):
+-    """ticker -> company: tickers joined by NSE's renames and by the issuer's part of the ISIN, so a share is found under every ticker it had."""
+-    from src.loaders.nse_identity import auto_renames, current_isins, isin_history
+-    up: dict[str, str] = {}
+-
+-    def find(x: str) -> str:
+-        up.setdefault(x, x)
+-        while up[x] != x:
+-            up[x] = up[up[x]]
+-            x = up[x]
+-        return x
+-    for old, v in auto_renames().items():
+-        up[find("S:" + old)] = find("S:" + v["new_symbol"])
+-    pairs = [*isin_history()[["symbol", "isin"]].itertuples(index=False), *current_isins().items(), *ann[["symbol", "isin"]].drop_duplicates().itertuples(index=False)]
+-    for s, i in pairs:
+-        if isinstance(i, str) and re.fullmatch(r"IN\w{10}", i):
+-            up[find("S:" + s)] = find("I:" + i[:7])
+-    return lambda s: find("S:" + s)
+-
+-
+-def result_days(ann: pd.DataFrame, co) -> pd.DataFrame:
+-    """co, quarter (its last day), at (the first hour it was told), type, text. One line a company and quarter."""
+-    a = ann[ann["at"] < TOLD_FROM + pd.Timedelta(days=200)].reset_index(drop=True)
+-    t = results_told.told(a).join(a[["type", "text"]])
+-    wait = t["type"].str.contains("publish", case=False) | t["text"].str.contains(WILL, case=False, regex=True)
+-    t = t[~wait & ~t["plain"]].copy()
+-    last = (t["at"] - pd.Timedelta(days=1)).dt.to_period("Q").dt.start_time - pd.Timedelta(days=1)
+-    t["quarter"] = t["of"].where(t["of"].notna() & t["of"].dt.is_quarter_end, last)
+-    t = t[(t["at"] > t["quarter"]) & (t["at"] - t["quarter"] < pd.Timedelta(days=365)) & (t["quarter"] < TOLD_FROM)]
+-    r = pd.read_csv(results_told.FILE, keep_default_na=False, dtype=str)
+-    r = pd.DataFrame({"symbol": r["symbol"], "quarter": pd.PeriodIndex(r["quarter"], freq="M").end_time.normalize(), "at": pd.to_datetime(r["told"]),
+-                      "type": "data/results_told.csv", "text": ""})
+-    r = r[r["quarter"] >= TOLD_FROM]
+-    e = pd.concat([t[["symbol", "quarter", "at", "type", "text"]], r], ignore_index=True)
+-    e["co"] = [co(s) for s in e["symbol"]]
+-    return e.sort_values("at", kind="stable").drop_duplicates(["co", "quarter"]).reset_index(drop=True)
+-
+-
+-class Ground:
+-    """Prices, lists, result days and the month's rank days, shared by every step."""
+-
+-    def __init__(self, ann_file: str, prices: str, key: str = "nifty_500"):
+-        px = pd.read_parquet(Path(prices) / "nse_long_close.parquet")
+-        px.index = pd.DatetimeIndex(px.index)
+-        self.membership = iu.index_history(key)
+-        self.px = px[sorted(set(iu.ever_members(self.membership)) & set(px.columns))]
+-        self.days, self.cols = self.px.index, list(self.px.columns)
+-        ann = pd.read_parquet(ann_file, columns=["symbol", "isin", "at", "type", "text"])
+-        self.co = companies(ann)
+-        self.events = result_days(ann, self.co)
+-        on = results_told.answered(self.events["at"], self.days)
+-        self.events["r"] = self.days.get_indexer(on.fillna(pd.Timestamp("1900-01-01")))
+-        self.events = self.events[self.events["r"] >= 0].reset_index(drop=True)
+-        self.by = {c: g.sort_values("quarter") for c, g in self.events.groupby("co")}
+-        self.signals = [i for i in rc.signal_positions(self.days, 300, rc.THROUGHOUT)
+-                        if pd.Timestamp("2009-12-01") <= self.days[i] and rc.member_day(self.days[i], rc.THROUGHOUT) <= LAST]
+-
+-    def members(self, i: int) -> list[str]:
+-        on = members_on(self.membership, rc.member_day(self.days[i], rc.THROUGHOUT).date(), canonical=True)
+-        return [c for c in self.cols if c in on]
+-
+-    def latest(self, s: str, i: int):
+-        """The row of `events` with the newest quarter's result of share `s` whose move is complete at the close of row i; None when there is none
+-        or its quarter ended more than six months ago."""
+-        g = self.by.get(self.co(s))
+-        if g is None:
+-            return None
+-        g = g[g["r"] + AFTER <= i]
+-        if g.empty:
+-            return None
+-        e = g.iloc[-1]
+-        return e if self.days[i] <= e["quarter"] + pd.offsets.MonthEnd(GROWS_OLD) else None
+-
+-
+-def coverage(g: Ground) -> None:
+-    rows, none = [], {}
+-    for i in g.signals:
+-        m = g.members(i)
+-        known = [s for s in m if g.latest(s, i) is not None]
+-        for s in set(m) - set(known):
+-            none[s] = none.get(s, 0) + 1
+-        rows.append((rc.book_month(g.days[i]), len(m), len(known)))
+-    d = pd.DataFrame(rows, columns=["month", "members", "known"])
+-    y = d.groupby(d["month"].dt.year)[["members", "known"]].sum()
+-    y["of 100"] = (100 * y["known"] / y["members"]).round(1)
+-    print(y.to_string())
+-    for a, b, name in ((2010, 2018, "2010-18"), (2019, 2026, "2019-26")):
+-        k = y.loc[a:b]
+-        print(name, k["members"].sum(), k["known"].sum(), round(100 * k["known"].sum() / k["members"].sum(), 1))
+-    print("first months:", {str(r.month): round(100 * r.known / r.members) for r in d.head(13).itertuples()})
+-    print("most often without:", sorted(none.items(), key=lambda x: -x[1])[:25])
+-    e = g.events[(g.events["at"] >= FIRST - pd.Timedelta(days=200)) & (g.events["at"] <= LAST)]
+-    seen = {g.co(c) for c in g.cols}
+-    e = e[e["co"].isin(seen)]
+-    late = e["at"] - e["at"].dt.normalize() >= results_told.CLOSED
+-    print("results of shares ever on the list", len(e), "told at 15:30 or later, of 100:", (100 * late.groupby(e["at"].dt.year).mean()).round(0).astype(int).to_dict())
+-    lag = (e["at"].dt.normalize() - e["quarter"]).dt.days
+-    print("days from the quarter's end:", lag.describe(percentiles=[.01, .05, .5, .95, .99]).round(0).to_dict())
+-
+-
+-def hand(g: Ground, ann_file: str) -> None:
+-    """20 drawn from the results that stood behind a member at a rank day, ten of each stretch, with every announcement of that company around it."""
+-    used = {(e["co"], e["quarter"], s) for i in g.signals for s in g.members(i) if (e := g.latest(s, i)) is not None}
+-    u = pd.DataFrame(sorted(used), columns=["co", "quarter", "share"]).merge(g.events, on=["co", "quarter"])
+-    old = u["quarter"] < TOLD_FROM
+-    pick = pd.concat([u[old].sample(10, random_state=360), u[~old].sample(10, random_state=360)])
+-    ann = pd.read_parquet(ann_file, columns=["symbol", "at", "type", "text"])
+-    filed = pd.read_parquet(ROOT / "data/reference/nse/results_filed.parquet")
+-    for n, e in enumerate(pick.itertuples(), 1):
+-        print(f"\n{n}. {e.share}, quarter to {e.quarter:%d %b %Y}: told {e.at:%d %b %Y %H:%M}, counts on {g.days[e.r]:%d %b %Y} ({e.type})")
+-        near = ann[(ann["symbol"] == e.symbol) & (ann["at"] >= e.at - pd.Timedelta(days=12)) & (ann["at"] <= e.at + pd.Timedelta(days=2))].sort_values("at")
+-        for a in near.itertuples():
+-            print(f"   {a.at:%d %b %H:%M} | {a.type[:45]} | {' '.join(str(a.text).split())[:190]}")
+-        f = filed[(filed["symbol"] == e.symbol) & (filed["quarter"] == e.quarter)]
+-        print("   data file:", [f"{x:%d %b %Y %H:%M}" for x in f["filed"]])
+-
+-# ── the move, the halves ─────────────────────────────────────────────────────────────────────────────────────────────
+-def index_closes(days: pd.DatetimeIndex) -> np.ndarray:
+-    d = pd.read_csv(ROOT / "data" / "benchmarks.csv", parse_dates=["date"]).set_index("date")["nifty500"].dropna()
+-    return d.reindex(d.index.union(days)).ffill().reindex(days).to_numpy()
+-
+-
+-def moves(g: Ground, after: int = AFTER):
+-    """A function (share, row of the result's session) -> its move against the Nifty 500; None where a close is missing."""
+-    px, n5 = g.px.to_numpy(), index_closes(g.days)
+-    col = {c: j for j, c in enumerate(g.cols)}
+-
+-    def move(s: str, r: int) -> float | None:
+-        a, b = r - BEFORE, r + after
+-        if a < STALE_BASE or b >= len(px):
+-            return None
+-        p = px[:, col[s]]
+-        first = [k for k in range(a, a - STALE_BASE - 1, -1) if np.isfinite(p[k])]
+-        second = [k for k in range(b, r - 1, -1) if np.isfinite(p[k])]
+-        if not first or not second:
+-            return None
+-        return float(p[second[0]] / p[first[0]] - n5[second[0]] / n5[first[0]])
+-    return move
+-
+-
+-class Months:
+-    """For each rank day: the members, the event behind each (its row in `events`, -1 for none) and its move."""
+-
+-    def __init__(self, g: Ground, after: int = AFTER):
+-        move, known = moves(g, after), {}
+-        self.rows = []
+-        for i in g.signals:
+-            m = g.members(i)
+-            ev, mv = np.full(len(m), -1), np.full(len(m), np.nan)
+-            for k, s in enumerate(m):
+-                e = g.latest(s, i)
+-                if e is None:
+-                    continue
+-                key = (s, e.name)
+-                if key not in known:
+-                    known[key] = move(s, int(e["r"]))
+-                if known[key] is not None:
+-                    ev[k], mv[k] = e.name, known[key]
+-            self.rows.append((i, m, ev, mv))
+-
+-    def dropped(self, value) -> list[set[str]]:
+-        """The lower half, rounded down, of each month's members with a counting move by `value(ev, mv, month number)`; ties by ticker (the
+-        members stand in that order and the sort is stable)."""
+-        out = []
+-        for n, (_i, m, ev, mv) in enumerate(self.rows):
+-            has = np.flatnonzero(ev >= 0)
+-            v = value(ev[has], mv[has], n)
+-            low = has[np.argsort(v, kind="stable")[: len(has) // 2]]
+-            out.append({m[k] for k in low})
+-        return out
+-
+-
+-# ── the site's own engine ────────────────────────────────────────────────────────────────────────────────────────────
+-def page_inputs(prices: str, key: str, start: str, end: str | None = None):
+-    """The Backtest page's own inputs for a list, read from the folder's price file."""
+-    from src.engine import backtest_page as bp
+-    from src.loaders import nse_long
+-    from src.ui.views import backtest_view as bv
+-
+-    def fetch(name, *_a, **_k):
+-        p = Path(prices) / name
+-        return p if p.exists() else None
+-    nse_long._fetch = fetch
+-    nse_long._from_r2 = lambda name, *_a, **_k: (fetch(name), None)
+-    d = bp.DEFAULT_CONFIG
+-    s = {"top_n": d["top_n"], "rebal_freq": d["rebal_freq"], "weight_method": d["weight_method"], "buffer_n": d["buffer_n"], "cost_bps": d["cost_bps"],
+-         "ema_period": d["ema_period"], "high_pct": d["high_pct"], "ath_pct": None, "exit_ema_period": d.get("exit_ema_period"),
+-         "exit_high_pct": d.get("exit_high_pct"), "exit_ath_pct": None, "ath_min_years": 3.0, "score_method": "sharpe",
+-         "weights": tuple(d["config_weights"]), "rule": bp.DEFAULT_RULE, "score_skip": int(d.get("score_skip") or 0),
+-         "no_buy_index": d.get("no_buy_index"), "hold_cap": d["hold_cap"]}
+-    bounds = bv._history_bounds()
+-    choice = {"index": key, "start": pd.Period(start, "M"), "end": pd.Period(end, "M") if end else bounds["months"][-1], "floor": 0.0}
+-    return s, bv._history_inputs(pd.DataFrame(), choice, bounds)
+-
+-
+-def engine(s: dict, h: dict, tag: str = "", **extra) -> dict:
+-    """One run of `run_backtest` as the Backtest page calls it; `extra`: a gate."""
+-    from src.engine import backtest_page as bp
+-    from src.ui.views import backtest_view as bv
+-    n5 = pd.read_csv(ROOT / "data" / "benchmarks.csv", parse_dates=["date"]).set_index("date")["nifty500"].dropna()
+-    d = bp.DEFAULT_CONFIG
+-    return bv._run(s, {**h, "close_fingerprint": h["close_fingerprint"] + tag}, n5, d["stock_cap"], d["sector_cap"], extra=extra)
+-
+-
+-def gate(h: dict, rows, out: list[set[str]]) -> pd.DataFrame:
+-    """The shares that stay, as the engine's `extra_gate`: one True/False row a rank day. The ranks after the last month counted (the page's
+-    current book, in no figure here) pass everyone."""
+-    days = h["close"].index
+-    f = pd.DataFrame(True, index=days[[i for i in rc.signal_positions(days, 0, rc.THROUGHOUT) if i >= rows[0][0]]], columns=h["close"].columns)
+-    for (i, *_), drop in zip(rows, out, strict=True):
+-        f.loc[h["close"].index[i], sorted(drop & set(f.columns))] = False
+-    return f
+-
+-
+-def stretches(c: pd.Series) -> tuple[pd.Series, pd.Series]:
+-    """The curve to the last close of 2018 and from that same close: the move into 2019 is in the second (S311)."""
+-    cut = c.index[c.index.searchsorted(SPLIT, side="right") - 1]
+-    return c.loc[:cut], c.loc[cut:]
+-
+-
+-def figures(curve: pd.Series) -> dict:
+-    """% a year in each stretch and over all years, each calendar year, the worst one and the deepest fall."""
+-    from src.engine import backtest_page as bp
+-    from src.engine.metrics import max_drawdown
+-    c = curve.dropna()
+-    c.index = pd.DatetimeIndex(c.index)
+-    ends = c.groupby(c.index.year).last()
+-    years = (ends / ends.shift(1) - 1).dropna()
+-    first, second = stretches(c)
+-    return {"2010-18": 100 * bp.a_year(first), "2019-26": 100 * bp.a_year(second), "all": 100 * bp.a_year(c),
+-            "years": (100 * years).to_dict(), "worst": 100 * years.min(), "worst year": int(years.idxmin()), "fall": 100 * max_drawdown(c)}
+-
+-
+-def show(name: str, f: dict) -> None:
+-    print(f"{name:42s} 2010-18 {f['2010-18']:6.2f}  2019-26 {f['2019-26']:6.2f}  all {f['all']:6.2f}  worst year {f['worst']:6.2f} ({f['worst year']})"
+-          + (f"  deepest fall {f['fall']:6.2f}" if "fall" in f else ""), flush=True)
+-
+-
+-def step_engine(g: Ground, prices: str, out: Path) -> None:
+-    s, h = page_inputs(prices, "nifty_500", "2010-01")
+-    res = {"live": engine(s, h)}
+-    f = figures(pd.Series(res["live"]["equity_curve"]))
+-    show("live rule", f)
+-    if abs(f["all"] - 24.6) > 0.1 or abs(f["fall"] + 33.0) > 0.1:
+-        raise SystemExit("the live rule does not give its known 24.6% a year and a fall of 33.0%: stop")
+-    assert h["close"].index.equals(g.days), "the engine and the filter count sessions differently"
+-    m = Months(g)
+-    drop = m.dropped(lambda ev, mv, n: mv)
+-    (out / "months.pkl").write_bytes(pickle.dumps({"rows": m.rows, "drop": drop}))
+-    res["filter"] = engine(s, h, "|weaker half out", extra_gate=gate(h, m.rows, drop), extra_gate_mode="both")
+-    show("weaker half dropped", figures(pd.Series(res["filter"]["equity_curve"])))
+-    (out / "engine.pkl").write_bytes(pickle.dumps(res))
+-
+-
+-# ── a quick account for the random filters, the engine's own steps on arrays ─────────────────────────────────────────
+-class Quick:
+-    """The live rule month by month: scores, the buying and the keeping rule are worked out once (the engine's own functions), then a filter is one
+-    pass over the months. `check` holds it to the engine, month end by month end."""
+-
+-    def __init__(self, g: Ground, s: dict, h: dict, signals: list[int] | None = None):
+-        from src.engine import backtester as bt
+-        from src.engine import backtest_page as bp
+-        from src.engine.calendar_momentum import anchor_frame, daily_log_returns
+-        px = h["close"]
+-        self.cols = list(px.columns)
+-        self.at = {c: j for j, c in enumerate(self.cols)}
+-        ff, lr, anchor = px.ffill(), daily_log_returns(px), anchor_frame(px)
+-        e50, e200 = px.ewm(span=s["ema_period"]).mean(), px.ewm(span=s["exit_ema_period"]).mean()
+-        self.ff = ff.to_numpy()
+-        self.signals = signals or g.signals
+-        self.end = int(px.index.searchsorted(LAST, side="right")) - 1
+-        w = np.array(s["weights"]) / sum(s["weights"])
+-        d = bp.DEFAULT_CONFIG
+-        self.n, self.keep, self.cost, self.cap = s["top_n"], s["buffer_n"], s["cost_bps"] / 1e4, d["hold_cap"]
+-        self.size, self.reset, self.sector_cap = d["buy_size"], tuple(d["weight_reset_months"]), d["sector_cap"]
+-        self.slots = bt.sector_slots(s["top_n"], d["stock_cap"], d["sector_cap"])
+-        same = sorted(set(bt.SAME_COMPANY.values()))
+-        self.company = np.array([1 + same.index(bt.SAME_COMPANY[c]) if c in bt.SAME_COMPANY else 0 for c in self.cols])
+-        before = sorted((pd.Timestamp(k), {**h["sector_map"], **v}) for k, v in (h.get("sector_before") or {}).items())
+-        self.months, memo = [], {}
+-        warm = bt._warmup_cutoff_rows(px, bt.EMA_MIN_PRINTS)
+-        for i in self.signals:
+-            day = px.index[i]
+-            member = bt._index_mask(h["membership"], px.columns, rc.member_day(day, rc.THROUGHOUT), memo).to_numpy()
+-            gap = bt.gap_log_returns(px) if day >= pd.Timestamp(bt.GAP_RETURNS_FROM) else None
+-            z = bt._signal_scores(px, lr, i, bt.MOMENTUM_WINDOWS, list(w), anchor=anchor, metric="sharpe", members=pd.Series(member, index=px.columns),
+-                                  on=day, members_from=rc.THROUGHOUT, gap_ret=gap, gap_from=bt.GAP_RETURNS_FROM).to_numpy()
+-            p, high = px.iloc[i].to_numpy(), bt._rolling_high_at(px, i).to_numpy()
+-            a50, a200 = (np.where((day < pd.Timestamp(bt.EMA_WARMUP_FROM)) | (warm <= i), e.iloc[i].to_numpy(), np.nan) for e in (e50, e200))
+-            with np.errstate(invalid="ignore"):
+-                near = (p >= high * s["high_pct"]) & (p > 0)
+-                buy, hold = near & (p > a50), near & (p > a200)
+-            order = pd.Series(z, index=px.columns)[member & np.isfinite(z)].sort_values(ascending=False)
+-            order = np.array([self.at[c] for c in order.index])
+-            labels = next((m for since, m in before if day < since), h["sector_map"])
+-            number: dict[str, int] = {}
+-            sector = np.array([number.setdefault(labels.get(c, "Other"), len(number)) for c in self.cols])
+-            self.months.append((i, day.month, order, buy, hold, sector))
+-
+-    def run(self, out: list[set[str]] | None = None, mode: str = "both", detail: list | None = None) -> np.ndarray:
+-        """The account at each fill and at the end (1.0 at the first fill), after costs. `out`: the shares dropped each month; `mode` "entry": a
+-        share held may stay."""
+-        value, track = 1.0, [1.0]
+-        held, weight, filled = np.array([], dtype=int), np.array([]), None
+-        acct = base = 1.0
+-        for k, (i, month, order, buy, hold, sector) in enumerate(self.months):
+-            is_held = np.zeros(len(self.cols), bool)
+-            is_held[held] = True
+-            ok = buy | (hold & is_held)
+-            if out is not None:
+-                gone = np.zeros(len(self.cols), bool)
+-                gone[[self.at[c] for c in out[k] if c in self.at]] = True
+-                ok = ok & ~(gone if mode == "both" else gone & ~is_held)
+-            ranked = order[ok[order]]
+-            used, firms, book = {}, set(), []
+-
+-            def fits(j, used=used, firms=firms, sector=sector):
+-                if self.company[j] and self.company[j] in firms:
+-                    return False
+-                if used.get(sector[j], 0) >= self.slots:
+-                    return False
+-                used[sector[j]] = used.get(sector[j], 0) + 1
+-                if self.company[j]:
+-                    firms.add(self.company[j])
+-                return True
+-            for j in ranked[: self.keep]:
+-                if len(book) < self.n and is_held[j] and fits(j):
+-                    book.append(j)
+-            kept = set(book)
+-            for j in ranked:
+-                if len(book) >= self.n:
+-                    break
+-                if j not in kept and fits(j):
+-                    book.append(j)
+-            book = np.array(book, dtype=int)
+-            f = i + 1
+-            # the old book as it stands at this fill
+-            stand = np.zeros(len(self.cols))
+-            if filled is not None:
+-                if len(held):
+-                    grown = weight * self._growth(held, filled, f)
+-                    cash = max(1.0 - weight.sum(), 0.0)
+-                    acct *= (cash + grown.sum()) / (cash + weight.sum())
+-                    stand[held] = grown / (grown.sum() + cash)
+-            w = np.full(len(book), 1.0 / self.n)
+-            if month in self.reset or filled is None:
+-                base = acct
+-            if month not in self.reset and len(book):
+-                was = stand[book] * is_held[book]
+-                old = was > 0
+-                w = np.where(old, np.minimum(was, self.cap), 0.0)
+-                by = np.bincount(sector[book], weights=w)
+-                for q in np.flatnonzero(by > self.sector_cap):
+-                    w[sector[book] == q] *= self.sector_cap / by[q]
+-                new = np.flatnonzero(~old)
+-                if len(new):
+-                    each = min(self.size * base / acct, max(1.0 - w.sum(), 0.0) / len(new), self.cap)
+-                    for q in new:
+-                        w[q] = max(min(each, self.sector_cap - w[sector[book] == sector[book[q]]].sum()), 0.0)
+-            full = np.zeros(len(self.cols))
+-            full[book] = w
+-            turn = np.abs(full - stand).sum() / 2
+-            drag = turn * self.cost
+-            acct *= 1 - drag
+-            stop = self.months[k + 1][0] + 1 if k + 1 < len(self.months) else self.end
+-            cash = max(1.0 - w.sum(), 0.0)
+-            if len(book):
+-                one, end = (cash + (w * self._growth(book, f, t)).sum() for t in (f + 1, stop))
+-                total = cash + w.sum()
+-                value *= (one / total - drag) * (end / one)
+-            else:
+-                value *= 1 - drag
+-            track.append(value)
+-            if detail is not None:
+-                detail.append((i, [self.cols[j] for j in book], turn, len(set(held) - set(book)), len(set(book) - set(held)), w.copy()))
+-            held, weight, filled = book, w, f
+-        return np.array(track)
+-
+-    def _growth(self, j, a: int, b: int) -> np.ndarray:
+-        with np.errstate(divide="ignore", invalid="ignore"):
+-            x = self.ff[b, j] / self.ff[a, j]
+-        return np.where(np.isfinite(x) & (x > 0), x, 1.0)
+-
+-    def curve(self, track: np.ndarray, days: pd.DatetimeIndex) -> pd.Series:
+-        return pd.Series(track, index=days[[m[0] + 1 for m in self.months] + [self.end]])
+-
+-
+-def month_figures(c: pd.Series) -> dict:
+-    """`figures` of an account known at month ends (no deepest fall)."""
+-    f = figures(c)
+-    f.pop("fall")
+-    return f
+-
+-
+-def quick(g: Ground, prices: str, out: Path) -> tuple[Quick, dict]:
+-    s, h = page_inputs(prices, "nifty_500", "2010-01")
+-    q = Quick(g, s, h)
+-    res, m = pickle.loads((out / "engine.pkl").read_bytes()), pickle.loads((out / "months.pkl").read_bytes())
+-    for name, drop in (("live", None), ("filter", m["drop"])):
+-        mine = q.curve(q.run(drop), g.days)
+-        site = pd.Series(res[name]["equity_curve"]).dropna()
+-        site.index = pd.DatetimeIndex(site.index)
+-        gap = float((mine / site.reindex(mine.index) - 1).abs().max())
+-        print(f"quick account against the site's engine, {name}: widest gap at {len(mine)} month ends {gap:.1e}", flush=True)
+-        if not gap < 1e-9:
+-            raise SystemExit("the quick account is not the engine: stop")
+-    return q, m
+-
+-
+-DRAWS, SEED = 1000, 360
+-
+-
+-def step_random(g: Ground, prices: str, out: Path) -> None:
+-    q, m = quick(g, prices, out)
+-    months = Months.__new__(Months)
+-    months.rows = m["rows"]
+-    firms = {c: n for n, c in enumerate(sorted(set(g.events["co"])))}
+-    line = pd.factorize(pd.Series([firms[c] for c in g.events["co"]]).astype(str) + "|" + g.events["quarter"].astype(str))[0]
+-    rng, got, fresh, buying = np.random.default_rng(SEED), [], [], []
+-    for k in range(DRAWS):
+-        number = rng.random(len(g.events))[line]
+-        half = months.dropped(lambda ev, mv, n, number=number: number[ev])
+-        got.append(month_figures(q.curve(q.run(half), g.days)))
+-        buying.append(month_figures(q.curve(q.run(half, "entry"), g.days)))          # looked at: the same half, kept from buying only
+-        if k < 200:          # looked at: a half drawn afresh each month
+-            fresh.append(month_figures(q.curve(q.run(months.dropped(lambda ev, mv, n: rng.random(len(ev)))), g.days)))
+-        if k % 100 == 99:
+-            print(k + 1, "drawn", flush=True)
+-            (out / "random.pkl").write_bytes(pickle.dumps({"kept": got, "fresh": fresh, "buying": buying}))
+-    place(q, m, g, got, "random halves")
+-    place(q, m, g, fresh, "random halves, drawn afresh each month")
+-    place(q, m, g, buying, "random halves, buying only", "entry")
+-
+-
+-def place(q: Quick, m: dict, g: Ground, got: list[dict], name: str, mode: str = "both") -> None:
+-    mine = month_figures(q.curve(q.run(m["drop"], mode), g.days))
+-    for part in ("2010-18", "2019-26", "all", "worst"):
+-        v = np.array([x[part] for x in got])
+-        print(f"{name}, {part}: filter {mine[part]:.2f}, beats {int((v < mine[part]).sum())} of {len(v)}; random middle {np.median(v):.2f}, "
+-              f"5th {np.quantile(v, .05):.2f}, 95th {np.quantile(v, .95):.2f}, best {v.max():.2f}", flush=True)
+-
+-
+-# ── looked at, without a pass mark ───────────────────────────────────────────────────────────────────────────────────
+-def same(ev, mv, n):
+-    return mv
+-
+-
+-def books(stays: pd.DataFrame) -> tuple:
+-    """The live rule, the test, and the same halves kept from buying only, as the engine's keywords."""
+-    return (("live rule", {}), ("filter", {"extra_gate": stays, "extra_gate_mode": "both"}), ("filter, buying only", {"extra_gate": stays, "extra_gate_mode": "entry"}))
+-
+-
+-def lists_apart(g: Ground, m: Months) -> dict[str, list[set[str]]]:
+-    """The weaker half dropped within the Nifty 100 alone, and within the other members alone; the rest keep their places."""
+-    large = iu.index_history("nifty_100")
+-    out = {"Nifty 100 alone": [], "the other 400 alone": []}
+-    for i, mem, ev, mv in m.rows:
+-        on = members_on(large, rc.member_day(g.days[i], rc.THROUGHOUT).date(), canonical=True)
+-        top = np.array([s in on for s in mem])
+-        for name, part in (("Nifty 100 alone", top), ("the other 400 alone", ~top)):
+-            has = np.flatnonzero(part & (ev >= 0))
+-            out[name].append({mem[k] for k in has[np.argsort(mv[has], kind="stable")[: len(has) // 2]]})
+-    return out
+-
+-
+-def step_beside(ann: str, g: Ground, prices: str, out: Path) -> None:
+-    from src.engine import after_tax
+-    from src.engine import backtest_page as bp
+-    from src.engine import backtest_rules as br
+-    from src.ui.views import backtest_view as bv
+-    q, m = quick(g, prices, out)
+-    months = Months.__new__(Months)
+-    months.rows, drop, keep = m["rows"], m["drop"], {}
+-
+-    def line(name, track):
+-        keep[name] = month_figures(q.curve(track, g.days))
+-        show(name, keep[name])
+-    d0, d1 = [], []
+-    line("live rule", q.run(detail=d0))
+-    line("weaker half dropped (the test)", q.run(drop, detail=d1))
+-    line("weaker half not bought, a holding stays", q.run(drop, "entry"))
+-    line("move to the close of the result's session", q.run(Months(g, after=0).dropped(same)))
+-    line("stronger half dropped", q.run(months.dropped(lambda ev, mv, n: -mv)))
+-    for name, x in lists_apart(g, months).items():
+-        line(name, q.run(x))
+-    yrs = len(q.months) / 12
+-    for name, d in (("live rule", d0), ("filter", d1)):
+-        print(f"{name}: bought a year {sum(x[4] for x in d) / yrs:.0f}, sold {sum(x[3] for x in d) / yrs:.0f}, turned over a year {100 * sum(x[2] for x in d) / yrs:.0f}%, "
+-              f"shares held {np.mean([len(x[1]) for x in d]):.1f}, months with fewer than 20: {sum(len(x[1]) < 20 for x in d)}")
+-    print("of the live rule's holdings, in the weaker half, of 100:", round(100 * np.mean([len(set(x[1]) & a) / max(len(x[1]), 1) for x, a in zip(d0, drop)]), 1))
+-    print("holdings in common, of 20:", round(np.mean([len(set(a[1]) & set(b[1])) for a, b in zip(d0, d1)]), 1))
+-    # the move beside the live rank, and the month after
+-    ff, rho, lead = q.ff, [], []
+-    for (i, mem, ev, mv), (_i, _mo, order, buy, _h, _s), nxt in zip(months.rows, q.months, [*[x[0] + 1 for x in q.months[1:]], q.end], strict=True):
+-        place = {q.cols[j]: n for n, j in enumerate(order)}
+-        has = [k for k in np.flatnonzero(ev >= 0) if mem[k] in place]
+-        rho.append(pd.Series(mv[has]).rank().corr(pd.Series([-place[mem[k]] for k in has]).rank()))
+-        j = np.array([q.at[mem[k]] for k in np.flatnonzero(ev >= 0)])
+-        v = mv[ev >= 0]
+-        ret = ff[nxt, j] / ff[i + 1, j] - 1
+-        low = np.zeros(len(j), bool)
+-        low[np.argsort(v, kind="stable")[: len(j) // 2]] = True
+-        top = buy[j]
+-        lead.append((g.days[i], np.nanmean(ret[~low]) - np.nanmean(ret[low]), np.nanmean(ret[~low & top]) - np.nanmean(ret[low & top]) if (low & top).any() and (~low & top).any() else np.nan))
+-    lead = pd.DataFrame(lead, columns=["day", "all", "buyable"]).set_index("day")
+-    print(f"rank agreement of the move and the live score: {np.mean(rho):.2f} a month on average")
+-    for a, b, name in (("2009-12", "2018-11", "2010-18"), ("2018-12", "2026-12", "2019-26")):
+-        x = lead.loc[a:b]
+-        print(f"stronger half less weaker half, % the next month, {name}:", {c: f"{100 * x[c].mean():.2f} (t {x[c].mean() / x[c].std(ddof=0) * np.sqrt(x[c].count() - 1):.1f})" for c in x})
+-    # after tax, in the engine
+-    s, h = page_inputs(prices, "nifty_500", "2010-01")
+-    n5 = pd.read_csv(ROOT / "data" / "benchmarks.csv", parse_dates=["date"]).set_index("date")["nifty500"].dropna()
+-    upto = h["close"].loc[: h["close"].index[h["close"].index > LAST][0]]
+-    c = bp.DEFAULT_CONFIG
+-    base = {**bv.engine_kwargs(s), "stock_cap": c["stock_cap"], "sector_cap": c["sector_cap"], "sector_before": h["sector_before"]}
+-    for name, extra in books(gate(h, months.rows, drop)):
+-        res, (pre, post) = after_tax.run(upto, n5, "nifty_500", bp.DEFAULT_START.start_time, {}, settings={**base, **extra}, sector_map=lambda cols: h["sector_map"])
+-        eq = pd.Series(res["equity_curve"]).dropna()
+-        y = bp.calendar_years(eq)
+-        keep["tax " + name] = {k: after_tax.cagr(after_tax.CAPITAL, v, y) for k, v in (("before", pre["value"]), ("after", post["after_liquidation"]))}
+-        print("after tax, sold at the end:", name, {k: round(v, 2) for k, v in keep["tax " + name].items()}, flush=True)
+-    # five days of review, and the other lists
+-    for early in br.REVIEW_DAYS:
+-        with br.review_day(early):
+-            e = Ground(ann, prices)
+-            e_drop = Months(e)
+-            row = {}
+-            for name, extra in books(gate(h, e_drop.rows, e_drop.dropped(same))):
+-                eq = pd.Series(engine(s, h, f"|{early}|{name}", **extra)["equity_curve"]).dropna()
+-                eq.index = pd.DatetimeIndex(eq.index)
+-                row[name] = figures(eq.loc[FIRST:])
+-                show(f"review {early} sessions earlier, {name}", row[name])
+-            keep[f"review {early}"] = row
+-    for key, start in (("nifty_total_market", "2021-11"), ("nifty_midcap_150", "2016-04"), ("nifty_smallcap_250", "2016-04"), ("nifty_microcap_250", "2021-10"), ("nifty_100", "2010-01")):
+-        e = Ground(ann, prices, key)
+-        s2, h2 = page_inputs(prices, key, start)
+-        e.signals = [i for i in e.signals if rc.member_day(e.days[i], rc.THROUGHOUT) >= pd.Timestamp(start)]
+-        rows = Months(e)
+-        row = {}
+-        for name, extra in books(gate(h2, rows.rows, rows.dropped(same))):
+-            eq = pd.Series(engine(s2, h2, f"|{key}|{name}", **extra)["equity_curve"]).dropna()
+-            eq.index = pd.DatetimeIndex(eq.index)
+-            ends = eq.groupby(eq.index.year).last()
+-            row[name] = {"all": 100 * bp.a_year(eq), "years": (100 * (ends / ends.shift(1) - 1).dropna()).to_dict()}
+-            print(f"{key} from {start}, {name}: {row[name]['all']:.2f} a year,", {k: round(v) for k, v in row[name]["years"].items()}, flush=True)
+-        keep[key] = row
+-    (out / "beside.pkl").write_bytes(pickle.dumps(keep))
+-
+-
+-def quiet() -> None:
+-    logging.disable(logging.ERROR)
+-    warnings.filterwarnings("ignore")
+-
+-
+-def main() -> None:
+-    quiet()
+-    ann, prices, out, step = sys.argv[1:5]
+-    Path(out).mkdir(parents=True, exist_ok=True)
+-    g = Ground(ann, prices)
+-    if step == "coverage":
+-        coverage(g)
+-    elif step == "hand":
+-        hand(g, ann)
+-    elif step == "engine":
+-        step_engine(g, prices, Path(out))
+-    elif step == "random":
+-        step_random(g, prices, Path(out))
+-    elif step == "beside":
+-        step_beside(ann, g, prices, Path(out))
+-    else:
+-        raise SystemExit(f"no step {step}")
+-
+-
+-if __name__ == "__main__":
+-    main()
+diff --git a/scripts/research/earnings_momentum_checks.py b/scripts/research/earnings_momentum_checks.py
+deleted file mode 100644
+index 359b82dd..00000000
+--- a/scripts/research/earnings_momentum_checks.py
++++ /dev/null
+@@ -1,154 +0,0 @@
+-"""Checks and tables of S360, after the steps of earnings_momentum.py have written OUT. Read-only research: nothing on the site imports it.
+-
+-    python scripts/research/earnings_momentum_checks.py ANN PRICES OUT early     no result is used before it was told; result days against other days
+-    python scripts/research/earnings_momentum_checks.py ANN PRICES OUT years     year by year, the lead a month, the mean of five review days
+-    python scripts/research/earnings_momentum_checks.py ANN PRICES OUT turnover  do the random halves trade as often as the real one?
+-    python scripts/research/earnings_momentum_checks.py ANN PRICES OUT files     picks.csv, results_used.csv and account.csv, to count the figures again
+-    python scripts/research/earnings_momentum_checks.py ANN PRICES OUT bse       the ten older hand-checked days at BSE (ten requests, 2.5 seconds apart)
+-"""
+-from __future__ import annotations
+-
+-import pickle
+-import sys
+-import time
+-from pathlib import Path
+-
+-import numpy as np
+-import pandas as pd
+-
+-sys.path[:0] = [str(Path(__file__).resolve().parent)]
+-import earnings_momentum as em  # noqa: E402
+-
+-CLOSE = pd.Timedelta(hours=15, minutes=30)
+-# the ten results to 2018 drawn by `earnings_momentum.py hand`: share, BSE's code, the days asked for, the hour NSE's list gives
+-OLDER = (("PETRONET", "532522", "20121010", "20121025", "19 Oct 2012 13:12"), ("ABB", "500002", "20131030", "20131110", "06 Nov 2013 12:11"),
+-         ("HINDPETRO", "500104", "20120201", "20120215", "09 Feb 2012 16:07"), ("SUPREMEINF", "532904", "20150814", "20150828", "24 Aug 2015 09:45"),
+-         ("PFC", "532810", "20130122", "20130202", "30 Jan 2013 15:48"), ("NILKAMAL", "523385", "20120727", "20120808", "03 Aug 2012 18:28"),
+-         ("CONCOR", "531344", "20161108", "20161118", "15 Nov 2016 18:04"), ("BAJAJ-AUTO", "532977", "20110112", "20110122", "19 Jan 2011 13:20"),
+-         ("SUPREMEIND", "509930", "20110718", "20110728", "25 Jul 2011 14:11"), ("MOTHERSON", "517334", "20100803", "20100813", "10 Aug 2010 10:27"))
+-
+-
+-def early(g: em.Ground, out: Path) -> None:
+-    m = pickle.loads((out / "months.pkl").read_bytes())
+-    used = [(g.days[i], g.events["at"].iloc[e], g.events["r"].iloc[e] + em.AFTER - i) for i, _mem, ev, _mv in m["rows"] for e in ev[ev >= 0]]
+-    print("results used", len(used), "| told after the rank day's close:", sum(at >= day + CLOSE for day, at, _ in used),
+-          "| move not complete on the rank day:", sum(x > 0 for *_, x in used))
+-    px, events, days = g.px, g.events, g.days
+-    for n in (20, 90, 150, 200):          # the half rebuilt from announcements and prices that end at the rank day's close
+-        i, *_ = m["rows"][n]
+-        g.px, g.days, g.signals = px.iloc[: i + 1], days[: i + 1], [i]
+-        g.events = events[events["at"] < days[i] + CLOSE]
+-        g.by = {c: x.sort_values("quarter") for c, x in g.events.groupby("co")}
+-        again = em.Months(g).dropped(em.same)[0]
+-        print(f"{days[i]:%d %b %Y}: {len(again)} dropped with what was known then, the same as in the test: {again == m['drop'][n]}")
+-    p, n5, col = px.to_numpy(), em.index_closes(days), {c: j for j, c in enumerate(px.columns)}
+-    with np.errstate(all="ignore"):
+-        a = np.abs((p[1:] / p[:-1] - 1) - (n5[1:] / n5[:-1] - 1)[:, None])
+-    a = np.vstack([np.full(p.shape[1], np.nan), a])
+-    seen = {(mem[k], ev[k]) for _i, mem, ev, _mv in m["rows"] for k in np.flatnonzero(ev >= 0)}
+-    r = pd.DataFrame([(events["at"].iloc[e].year, events["r"].iloc[e], col[s]) for s, e in seen], columns=["y", "r", "c"])
+-    r = r[r["r"] + 10 < len(p)]
+-    for name, x in (("2010-18", r[r["y"] <= 2018]), ("2019-26", r[r["y"] >= 2019])):
+-        print(name, "of 100 results, moved over 5% against the index, by sessions from the result's:",
+-              {f"{k:+d}": round(float(100 * np.mean(a[x["r"] + k, x["c"]] > .05)), 1) for k in (-10, -3, -2, -1, 0, 1, 2, 3, 10)})
+-
+-
+-def years(out: Path) -> None:
+-    b, res = (pickle.loads((out / f).read_bytes()) for f in ("beside.pkl", "engine.pkl"))
+-    n5 = pd.read_csv(em.ROOT / "data" / "benchmarks.csv", parse_dates=["date"]).set_index("date")["nifty500"].dropna().loc[: em.LAST]
+-    n5 = n5.groupby(n5.index.year).last()
+-    n5 = 100 * (n5 / n5.shift(1) - 1)
+-    live, test, buying = (b[k]["years"] for k in ("live rule", "weaker half dropped (the test)", "weaker half not bought, a holding stays"))
+-    for y in sorted(live):
+-        print(f"| {y} | {live[y]:.1f} | {test[y]:.1f} | {test[y] - live[y]:+.1f} | {buying[y]:.1f} | {n5[y]:.1f} |")
+-    curves = {}
+-    for k in ("live", "filter"):
+-        c = pd.Series(res[k]["equity_curve"]).dropna()
+-        c.index = pd.DatetimeIndex(c.index)
+-        curves[k] = c.groupby(c.index.to_period("M")).last().pct_change().dropna()
+-    lead = curves["filter"] - curves["live"]
+-    for a, z in (("2010-01", "2018-12"), ("2019-01", "2026-11"), ("2010-01", "2026-11")):
+-        x = lead.loc[a:z]
+-        print(f"{a} to {z}: lead a month {100 * x.mean():.2f}%, t {x.mean() / x.std(ddof=0) * np.sqrt(len(x) - 1):.1f}, months ahead {100 * (x > 0).mean():.0f} of 100")
+-    days = [v for k, v in b.items() if k.startswith("review ")]
+-    for k in ("live rule", "filter", "filter, buying only"):
+-        print("mean of five review days,", k, {p: round(float(np.mean([d[k][p] for d in days])), 1) for p in ("2010-18", "2019-26", "all", "worst")})
+-
+-
+-def turnover(g: em.Ground, prices: str, out: Path) -> None:
+-    q, m = em.quick(g, prices, out)
+-    months = em.Months.__new__(em.Months)
+-    months.rows, rng = m["rows"], np.random.default_rng(1)
+-
+-    def busy(drop) -> tuple[float, float, float]:
+-        d: list = []
+-        q.run(drop, detail=d)
+-        new = np.mean([len(a - b) / len(a) for a, b in zip(drop[1:], drop, strict=False)])
+-        return 1200 * sum(x[2] for x in d) / len(d), 12 * sum(x[4] for x in d) / len(d), 100 * new
+-    got = [busy(months.dropped(lambda ev, mv, n, x=rng.random(len(g.events)): x[ev])) for _ in range(60)]
+-    for name, x in (("the real half", busy(m["drop"])), ("60 random halves, mean", np.mean(got, axis=0))):
+-        print(f"{name}: turned over {x[0]:.0f}% a year, bought {x[1]:.0f} a year, new in the dropped half each month {x[2]:.0f} of 100")
+-
+-
+-def files(g: em.Ground, prices: str, out: Path) -> None:
+-    """picks.csv: a line a share and month of each book, with its weight after the purchase. results_used.csv: a line a member and month, with the
+-    result that counted, the two closes its move is measured between, and whether the share left the list. account.csv: each book's value."""
+-    q, m = em.quick(g, prices, out)
+-    n5, px = em.index_closes(g.days), g.px.to_numpy()
+-    col = {c: j for j, c in enumerate(g.cols)}
+-    picks, value = [], {}
+-    for name, drop, mode in (("live", None, "both"), ("test", m["drop"], "both"), ("buying only", m["drop"], "entry")):
+-        d: list = []
+-        value[name] = q.curve(q.run(drop, mode, d), g.days)
+-        for i, names, turn, _s, _b, w in d:
+-            picks += [(name, str(em.rc.book_month(g.days[i])), g.days[i], g.days[i + 1], s, round(float(x), 8), q.ff[i + 1, q.at[s]], round(turn, 8))
+-                      for s, x in zip(names, w, strict=True)]
+-    pd.DataFrame(picks, columns=["book", "month", "rank_day", "bought_at_close_of", "share", "weight", "close", "month_turnover"]).to_csv(out / "picks.csv", index=False)
+-    pd.DataFrame(value).rename_axis("close_of").to_csv(out / "account.csv")
+-    rows = []
+-    for (i, mem, ev, mv), drop in zip(m["rows"], m["drop"], strict=True):
+-        for s, e, v in zip(mem, ev, mv, strict=True):
+-            line = [str(em.rc.book_month(g.days[i])), g.days[i], s]
+-            if e < 0:
+-                rows.append([*line, *[None] * 9, False])
+-                continue
+-            x, p = g.events.iloc[e], px[:, col[s]]
+-            a = next(k for k in range(x["r"] - em.BEFORE, -1, -1) if np.isfinite(p[k]))
+-            b = next(k for k in range(x["r"] + em.AFTER, -1, -1) if np.isfinite(p[k]))
+-            rows.append([*line, x["quarter"], x["at"], g.days[x["r"]], g.days[a], p[a], g.days[b], p[b], n5[b] / n5[a] - 1, v, s in drop])
+-    names = ["month", "rank_day", "share", "quarter_end", "told", "result_session", "first_close_of", "first_close", "second_close_of", "second_close",
+-             "index_move", "move_against_index", "dropped"]
+-    pd.DataFrame(rows, columns=names).to_csv(out / "results_used.csv", index=False)
+-    print("written:", *(f"{out / f} ({len((out / f).read_bytes().splitlines()) - 1:,} lines)" for f in ("picks.csv", "results_used.csv", "account.csv")), sep="\n")
+-
+-
+-def bse() -> None:
+-    import requests
+-
+-    from src.core.http_headers import BSE_API
+-    s = requests.Session()
+-    s.headers.update(BSE_API)
+-    for share, code, a, b, ours in OLDER:
+-        r = s.get("https://api.bseindia.com/BseIndiaAPI/api/AnnSubCategoryGetData/w", timeout=40,
+-                  params={"pageno": 1, "strCat": "-1", "strPrevDate": a, "strScrip": code, "strSearch": "P", "strToDate": b, "strType": "C", "subcategory": "-1"})
+-        r.raise_for_status()
+-        said = sorted((x["NEWS_DT"], x["NEWSSUB"]) for x in r.json().get("Table", []) if "result" in (x.get("NEWSSUB") or "").lower())
+-        print(f"{share}: NSE {ours}; BSE", [f"{at[:16]} {text[:60]}" for at, text in said])
+-        time.sleep(2.5)
+-
+-
+-if __name__ == "__main__":
+-    em.quiet()
+-    ann_file, price_folder, folder, step = sys.argv[1:5]
+-    if step == "early":
+-        early(em.Ground(ann_file, price_folder), Path(folder))
+-    elif step == "years":
+-        years(Path(folder))
+-    elif step == "turnover":
+-        turnover(em.Ground(ann_file, price_folder), price_folder, Path(folder))
+-    elif step == "files":
+-        files(em.Ground(ann_file, price_folder), price_folder, Path(folder))
+-    elif step == "bse":
+-        bse()
+-    else:
+-        raise SystemExit(f"no step {step}")
+diff --git a/src/loaders/share_counts.py b/src/loaders/share_counts.py
+index b6391d9c..0a0ce2ab 100644
+--- a/src/loaders/share_counts.py
++++ b/src/loaders/share_counts.py
+@@ -65,11 +65,6 @@ def rows(by_hand: Path = BY_HAND, changes: Path = CHANGES) -> pd.DataFrame:
+     return d.drop_duplicates(["symbol", "date"], keep="last").sort_values(["symbol", "date"], kind="stable").reset_index(drop=True)
+ 
+ 
+-# A company whose filings give a total that its own notes take back: the list counts. HMT files 120.41 crore shares and says beside it that the cut of
+-# the President's 84.85 crore is not in them (its filings of 2025).
+-TAKEN_BACK = {"HMT"}
+-
+-
+ def filings(path: Path | None = FILED) -> pd.DataFrame:
+     """date, symbol (today's code), shares (all), paid (those fully paid), one row for each filing, oldest first; empty without the file: the pages then
+     count with the exchange's list alone."""
+@@ -87,7 +82,7 @@ def filings(path: Path | None = FILED) -> pd.DataFrame:
+         logger.warning("shares_filed.csv: the companies' own numbers of shares could not be read (%s); the exchange's list counts alone.", type(exc).__name__)
+         return none
+     d["symbol"] = d["symbol"].replace(later_codes())
+-    return d.loc[d["date"].notna() & (d["shares"] > 0) & (d["paid"] > 0) & ~d["symbol"].isin(TAKEN_BACK), ["date", "symbol", "shares", "paid"]].sort_values(["symbol", "date"], kind="stable").reset_index(drop=True)
++    return d.loc[d["date"].notna() & (d["shares"] > 0) & (d["paid"] > 0), ["date", "symbol", "shares", "paid"]].sort_values(["symbol", "date"], kind="stable").reset_index(drop=True)
+ 
+ 
+ SAME = .003         # two numbers of shares are one: a page shows no difference of this size
 diff --git a/static/newlook/frame.js b/static/newlook/frame.js
 index 3a8d4238..d7571475 100644
 --- a/static/newlook/frame.js
@@ -486,10 +1531,57 @@ index e314dc4f..00000000
 -    large = _page(name, "css").split("@media (max-width:" + below + "){", 1)[1].split("\n")[0]
 -    assert re.search(re.escape(what) + r"\{min-inline-size:[\d.]+rem\}", large)
 diff --git a/tests/test_s461_own_counts.py b/tests/test_s461_own_counts.py
-index a0d53866..71506fc4 100644
+index cab06e8f..71506fc4 100644
 --- a/tests/test_s461_own_counts.py
 +++ b/tests/test_s461_own_counts.py
-@@ -175,3 +175,10 @@ def test_whose_filings_between_are_worth_reading():
+@@ -89,17 +89,6 @@ def test_without_the_file_the_list_counts_alone(files, tmp_path, caplog):
+     assert sc.by_company(**files)["GRANULES"][-1][1] == 24.78 and sc.times_the_list("2027-01-01", **files) == {} and sc.totals(files["filed"]) == {}
+ 
+ 
+-def test_a_filing_whose_own_note_takes_it_back_counts_for_nothing(files):
+-    """HMT files 120.41 crore shares and says beside it that the cut of 84.85 crore is not in them: its value would be two and a half times too large."""
+-    with open(files["by_hand"], "a", encoding="utf-8") as f:
+-        f.write("HMT,2025-09-30,470670740,2025-08-29,nse_daily\n")
+-    with open(files["filed"], "a", encoding="utf-8") as f:
+-        f.write("HMT,2026-09-30,1204091640,1204091640,2026-10-16\n")
+-    assert sc.by_company(**files)["HMT"][-1][1] == pytest.approx(47.067074)
+-    assert "HMT" not in sc.totals(files["filed"]) and "HMT" not in sc.times_the_list("2027-01-01", **files)
+-    assert sc.by_company(**files)["GRANULES"][-1][1] == 27.28
+-
+-
+ def test_a_list_has_each_value_by_the_company_s_own_number(monkeypatch):
+     from src.newlook.lib import systems
+     monkeypatch.setattr(sc, "times_the_list", lambda day: {"GRANULES": 1.1})
+@@ -175,28 +164,6 @@ def test_a_second_start_keeps_what_the_first_had_read(monkeypatch, tmp_path):
+     assert len(pd.read_csv(out)) == 5 and [p.name for p in tmp_path.iterdir()] == ["shares_filed.csv"]
+ 
+ 
+-def test_what_is_in_hand_goes_in_without_a_request(monkeypatch, tmp_path):
+-    """The newest filings of the companies that file with BSE alone: on 1 January the list had 4.47 crore shares of Ashika, its own filing 7.39."""
+-    had, more = ([[s, d, n, n, "2026-10-20"] for s, d, n in x] for x in ([("A", "2026-09-30", 10)], [("A", "2026-06-30", 9), ("ASHIKAG", "2026-09-30", 73925567)]))
+-    out = tmp_path / "shares_filed.csv"
+-    pd.DataFrame(had, columns=job.COLUMNS).to_csv(out, index=False)
+-    monkeypatch.setattr("src.core.nse_web.session_for", lambda page: pytest.fail("nobody is asked"))
+-    monkeypatch.setattr(job, "kept", lambda path: job.tidy(pd.DataFrame(more, columns=job.COLUMNS)))
+-    assert job.main(["--kept", "x", "--ask-nothing", "--out", str(out)]) == 0
+-    assert pd.read_csv(out)[["symbol", "date", "shares"]].values.tolist() == [["A", "2026-06-30", 9], ["A", "2026-09-30", 10], ["ASHIKAG", "2026-09-30", 73925567]]
+-
+-
+-@pytest.mark.parametrize("answer,asked,whole", [(404, 5, True), (403, 3, False)])
+-def test_a_file_that_is_not_there_is_no_refusal(monkeypatch, answer, asked, whole):
+-    """Three filings of June 2025 that the list names and that are not there ended the read at the same place each time, and the quarters before were never asked for."""
+-    seen = []
+-    monkeypatch.setattr(job.time, "sleep", lambda n: None)
+-    monkeypatch.setattr(job.files, "lines", lambda content: [("NumberOfShares", "", "", job.ALL, "10")])
+-    site = SimpleNamespace(get=lambda url, timeout: seen.append(url) or SimpleNamespace(status_code=200 if url == "E" else answer, content=b""))
+-    got, all_asked = job.read(site, [{"symbol": x, "quarter": "2025-06-30", "sent": "2025-07-20", "url": x} for x in "ABCDE"], 5)
+-    assert (len(seen), all_asked) == (asked, whole) and list(got["symbol"]) == (["E"] if whole else [])
+-
+-
+ def test_whose_filings_between_are_worth_reading():
+     held = {"SAME": [(T("2020-01-01"), 1.0)], "LATE": [(T("2020-01-01"), 1.0)], "MOVED": [(T("2020-01-01"), 1.0), (T("2026-06-30"), 1.2)]}
+     row = lambda s, d, n: [s, d, n, n, "2026-10-20"]  # noqa: E731
+@@ -208,3 +175,10 @@ def test_whose_filings_between_are_worth_reading():
  def test_every_page_with_a_list_names_the_file():
      from src.newlook.lib import version
      assert {"reference/nse/shares_filed.csv", "share_changes.csv"} <= set(version.LISTS)

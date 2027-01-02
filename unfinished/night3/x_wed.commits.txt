@@ -1,4 +1,11 @@
+da805ed9 Merge S338 and S461's head into Wednesday's group (trial): the audit reads the open for both
+39c71f1d Merge branch 'b6/filed-mends' into b7/s338
+15a40410 Merge remote-tracking branch 'origin/claude/a-sunday' into b7/s338
+accbf4aa Merge remote-tracking branch 'origin/claude/a-sunday' into b7/s338
+80608dad The adjusted daily bars: what the whole suite found, and three things no test watched (S338)
 ed7e5cbd The Backtest page's figures counted once more, with the prices they stand on (S457)
+b4470b24 The adjusted daily bars: tests, alert row, catalogue, changelog and page (S338)
+f4301b4d The adjusted open, high, low and volume as a job of its own after the price job: first form (S338)
 148e4be8 Wednesday's group: the to-do list, the changelog and the catalogue say one thing
 1f970605 Merge the daily reading of each company's own share count (S461)
 5fe77e2f Merge the trial of one page as plain files (S394)

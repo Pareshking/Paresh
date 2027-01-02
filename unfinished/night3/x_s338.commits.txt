@@ -1,3 +1,7 @@
+bc88ca49 Merge remote-tracking branch 'origin/claude/a-sunday' into b7/s338
+0040db0e The bars' guard lets a few misprinted highs and lows out, named in the report, and refuses many or one of the last session (S338)
+39c71f1d Merge branch 'b6/filed-mends' into b7/s338
+15a40410 Merge remote-tracking branch 'origin/claude/a-sunday' into b7/s338
 accbf4aa Merge remote-tracking branch 'origin/claude/a-sunday' into b7/s338
 80608dad The adjusted daily bars: what the whole suite found, and three things no test watched (S338)
 b4470b24 The adjusted daily bars: tests, alert row, catalogue, changelog and page (S338)
