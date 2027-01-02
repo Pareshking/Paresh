@@ -590,6 +590,12 @@ def ranked(x: dict) -> int:
     return x.get("ranked") or max(x["pass"], x["among"] or 0)
 
 
+def _counted_since(begun: list | None, first: str) -> str:
+    """Since when the smaller companies' weeks count this share: its own beginning where it came later than the list (stock_past.since)."""
+    how, day_ = begun or ["", first]
+    return {"joined": " It is in this group only since ", "young": " It has enough prices for a place only since "}.get(how, " We have this group only since ") + f"{MONTHS[pd.Timestamp(day_).month - 1]}."
+
+
 def _place(w: dict, f: SimpleNamespace) -> None:
     if not f.lists and f.unread and f.who["kind"] != "gone":
         w["h5"], w["s5"] = "Its place is not known just now.", "The group of companies it may be in could not be read. Its price here is its own."
@@ -634,7 +640,7 @@ def _place(w: dict, f: SimpleNamespace) -> None:
     else:
         w["h5"] = f"It has no place: we have no price of {day(f.day)}." if _mute(f) else "The rule does not count it: it is past its selling limit." if one["held"] else "The rule does not count it: it does not pass both filters."
         w["s5"] = f"On none of {len(week)} weekly closes did it pass both, so there is no place to draw." if last is None and len(week) > 1 else f"It last passed both in {month(last[0])}." if last is not None else ""
-    w["lasts"] = f"<b>{by_all}</b> by the same score; {in_sec}." + (f" We have this group only since {MONTHS[pd.Timestamp(week[0][0]).month - 1]}." if k == "small" and week else "")
+    w["lasts"] = f"<b>{by_all}</b> by the same score; {in_sec}." + (_counted_since(f.d.get("begun"), week[0][0]) if k == "small" and week else "")
 
 
 # ── its results ───────────────────────────────────────────────────────────────

@@ -167,7 +167,7 @@ const passing=(z,dn)=>{const L=D.rules.below_high,no=[dn>=L-.05?`more than ${L}%
   /* a portfolio of another list counts among other shares: each place with its list (S446) */const other=z.plan.filter(p=>p[0]!==z.grp&&p[4]&&p[4]!==z.among).map(p=>`${ord(p[4])} in ${LISTS[p[0]]}`);if(other.length)return z.among?[`${ord(z.among)} in ${LISTS[z.grp]}, ${and(other)}`,'']:[`${cap(and(other))};`,`no place in ${LISTS[z.grp]}: ${no.length?`it stands ${and(no)}`:'it is too young to have a one-year high'}`];
   return z.among?[ord(z.among)+";",`the rule buys only shares within ${L}% of their high and above their ${D50}`]:['No place:',no.length?`it stands ${and(no)}`:'it is too young to have a one-year high']};
 /* above or below an average, in words: "44.3% below" */
-const gapW=r=>{const v=(r-1)*100;return Math.abs(v)<.05?'at':`${Math.abs(v).toFixed(1)}% ${v<0?'below':'above'}`};
+const gapW=r=>{const v=(r-1)*100;return Math.abs(v)<.05?'level with it':`${Math.abs(v).toFixed(1)}% ${v<0?'below':'above'}`};
 /* a part of the company that became a share of its own within a year is not counted here: said in the opened row */
 function partOff(c){const q=D.changed.find(q=>q[0]===c&&q[2]==='demerger'),on=q&&(q[1].slice(0,4)===D.to.slice(0,4)?longDay(q[1]):full(q[1]));return!q?'':q[3]?`<b>${cap(q[3])} on ${on}.</b> They are not counted here. You may own them too.`:`<b>A part was split off on ${on}</b> and is not counted here. You may own it too.`}
 /* the share at its limit, day by day */

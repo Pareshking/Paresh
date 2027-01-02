@@ -54,6 +54,22 @@ def weekly(y: Any) -> dict:
     return disk_memo.get("newlook_stock_weeks", key, made, slot=y.system)
 
 
+def since(w: dict, s: str, y: Any) -> list | None:
+    """Since when the weeks of `weekly`'s table count this share, where it is later than the table's own first week: ["joined", the day it came onto the list], or
+    ["young", the first week with enough prices]. None: as long as the list itself is held. The page said of every list that it was held only since then."""
+    from src.engine.membership import members_on
+    from src.engine.systems import membership_for
+    row = w["place"].get(s) or []
+    out = next((i for i, v in enumerate(row) if v != -1), 0)
+    if out:
+        history, day = membership_for(y.system), pd.Timestamp(w["days"][out - 1]) + pd.Timedelta(days=1)
+        while day < pd.Timestamp(w["days"][out]) and s not in (members_on(history, day, canonical=True) or ()):
+            day += pd.Timedelta(days=1)
+        return ["joined", str(day.date())]
+    young = next((i for i, v in enumerate(row) if v != -2), 0)
+    return ["young", w["days"][young]] if young else None
+
+
 def daily(y: Any, since: pd.Timestamp) -> pd.DataFrame:
     """The closes of every session since `since` of every company that was on the list `y`, those that left included: the site's own are daily for the last
     months only, NSE's long file has the days before."""

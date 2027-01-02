@@ -94,8 +94,9 @@ def since_first(p: pd.Series) -> str:
 
 
 def ordinary_day(px: pd.DataFrame) -> pd.Series:
-    """The middle size of a day's move over the last 250 sessions, in %."""
-    move = px.tail(253).ffill(limit=2).pct_change(fill_method=None).tail(250).abs()
+    """The middle size of a day's move over the last 250 sessions, in %; a day without a close is no day on which the price stood still."""
+    px = px.tail(253)
+    move = px.ffill(limit=2).pct_change(fill_method=None).where(px.notna()).tail(250).abs()
     return (move.median() * 100).where(move.notna().sum() >= ENOUGH)
 
 
