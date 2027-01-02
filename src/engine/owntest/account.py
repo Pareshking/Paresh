@@ -90,6 +90,8 @@ class Account:
     locks: bool = False                                # whether the days at a price limit were known
     whole: dict = field(default_factory=dict)
     tax_paid: float = 0.0
+    cash: pd.Series | None = None                      # the part of the account in cash at every close, 0 to 1
+    many: pd.Series | None = None                      # the shares held at every close
 
 
 class Ledger:
@@ -415,6 +417,7 @@ class _Run:
         self.waits: list[tuple] = []
         self.books: list[tuple] = []
         self.line, self.taxed = np.full(self.last + 1, np.nan), np.full(self.last + 1, np.nan)
+        self.idle, self.many = np.zeros(self.last + 1), np.zeros(self.last + 1, int)      # a close: the part in cash, the shares held; a sale between two reviews leaves cash that no review sees
         self.best: dict[int, float] = {}                    # best close since bought
         self.first_places: set[int] | None = None
         self.half_bought, self.half_sold, self.cut_once = set(), set(), set()
@@ -681,6 +684,7 @@ class _Run:
         self.now *= worth / self.value - self.fee_due
         self.value, self.fee_due = worth, 0.0
         self.line[d], self.taxed[d] = self.now, self.now * self.fac
+        self.idle[d], self.many[d] = self.cash / worth, len(self.units)
 
     def sell(self, j: int, d: int) -> float:
         """All of `j` at today's price; the part of the book it was."""
@@ -792,6 +796,8 @@ class _Run:
                 self.line[t], self.taxed[t] = self.now, self.now * self.fac
             if self.due[m]:
                 self.review(m)
+                if r.fill != "open":                                 # the new book stands from this close on
+                    self.idle[t], self.many[t] = self.cash, len(self.units)
             stop = min(int(self.fill[m + 1]), self.last) if m + 1 < len(self.fill) else self.last
             cutting = self.broken_today(t) if r.between and self.units else {}
             js = us = None
@@ -807,6 +813,7 @@ class _Run:
                 self.now *= worth / self.value - self.fee_due
                 self.value, self.fee_due = worth, 0.0
                 self.line[d], self.taxed[d] = self.now, self.now * self.fac
+                self.idle[d], self.many[d] = self.cash / worth, len(js)
                 if dealt and self.keep_books:
                     self.books.append((d, dict(self.units), self.cash, self.now, 0.0))
                 cutting = self.broken_today(d) if r.between and d < stop and self.units else {}
@@ -816,6 +823,7 @@ class _Run:
         cut = slice(first, self.last + 1)
         out = Account(dates, pd.Series(self.line[cut], index=dates[cut]), None, self.trades + list(self.open.values()), self.done, self.waits, self.books,
                       self.owed, self.locks, dict(too_dear=self.dear) if r.amount else {})
+        out.cash, out.many = (pd.Series(v[cut], index=dates[cut]) for v in (np.maximum(self.idle, 0.0), self.many))
         for x in self.open.values():
             x.price = float(p.ff[self.last, x.share])
         if self.ledger is not None:

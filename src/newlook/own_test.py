@@ -30,8 +30,8 @@ PAGE_MB = 500           # what the making of a page takes beside them: with less
 MANY_RUNS = ("costs",)  # of PARTS: takes runs of its own, one after another
 USUAL_S = {False: 6, True: 15, "slow": 90}      # until this process has run one; True: its list's prices have to be read first; slow: `slow()`
 KEPT = 40               # results, about 15 KB each, and what was counted for an opened fold, packed
-PARTS = {"costs": 3, "trades": 1}       # what is counted only when its fold is opened (src/engine/owntest/parts.py), and the seconds it takes when the prices are at hand
-AT_HAND = ("trades",)   # of PARTS: the test leaves it with the prices, so it takes no second run unless another test came between
+PARTS = {"costs": 3, "trades": 1, "sectors": 1}       # what is counted only when its fold is opened (src/engine/owntest/parts.py), and the seconds it takes when the prices are at hand
+AT_HAND = ("trades", "sectors")         # of PARTS: the test leaves it with the prices, so it takes no second run unless another test came between
 WAITING = 6             # more readers than this are sent away with a sentence
 LONGEST = 1500          # signs of an address
 
@@ -242,21 +242,22 @@ def part_of(want: str, text: str, last: str, beat, held: dict[str, Any]) -> dict
     live, end = _today(t), None if "to" in t.changes else pd.Timestamp(last)
     level, name = _index(t.rules)
     lives, out = held.setdefault("parts", {}), {}
-    if want in AT_HAND:
-        text_, last_, got = held.get(want) or ("", "", None)
-        got = got if (text_, last_) == (t.text, last) else getattr(parts, want)(_prices(t, held), t, level, end, beat)
+    text_, last_, left = held.get("at_hand") or ("", "", {})
+    got = left.get(want) if (text_, last_) == (t.text, last) else None
+    if want == "trades":
+        got = got or parts.trades(_prices(t, held), t, level, end, beat)
         return {"part": want, **got, "names": called(got["codes"])}
 
     def count(test, a: float, b: float) -> dict:
+        if test is t and got:
+            return got
         beat(a)
         return getattr(parts, want)(_prices(test, held), test, level, end, lambda x: beat(a + x * (b - a)))
 
     def today(a: float, b: float) -> None:
         key = (want, live.text, last, name)
         if key not in lives:
-            lives[key] = count(live, a, b)
-            while len(lives) > 24:
-                lives.pop(next(iter(lives)))
+            _keep(lives, key, count(live, a, b))
         out["live"] = lives[key]
     if t.text == live.text:
         today(0.02, 0.97)
@@ -268,6 +269,13 @@ def part_of(want: str, text: str, last: str, beat, held: dict[str, Any]) -> dict
         if not first:
             today(0.5, 0.97)
     return {"part": want, **out, **parts.between(want, out.get("yours"), out["live"])}
+
+
+def _keep(lives: dict, key: tuple, what: Any) -> None:
+    """What today's rule gave over some months stays beside the prices, for the last 24 such spans."""
+    lives[key] = what
+    while len(lives) > 24:
+        lives.pop(next(iter(lives)))
 
 
 def _index(rules) -> tuple[Any, str | None]:
@@ -298,18 +306,19 @@ def run_one(text: str, last: str, beat, held: dict[str, Any]) -> dict:
     key, lives = (live.text, last, t.rules.list == "nifty_total_market"), held.setdefault("live", {})
 
     def ran(test, a: float, b: float) -> tuple[dict, Any]:
-        p, level = _prices(test, held), _index(t.rules)[0]
+        p, (level, name) = _prices(test, held), _index(t.rules)
         beat(a)
         out, line, account = counted(p, test, level, end, lambda x: beat(a + x * (b - a)))
+        lay = parts.lay(p, account)
         if test is t:
-            held["trades"] = t.text, last, parts.listed(p, t.rules, account)        # of the last test alone: its fold is opened next, if at all
+            held["at_hand"] = t.text, last, {"trades": parts.listed(p, t.rules, account), "sectors": lay}     # of the last test alone: its folds are opened next, if at all
+        if test.text == live.text:
+            _keep(held.setdefault("parts", {}), ("sectors", live.text, last, name), lay)
         return out, line
 
     def today(a: float, b: float) -> None:
         if key not in lives:
-            lives[key] = ran(live, a, b)
-            while len(lives) > 24:
-                lives.pop(next(iter(lives)))
+            _keep(lives, key, ran(live, a, b))
     same = t.text == live.text
     # a list is read once: the one at hand, or the one the next test will want, stands last
     if not same and t.rules.list != live.rules.list and held.get("list") != t.rules.list:

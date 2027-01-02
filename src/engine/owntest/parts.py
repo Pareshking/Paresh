@@ -3,6 +3,7 @@
     costs(p, test, level, end)       the same rules with every sale and its purchase at 0.3, 0.6 and 1.0% together
     ends(yours, other)               the cost at which a lead is gone
     trades(p, test, level, end)      every purchase with its sale, for the list and the file
+    sectors(p, test, level, end)     in which sectors the money was, and how much lay in cash, month by month
 
 What a fold needs is counted for the reader's rules and for today's rule by the same function; src/newlook/own_test.py runs both and keeps the answer. How each
 figure was checked a second time: docs/archive/S434_OWN_TEST_STATISTICS.md.
@@ -23,6 +24,7 @@ COSTS = (0.003, 0.006, 0.010)       # a sale and its purchase together
 DEAREST = 0.05                      # the most a reader can set
 JOIN = eh.JOIN.strftime("%Y-%m")      # from this month the cost a reader sets acts; before it those of the time do
 LEVEL = 1e-4                        # a gap of less than a hundredth of a point a year is none
+SHOWN = 5                           # the sectors with a strip of their own in the picture; the others share one
 DAY_0 = pd.Timestamp("1990-01-01")  # the days of a list of trades are counted from here
 
 
@@ -93,11 +95,53 @@ def listed(p, r, a: ac.Account) -> dict:
     return dict(codes=codes, why=why, rows=rows, rule=dict(place=r.place, far=pct(100 * r.keep_far, 1) if r.keep_far else None, average=r.keep_average))
 
 
+# ── where the money was ───────────────────────────────────────────────────────
+
+def sectors(p, test, level=None, end=None, beat=None) -> dict:
+    """In which sectors the money of a run was (`lay`). The tax comes off the whole account, so it moves no part of it and is left out."""
+    return lay(p, ac.run(p, test.rules, end=end, tax=False, beat=beat, books=True))
+
+
+def lay(p, a: ac.Account) -> dict:
+    """The money of a run by where it was, on an average trading day, in % of the account with its cash:
+    {first: the first month counted, as in results.monthly, cash: [all days, the most in a month, that month, every month], rows: the same of each of the SHOWN largest sectors with its name before it,
+    more: the other sectors without their months, rest: those together, every month, years: [year, cash, the largest sector, its part, its months]}.
+
+    A share is in the sector that the limit for one sector counts it in (Panel.sector_map) on the day the book was made; those without one stand together as
+    "Unlabelled". Between two books only the prices move."""
+    days, first = a.cash.index, int(p.dates.searchsorted(a.cash.index[0]))
+    ends, cols, w = [*(b[0] for b in a.books[1:]), first + len(days)], {}, np.zeros((len(days), 0))
+    for (t, units, *_), end in zip(a.books, ends, strict=True):
+        label = p.sector_map(p.dates[t])
+        for j, part in units.items():
+            k = cols.setdefault(label[str(p.cols[j])].split(" · ")[0], len(cols))
+            if k == w.shape[1]:
+                w = np.column_stack([w, np.zeros(len(days))])
+            w[t - first:end - first, k] += part * p.ff[t:end, j]
+    whole, cash = w.sum(axis=1), a.cash.to_numpy()
+    w *= np.divide(1.0 - cash, whole, out=np.zeros(len(days)), where=whole > 0)[:, None]
+    by = pd.DataFrame(100 * np.column_stack([cash, w]), index=days, columns=["", *cols])
+    mean, month = by.mean(), by.groupby(days.strftime("%Y-%m")).mean().loc[monthly(a.line).index.astype(str)]
+    inside = by[days.strftime("%Y-%m") >= month.index[0]]           # the day the run begins on is the end of a month that is not counted
+    year = inside.groupby(inside.index.year).mean()
+    told = lambda c: [pct(mean[c], 1), pct(month[c].max(), 0), str(month[c].idxmax())]
+    whole_pct = lambda v: [round(float(x)) for x in v]
+    large = sorted(cols, key=lambda c: (-mean[c], c))
+    rows = []
+    for y, v in year.iterrows():
+        top = max(large, key=v.get, default=None)
+        rows.append([int(y), pct(v[""], 1), *((top, pct(v[top], 1)) if top and v[top] > 0 else (None, 0.0))])
+    return dict(first=str(month.index[0]), cash=[*told(""), whole_pct(month[""])], rows=[[c, *told(c), whole_pct(month[c])] for c in large[:SHOWN]], more=[[c, *told(c)] for c in large[SHOWN:]],
+                rest=whole_pct(month[large[SHOWN:]].sum(axis=1)), years=rows)
+
+
 # ── what stands between the two ───────────────────────────────────────────────
 
 def between(want: str, yours: dict | None, live: dict) -> dict:
-    """What a fold says of both runs together."""
+    """What a fold says of both runs together, and of today's rule in short where only the reader's run is drawn."""
     if want == "costs" and not live.get("none") and not (yours or {}).get("none"):
         mine = yours or live
         return {"end": {"live": ends(mine["g"][:-1], live["g"][:-1]) if yours else None, "ix": ends(mine["g"][:-1], [mine["g"][-1]] * len(COSTS))}}
+    if want == "sectors" and yours:
+        return {"live": dict(cash=live["cash"][:3], all={r[0]: r[1] for r in (*live["rows"], *live["more"])}, years=[r[:2] for r in live["years"]])}
     return {}

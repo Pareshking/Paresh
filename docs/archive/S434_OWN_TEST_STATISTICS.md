@@ -123,6 +123,7 @@ minute: a fold that takes several runs says so and does not run.
 | The first answer, prices at hand | 0.9 to 1.5 s, 22.7 kB | 0.8 to 0.9 s, 22.7 to 22.8 kB |
 | Costs: when its fold is opened | – | 1.1 to 1.9 s (six runs), 0.5 kB; 0 s for today's rule once it was counted |
 | The trades: when their fold is opened | – | 0.1 s (0.6 s when another test came between), 124 kB for 1,903 purchases, kept packed in 48 kB; 33 kB for 418 on the 750 |
+| Cash and sectors: when their fold is opened | – | At hand, 8.6 kB, packed 3 kB (0.4 s when another test came between); the first answer takes 0.07 s more for each of its runs |
 
 - **Costs** (item 6). Question: what is left when a sale and its purchase cost 0.3, 0.6 or 1.0% together, and what cost ends the lead? Real runs at each, without tax. With the costs of the time
   before 2010 on, what a reader sets acts only from January 2010, so only those months count. The cost at which a lead ends: the line through the runs at 0.3 and 1.0%, up to 5%. Second way
@@ -133,6 +134,15 @@ minute: a fold that takes several runs says so and does not run.
   rule is not sent beside it: its list stands on the page. Second way (`second_c.py`): the file as it was downloaded, each result from the two closes of the price files: 30 shares, 1,817 of 1,873 sales (the
   other 56 run over January 2010 or had no trade that day), and all 388 on the 750: none differs. Its sums by pandas are those of the single sales: 48 of 100, +59.7%, −13.8%, ₹4.07 for each rupee lost,
   184 and 89 days. Mended on the way: the middle days of today's rule stood as "157.500001".
+- **Cash and sectors** (item 8). Question: which sectors was the money in, and how much in cash? A strip for the cash, for each of the five largest sectors and for the others together, month after
+  month and by one measure, drawn with the bars of the page's own cash strip; then each sector on an average day beside today's rule, and each year with its cash and its largest sector. A share
+  counts in the sector that the limit for one sector counts it in. The index has no column: how it was split by sector over the years is not on file. Second way (`second_d.py`): every day once more
+  by plain loops over the shares, and the averages, peaks and years made from those: four tests, 8,049 figures, none differs; and today's rule at all 331 month ends against the lists in the page's
+  own file, which were made by another run: cash and every sector equal to a thousandth of a point.
+
+**The cash of a test is now that of an average day.** Until 2 January 2027 it was the average of the reviews. A stop sells between two reviews and its money waits for the next one, so no review saw it:
+with a stop 8% below the price paid the page said 2% in cash where it was 8%, with one 15% below the best close 3% where it was 11%. So "today's rule with as much in cash" was set too low for just
+those rules, and their calm passed for skill. Today's rule itself: 1.8% instead of 2.2%. The shares held are counted by the day as well (today's rule 19.8, as before within 0.1).
 
 ## A gap in points is one measure (2 January 2027)
 

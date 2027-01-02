@@ -218,6 +218,7 @@ def site(monkeypatch):
     monkeypatch.setattr(files, "level", lambda name: INDEX)
     monkeypatch.setattr(results, "own_run", own_run)
     monkeypatch.setattr(parts, "listed", lambda *_: {})
+    monkeypatch.setattr(parts, "lay", lambda *_: {})
     held: dict = {}
     return SimpleNamespace(run=lambda text: own_test.run_one(text, "2026-12-31", lambda part: None, held), ran=ran)
 
