@@ -70,7 +70,7 @@
 .tb tbody th small{display:block;font-size:var(--f-min);line-height:1.2;color:var(--ink2)}.tb tbody th small:empty{display:none}
 .onl{color:var(--yours-t);font-weight:var(--w-name);white-space:nowrap}.onl .dk{inline-size:.6rem;block-size:.6rem;margin:0 .3rem 0 0;vertical-align:.02em}
 .newtag{display:inline-block;line-height:1.05;margin-block-start:.2rem;border:1.5px solid var(--ink);border-radius:var(--r-small);padding:.05rem .3rem 0;color:var(--ink);font-weight:var(--w-name)}
-.lwd{display:inline-block;padding-inline-end:1.7rem;text-decoration:inherit}.nm>small{max-inline-size:100%}
+.lwd{display:inline-block;padding-inline-end:1.7rem;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--ink2);text-underline-offset:.22em}.nm>small{max-inline-size:100%}
 .fl{border:0;background:none;cursor:pointer;inline-size:1.7rem;block-size:1.1rem;padding:0;margin-inline-start:-1.7rem;display:inline-grid;place-items:center;color:var(--ink2);position:relative;z-index:1;vertical-align:-.15em}.fl::after{content:"";position:absolute;inset:-.75rem -.5rem}.fl:hover{color:var(--ink)}.fl .ic{inline-size:.9rem;block-size:.9rem}
 .tb tr.r{cursor:pointer}.tb tr.r:hover>*{background:color-mix(in srgb,var(--ink) 5%,var(--bg))}.tb tr.r:focus-visible{outline-offset:2px;position:relative;z-index:2}
 /* the open row and its card reach a little past the table on both sides, so their words stay in its columns */
