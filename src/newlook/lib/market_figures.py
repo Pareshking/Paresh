@@ -215,8 +215,11 @@ def leaders(prices: pd.DataFrame, membership: dict, sectors: dict[str, str], top
 
 def by_trading_day(nsdl: pd.DataFrame, sessions: pd.DatetimeIndex) -> pd.DataFrame:
     """The depository's rows with `day`, the day the shares were traded: it reports a trade one session later, so each reporting day is
-    moved back one."""
+    moved back one. Of the days it reports after our last session only the first is that session's: with our closes two sessions behind, the later ones
+    were counted into it, and a new month's money into the old month (S415)."""
     f = nsdl.assign(date=pd.to_datetime(nsdl["date"])).sort_values("date")
+    later = f["date"] > sessions[-1]
+    f = f[~later | (f["date"] == f["date"].where(later).min())]
     at = np.searchsorted(sessions.values, f["date"].values) - 1
     return f.assign(day=sessions[np.maximum(at, 0)])[(at >= 0) & (sessions[np.maximum(at, 0)] >= f["date"].min())]
 

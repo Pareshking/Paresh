@@ -742,3 +742,14 @@ As they stood:
 **Room for S401 and S402, 1 January 2027.** S377: "'50 largest' for the Nifty 50 (12 are not); 'stuck' for one price all day, or only closed at the limit; index names on Market, Sectors, Portfolio, Dashboard; one count on Dashboard and Backtest". S378: "47% in Mar 2020; not only 37%". S357: "period buttons too". S367: "rise, fall, list day, month's end, late close; the date on top". S372: "the four small and Screener now, Backtest from its start, Dashboard and the six final ones after".
 
 **Room for S413 and S414, 1 January 2027.** S247: "(a), (c), (d) on `claude/b-clean-ups`, 1 Jan, join after the launch: 216 breaks, 21 without a reason.". S332: "[~] First copy on R2, 28 Dec: every ref equal, and the site opened from it with no internet. The job is built (`repository_backup.yml`); merge after the freeze, first run the Sunday after". S140: "(owner, 15 Nov 2026: "We should be using latest version of stremlit, python etc")". S141: "(owner, 16 Nov 2026: faster, fewer GitHub minutes, a smaller R2, less Streamlit memory)".
+
+**Six rows joined into one, 2 January 2027 (they wait only for the opening).**
+
+| ID | Requirement | Done when | Status |
+|---|---|---|---|
+| S374 | "Tata Motors (cars)" and "(trucks)" on every page (user, 30 Dec: "TMPV is Car") | A search shows both | [~] Built 1 Jan |
+| S377 | Three words and counts the finished pages use in two ways (told 30 Dec): "50 largest", "stuck", the index's months under water | One meaning of each on all pages | [~] Built, [read](archive/S388_BUILD/step_19_rows.md) 1 Jan |
+| S389 | Nightly files the new pages lack: fear index, share counts, days at the limit | No "Not here yet" | [~] [All built](archive/S388_BUILD/step_14_nightly_second.md), off |
+| S391 | New pages open before all prices are read | First visit no slower; nothing changes with the switch off | [~] built, off |
+| S411 | In a month without a share, Dashboard and Portfolio keep a way to the other two lists, as Actions does (told 1 Jan) | Seen on a made-up empty month | [~] Merged 1 Jan; behind the switch |
+| S392 | What Configuration has and new Backtest lacked: 4 ready sets, all-time high to keep | S366 can go | [~] [Built](archive/S388_BUILD/step_4d_backtest_fourth_round.md), equal to today's program; goes out with the page |

@@ -54,7 +54,7 @@ def test_the_days_at_a_limit_of_the_last_ten_sessions():
 def test_a_share_at_its_lowest_allowed_price_is_not_told_as_one_that_can_be_sold():
     """Ratnaveer: "It can be sold: 52 Cr is traded on a usual day", after eight days at its lowest allowed price."""
     w, _ = said(d__use=[52.0, 28.0], day="2027-01-01", price__last="2027-01-01", price__move=-5.0, at_limit=at(FALL, 95.0), no_limits=True)
-    assert w["h1"].endswith("<span>\u22125.0%, the most it may fall in a day.</span>")
+    assert w["h1"].endswith("<span>\u22125.0%, at its lowest allowed price.</span>")
     assert w["h12"] == "Not on every day: \u20b952\u00a0Cr is traded on a usual day, a year ago 28." and "On 8 of its last 10 trading days it closed at its lowest allowed price." in w["l5"]
     assert "<b>On each of its 8 trading days from 22 December to 1 January it closed at its lowest allowed price, on six of them at one price all day.</b> Who wanted to sell may have found no buyer." in w["s12"]
     assert "Not here yet" not in w["s12"]
@@ -69,7 +69,7 @@ def test_nothing_is_promised_while_the_limits_of_the_day_are_not_known():
 
 def test_at_the_highest_allowed_price_the_buyer_is_warned():
     w, _ = said(at_limit=at([("2026-12-18", "H", 0), ("2026-12-30", "H", 0)], 105.0), price__move=5.0)
-    assert "the most it may rise in a day" in w["h1"] and "<b>On 18 and 30 December and 1 January it closed at its highest allowed price.</b> Who wanted to buy may have found no seller." in w["s12"]
+    assert "at its highest allowed price" in w["h1"] and "<b>On 18 and 30 December and 1 January it closed at its highest allowed price.</b> Who wanted to buy may have found no seller." in w["s12"]
     assert stock_words._at_limit({"H": [["2026-12-17", 1], ["2026-12-18", 1], ["2026-12-21", 1]], "run": {"H": True}}, "H").startswith(" <b>On each of its 3 trading days from 17 to 21 December it closed at its highest allowed price, at one price all day.</b>")
 
 
@@ -214,9 +214,9 @@ def test_a_high_since_our_prices_begin_lately_is_called_that():
     ("2026-08-01", "neither the change of the year nor the distance from that high is exact."), ("2026-03-02", "the change of the year is not exact."), ("2025-04-07", None), ("2024-01-01", None)])
 def test_a_part_split_off_is_said_beside_the_figures_it_bends(left, says):
     w, _ = said(price__top=[3000.0, "2026-07-15"], price__hi=[3000.0, "2026-07-15"], price__first="2026-07-01", parted=[T(left)])
-    assert (f"Older prices are lowered for that by our own measure, so {says}" in w["s1"]) if says else "company of its own" not in w["s1"]
+    assert (f"Older prices are lowered for that by our own estimate, so {says}" in w["s1"]) if says else "company of its own" not in w["s1"]
     w, _ = said(price__top=[3000.0, "2025-02-14"], price__first="2025-01-15", parted=[T("2025-04-07")])
-    assert "in April 2025. Older prices are lowered for that by our own measure, so the distance from that high is not exact." in w["s1"]          # Siemens
+    assert "in April 2025. Older prices are lowered for that by our own estimate, so the distance from that high is not exact." in w["s1"]          # Siemens
 
 
 def test_a_listed_share_on_none_of_our_lists_is_counted_at_its_own_price():

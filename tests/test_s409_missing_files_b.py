@@ -359,8 +359,8 @@ def data_page(**other) -> dict[str, str]:
 
 def test_data_with_all_its_files():
     told = data_page()
-    assert told["steps"].startswith("None is needed now. 1 looked like a split") and "1 of the 2 paid in 12 months" in told["div"] and "begins on 14 October 2021." in told["begin"]
-    assert told["failedw"].startswith("Today’s members are in it") and "Only 263 of today’s 500 traded then." in told["failedn"]
+    assert told["steps"].startswith("No price needs such a correction now. 1 looked like a split") and "1 of the 2 paid in 12 months" in told["div"] and "begins on 14 October 2021." in told["begin"]
+    assert told["failedw"] == "Counted with today’s members the past looks better than it was, mostly because they are in it for having grown. Leaving out the failed ones adds about 2 points a year." and "Only 263 of today’s 500 traded then." in told["failedn"]
 
 
 def test_data_says_what_it_cannot_know():

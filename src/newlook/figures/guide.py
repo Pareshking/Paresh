@@ -82,7 +82,7 @@ def companies(y: systems.System, weights) -> tuple[list[list], float]:
 def holdings(y: systems.System) -> tuple[list[list], list[str]]:
     """([code, its place as the rule counts, % below the high, % over the average it is kept on, 1 when it stays] in the order of the
     places, the held ones that are no longer in the index)."""
-    if y.emptied:
+    if y.emptied or y.book.empty:       # sold all, or not begun yet
         return [], []
     r = y.assessed.set_index("Symbol")
     have = y.ranking.set_index("Symbol")
@@ -194,6 +194,11 @@ def group_of(ranking: pd.DataFrame) -> pd.Series:
     return lists.map(lambda have: next((k for _, k in GROUPS if k in have), None))
 
 
+def weights(y: systems.System) -> pd.Series:
+    """What each share held is of the list's money, in %; none for a list that has not begun."""
+    return y.series.table.set_index("Symbol")["Weight %"].astype(float) if y.series is not None else pd.Series(dtype=float)
+
+
 def sizes(tm: systems.System, small: systems.System | None) -> dict:
     """What the middle company of each group is worth in \u20b9 crore, of the smaller companies too, and the part of the list's money in small and
     micro companies and smaller ones."""
@@ -201,7 +206,7 @@ def sizes(tm: systems.System, small: systems.System | None) -> dict:
     rows = [[n, number(worth[group == k].median(), 4)] for n, k in GROUPS if (group == k).any()]
     if small is not None:
         rows.append(["our smaller list", number(pd.to_numeric(small.ranking["Market Cap (Cr)"], errors="coerce").median(), 4)])
-    w = tm.series.table.set_index("Symbol")["Weight %"].astype(float)
+    w = weights(tm)
     return {"rows": rows, "small_money": round(float(w[group.reindex(w.index).isin(["SMALL250", "MICRO250"])].sum())) if len(w) else None}      # of all its money, the cash with it
 
 
@@ -212,6 +217,8 @@ def sold(y: systems.System, sure: bool = True) -> dict:
     before and sold live; how many a check changed; whether each was sold within a year; how many it holds are up. Not `sure` (without the
     kept months, the lists of members or NSE's own closes other trades are worked out): the first four are None."""
     from src.engine.track_record import LATER_SIGNAL
+    if y.series is None:       # not begun yet: nothing was ever sold
+        return {**dict.fromkeys(("w", "live", "mixed", "from", "to", "check")), "within_a_year": False, "up": 0}
     kept_months = y.ledger.get("months") or {}
     after = [m for m in sorted(kept_months) if kept_months[m].get("origin") != "recorded"]
     live = pd.Period(after[-1], "M").end_time if after else pd.Timestamp.min
@@ -343,7 +350,7 @@ def make(site: Any, first: bool = False) -> dict:
     dots = past.get("next_month")
     moves = past.get("moves")
     d = {
-        "to": iso(day), "co": co, "off": round(off, 6), "hold": hold, "left": left, "next": checks(day), "bought": iso(tm.record["live_meta"]["fill_date"]), "emptied": tm.emptied,
+        "to": iso(day), "co": co, "off": round(off, 6), "hold": hold, "left": left, "next": checks(day), "bought": iso((tm.record.get("live_meta") or {}).get("fill_date")), "emptied": tm.emptied,
         "joins": list(tm.plan.buys), "itc": averages(tm), "pair": pair(tm, co),
         "young": young(tm.prices[tm.prices.columns.intersection(tm.ranking["Symbol"])], day),
         "low": low_price(tm.ranking), "rule": rule, "lw": LW_VERSION, "sizes": sizes(tm, small), "twice": two_places(tm, co),
@@ -358,7 +365,7 @@ def make(site: Any, first: bool = False) -> dict:
         "usual": None if not moves else {"week": round(moves["others"]), "top": round(moves["top"]), "mid": round(moves["mid"], -1), "this": None},
         "empty": past.get("hard") or None, "idle": past_prices.in_cash() or None, "record": {"live": [line[-1][1] - 100, None if line[-1][2] is None else line[-1][2] - 100] if line else None, "since": line[0][0] if line else None,
                                                       "year": year[1:] if year else None, "y": year[0] if year else None},
-        "sold": sold(tm, bool(line) and past_prices.trades_as_recorded(history)), "fell": fell_together(tm, line, market), "cash": number(max(0.0, 100 - float(tm.series.table["Weight %"].sum()))),
+        "sold": sold(tm, bool(line) and past_prices.trades_as_recorded(history)), "fell": fell_together(tm, line, market), "cash": number(max(0.0, 100 - float(weights(tm).sum()))),
         "falls": {"pct": tried.get("fell_pct"), "since": tried.get("since"), "index_pct": tried.get("index_fell_pct"),
                   "longer": tried.get("since_1999"), "from": (way.get("fall") or {}).get("from"), "low": (way.get("fall") or {}).get("low"),
                   "old": older.get("fall"), "change": way.get("change", {}).get("usual")},

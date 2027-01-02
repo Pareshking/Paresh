@@ -175,7 +175,7 @@ def test_the_rule_line_in_each_state(k, has):
     ({"paid__g": [20, 0, 20]}, "h8", "Over a year it earns about the same, and the price rose 20%."),
     ({"paid__g": [18, 16, 2]}, "h8", "Over a year it earns 16% more, and the price rose 18%."),
     ({"paid": {"why": "loss"}}, "s8", "Not compared with a year ago: it made a loss then."),
-    ({"earn__times": None, "earn__timesx": None, "earn__times_why": "loss"}, "h8", "It made a loss: there are no times of profit."),
+    ({"earn__times": None, "earn__timesx": None, "earn__times_why": "loss"}, "h8", "It made a loss, so there is no profit to set its price against."),
     ({"earn": None, "d__q": []}, "h8", "What is paid for it cannot be said."),
     ({"hundred": [[80, 20, 9, -9], []]}, "h2", "In a year its business loses \u20b99 on each \u20b9100 it sells."),
     ({"hundred": [[80, 18, 1.7, .3], []]}, "k2", "Keeps less than \u20b91 of each \u20b9100 it sells"),

@@ -274,9 +274,11 @@ def price(g: Ground, s: str, p: pd.Series) -> dict:
     first = p.index[-1] if top[1] < iso(p.index[0]) else next(d for d in p.index if p[d] >= p.iloc[-1] * (1 - 1e-9))
     of = lambda v, k=2: [num(x, k) for x in v.reindex(keep).tolist()]  # noqa: E731
     today = float(move.iloc[-1]) if len(move) and p.index[-1] == day else None
+    its = (market.pct_change() * 100).dropna().tail(250) if today is not None and market.index[-2:].equals(p.index[-2:]) else move[:0]         # of the same session as the share's own
     return {"close": num(p.iloc[-1], 2), "last": iso(p.index[-1]), "sessions": len(p), "from": iso(p.index[0]), "move": shown(today, 2),
             "ordinary": num(move.abs().median(), 1) if len(move) >= FRESH else None,
             "larger": None if today is None or len(move) < FRESH else int(round((move.abs() < abs(today)).mean() * 100)),
+            "market": [shown(its.iloc[-1], 2), int(round((its.abs() < abs(its.iloc[-1])).mean() * 100))] if len(its) >= FRESH else None,
             "hi": [num(year.max(), 2), iso(year.idxmax())] if len(year) else None, "top": top, "ever": ever.get("evw"), "first": iso(first),
             "e200": shown(e2.iloc[-1], 2), "e50": shown(e5.get(p.index[-1]), 2),
             "px": [list(x) for x in zip([(d - p.index[0]).days for d in keep], of(p), of(e2), of(e5), of(market, 1), of(traded), strict=True)]}
@@ -693,6 +695,9 @@ def notes_of(g: Ground, s: str, w: dict, p: pd.Series, whole: bool, first: pd.Ti
     if w["was"]:
         out.append([iso(w["was"][3]), f"A new code: before it {w['was'][0]}" + (f", {w['was'][1]}" if w["was"][1] and w["was"][1] != w["was"][0] else "") + "."])
     out = sorted(out)[-6:]
+    bonus = next((n for n in out if text["bonus"] in n[1]), None)          # the exchange's own word for them, once
+    if bonus:
+        bonus[1] = bonus[1].replace(text["bonus"], text["bonus"] + " (a bonus issue)", 1)
     return [[d, *(on or [stock_words.day(d, True)]), t] for d, t, *on in out]
 
 
@@ -730,6 +735,24 @@ def meetings(g: Ground, codes: set[str], end: pd.Timestamp | None) -> tuple[str 
     t = g.told[g.told["symbol"].isin(codes) & (g.told["quarter"] == end)]["told"]
     was, nxt = c[(c <= g.all.day) & (c > end) & (c <= end + pd.offsets.QuarterEnd(1))], c[c > g.all.day]
     return iso(t.min()) if len(t) else iso(was.min()) if len(was) else None, iso(nxt.min()) if len(nxt) else None
+
+
+NEW_COMPANY = pd.Timedelta(days=21)
+
+
+def next_due(newest: pd.Timestamp | None, listed: pd.Timestamp | None, elsewhere: bool) -> pd.Timestamp | None:
+    """The last day for the results of the quarter after `newest`, the last one it reported. None: nobody knows, or the usual day had passed before it was
+    `listed` (then it may have told that quarter in its offer document, and the next one is due later).
+
+    A company just listed has more time for its first results: until the usual day "or within 21 days from the date of its listing, whichever is later".
+    SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015, regulation 33(3)(j), in force since 15 July 2023; the usual days, 45 after a
+    quarter and 60 after the year, are clauses (a) and (d). Read on 1 January 2027 in SEBI's own text, amended up to 15 October 2026:
+    www.sebi.gov.in/sebi_data/attachdocs/oct-2026/1792664915776.pdf, pages 71 to 73. Go Digit, listed on 23 May 2024, told its year on 11 June, in time: the
+    page said "was due by 30 May". The clause is for a public offer: one that was traded on another exchange before (`elsewhere`) has the usual day."""
+    due = price_to_profit._due(newest + pd.offsets.QuarterEnd(1)) if newest is not None else None
+    if due is None or listed is None or pd.isna(listed):
+        return due
+    return None if listed > due else due if elsewhere else max(due, pd.Timestamp(listed) + NEW_COMPANY)
 
 
 def told_since(g: Ground, codes: set[str], end: pd.Timestamp | None) -> list | None:
@@ -897,9 +920,8 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
     if filed and (later is None or filed["e"] > later[0]):          # of what it announced and what it filed, the later quarter (Rajratan: June told, September filed)
         later = [filed["e"], filed["at"]]
     newest = pd.Timestamp(later[0]) if later else day_end
-    due = price_to_profit._due(newest + pd.offsets.QuarterEnd(1)) if newest is not None else None
-    if due is not None and first is not None and pd.notna(first) and first > due:
-        due = None                      # that day passed before it was listed
+    older = first is not None and pd.notna(first) and len(p) > 0 and not whole and p.index[0] < first
+    due = next_due(newest, first, older or pr is not None and stock_words.came_over(whole, pr))
     young = None if ranked or w["kind"] == "gone" else too_young(g, s)
     ty = {k: y_ for k, y_ in g.have.items()}
     for x in at["lists"]:
@@ -934,7 +956,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
         traded=int(g.rupees[s].tail(shares.LATELY).notna().sum()) if s in g.rupees.columns else None,
         missing=int(len(g.all.sessions[g.all.sessions >= since].difference(p.index))) if len(p) else 0, taken=" and ".join(TAKEN.get(r[1], "a change of its shares") + " of " + stock_words.month(r[0]) for r in done[-3:]) or ("" if g.inputs.unknown is None and not g.unsplit else None), unlisted=s not in g.all.printed.columns,
         notes=notes_of(g, s, w, p, whole, pd.Timestamp(first) if whole else None, stock_words.came_over(whole, pr)) if len(p) else [], young=young, traded_since=first if first is not None and pd.notna(first) and len(p) and first < p.index[0] else None,
-        codes=[w["code"], sec, {"Outside the 750": "smaller companies" if any(x["k"] == "small" for x in at["lists"]) else "Nifty 1000"}.get(size, f"Nifty {size}" if size and not size.startswith("Nifty") else size) if ranked else
+        codes=[w["code"], sec, {"Outside the 750": "smaller companies" if any(x["k"] == "small" for x in at["lists"]) else "Nifty 1000"}.get(size, stock_words.SIZE.get(size) or (f"Nifty {size}" if size and not size.startswith("Nifty") else size)) if ranked else
                {"gone": "no longer listed"}.get(w["kind"], "no place yet, too young" if young else "on none of our lists" if len(g.have) == len(everybody.LISTS) else "a list of ours is not here"), *([f"until {stock_words.day(w['was'][2])} {w['was'][0]}"] if w["was"] else [])])
     words, rules = stock_words.words(f)
     third = g.studies.get("twice") if at["lists"] and at["lists"][0]["k"] == "tm" else None
