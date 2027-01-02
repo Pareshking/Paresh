@@ -190,6 +190,7 @@ h1 em.paper{white-space:nowrap;text-decoration-color:var(--yours);text-decoratio
 @media (max-width:47.99em){.choosing .stops{visibility:hidden}.qa>summary .ofjan{grid-column:1}.hq{flex:1 1 100%}.onemore{font-size:var(--f-note)}
   #answer .why{font-size:var(--f-body)}.verd{margin-block-start:var(--s3)}#answer .oh{margin-block-start:var(--s3)}.facts2{margin-block:var(--s2)}.nth{margin-block:var(--s3) .4rem}#answer>.viz{margin-block-start:var(--s3)}
   #t-all th:nth-child(1),#t-all td:nth-child(1){white-space:normal;min-inline-size:8.5rem;max-inline-size:10.5rem}}
+/* eleven columns whole at 1280 px: a price cut in the figure reads as another one */@media (min-width:64em){#t-all thead th{white-space:normal;vertical-align:bottom}#t-all th,#t-all td{padding-inline:.45rem}#t-all tbody th{white-space:normal;min-inline-size:11rem}}
 #t-all th small,#t-all td small{display:block}#t-all .why{font-size:inherit}
 /* the sales most wrong and most right: no name and no heading is cut */
 #t-all.why th,#t-all.why td{white-space:normal}#t-all.why tbody th small{font-weight:var(--w-text);font-size:var(--f-small);color:var(--ink2);line-height:1.3}

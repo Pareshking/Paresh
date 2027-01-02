@@ -75,7 +75,7 @@ def test_a_run_like_the_rule_is_a_coin_toss_or_not_clear(whole):
     a = answer(ALIKE)
     got = said(whole, a)
     n = a["beside"]["all"]["ahead"]
-    assert got["head"][0] == f"Not shown: yours was ahead in {n} of 100 reshuffled pasts{', a coin toss' if 40 <= n <= 60 else ''}."
+    assert got["head"][0] == f"Cannot tell: yours was ahead in {n} of 100 reshuffled pasts{', a coin toss' if 40 <= n <= 60 else ''}."
     assert [q for q, _ in heads(got["folds"])] == FOLDS
 
 
@@ -83,7 +83,7 @@ def test_a_run_like_the_rule_is_a_coin_toss_or_not_clear(whole):
 def test_the_word_for_how_often_it_was_ahead(whole, n, word):
     a = answer(ALIKE)
     a["beside"]["all"]["ahead"] = n
-    assert said(whole, a)["head"][0] == f"{'No' if n <= 10 else 'Perhaps' if n >= 90 else 'Not shown'}: yours was ahead in {n} of 100 reshuffled pasts{word}."
+    assert said(whole, a)["head"][0] == f"{'No' if n <= 10 else 'Perhaps' if n >= 90 else 'Cannot tell'}: yours was ahead in {n} of 100 reshuffled pasts{word}."
 
 
 def test_three_years_only_say_that_they_are_too_short(whole):

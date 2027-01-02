@@ -64,9 +64,9 @@ def test_a_gap_in_points_is_the_difference_of_two_rates():
 def test_the_answer_comes_first():
     d = '{set:null,ch:{shares:"10"}}'
     head, why = page(f"headline(solve({d}))")
-    assert head == "No: behind before 2010 and since." and why.startswith("Clearly only since 2010.")
-    for case, said in (("lb:2,ob:95,ls:2,os:97,v:'passes'", "Yes, before 2010 and since: better, on paper."), ("lb:-2,ob:5,ls:-2,os:3,v:'worse'", "No: worse before 2010 and since."), ("lb:1,ob:70,ls:-1,os:30,v:''", "Not shown: ahead before 2010, behind since."),
-                       ("lb:1,ob:70,ls:2,os:95,v:''", "Not shown: ahead before 2010 and since."), ("lb:0,ob:50,ls:0,os:50,v:''", "No: about level before 2010 and since.")):
+    assert head == "Cannot tell: behind before 2010 and since." and why == "Since 2010 clearly; before 2010 it may be luck."
+    for case, said in (("lb:2,ob:95,ls:2,os:97,v:'passes'", "Yes, before 2010 and since: better, on paper."), ("lb:-2,ob:5,ls:-2,os:3,v:'worse'", "No: worse before 2010 and since."), ("lb:1,ob:70,ls:-1,os:30,v:''", "Cannot tell: ahead before 2010, behind since."),
+                       ("lb:1,ob:70,ls:2,os:95,v:''", "Cannot tell: ahead before 2010 and since."), ("lb:0,ob:50,ls:0,os:50,v:''", "Cannot tell: about level before 2010 and since.")):
         assert page(f"verdict({{{case}}})")[0] == said
 
 
