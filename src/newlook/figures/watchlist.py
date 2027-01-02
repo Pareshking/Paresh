@@ -153,7 +153,7 @@ def plans(lists: dict[str, systems.System | None]) -> tuple[dict[str, list], dic
                 if not why and pd.notna(q) and q > y.rules.buffer_n:
                     why.append(["place", int(q)])
             if s in off:
-                why.append(["off", "nifty_1000" if "Nifty 1000" in off[s] else off[s]])
+                why.append(["off", "nifty_1000" if "Nifty 1000" in off[s] and not off[s].startswith("not in") else off[s]])
             leaves = s in y.plan.sells
             if leaves and not why:
                 why.append(["close"])

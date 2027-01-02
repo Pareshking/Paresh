@@ -31,6 +31,15 @@ def test_the_watchlist_tells_its_portfolio_by_the_fourth_number():
     assert got["BOTH"] == [[0, 0, [], 88.0, 7], [3, 1, [["close"]], 88.0, 3]]
 
 
+@pytest.mark.parametrize("name,why,told", [("smaller_companies", "in the Nifty 1000, so off the Smaller companies from 1 Feb 2027", "nifty_1000"),
+                                           ("nifty_1000", "not in the Nifty 1000 from 1 Feb 2027", "not in the Nifty 1000 from 1 Feb 2027"),
+                                           ("nifty_500", "not in the Nifty 500 from 1 Feb 2027", "not in the Nifty 500 from 1 Feb 2027")])
+def test_a_share_that_left_the_nifty_1000_is_not_said_to_belong_to_it(name, why, told):
+    row = {"CMP": 100.0, "52W High": 110.0, "% 50 EMA": 5.0, "% 200 EMA": 25.0, "ok": True, "q": 7.0, "Symbol": "LEFT"}
+    got, _ = watchlist.plans({name: _list([row], ["LEFT"], {"LEFT": why})})
+    assert got["LEFT"][0][2] == [["off", told]]
+
+
 @pytest.mark.parametrize("missing,told", [((), 3), (("nifty_500",), 3), (("smaller_companies",), None)])
 def test_the_guide_counts_the_listed_shares_without_the_nifty_500_too(missing, told):
     ranked = {"total_market": {"X"}, "nifty_1000": {"X", "Y"}, "smaller_companies": {"Y"}, "nifty_500": {"X"}}
