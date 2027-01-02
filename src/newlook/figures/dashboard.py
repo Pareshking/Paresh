@@ -14,7 +14,7 @@ from typing import Any
 
 import pandas as pd
 
-from src.core import disk_memo
+from src.core import disk_memo, once
 from src.core.logger import logger
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import market_figures as mf
@@ -260,6 +260,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     m500 = member_mask(h500, long.index[long.index >= pd.Timestamp(studies.FIRST)], [c for c in long.columns if c in ever_members(h500)]) if reach and h500 else None
 
     limits = price_limits.AtLimit(day)
+    lists = with_index(lists, index.close)
     out: dict[str, dict | None] = {k: {"none": True, **bf.emptied(lists[k], yardstick.of(k, index.close, day))} if k in lists and not lists[k].unread else None if k in read else {"reading": True} for k in systems.LISTS}
     lists = {k: y for k, y in lists.items() if not y.unread and len(y.book) and y.record.get("live_meta")}      # a list without a book yet: the page says so
     held_any = {s for y in lists.values() for s in y.book["Symbol"]}
@@ -343,6 +344,15 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
 WHY_NOT_CLEAR = {"hardly": "hardly any profit is left without other income", "outside": "whose the other income is, the results do not say",
                  "odd": "an odd tax or a one-off", "many": "many new shares within the year", "split off": "a part of the company was split off within the year",
                  "newest splits": "the newest splits are not here yet", "its trade": "whether other income is its trade is not known just now"}
+
+
+def with_index(lists: dict[str, Any], closes: pd.DataFrame) -> dict[str, Any]:
+    """The lists whose own index has a column of closes. One without is told as not read, as on Portfolio and Actions: it took the page down for every list (S446)."""
+    lack = [k for k in lists if not yardstick.there(k, closes)]
+    if lack:
+        logger.warning("Dashboard: no closes of the index beside %s; told as not read.", ", ".join(lack))
+        once.amiss()
+    return {k: y for k, y in lists.items() if k not in lack}
 
 
 def held_in(out: dict[str, dict | None]) -> list[str]:

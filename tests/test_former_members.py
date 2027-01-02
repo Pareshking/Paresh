@@ -271,6 +271,24 @@ def test_a_stock_that_left_only_the_nano_list_is_a_former_member(monkeypatch):
     assert sync.nano_former(["HELD750"]) == []
 
 
+def test_a_share_that_left_only_the_nifty_500_is_a_former_member(monkeypatch):
+    """S446: a share the Nifty 500 held when NSE took it off, still in the 750, had no price on the pages of the Nifty 500 until the next check."""
+    import scripts.sync_former_member_prices as sync
+    from src.engine import systems
+    from src.engine.extra_universe import SYSTEM_500
+    from src.loaders import extra_universe_loader
+
+    h = {"baseline": {"date": "2010-01-01", "symbols": ["KEEP", "HELD750", "LONGGONE"]},
+         "changes": [{"date": "2015-03-30", "added": ["LEFT"], "removed": ["LONGGONE"]}, {"date": "2026-03-30", "added": [], "removed": ["LEFT"]},
+                     {"date": "2027-01-11", "added": [], "removed": ["HELD750"]}]}
+    monkeypatch.setattr(systems, "membership_for", lambda system: h if system == SYSTEM_500 else None)
+    monkeypatch.setattr(extra_universe_loader, "nifty_500_members", lambda *a, **k: pd.DataFrame({"Symbol": ["KEEP"]}))
+    assert sync.nifty_500_former() == ["HELD750", "LEFT"]           # one gone before the record's first book is not asked for
+    monkeypatch.setattr(extra_universe_loader, "nifty_500_members", lambda *a, **k: pd.DataFrame({"Symbol": []}))
+    assert sync.nifty_500_former() == []                            # without the list every name would read as gone
+    assert "nifty_500_former()" in (ROOT / "scripts" / "sync_former_member_prices.py").read_text(encoding="utf-8").split("def main(")[1]
+
+
 def test_a_leavers_series_is_carried_on_by_nses_moves(monkeypatch):
     # S263 C-F1, 1 Dec 2026: Screener stops a stock the night it leaves the list; its sale at the next fill read
     # the stale close (13 Nano leavers of 30 Oct ended 29 Oct). NSE's later moves now carry it on, joined by ratio.

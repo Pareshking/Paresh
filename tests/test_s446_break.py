@@ -59,6 +59,25 @@ def test_a_record_without_a_month_is_counted_as_one_that_is_not_here(a_list, mon
     assert a_list(SYSTEM_500, json.dumps(kept)).ledger == kept
 
 
+def test_actions_values_the_shares_by_the_months_the_other_pages_count(a_list, monkeypatch):
+    """Actions read the record's file itself. The Nifty 500 has none yet, so its value there was 20% short of Portfolio's and every count of shares with it."""
+    from src.newlook.figures import actions
+    from src.ui import book_series, model_plan
+    from src.ui.views import actions_page
+    counted, asked = {"months": {"2026-12": {"origin": "backfill"}}}, []
+    monkeypatch.setattr(systems.System, "_counted", lambda y, began: counted)
+    monkeypatch.setattr(book_series, "book_series", lambda book, record, ledger, *a: asked.append(ledger))
+    y = a_list(SYSTEM_500, None)
+    actions_page_gather = actions_page.gather
+    monkeypatch.setattr(actions_page, "gather", lambda *a, ledger=None, **k: asked.append(ledger))
+    assert actions.one_list(y, pd.Series(dtype=float), {}) == {"none": True}
+    book_series.book_equity(y.book, y.record, y.ranking, y.deep, None, SYSTEM_500, y.ledger)
+    monkeypatch.setattr(model_plan, "model_plan", lambda *a: asked.append(a[-1]))
+    y.__dict__["emptied"] = None
+    assert y.plan is None and asked == [counted] * 3
+    assert "ledger" in actions_page_gather.__code__.co_varnames[:actions_page_gather.__code__.co_argcount]
+
+
 def read(page: str, name: str = "page.js") -> str:
     return (PAGES / page / name).read_text(encoding="utf-8")
 
@@ -84,3 +103,56 @@ def test_a_portfolio_that_could_not_be_read_has_no_day_in_the_sheet_of_ages():
     out = subprocess.run(["node", "-e", head + said + ";console.log(JSON.stringify(['n500','small','n1000'].map(agesOf)))"], capture_output=True, text=True, check=True).stdout
     n500, small, lost = json.loads(out)
     assert n500[0][0] == small[0][0] == "Prices, holdings, result" and n500[1][0] == "2026-01 to 2026-12" and len(small) == 2 and lost == [["This portfolio", "Could not be read just now"]]
+
+
+def test_a_stock_page_does_not_say_that_no_portfolio_holds_a_share_while_one_could_not_be_read():
+    """Bosch is held by the Nifty 500 alone. Without that list, or with its record cut short, its page said "Not in the paper portfolio"."""
+    from tests.test_s388_stock import said
+    tm = {"k": "tm", "of": 750, "place": 63, "among": 61, "pass": 217, "held": False, "known": True, "since": None, "buffer": 90, "plan": None, "at": {"high": 1800.48, "averages": 1489.87, "e50": 1898.99, "e200": 1489.87}}
+    lost = tm | {"k": "n500", "known": False}
+    for k in ({"lists": [tm], "amiss": ["n500"]}, {"lists": [tm, lost], "amiss": []}):
+        w = said(decided=False, on=False, **k)[0]
+        assert w["rule"].startswith("<b>Not in the paper portfolio of the Total Market.</b>") and w["rule"].endswith("Whether the Nifty 500 portfolio holds it is not known just now: it could not be read.")
+        assert "not held" not in w["nobook"]
+    w = said(decided=False, lists=[tm | {"held": True, "since": "2026-11-02", "bought": [1542.0, 44.6]}], amiss=["n1000", "n500"])[0]
+    assert w["rule"].startswith("<b>In the paper portfolio since") and w["rule"].endswith("Whether the Nifty 1000 portfolio or the Nifty 500 portfolio holds it too is not known just now: they could not be read.")
+    small = tm | {"k": "small"}
+    for k in ({"lists": [tm], "amiss": []}, {"lists": [tm, lost | {"known": True}], "amiss": ["small"]}, {"lists": [small], "amiss": ["n500"]}):         # nothing is missing, or what is cannot hold it
+        w = said(decided=False, on=False, **k)[0]
+        assert "not known" not in w["rule"] and "It is not held" in w["nobook"]
+
+
+def test_the_guide_counts_no_shares_in_common_with_a_portfolio_that_could_not_be_read():
+    from types import SimpleNamespace as NS
+
+    from src.newlook.figures import guide
+    book = lambda *s, **k: NS(**{"unread": None, "book": pd.DataFrame({"Symbol": s}), **k})  # noqa: E731
+    assert guide.in_both(book("A", "B"), book("B", "C")) == 1
+    assert guide.in_both(book("A", "B"), book(unread="track_record_500.json")) is None and guide.in_both(book("A"), None) is None
+
+
+def test_a_portfolio_whose_figures_cannot_be_made_does_not_stop_the_page_of_the_others(monkeypatch):
+    """With half of NSE's list of the Nifty 500 the portfolio held shares without a price: KeyError, and Portfolio was down for every list."""
+    from types import SimpleNamespace as NS
+
+    from src.newlook.figures import portfolio
+    day = pd.Timestamp("2027-01-01")
+    y = NS(as_of=day, unread=None, book=["A"], emptied=None, record={"live_meta": {"fill_date": "2026-12-31"}})
+    levels = pd.DataFrame({k: [1.0, 1.0] for k in ("nifty_total_market", "nifty_500", "nifty_microcap_250", "nifty_1000")}, index=[day - pd.Timedelta(days=1), day])
+
+    def young(y_, beside, *a):
+        if beside.name == "Nifty 500":
+            raise KeyError("PNB")
+        return {"months": []}
+    monkeypatch.setattr(portfolio, "young", young)
+    read = {"total_market": y, **dict.fromkeys(portfolio.YOUNG, y)}
+    assert portfolio.young_lists(read, day, NS(close=levels), lambda k: None) == {k: None if k == "nifty_500" else {"months": []} for k in portfolio.YOUNG}
+    monkeypatch.setattr(portfolio, "young", lambda *a: {"months": []})
+    assert portfolio.young_lists(read, day, NS(close=levels.drop(columns="nifty_500")), lambda k: None) == {k: None if k == "nifty_500" else {"months": []} for k in portfolio.YOUNG}
+
+
+def test_a_list_without_its_index_is_left_out_of_the_dashboard():
+    """The file of NSE's index closes without the Nifty 500: KeyError, and the Dashboard was down for every list."""
+    lists = {"total_market": 1, "nifty_1000": 2, "nifty_500": 3, "smaller_companies": 4}
+    closes = pd.DataFrame(columns=["nifty_total_market", "nifty_microcap_250", "nifty_500"])
+    assert dashboard.with_index(lists, closes) == lists and dashboard.with_index(lists, closes.drop(columns="nifty_500")) == {k: v for k, v in lists.items() if k != "nifty_500"}

@@ -425,7 +425,12 @@ def young_lists(read: dict, day: pd.Timestamp, index: Any, volume: Any) -> dict:
         fits = y is not None and y.as_of == day and not y.unread and (len(y.book) or y.emptied) and y.record.get("live_meta")
         if y is not None and not fits:
             logger.warning("Portfolio: the list %s is left out (prices to %s, the page to %s).", k, iso(y.as_of), iso(day))
-        out[k] = young(y, yardstick.of(k, index.close, day), market, mom, n500, tm, volume(k)) if fits else None
+        try:
+            out[k] = young(y, yardstick.of(k, index.close, day), market, mom, n500, tm, volume(k)) if fits else None
+        except (KeyError, IndexError, ValueError):          # a share it holds without a price in any file, its index not here: this list's fault, not the page's (S446)
+            logger.exception("Portfolio: the list %s is left out, its figures could not be made.", k)
+            once.amiss()
+            out[k] = None
         if out[k] and (f := left_out(k, out[k].get("months") or [])):
             out[k]["left_out"] = f
     return out
