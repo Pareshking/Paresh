@@ -386,3 +386,17 @@ def test_a_table_that_opens_later_has_a_name():
     script = (PAGES / "data" / "page.js").read_text(encoding="utf-8")
     assert "const K=(h,rows,name)=>`<table aria-label=\"${name}\">" in script and script.count("'All days on which our change is not the exchange’s')") == 1
     assert all(t in script for t in ("'Large moves our rule marked as possible splits')", "'Shares at their lowest allowed price')", "'Our lists as they lie here now')", 'aria-label="The files, one by one"'))
+
+
+# ── Market ────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("average, index, say", [
+    (0.0, 0.0, "their lead is at its best now, against the average share and against the Nifty 500."),
+    (0.0, -2.5, "against the average share their lead is at its best now, against the Nifty 500 2.5% below its best."),
+    (-4.0, -2.5, "against the average share their lead is 4.0% below its best, against the Nifty 500 2.5% below its best.")])
+def test_the_lead_of_the_strongest_is_not_told_twice(average, index, say):
+    """3 June 2024: "against the average share their lead is at its best now, against the Nifty 500 at its best now" (S423)."""
+    line = cut("market", "put('strongAnswer',G.part?", "\n").replace("put('strongAnswer',", "const out=(", 1)
+    at = cut("market", "at=v=>v>-.05?G.part", ",wa=")
+    case = {"G": {"part": True}, "lm": "May", "z": ["d", average, index]}
+    assert said(f"const un=v=>Math.abs(v).toFixed(1)+'%',{at};{line}", [case]) == ["Worked out, before costs: " + say]
