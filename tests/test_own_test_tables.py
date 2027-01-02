@@ -39,6 +39,20 @@ def test_an_adjusted_price_gives_the_same_locks():
     assert (ot.locks(bar("A", **x))["value"].to_numpy() == ot.locks(bar("A", **x, factor=.137))["value"].to_numpy()).all()
 
 
+def test_a_share_at_its_limit_after_a_demerger_is_locked_though_the_corrected_price_stands_still():
+    """AGI stood at its lower limit for four days after its demerger of August 2019. Those falls are taken out with the demerger (S426), and with them the locks went: a sale that
+    nobody could make counted as made (user, 31 Dec 2026: "if stock is locked at price limit, one can't buy or sell")."""
+    d = bar("A", [200, 120, 108, 97.2, 99], highs=[201, 125, 112, 97.2, 101], lows=[199, 119, 108, 97.2, 97])
+    d["factor"] = [97.2 / 200, 97.2 / 120, .9, 1, 1]
+    for c in ("close", "high", "low"):
+        d[c] = d["raw_close"] * d["factor"] if c == "close" else d[c] * d["factor"]
+    assert d["close"].round(6).tolist() == [97.2, 97.2, 97.2, 97.2, 99]
+    assert ot.locks(d).set_index("date")["value"].to_dict() == {DAYS[2]: -1, DAYS[3]: -2}          # not the ex-date, whose fall is the demerger's own
+    split = bar("B", [100, 50, 47.5], highs=[101, 51, 50], lows=[99, 49, 47.5])
+    split["close"] = [50, 50, 47.5]
+    assert ot.locks(split).set_index("date")["value"].to_dict() == {DAYS[2]: -1}
+
+
 def test_the_bands_are_the_periods_own():
     old = pd.bdate_range("1999-01-04", periods=3)
     assert len(ot.locks(bar("A", [100, 92], lows=[99, 92], days=old))) == 1            # 8%, a band of 1999
