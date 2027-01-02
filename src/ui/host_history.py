@@ -14,7 +14,7 @@ host. Measured on the live site on 14 Dec 2026 (docs/archive/SITE_AUDIT_2026-11-
   stock (app.py sends any ?stock= to the Screener).
 
 This bridge has no visible output. Its JavaScript runs in the app's own document (a v2 component has no
-frame of its own) and reaches the host page, which is on the same origin. It does two things:
+frame of its own) and reaches the host page, which is on the same origin. It does three things:
 
 1. It turns the host's pushState for the address the host is already on (same path, so a query-only
    change, which is what SET_QUERY_PARAM makes) into replaceState. The frame's own entries stay, so each
@@ -22,6 +22,12 @@ frame of its own) and reaches the host page, which is on the same origin. It doe
    pushes.
 2. It copies the frame's query to the host's address bar with replaceState. It never copies ?owner=,
    and it drops one the host shows (the owner key stays out of the address bar, C08-034).
+
+3. The new pages (static/newlook/frame.js) write their address to the host's bar before the host hears of the
+   step. The host then pushed the new query under the page it last knew (/screener?stock=X while the bar read
+   /stock?stock=X), so rule 1 took it for another page and let the dead entry through: Back and "← Screener"
+   undid that entry alone (S433, 2 Jan 2027). While a new page stands, every push of the host becomes a
+   replace with the address that page names.
 
 It does nothing when the app is the top page (a local run, the /~/+/ address) or the host cannot be
 reached; the behaviour before S236 F16 then stands. It reports nothing to Python, so it costs no rerun.
@@ -52,6 +58,9 @@ export default function() {
     const hostPush = top.__ppHostPush;
     h.pushState = function (state, title, url) {
       try {
+        // 3. A new page has written its address there already, and its own entry is the reader's step.
+        const own = window.__newlook && window.__newlook.shown && window.__newlook.shown();
+        if (own) return h.replaceState(state, title, own);
         if (url !== undefined && url !== null &&
             new top.URL(String(url), top.location.href).pathname === top.location.pathname) {
           return h.replaceState(state, title, url);

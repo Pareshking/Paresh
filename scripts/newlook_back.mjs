@@ -1,4 +1,5 @@
-/* Back, and a page's own way back, inside the host's outer page (S433): Screener, a share, its own link back, Back, the menu, Back three times.
+/* Back, and a page's own way back, inside the host's outer page (S433): Screener, a share, its own link back, Back, the menu, Back three times; then
+   Market, a reload (a phone does that by itself to a page that lay in the background) and Back.
        node scripts/newlook_host.mjs 8700 http://127.0.0.1:8612 &   node scripts/newlook_back.mjs http://127.0.0.1:8700        (or the real host's address) */
 import {createRequire} from 'node:module';
 const {chromium,devices}=createRequire(import.meta.url)('playwright');(async()=>{const A=process.argv[2],b=await chromium.launch(),c=await b.newContext({...devices['Pixel 7']}),p=await c.newPage();let bad=0;
@@ -17,4 +18,6 @@ await press('a[href*="stock?stock="]');await see('a share','/stock?*');
 await fr().evaluate(()=>{const a=[...document.querySelectorAll('#menu a,nav a')].find(x=>/market$/.test(x.getAttribute('href')||''));a.click()});await see('menu to Market','/market');
 await fr().evaluate(()=>{const a=[...document.querySelectorAll('#menu a,nav a')].find(x=>/sectors$/.test(x.getAttribute('href')||''));a.click()});await see('menu to Sectors','/sectors');
 await back();await see('Back 1','/market');await back();await see('Back 2','/stock?*');await back();await see('Back 3','/screener');
+await fr().evaluate(()=>{const a=[...document.querySelectorAll('#menu a,nav a')].find(x=>/market$/.test(x.getAttribute('href')||''));a.click()});await see('menu to Market','/market');
+await p.reload({waitUntil:'domcontentloaded'});await see('a reload','/market');await back();await see('Back after the reload','/screener');
 say(bad?'FAULTS '+bad:'all well');await b.close();process.exit(bad?1:0)})().catch(e=>{console.log('ERR',e.message.slice(0,400));process.exit(1)});
