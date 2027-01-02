@@ -1,16 +1,23 @@
+fd0c34d5 Merge claude/a-left-month: a held share without a close is named in the plan, the two that wait for a sale stay out (S390, S458)
+c7599abb The monthly notices check is called in the form the workflow test reads; an empty box is the default (S197)
+b2d7a3f4 Changelog and the January rehearsal's page: what the other branch's merge needs, whose score was used (S458)
+c2084803 A held share without a close stands in the plan as the sale it is; the end of January rehearsed and written down (S458)
 0446a319 Merge main at 4cc8dca9 (the same files as #936's head)
 ab45cc19 Merge the version that opens (#936)
 b11348d6 S390: February's print of the rules in the test of S329, two words in the paper
 4cc8dca9 The Nifty 500 portfolio on the new pages, one tax rule, own tests after a corrected price, still behind their switch (S446, S456, S459) (#936)
 ffd90ffd docs: S390 on from February 2027: what changes for a reader, where it is, how it was checked, the way back
 287c35fc S390, pages: one name for the lowest allowed price, and the tests that cut a piece out of a page
+2ce4d8e3 The rehearsal's short-benchmark night works on a day-late freeze too (S458)
 62939394 S390, pages: who waits after a check, and for which sale
 e92dfb4c Screener in Firefox on a small phone: the line across the table wraps again (S446)
 1a3c3cc6 The order of the merges after the opening (S460)
+83823d97 A stock page names the list a share has left; the rehearsal moves the stamp the new pages read (S458)
 e92504c8 S459's note: the middles as the Sectors page counts them
 61473a54 Join the Nifty 500 pages, corrected prices in own tests, one tax rule and the evening's answers (S446, S456, S459)
 37a345e9 Merge remote-tracking branch 'origin/claude/b-own-test-prices' into a-sunday
 3694bc13 S459's row: built, old and new figures written
+90235111 The rehearsal's freeze step fits the other branch; NSE's notices against all eight lists once a month, by hand only (S458, S197)
 4dca12c5 S459: one tax rule for the times of profit and the charts; Symphony's chart no longer invents outside owners
 6bb7ac7e Merge branch 'b6/b-nifty500' into b6/b-own-test-prices
 7f1afe7a feat(record): a new share is bought only for an old one really sold, on from February 2027's book (S390, the user's yes of 2 January)
@@ -20,6 +27,7 @@ f01d2abb fix(record): the tables of S390 read a stored later evening too
 7f175548 feat(record): the record's run, the freeze, its bundle and the month books know a book that changes between two reviews (S390, off)
 b8c8d8e0 feat(record): a new share is bought only for an old one really sold, built behind a switch that is off (S390)
 c3712aba The user's answers of 2 January, 20:57: eight questions and the Nifty 500 (S375, S390, S402, S339, S410, S446, S459)
+59963a59 The month-end rehearsal takes any month's dates; its plans, trades and the freeze of every record are steps of it (S458)
 e8d57bf1 Merge branch 'b6/b-nifty500' into b6/b-own-test-prices
 97e85583 The audit looks for large dividends after 9 October too; S141, S188, S212 closed, S247 and S163 brought up to date (S458)
 e2f312e4 S458 group 2: S247, S331, S141, S212, S163, S188 and S332 read and measured

@@ -43,3 +43,22 @@ No script error, no failed request, nothing wider than the screen, no "undefined
 1,749 figures of these pages compared with the ranking files by program (n500/last/cmp.py): close, company value, changes over 1, 3, 6, 9 and 12 months, place and number in its list, 50-day average (line, pass, distance), one-year-high line: all equal, but for one rounding (GTL Infra: 6.4% under its average, page "7% below", because the line is shown as 1.03 at a price of 0.96; not counted).
 The distance from the highest close ever: against NSE's long closes all equal; the field ATH of the ranking files is an older figure which the pages do not use.
 Twelve sector middles of the smaller list by NSE's sectors: equal. The same sector's middle differs between lists, as the page says (each in its own list).
+
+## Text on top of text, by program (n500/last/over.js; proved first with an overlap made on purpose)
+Every text box of a page against every other, folds open to the third level, pictures drawn: 1440, 390 and 360, all twelve pages, all lists where a page has them, and seven stock pages. Nothing lies on anything.
+Two false alarms on the way, both refuted: Sectors at 360 and 390 (contents of closed inner folds were counted; the picture sec390_tap.png is clean) and Screener at 360 ("Consumer services" runs under the price only in the box model; on the page it is cut with "...").
+
+## Find 4 (weight 1): the ordinary day of a share with missing days differs between the Screener and its own page
+Screener (its file, column "Ordinary day %", and the opened row, "An ordinary day is ...") against the stock page ("In the last year half of its days moved less than ..."):
+UEL 2.3 against 2.8; SWANDEF 1.3 against 1.8; RELINFRA 2.0 against 2.2; EMBDL 1.7 against 1.9. Only these 4 of the 1,218: shares with more than ten days without a price in the year. CCAVENUE and KICL (4 and 7 such days) are equal, and so are 116 of the 117 others of the sweep.
+Own count for UEL: over the days with a price 2.86; with the empty days filled, so counted as no move, 2.25. So the Screener counts a day without a trade as a day without a move; the stock page is right.
+
+## The same share on its own page and in the Screener's file, 120 shares
+Equal: times of profit 49 + 9, "as filed" beside it 34, its own business's profit a share 50, money traded a day 120, highest close 117, ordinary day 116 of 117 (find 4).
+"Keeps ₹x of each ₹100" differs by design: the Screener says "other income counted" in the opened row, the stock page "its business".
+
+## Closing count (2 January 2027, 17:30 UTC)
+Pages: all twelve with every list button, at 360, 390 and 1440, light and dark; about 21 stock pages read through, 120 more by program. About 1,000 presses; 158 addresses followed, all links' share codes checked against the price file. Figures: about 150 by hand recount, about 2,400 more by program on the stock pages.
+Cold start, by this machine: Dashboard figures at 12 s, whole at 30 s; Actions 22 s; Portfolio 18 s; with the kept cache 10/22 s and 2.5 s.
+Clock ahead (4 Jan 10:00, 5 Jan 08:30 and 10:10 IST): no wrong sentence. NEWLOOK_TODAY does not exist at 4cc8dca9; the clock was moved in the server and the browser instead.
+No find of weight 3. One of weight 2 (find 2). Three of weight 1 (1, 3, 4).

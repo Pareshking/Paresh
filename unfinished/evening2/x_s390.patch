@@ -1,5 +1,48 @@
+diff --git a/.github/workflows/index_notices_month.yml b/.github/workflows/index_notices_month.yml
+new file mode 100644
+index 00000000..111ce4de
+--- /dev/null
++++ b/.github/workflows/index_notices_month.yml
+@@ -0,0 +1,37 @@
++name: Index notices, once a month
++
++# S197 (b) (owner, 22 Nov 2026: the notices "at 25 of every month", all lists). The month's changes in our eight index lists against
++# NSE's notices, every notice fetched and read once more. Writes nothing: the log and its warnings are the reader.
++# Started by hand only. Not switched on: for that, add `schedule: [{cron: '20 5 25 * *'}]` under `on` and this name to the list in
++# scheduled_failure_alert.yml. The daily readings in nse_reference_sync.yml and daily_sync.yml stay whatever happens here: since S309
++# and S330 they decide which list is ranked on a signal night.
++
++on:
++  workflow_dispatch:
++    inputs:
++      since:
++        description: The day before the month begins (YYYY-MM-DD; empty = the 25th of the month before)
++        default: ""
++      today:
++        description: The day it ends at (YYYY-MM-DD; empty = today)
++        default: ""
++
++permissions:
++  contents: read
++
++jobs:
++  compare:
++    runs-on: ubuntu-latest
++    timeout-minutes: 10
++    steps:
++      - uses: actions/checkout@v7
++      - uses: actions/setup-python@v7
++        with:
++          python-version-file: .python-version
++      - run: pip install -r requirements.txt
++      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null
++      - name: The month's changes against NSE's notices
++        env:
++          SINCE: ${{ inputs.since }}
++          TODAY: ${{ inputs.today }}
++        run: python scripts/index_notices_month.py --again --since "$SINCE" --today "$TODAY"      # an empty one is the default
 diff --git a/CHANGELOG.md b/CHANGELOG.md
-index 4ea3fa05..a30f3d49 100644
+index 4ea3fa05..62e9eb41 100644
 --- a/CHANGELOG.md
 +++ b/CHANGELOG.md
 @@ -1,6 +1,7 @@
@@ -10,6 +53,28 @@ index 4ea3fa05..a30f3d49 100644
  - **A fourth paper portfolio, the Nifty 500, for the new pages.** A button beside the Total Market, the Nifty 1000 and the smaller companies: its own 20 shares by the same rule and on the same days, beside the Nifty 500 itself. From the close of 30 September 2026 to 1 January 2027 it is up 6.5%, its index 7.0%. Its months of January to September 2026 are calculated from past prices and stand on a card of their own. No figure of the other three changes (S446).
  - **The Nifty 750's list now follows NSE's notices of who joins and leaves, as the Nifty 1000's does.** NSE changes its own file during the night before a change takes effect. On a review night our run could come before it, and Actions could then name one trade too few or too many. Both lists now take a change that reaches the new month's book on the review night itself. No list, rank, book or recorded month of today changes (S330).
  - **The all-time high is one figure, with one day, on every page.** It is counted from every close since August 1997, on NSE and, before a company came to NSE, on BSE. Before, the pages took it from a list that began about ten years ago, so some old highs were missing: MMTC's is Rs 1,348 of January 2008, not Rs 121 of July 2024. 257 of the 1,467 ranked shares change by more than 1%. Where the figure is not certain, the page says why: our closes begin later, or a part was split off since and the price before it rests on our own measure. No rank, list or record uses it, and none changes (S368).
+@@ -13,6 +14,7 @@
+ - The Backtest opens on the newest live rules by itself when they change (S334).
+ - Backtest: after a past price is corrected, a reader's own test is counted again from the new prices. Before, the same settings could show the earlier result until the site was started again (S456).
+ - The first page after the server starts no longer waits for NSE: our own copy of the market values is used when it is of the same day, and NSE is waited for six seconds at most (S418).
++- Actions and the Dashboard: a held share without a closing price on the day of the check is named as a sale, as the record sells it. Among the smaller companies it was left out of the plan, which then named nineteen of twenty shares (S458).
+ - After a month is locked, the ranking is stored again the same night, so a first visitor does not wait while it is worked out (S419).
+ - Actions: coming splits and dividends are known to the day NSE's list was asked for, not only to the last date in it, so the page no longer calls later days a gap (S415).
+ - Data: the table of files names the record of the Nifty 1000's momentum too (S416).
+diff --git a/docs/MEMBERSHIP_FROM_NOTICES.md b/docs/MEMBERSHIP_FROM_NOTICES.md
+index 5afe53b9..c2b760f5 100644
+--- a/docs/MEMBERSHIP_FROM_NOTICES.md
++++ b/docs/MEMBERSHIP_FROM_NOTICES.md
+@@ -45,6 +45,9 @@ and the backtester says so. The Nifty 500 back to 1 Aug 1998 is in `nse_index_re
+   company without a code) leaves the list to NSE's file, with a warning each morning. So does a notice we never read.
+ - **Once NSE's file carries a notice,** it stops ruling a week after its day: what the file says later is newer. A file that never follows stays
+   overruled, with a warning each night from the eighth day.
++- **Once a month** `scripts/index_notices_month.py` sets every recorded change of all eight lists against the notices and reads each notice from NSE again
++  (S197 (b), `index_notices_month.yml`, by hand only, writes nothing; not switched on). It adds to the daily readings and replaces none: they decide
++  the list a signal night ranks.
+ - `nse_reference_sync.yml` also brings NSE's symbol, name, listing and action feeds.
+ - CI's `nse-index-membership-rebuild.yml` replays the reconstruction and cross-checks it with NSE's `IndexInclExcl.xls`.
+ 
 diff --git a/docs/TODO.md b/docs/TODO.md
 index 2d4db1c4..9142c0e1 100644
 --- a/docs/TODO.md
@@ -283,8 +348,114 @@ index 00000000..8419d9d8
 +
 +## The way back
 +`BUY_AFTER_SALE = False` in `src/core/config.py` before the evening of 29 January 2027: then nothing differs, and the sentences never appear (the tests that say the switch is on turn with it). After that evening February's portfolio stands on the rule: then the way back is a change of its own, with a last month for it, and not the switch.
+diff --git a/docs/archive/S458_LEFT/END_OF_JANUARY.md b/docs/archive/S458_LEFT/END_OF_JANUARY.md
+new file mode 100644
+index 00000000..56dce0e2
+--- /dev/null
++++ b/docs/archive/S458_LEFT/END_OF_JANUARY.md
+@@ -0,0 +1,100 @@
++# The end of January 2027, rehearsed (S458)
++
++2 January 2027. The month-end of 28 January to 2 February was run through with the clock set forward, in a marked sandbox.
++Nothing was published. The prices after 1 January are made up (a seeded random walk), so every name and figure below only
++shows that the machine does what the rules say. It is no forecast.
++
++## The days
++
++| What | Day | Clock (UTC) |
++|---|---|---|
++| The signal: each list is ranked | Thu 28 January | the evening, about 17:05 |
++| The trades, at the close | Fri 29 January | |
++| The index list the book is ranked on | that of Mon 1 February | |
++| First night January can be saved | 1 February, 19:00 (2 February, 00:30 in India; GitHub starts it up to five hours late) | 19:00 |
++| The next check and its trades | Thu 25 and Fri 26 February | |
++
++NSE's only holiday in those weeks is 26 January. `python scripts/rehearse_january.py dates --month 2027-01` prints this for any month.
++
++## The tool
++
++`scripts/rehearse_january.py` takes its dates as arguments now. New: `dates`, `plans` (what each list will sell and buy), `traded` (whether
++it did), `freeze` (every record the monthly job saves, in its order, each bundle replayed; twice, or a day late), `--skip` and `--closes-through`.
++Check of the tool itself: December 2026 made again on today's files gave all ten saved records and all ten stored books unchanged.
++
++## Step by step
++
++| Step | What came out | Against the rules |
++|---|---|---|
++| 28 January, evening | The 750: PVRINOX (96th) and SHYAMMETL (123rd) leave, HONASA and ITCHOTELS come. Nifty 1000: KRISHANA (119th) leaves, HONASA comes. Smaller companies: MANAKSTEEL leaves (below ₹1,000 Cr), SCPL comes | Worked out a second time from NSE's long file, with averages, highs, the sector limit and the 90 places counted apart from the site's code (the score itself is the site's): the same in all three |
++| Its pages, new and earlier form (24) | All drawn, no error. "Decided tonight: two leave, two come in. It changes at the close of Fri 29 Jan" | Right |
++| 29 January, evening | Every trade as planned in all three lists, at that day's close | Right |
++| 1 February, evening | January stands as finished, not yet saved; next check 25 February | Right |
++| The saving, 1 February 19:00 | 13 records run: January in 12 of them, nothing in Combined, which ended in December. No older month moved. The stored January and February books are the traded ones | January counted apart from the stored book and NSE's closes: the 750 −0.89% before costs, −0.91% saved; the other eleven fit too, their costs taken off |
++| Practice books | 25 shares, long look back and "Best mix" get their first month (since the close of 31 December). Best mix +0.33%, 1.2 points ahead of the 750's list | The nine books' sells and buys of 29 January worked out apart, on the site's score: the same in all nine |
++| The ranking after the saving (S419) | The saving publishes NSE's closes. Where that fills a hole, the app ranks anew for each first visitor ("price fingerprint differs"); after the next daily sync the stored one fits again | As built |
++| 2 February, evening | February so far, January "final since 1 February", the practice table with nine books | Right |
++
++## The ugly cases
++
++| Case | What happens |
++|---|---|
++| The price source is a day late on the signal night | The pages stay at 27 January and say so: "The check was at the close of Thu 28 Jan. Its prices are not here yet"; on the morning of the 29th, "These prices are one trading day late … The portfolio is due to change at today’s close. We cannot show it until the prices arrive." When the prices come, the plan is the same to the last place |
++| NSE changes its list after the signal night | With a notice (made up: GLENMARK out, RAYMOND in from 29 January) the plan already follows it; plan and record are the same whether NSE changes its file before our run or after. Without any notice they differ by one trade, and the night job warns |
++| A share without a close on 28 January, in no source | The held one is sold, the one to be bought is not. Plan and record agree in the 750 and the 1000. Among the smaller companies the plan left the held one out: mended, below |
++| The same, and NSE has the close (S324) | For the smaller companies NSE's close is filled in that evening and the plan is the whole one. For the 750 and the Nifty 1000 it is not: see "For the user", 1 |
++| The saving run twice | Nothing written the second time |
++| The saving a day late | The same twelve months, the same books |
++| The index file behind the prices on the saving night | The saving refuses, so the alert comes; nothing written |
++| Two saving runs in the queue | The second writes nothing |
++
++## Mended on the branch
++
++1. **A held smaller company without a close vanished from the plan.** Actions said "sells one and buys two, the other 18 are not touched":
++   nineteen of twenty. The record sold it. The gate that compares plan and record would have been red on every pull request. Cause: ELCIDIN has had no
++   price since 30 December, and one such stock switches off "ranked on its last price" for its whole list. The plan, both Actions pages, both
++   dashboards and the gate now name it, with "no close on the day of the check" (`src/ui/model_plan.py`, `without_a_close`).
++2. **A stock page said "no longer in its index"** of a smaller company; those are a list of our own. It names the list now (`src/newlook/lib/stock_words.py`).
++3. **Two faults of the rehearsal itself:** its short-index night called a right saving a fault on a day-late run; it left the stamp behind that the
++   new pages read for "splits after … are not checked".
++
++No rank, saved month or book of today moves: on today's files the plan, the assessment and the ranking of all three lists are equal, line by line, with the code before and after (2,282 lines); nothing in the ranking or the record was touched.
++
++## For the user
++
++1. **A share of the 750 or the 1000 that the price source misses on the evening of 28 January while NSE has it.** The page that evening sells it (or does not buy it). Since the
++   saving reads NSE's closes, the record of 2 February keeps it. In the rehearsal the page sold GLENMARK and bought FORCEMOT and ICIL; the record kept
++   GLENMARK and bought ITCHOTELS. The rule "NSE wins if we don't have it" (24 December) was built for the smaller companies only. Giving it to all three lists is one argument in
++   `scripts/sync_screener.py` (`fill_extras_from_nse(merged, fetched, sorted({*symbols, *extras}), …)`); tried in the sandbox, the plan became the whole one. It moves ranks on such an evening, so it is not built.
++2. **From 29 January one smaller company without a close holds the whole list's ranking back a day,** up to five sessions: on 25 February too, if one has none. The cause is ELCIDIN again: `carried_symbols`
++   in `src/engine/pipeline.py` carries all or none. It should leave a stock without a price for over five sessions out of the question. Not built, for the same reason.
++
++## For the account that holds the new pages
++
++- `static/newlook/pages/portfolio/page.js`, lines 44 and 96 (`crossed`, `how`): "no longer in its index" also for the smaller companies. The Dashboard has the right words (`goneFrom`, line 76 of its page.js).
++- `static/newlook/pages/stock/page.js`, line 157: the same.
++- `src/newlook/figures/stock.py`, `outgrown()`: add `"no_close": s in y.plan.no_close` to the row. The words for it are in `stock_words.py`, tested. Without it the stock page of a held smaller company
++  without a close says "It is no longer one of the smaller companies", and its head "on none of our lists".
++- `static/newlook/pages/actions/page.js`: late on the evening of the check, while its prices are missing, "It is decided on Thursday" stands on that Thursday. The Dashboard says it better.
++- Backtest stays at 31 December: no job makes `data/backtest_page.json` (S457, known).
++
++## The Nifty 500 (S446)
++
++Both branches merge with this one but for two neighbouring lines of `src/newlook/lib/stock_words.py`: theirs for `norules` ("our four groups"), this branch's for `rulehead`; a test says if it went wrong. Their record joins the saving as a fourteenth run, and the tool reads it from the workflow. Their own rehearsal step stands. Nothing of theirs was run here.
++
++## Once a month, all notices (S197 (b))
++
++`scripts/index_notices_month.py` sets every change in our eight lists against NSE's notices and reads each notice again. December: every change accounted for, 92 readings, none differs; one
++minute. Its workflow is started by hand only. The wish "its daily step removed" cannot be met any more: since S309 and S330 the daily readings decide the list a signal night ranks.
++
++## Left for the real nights
++
++- 28 January, 22:30: three plans on Actions; ELCIDIN's price; no share of the 750 or 1000 without a close (item 1).
++- 29 January, morning: the plan unchanged. Evening: the trades.
++- 2 February, about 06:00: January saved in twelve records; the practice books' first month (a failed practice book is a warning only, no alert); by 09:30 the ranking stored again.
++  The to-do list calls this "the lock of 29 January" (S418, S419): it is the night from 1 to 2 February.
++
++## Not checked
++
++The downloads themselves, R2 and the release; the commit and push of the saving job (the queued-run case does use its own commit step); GitHub's start times; the index file missing on the signal night itself; the price source late on 29 January; the sheets of whole
++shares; phones (only 1,400 pixels wide); real prices.
 diff --git a/scripts/canonical_parity_check.py b/scripts/canonical_parity_check.py
-index f86dc6d9..a3e40127 100644
+index f86dc6d9..2af17b40 100644
 --- a/scripts/canonical_parity_check.py
 +++ b/scripts/canonical_parity_check.py
 @@ -94,7 +94,7 @@ class RaisedWarnings:
@@ -296,6 +467,15 @@ index f86dc6d9..a3e40127 100644
  from src.engine.actions import plan_rebalance  # noqa: E402
  from src.engine.backtest_export import research_kwargs  # noqa: E402
  from src.engine.backtester import hold_cap_on, run_backtest  # noqa: E402
+@@ -119,7 +119,7 @@ from src.loaders import price_source as ps  # noqa: E402
+ from src.loaders.price_loader import fetch_benchmark_history  # noqa: E402
+ from src.loaders.ranking_store import read_snapshot, snapshot_url  # noqa: E402
+ from src.ui.canonical_book import current_book  # noqa: E402
+-from src.ui.model_plan import off_list_sells  # noqa: E402
++from src.ui.model_plan import off_list_sells, without_a_close  # noqa: E402
+ 
+ BOOK_COLS = ["Symbol", "Entry Date", "Entry Price", "Price Now", "Weight %"]
+ TOL_PCT = 1e-6  # weights and caps, in percent
 @@ -425,13 +425,16 @@ def _run_checks(checks: dict[str, dict]) -> int | None:
      books = res.get("month_books") or {}
      labels = record_sector_map(sorted({s for bk in books.values() for s in bk["Symbol"]}))
@@ -323,7 +503,21 @@ index f86dc6d9..a3e40127 100644
          )
          rr = compare_monthly_ledger(ledger, r["equity_curve"], r["benchmark"], accepted=accepted)
          record("research_default", bool(rr["passed"]), counts=rr["counts"])
-@@ -595,6 +599,12 @@ def _plan_matches_record(rank: pd.DataFrame, meta: dict, res: dict, system: str,
+@@ -571,9 +575,10 @@ def _plan_matches_record(rank: pd.DataFrame, meta: dict, res: dict, system: str,
+     record's latest rebalance was signalled on: neither the published one nor, from `store`, _rank_at's.
+ 
+     Actions' planner as model_plan runs it: plan_rebalance on the ranking with the book before that rebalance as
+-    the holdings, and a holding off the list the new book is ranked on sold whatever its rank (off_list_sells), under the
+-    selling rule of that signal (live_config_at). `closes`: the app's own frame, for the 200D EMA the published ranking
+-    does not carry (exit_watch.with_exit_average)."""
++    the holdings, and a holding off the list the new book is ranked on sold whatever its rank (off_list_sells), as is one
++    without a row in the ranking for want of a close that day (without_a_close, S458), under the selling rule of that
++    signal (live_config_at). `closes`: the app's own frame, for the 200D EMA the published ranking does not carry
++    (exit_watch.with_exit_average)."""
+     live = res.get("live_meta") or {}
+     signal = pd.Timestamp(live["signal_date"]) if live.get("signal_date") else None
+     ranked_on = _ranked_on(meta)
+@@ -595,7 +600,14 @@ def _plan_matches_record(rank: pd.DataFrame, meta: dict, res: dict, system: str,
          rank = _plan_labels(rank, system, ranked_on)
      prior = books[keys[-2]]["Symbol"].tolist()
      lb = res["live_book"].set_index("Symbol")
@@ -334,8 +528,799 @@ index f86dc6d9..a3e40127 100644
 +        prior = list(review["before"])
 +        lb = pd.DataFrame({"Weight %": {s: w * 100 for s, w in review["plan"].items()}})
      off = off_list_sells(prior, system, signal)
++    shut = [s for s in without_a_close(prior, rank, closes, signal) if s not in off]
      ranked = rank[~rank["Symbol"].astype(str).isin(off)] if off else rank
      cfg, keep = live_config_at(signal), rules_at(signal)
+     if keep.exit_ema != BUY_EMA and f"Above {keep.exit_ema} EMA" not in ranked.columns:
+@@ -605,7 +617,7 @@ def _plan_matches_record(rank: pd.DataFrame, meta: dict, res: dict, system: str,
+     plan = plan_rebalance(ranked, [s for s in prior if s not in off], top_n=int(cfg["top_n"]),
+                           buffer_n=keep.buffer_n, stock_cap=float(cfg["stock_cap"]),
+                           sector_cap=float(cfg["sector_cap"]), exit_ema=keep.exit_ema)
+-    sells = sorted(set(off) | set(plan.sells))
++    sells = sorted(set(off) | set(shut) | set(plan.sells))
+     exp_buys, exp_sells = sorted(set(lb.index) - set(prior)), sorted(set(prior) - set(lb.index))
+     wdiff = float(((plan.weights * 100).reindex(lb.index) - pd.to_numeric(lb["Weight %"])).abs().max())
+     # Under let-winners-run the planner's equal targets are not the struck
+diff --git a/scripts/index_notices_month.py b/scripts/index_notices_month.py
+new file mode 100644
+index 00000000..653ed8aa
+--- /dev/null
++++ b/scripts/index_notices_month.py
+@@ -0,0 +1,180 @@
++#!/usr/bin/env python3
++"""Once a month: NSE's notices of the month against what we recorded for each of the eight index lists (S197 (b)).
++
++    python scripts/index_notices_month.py                        # the month to today, from the ledgers on file
++    python scripts/index_notices_month.py --again                # every notice of the month read from NSE once more
++    python scripts/index_notices_month.py --since 2026-11-25 --today 2026-12-25
++
++User, 22 Nov 2026: "no pdf read is required", "we can have it at 25 of every month": the lists come from NSE's daily files, and
++the notices are the check. Since S309 and S330 (1 Jan 2027) the notices for the Nifty Total Market and the Nifty 1000 also decide
++what is ranked on a signal night, so their two readers run every morning and evening and stay. What was missing is this: the six
++lists the Total Market is made of were compared with no notice at all. This reads nothing new by itself: both ledgers hold every
++notice and what each does to every list (`parts`). Nothing is written.
++
++For each list, its changes recorded since the 25th of the month before:
++  named        a notice names the company for that list, within GRACE_DAYS of the day we recorded
++  new code     NSE changed the company's ticker: one share out and the same one in
++  new listing  a company NSE listed in those days (a demerger's share takes its placeholder's seat without a notice)
++  no notice    none of these: a person looks. A warning
++and the other way: a change a notice names, due by today, that the list's record never took in. A warning while the list stands
++against the notice today; a line when it does not (NSE's Nifty 500 file never showed HEGRAPHITE, which a notice of 3 Dec took out).
++
++With --again each notice of the month is fetched again and read again: a file NSE has changed since, or one this code now reads
++another way than the ledger says, is a warning. Exit 1 only when NSE's notices cannot be fetched.
++"""
++from __future__ import annotations
++
++import argparse
++import hashlib
++import json
++import sys
++from datetime import date, timedelta
++from pathlib import Path
++
++import pandas as pd
++import requests
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT))
++sys.path.insert(0, str(ROOT / "scripts"))
++
++import nifty1000_notices as nn  # noqa: E402
++import total_market_notices as tm  # noqa: E402
++
++from src.engine import index_notices  # noqa: E402
++
++LISTS = {index_notices.TOTAL_MARKET: "Nifty Total Market", "nifty_1000": "Nifty 1000", **tm.PARTS}
++HOW = (("added", "included"), ("removed", "excluded"))
++READ = ("effective", "mentions", "included", "excluded", "parts", "hold", "placeholders")      # what a reading says, without its stamps
++
++
++def month_before(day: date) -> date:
++    """The 25th of the month before `day`: the day the last check ended at."""
++    return (day.replace(day=1) - timedelta(days=1)).replace(day=25)
++
++
++def boxes(notices: list[dict], key: str) -> list[tuple[dict, dict]]:
++    """(notice, what it puts into and takes out of the list `key`) for each of the ledger's usable notices that moves it."""
++    out = []
++    for n in notices:
++        box = n if key in (index_notices.TOTAL_MARKET, "nifty_1000") else (n.get("parts") or {}).get(key) or {}
++        if n.get("effective") and not n.get("hold") and (box.get("included") or box.get("excluded")):
++            out.append((n, box))
++    return out
++
++
++def compare(history: dict, ledgers: dict[str, list[dict]], since: date, today: date, changes, listings: dict) -> dict[str, dict[str, list[str]]]:
++    """{list: {"named", "new code", "new listing", "no notice", "never taken in", "against a notice"}}, each a list of lines. `ledgers`:
++    the notices by list key; `changes`: nse_identity.symbol_changes; `listings`: {company: the day NSE listed it}."""
++    from src.engine.membership import members_on
++
++    grace, codes = timedelta(days=nn.GRACE_DAYS), index_notices._rows(changes)
++    out = {}
++    for key, name in LISTS.items():
++        entry = (history.get("indices") or {}).get(key)
++        said = boxes(ledgers[key], key)
++        got = out[name] = {k: [] for k in ("named", "new code", "new listing", "no notice", "never taken in", "against a notice")}
++        if not entry:
++            got["no notice"].append("no record of this list")
++            continue
++        told = [(s, how, date.fromisoformat(n["effective"]), n) for n, box in said for how, b in HOW for s in box.get(b) or []]
++        recorded = [(s, how, date.fromisoformat(c["date"])) for c in entry.get("changes", []) for how, _ in HOW for s in c.get(how, [])]
++        for s, how, on in recorded:
++            if not since < on <= today:
++                continue
++            line = f"{on}: {s} {how}"
++            notice = next((n for t, h, eff, n in told if t == s and h == how and abs(on - eff) <= grace), None)
++            pair = next(((a, b) for a, b, d in codes if s in (a, b) and abs(on - d) <= 2 * grace
++                         and (b if s == a else a, "added" if how == "removed" else "removed", on) in recorded), None)
++            listed = listings.get(s)
++            if notice:
++                got["named"].append(f"{line} ({notice['notice']}, effective {notice['effective']})")
++            elif pair:
++                got["new code"].append(f"{line} ({pair[0]} is now {pair[1]})")
++            elif how == "added" and listed is not None and abs(on - pd.Timestamp(listed).date()) <= grace:
++                got["new listing"].append(f"{line} (listed {pd.Timestamp(listed).date()})")
++            else:
++                got["no notice"].append(line)
++        now = members_on(entry, today) or set()
++        for s, how, eff, n in told:
++            if not since < eff <= today or any(t == s and h == how and abs(on - eff) <= grace for t, h, on in recorded):
++                continue
++            same = index_notices.in_codes_of(now, n | {"included": [s] if how == "added" else [], "excluded": [s] if how == "removed" else []}, codes)
++            there = (same["included"] or same["excluded"])[0] in now
++            line = f"{n['notice']}, effective {eff}: {s} {how}"
++            got["never taken in" if there == (how == "added") else "against a notice"].append(line)
++    return out
++
++
++def read_again(since: date, session=requests) -> tuple[int, list[str]]:
++    """(notices read, what differs) of every notice in either ledger issued since GRACE_DAYS and a month before `since`, fetched from
++    NSE again; and every one on NSE's page that a ledger lacks."""
++    out, count, start = [], 0, since - timedelta(days=31)
++    html = nn._get(nn.LISTING, session).decode("utf-8", errors="replace")
++    page = {n["notice"]: n for n in nn.listing(html, start)}
++    if not page:
++        raise RuntimeError(f"{nn.LISTING}: no notice could be read from the page; its markup may have changed")
++    for label, path, read in (("Nifty Total Market", tm.LEDGER, tm.read), ("Nifty 1000", nn.LEDGER, nn.read)):
++        held = {n["notice"]: n for n in json.loads(Path(path).read_text(encoding="utf-8"))["notices"]}
++        begun = date.fromisoformat(min((n["issued"] for n in held.values()), default=start.isoformat()))
++        out += [f"{n} is on NSE's page and not in the {label} ledger" for n, p in page.items()
++                if n not in held and date.fromisoformat(p["issued"]) >= begun]
++        for name, n in held.items():
++            if date.fromisoformat(n["issued"]) < start:
++                continue
++            pdf = nn._get(n["url"], session)
++            count += 1
++            if hashlib.sha256(pdf).hexdigest() != n["sha256"]:
++                out.append(f"{name}: NSE has changed the file since it was read for the {label} ledger")
++            now = read(nn._text(pdf), n.get("title", ""))
++            differs = [k for k in READ if (now.get(k) or None) != (n.get(k) or None)]
++            if differs:
++                out.append(f"{name}: read again for the {label}, {', '.join(differs)} differ from the ledger")
++    return count, out
++
++
++def main(argv: list[str] | None = None) -> int:
++    from src.loaders.nse_identity import recent_listings, symbol_changes
++
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("--today", default=None, help="the day the month ends at (default: India's today)")
++    ap.add_argument("--since", default=None, help="the day before the month begins (default: the 25th before)")
++    ap.add_argument("--again", action="store_true", help="fetch every notice of the month from NSE and read it again")
++    args = ap.parse_args(argv)
++    from src.core.market_time import ist_now
++    today = date.fromisoformat(args.today) if args.today else ist_now().date()
++    since = date.fromisoformat(args.since) if args.since else month_before(today)
++    total, thousand = (index_notices.last_word([{**n, "effective": n.get("effective") or ""} for n in
++                       json.loads(Path(p).read_text(encoding="utf-8"))["notices"]]) for p in (tm.LEDGER, nn.LEDGER))
++    ledgers = {k: thousand if k == "nifty_1000" else total for k in LISTS}
++    history = json.loads(tm.HISTORY.read_text(encoding="utf-8"))
++    print(f"NSE's notices against our lists, {since} (not included) to {today}:")
++    wrong = 0
++    for name, got in compare(history, ledgers, since, today, symbol_changes(), recent_listings(pd.Timestamp(since - timedelta(days=31)))).items():
++        print(f"{name}: " + (", ".join(f"{len(v)} {k}" for k, v in got.items() if v) or "no change recorded, none named"))
++        for k, lines in got.items():
++            bad = k in ("no notice", "against a notice")
++            wrong += len(lines) if bad else 0
++            for line in lines:
++                print(f"::warning::{name}: {line}: {k}" if bad else f"  {line}: {k}")
++    for label, notices in (("Nifty Total Market", total), ("Nifty 1000", thousand)):
++        for n in notices:
++            if n.get("hold") and since.isoformat() < n["issued"] <= today.isoformat():
++                wrong += 1
++                print(f"::warning::{n['notice']} is not used for the {label}: {n['hold']}")
++    if args.again:
++        try:
++            count, differs = read_again(since)
++        except tm.FETCH_FAULTS as exc:
++            print(f"::error::NSE's notices could not be read again: {exc}")
++            return 1
++        wrong += len(differs)
++        for line in differs:
++            print(f"::warning::{line}")
++        print(f"Read again from NSE: {count} readings, {len(differs)} differ")
++    print("Every change of the month is accounted for" if not wrong else f"{wrong} to look at")
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/scripts/rehearse_january.py b/scripts/rehearse_january.py
+index 5a2daa85..8ac4cc1d 100644
+--- a/scripts/rehearse_january.py
++++ b/scripts/rehearse_january.py
+@@ -1,14 +1,24 @@
+ #!/usr/bin/env python3
+-"""S278: rehearse the January cycle in a sandbox checkout, nothing published.
++"""S278, S458: rehearse a month-end in a sandbox checkout, nothing published.
+ 
+-Plan, inputs and pass rules: docs/archive/S278_REHEARSAL_PLAN_2026-12-05.md.
++Plan, inputs and pass rules: docs/archive/S278_REHEARSAL_PLAN_2026-12-05.md. Written for 30 December 2026 to
++1 January 2027; every date is an argument, and `dates` names those of any month (S458, the end of January 2027:
++docs/archive/S458_LEFT/END_OF_JANUARY.md).
++
++    python scripts/rehearse_january.py dates --month 2027-01
+ 
+     python scripts/rehearse_january.py init --sandbox DIR [--ref HEAD]
+     python scripts/rehearse_january.py prepare --sandbox DIR --store screener_prices.parquet \
+-        --closes nse_closes.parquet --long DIR_OF_LONG_FILES --through 2026-12-30
++        --closes nse_closes.parquet --long DIR_OF_LONG_FILES --through 2026-12-30 [--closes-through 2026-12-01]
+     faketime "2026-12-30 16:30:00" python scripts/rehearse_january.py night --sandbox DIR \
+-        --cache CACHE --url http://127.0.0.1:8765 [--momentum]
++        --cache CACHE --url http://127.0.0.1:8765 [--momentum] [--skip "backtest reference"]
+     faketime "2026-12-30 16:30:00" python scripts/rehearse_january.py status --sandbox DIR --session 2026-12-30
++    faketime "2026-12-30 17:30:00" python scripts/rehearse_january.py plans --sandbox DIR --cache CACHE \
++        --url http://127.0.0.1:8765 --out plans.json
++    python scripts/rehearse_january.py traded --plans plans.json --books books.csv
++    faketime "2027-01-01 19:00:00" python scripts/rehearse_january.py freeze --sandbox DIR --cache CACHE \
++        --url http://127.0.0.1:8765 --archive BUNDLES --month 2026-12 [--twice] [--trial] [--out first.json]
++        [--same-as first.json]
+     faketime "2027-01-01 15:30:00" python scripts/rehearse_january.py freeze-faults --sandbox DIR --cache CACHE \
+         --url http://127.0.0.1:8765
+     faketime "2027-01-01 15:30:00" python scripts/rehearse_january.py books --sandbox DIR --cache CACHE \
+@@ -20,6 +30,10 @@ Plan, inputs and pass rules: docs/archive/S278_REHEARSAL_PLAN_2026-12-05.md.
+ 
+ `init` makes DIR a detached git worktree of --ref and marks it as a sandbox.
+ 
++`dates` prints the days of a month's end by NSE's calendar in this checkout: the signal, the purchase, the day of the
++index list the book is ranked on, the first session after, the first night the freeze can save the month, and the next
++signal, each with the clock (UTC) its night runs at.
++
+ `prepare` writes, inside the marked sandbox only:
+ - one row per session after each file's last real date, through --through. Each
+   price moves by a made-up daily step (a seeded random walk, --sigma, 1.5% a day
+@@ -34,6 +48,9 @@ Plan, inputs and pass rules: docs/archive/S278_REHEARSAL_PLAN_2026-12-05.md.
+   data/nse_indices_recent.csv (the sessions after data/nse_indices_history.parquet,
+   which is left alone: nse_indices.read_compact joins the two),
+   data/nse_total_market.csv and data/former_member_prices.parquet;
++- --closes-through DATE leaves NSE's closes at that session, as on a real night: the published file is extended only by
++  the monthly freeze (publish_nse_closes.sh), so until then it ends where the month before's freeze left it. `freeze`
++  extends it first, as the workflow does. Without the argument the file goes through --through, as in December;
+ - the Screener store, to DIR/serve/screener_prices.parquet. Serve that folder with
+   `python -m http.server` and point UMIYA_SCREENER_URL at it: with no R2 keys the
+   store is read from that URL (config.SCREENER_STORE_URL);
+@@ -67,10 +84,26 @@ and AWS keys are dropped from its environment: nothing is read from or written t
+ `status` lists every file the Configuration page dates, against --session, by that page's
+ rules (config_view.file_dates): which are behind after `prepare` and `night`.
+ 
+-`freeze-faults` (S311; a sandbox prepared --through the first session of a month, before its freeze) meets the two
++`plans` (S458; after the signal night's `night`) writes what each running system would sell and buy, read through the new
++pages' own loader (src/newlook/lib/systems.load): the plan Actions shows, whether the night's stored ranking was taken
++("published") or the page had to rank again and why, the holdings and candidates with no close that day.
++
++`traded` (S458; `books` on a sandbox prepared --through the purchase) compares each system's plan with what its record
++traded: the same names sold and bought, filled on the day the plan named. Exit 1 at any difference.
++
++`freeze` (S458; a sandbox prepared --through the first session after the month) runs every freeze the workflow runs, its
++commands read from the workflow file, each bundle written to BUNDLES instead of R2, then replays each bundle. It fails
++unless every running record gains exactly --month and no month before it moves, and prints each record's month and the
++book it holds next. --twice runs the commands once more on the ledgers just written: they must write nothing. --trial
++puts the ledgers back at the end. --out keeps the result; --same-as compares with a kept one, which is the freeze run a
++day late: `freeze --trial --out first.json`, `prepare --through` the next session, `freeze --same-as first.json`; each
++month, its book and the next book must be the same. A bundle of the month before in BUNDLES
++(freeze_<record>_<month>.zip) is the one the freeze's gate compares the new book with (`_books_formed_then`).
++
++`freeze-faults` (S311; a sandbox prepared --through a first session of a month, or the day after, before its freeze) meets the two
+ nights a freeze must survive and that `prepare`'s complete files never show it (audit of 23 Dec 2026, L1 and L2):
+-- a benchmark a session behind the prices: data/benchmarks.csv is cut before its last date and the 750's freeze is
+-  run into a folder. It must refuse, with no ledger changed. The file is put back;
++- a benchmark behind the prices: data/benchmarks.csv is cut at the finished month's end (a session, on the first freeze
++  night; two when the freeze is a day late) and the 750's freeze is run into a folder. It must refuse, with no ledger changed. The file is put back;
+ - a queued freeze run: two copies of the sandbox on a local bare origin, both started from the same commit. The
+   first freezes and pushes with the workflow's own commit step; the second then checks out what the workflow's
+   checkout names (the branch's tip; no `ref` is its trigger commit) and freezes. It must write nothing.
+@@ -141,7 +174,7 @@ LONG_FILES = ("nse_long_close.parquet", "nse_long_value.parquet", "nse_long_repo
+ STAMPS = {
+     "data/indices_sync_meta.json": ("timestamp", "last_attempt_timestamp"),
+     "data/nse_fo_symbols.json": ("as_of",),
+-    "data/corporate_actions_log.json": ("last_checked",),
++    "data/corporate_actions_log.json": ("last_checked", "announced.checked"),   # the second: the new pages' "splits after ... are not checked"
+     "data/results_calendar_meta.json": ("fetched_on",),
+ }
+ DII_LAG = 2  # sessions: NSE posts its category workbook about two sessions late (datasets.py, nse_dii.csv)
+@@ -447,10 +480,13 @@ def extend_dii(dii: pd.DataFrame, days: list[pd.Timestamp]) -> pd.DataFrame:
+ 
+ def restamp(meta: dict, keys: tuple[str, ...], day: str) -> dict:
+     """`meta` with each of `keys` re-dated to `day`'s evening (16:00 UTC, 21:30 IST), in the form it holds:
+-    a plain date, or a time with its zone."""
++    a plain date, or a time with its zone. "a.b" is the key b of the table a."""
+     out = dict(meta)
+     for k in keys:
+-        if k in out:
++        table, _, inner = k.partition(".")
++        if inner and isinstance(out.get(table), dict):
++            out[table] = restamp(out[table], (inner,), day)
++        elif k in out:
+             out[k] = day if len(str(out[k])) == 10 else f"{day}T16:00:00+00:00"
+     if "last_synced" in out:   # indices_sync_meta's text stamps, written with its timestamp
+         text = pd.Timestamp(day).strftime("%d %b %Y") + ", 21:30"
+@@ -478,7 +514,7 @@ def init(sandbox: Path, ref: str) -> int:
+ 
+ 
+ def prepare(sandbox: Path, store: Path, closes: Path, through: str, sigma: float = SIGMA,
+-            long_dir: Path | None = None) -> int:
++            long_dir: Path | None = None, closes_through: str | None = None) -> int:
+     sandbox = _require_sandbox(sandbox)
+     hol = sandbox / "data" / "reference" / "nse" / "holidays.csv"
+     report = []
+@@ -501,9 +537,11 @@ def prepare(sandbox: Path, store: Path, closes: Path, through: str, sigma: float
+ 
+     nse = pd.read_parquet(closes)
+     path_ = sandbox / "data" / "nse_prices" / "closes.parquet"
+-    out = extend_wide(nse, plan(nse.index.max()), sigma)
++    until = pd.Timestamp(closes_through or through)
++    out = extend_wide(nse, [d for d in plan(nse.index.max()) if d <= until], sigma)
+     out.to_parquet(path_)
+-    report.append(f"NSE closes -> {out.index.max():%Y-%m-%d}")
++    report.append(f"NSE closes -> {out.index.max():%Y-%m-%d}"
++                  + (" (where the month before's freeze left them)" if closes_through else ""))
+ 
+     bench_path = sandbox / "data" / "benchmarks.csv"
+     bench = pd.read_csv(bench_path)
+@@ -703,13 +741,19 @@ def last_sunday_cut(close: pd.DataFrame, today) -> pd.DataFrame:
+     return close[close.index < sunday]
+ 
+ 
+-def night(sandbox: Path, cache: Path, url: str, momentum: bool = False) -> int:
++def night(sandbox: Path, cache: Path, url: str, momentum: bool = False, skip: tuple[str, ...] = ()) -> int:
+     sandbox = _require_sandbox(sandbox)
+     cache.mkdir(parents=True, exist_ok=True)
+     env = night_env(cache.resolve(), url)
++    labels = [label for label, _ in night_steps(True, Path("any"))]
++    unknown = sorted(set(skip) - set(labels))
++    if unknown:
++        raise SystemExit(f"no such step: {', '.join(unknown)}; the steps are {', '.join(labels)}")
+     long_close = sandbox / "serve" / LONG_FILES[0]
+     reference_long = None
+-    if long_close.exists():
++    if "backtest reference" in skip:
++        pass
++    elif long_close.exists():
+         reference_long = cache.resolve() / "backtest_reference_long.parquet"
+         cut = last_sunday_cut(pd.read_parquet(long_close), pd.Timestamp.today())
+         cut.to_parquet(reference_long)
+@@ -718,6 +762,9 @@ def night(sandbox: Path, cache: Path, url: str, momentum: bool = False) -> int:
+         print("  backtest reference: not run (no long file in serve/; prepare --long)")
+     failed = []
+     for label, args in night_steps(momentum, reference_long):
++        if label in skip:
++            print(f"  {label}: left out (--skip)")
++            continue
+         run = subprocess.run([sys.executable, *args], cwd=sandbox, env=env, capture_output=True, text=True)
+         log = cache / f"night_{label.split(',')[0].replace(' ', '_').replace(chr(39), '')}.log"
+         log.write_text(run.stdout + run.stderr, encoding="utf-8")
+@@ -761,12 +808,13 @@ def _freeze(root: Path, env: dict[str, str], archive: Path, log: Path) -> int:
+ 
+ 
+ def lagging_benchmark(sandbox: Path, env: dict[str, str], work: Path, freeze=_freeze) -> list[str]:
+-    """L1: the freeze on a benchmarks.csv cut a session short. The faults found, none when it refused."""
++    """L1: the freeze on a benchmarks.csv that ends with the finished month, short of the new month's sessions (one, on the
++    first freeze night). The faults found, none when it refused."""
+     path = sandbox / "data" / "benchmarks.csv"
+     whole, before = path.read_bytes(), _ledgers(sandbox)
+     lines = whole.decode("utf-8").splitlines()
+     last = lines[-1].split(",")[0]
+-    kept = [line for line in lines if line.split(",")[0] != last]
++    kept = [line for line in lines if line[:7] != last[:7]]
+     log = work / "lagging_benchmark.log"
+     try:
+         path.write_text("\n".join(kept) + "\n", encoding="utf-8")
+@@ -778,7 +826,7 @@ def lagging_benchmark(sandbox: Path, env: dict[str, str], work: Path, freeze=_fr
+             (sandbox / "data" / name).write_bytes(content)
+     faults = []
+     if rc == 0:
+-        faults.append(f"the freeze ended green with the benchmark at {kept[-1].split(',')[0]}, a session behind the "
++        faults.append(f"the freeze ended green with the benchmark at {kept[-1].split(',')[0]}, behind the "
+                       f"prices ({last}): a month nobody froze would raise no alert")
+     elif "✗ the benchmark ends" not in log.read_text(encoding="utf-8"):
+         faults.append(f"the freeze failed (rc {rc}) for another reason than the benchmark")
+@@ -869,13 +917,328 @@ def freeze_faults(sandbox: Path, cache: Path, url: str) -> int:
+     # As the workflow's job: read this checkout, not the published app pack.
+     env = {**night_env(cache.resolve(), url), "APP_PACK_OFF": "1"}
+     bad = 0
+-    for label, step in (("a benchmark a session behind", lagging_benchmark), ("a queued freeze run", queued_freeze)):
++    for label, step in (("a benchmark behind the prices", lagging_benchmark), ("a queued freeze run", queued_freeze)):
+         faults = step(sandbox, env, work)
+         bad += bool(faults)
+         print(f"  {label}: {'FAILED' if faults else 'ok'}" + "".join(f"\n    {f}" for f in faults), flush=True)
+     return 1 if bad else 0
+ 
+ 
++def month_end(month) -> dict[str, str]:
++    """The days of `month`'s end by NSE's calendar in this checkout: the signal, the fill, the day whose index list the
++    book is ranked on, the first session after, the first night the freeze can save the month (the workflow's own
++    timer, UTC), and the next signal."""
++    import yaml
++
++    sys.path.insert(0, str(ROOT))
++    from src.engine import rebalance_calendar as rc
++    from src.loaders import nse_calendar
++
++    month = pd.Period(month, "M")
++    signal, fill = rc.next_rebalance(month.start_time)
++    if signal.to_period("M") != month:
++        raise SystemExit(f"{month} has no signal of its own: the next one is {signal:%Y-%m-%d}")
++    after = rc._next_session(fill)
++    timers = yaml.safe_load((ROOT / FREEZE_WORKFLOW).read_text(encoding="utf-8"))[True]["schedule"]   # `on:` reads as True
++    minute, hour, days = timers[0]["cron"].split()[:3]
++    first, last = map(int, days.split("-"))
++    nights = [pd.Timestamp(year=after.year, month=after.month, day=d, hour=int(hour), minute=int(minute)) for d in range(first, last + 1)]
++    lock = next((n for n in nights if n.date() >= after.date()), None)
++    return {"signal": f"{signal:%Y-%m-%d}", "fill": f"{fill:%Y-%m-%d}", "list": f"{rc.member_day(signal):%Y-%m-%d}",
++            "after": f"{after:%Y-%m-%d}", "freeze": f"{lock:%Y-%m-%d %H:%M:%S}" if lock is not None else "",
++            "next": f"{rc.next_rebalance(after)[0]:%Y-%m-%d}", "covered": str(nse_calendar.covers(after.year)).lower()}
++
++
++def dates(month) -> int:
++    d = month_end(month)
++    print(f"  {pd.Period(month, 'M')}: the signal {d['signal']}, its night `faketime \"{d['signal']} {LATE_CLOCK}\"`")
++    print(f"  the purchase {d['fill']}, its night `faketime \"{d['fill']} {LATE_CLOCK}\"`; the book's index list is that of {d['list']}")
++    print(f"  the first session after {d['after']}, its night `faketime \"{d['after']} {LATE_CLOCK}\"`")
++    print(f"  the freeze `faketime \"{d['freeze']}\"` (UTC), the first night with {d['after']} on file" if d["freeze"] else
++          f"  no freeze night of the workflow comes after {d['after']}: the month would wait for a start by hand")
++    print(f"  the next signal {d['next']}" + ("" if d["covered"] == "true" else "; NSE's holidays for that year are not in the file yet"))
++    return 0
++
++
++# What each running system would trade, through the new pages' own loader, run inside a sandbox. Arguments: the JSON to
++# write, the systems.
++PLANS = (
++    "import json, sys\n"
++    "import pandas as pd\n"
++    "from src.core import startup_metrics as metrics\n"
++    "from src.engine.exit_watch import no_close, qualified_ranks\n"
++    "from src.engine.rebalance_calendar import next_rebalance\n"
++    "from src.loaders.price_loader import fetch_benchmark_history\n"
++    "from src.newlook.lib import systems\n"
++    "bench, out, said = fetch_benchmark_history(period='5y'), {}, {}\n"
++    "metrics.note = lambda name, text: said.update({name: text})\n"
++    "for system in sys.argv[2].split(','):\n"
++    "    y = systems.load(system, bench)\n"
++    "    check, fill = next_rebalance(y.as_of)\n"
++    "    q = qualified_ranks(y.ranking, held=y.book['Symbol'].tolist(), rules=y.rules)\n"
++    "    ranks = y.ranking.set_index(y.ranking['Symbol'].astype(str))['Rank']\n"
++    "    out[system] = {'as_of': f'{y.as_of:%Y-%m-%d}', 'check': f'{check:%Y-%m-%d}', 'fill': f'{fill:%Y-%m-%d}',\n"
++    "                   'ranking': said.get(f'newlook_list_{system}'), 'book': sorted(y.book['Symbol']),\n"
++    "                   'book_fill': f\"{pd.Timestamp(y.record['live_meta']['fill_date']):%Y-%m-%d}\",\n"
++    "                   'sells': sorted(y.plan.sells), 'buys': sorted(y.plan.buys), 'holds': sorted(y.plan.holds),\n"
++    "                   'off_list': dict(y.plan.off_list or {}), 'no_close': sorted(y.ranking.loc[no_close(y.ranking), 'Symbol'].astype(str)),\n"
++    "                   'places': {str(k): int(v) for k, v in q.items() if pd.notna(v)},\n"
++    "                   'ranks': {k: float(v) for k, v in ranks.items() if pd.notna(v)}}\n"
++    "    print(f\"{system}: at {out[system]['as_of']} for {out[system]['check']}: sells {len(y.plan.sells)}, buys {len(y.plan.buys)}; \"\n"
++    "          f\"the stored ranking {out[system]['ranking']}\")\n"
++    "json.dump(out, open(sys.argv[1], 'w'), indent=1)\n"
++)
++
++
++def running_systems() -> list[str]:
++    """The live systems whose record still runs (Combined ended with December 2026)."""
++    sys.path.insert(0, str(ROOT))
++    from src.engine import systems
++    from src.engine.extra_universe import SYSTEMS
++    return [s for s in SYSTEMS if systems.last_month(s) is None]
++
++
++def plans(sandbox: Path, cache: Path, url: str, out: Path, systems: list[str]) -> int:
++    sandbox = _require_sandbox(sandbox)
++    if not _served(url):
++        raise SystemExit(f"nothing serves {url}/screener_prices.parquet; serve {sandbox / 'serve'} there first")
++    cache.mkdir(parents=True, exist_ok=True)
++    run = subprocess.run([sys.executable, "-c", PLANS, str(out.resolve()), ",".join(systems)], cwd=sandbox,
++                         env={**night_env(cache.resolve(), url), "APP_PACK_OFF": "1"}, capture_output=True, text=True)
++    (cache / "plans.log").write_text(run.stdout + run.stderr, encoding="utf-8")
++    for line in run.stdout.splitlines():
++        if line.split(":")[0] in systems:          # the loaders' own log lines are in plans.log
++            print("  " + line)
++    if run.returncode:
++        print(f"  plans FAILED (rc {run.returncode}; {cache / 'plans.log'})")
++        return run.returncode
++    got = json.loads(out.read_text(encoding="utf-8"))
++    for system, p in got.items():
++        print(f"  {system} sells {', '.join(p['sells']) or 'none'}\n  {system} buys {', '.join(p['buys']) or 'none'}")
++        if p["no_close"]:
++            print(f"  {system}: no close on {p['as_of']}: {', '.join(p['no_close'])}")
++    return 0
++
++
++def trade_faults(planned: dict, held: pd.DataFrame) -> list[str]:
++    """Where the record's books (`books`' rows) did not trade each system's plan (`plans`' answer): the names, the day."""
++    faults = []
++    for system, p in planned.items():
++        rows = held[held["system"] == system]
++        if rows.empty:
++            faults.append(f"{system}: no book")
++            continue
++        now, before = set(rows["Symbol"]), set(p["book"])
++        for what, want, got in (("sold", p["sells"], before - now), ("bought", p["buys"], now - before)):
++            if set(want) != got:
++                faults.append(f"{system}: {what} {', '.join(sorted(got)) or 'none'}, planned {', '.join(sorted(want)) or 'none'}")
++        fill = str(rows["fill_date"].iloc[0])[:10]
++        if fill != p["fill"]:
++            faults.append(f"{system}: filled on {fill}, planned for {p['fill']}")
++    return faults
++
++
++def traded(plans_json: Path, books_csv: Path) -> int:
++    planned = json.loads(plans_json.read_text(encoding="utf-8"))
++    faults = trade_faults(planned, pd.read_csv(books_csv, dtype={"system": str, "Symbol": str}))
++    print("\n".join("  " + f for f in faults) or f"  every trade as planned: {', '.join(planned)}")
++    return 1 if faults else 0
++
++
++def freeze_runs(workflow: Path) -> list[list[str]]:
++    """The arguments of every `update_track_record.py` call the freeze workflow makes, in its order, its loops
++    (`for BOOK in a b; do`) written out."""
++    import shlex
++
++    import yaml
++
++    runs = []
++    for job in yaml.safe_load(workflow.read_text(encoding="utf-8"))["jobs"].values():
++        for step in job["steps"]:
++            if "inputs." in str(step.get("if", "")):        # only when a person asks for it, never on a scheduled night
++                continue
++            name, values = "", [""]
++            for line in str(step.get("run", "")).splitlines():
++                loop = re.match(r"\s*for (\w+) in (.+?); do", line)
++                if loop:
++                    name, values = loop[1], loop[2].split()
++                elif line.strip() == "done":
++                    name, values = "", [""]
++                call = re.search(r"python scripts/update_track_record\.py([^|&#{\\]*)", line)
++                if call:
++                    words = shlex.split(call[1])
++                    runs += [[v if name and w in (f"${name}", f"${{{name}}}") else w for w in words] for v in values]
++    return runs
++
++
++def record_key(args: list[str]) -> str:
++    """The record a freeze call writes, as freeze_bundle.system_key names it: "750", "nano", "shadow", "shadow_mid25"."""
++    if "--shadow" in args:
++        rest = args[args.index("--shadow") + 1:]
++        return "shadow" + (f"_{rest[0]}" if rest and not rest[0].startswith("-") else "")
++    return args[args.index("--system") + 1] if "--system" in args else "750"
++
++
++def ledger_file(record: str) -> str:
++    return "track_record.json" if record == "750" else f"track_record_{record}.json"
++
++
++# Each bundle of one month in a folder replayed as the workflow's last step does (replay_frozen_month.check), and the books
++# that replay forms: the month's and the next one's. Run inside a sandbox. Arguments: the JSON to write, the folder, the month.
++REPLAY = (
++    "import json, sys\n"
++    "from pathlib import Path\n"
++    "from scripts import replay_frozen_month as r\n"
++    "from src.engine import freeze_bundle as fb\n"
++    "out = {}\n"
++    "for path in sorted(Path(sys.argv[2]).glob(f'freeze_*_{sys.argv[3]}.zip')):\n"
++    "    data = path.read_bytes()\n"
++    "    meta = fb.read(data)['meta']\n"
++    "    ledger = r._ledger_path(meta['system'])\n"
++    "    row = json.loads(ledger.read_text()) if ledger.exists() else None\n"
++    "    out[meta['system']] = {'failures': r.check(data, ledger=row, books=fb.load_books()), 'books': fb.replay(fb.read(data))['books']}\n"
++    "json.dump(out, open(sys.argv[1], 'w'), default=str)\n"
++)
++
++
++def silent_records(records: list[str], month: str) -> list[str]:
++    """The ledgers that must gain nothing at `month`'s freeze: a record that ended before it, a practice book that begins
++    after it."""
++    sys.path.insert(0, str(ROOT))
++    from src.engine import systems
++    from src.engine.freeze_bundle import system_key
++    from src.engine.track_record import SHADOWS
++
++    begins = {system_key(b.ledger_path): b.inception for b in SHADOWS.values()}
++    m = pd.Period(month, "M")
++    return [ledger_file(r) for r in records
++            if (r in begins and m < begins[r]) or (r not in begins and (m < systems.inception(r) or m > (systems.last_month(r) or m)))]
++
++
++def freeze_faults_of(before: dict[str, bytes], after: dict[str, bytes], silent: list[str], month: str) -> list[str]:
++    """What is wrong between two states of the ledgers: a running record that did not gain exactly `month`, one of `silent`
++    that gained anything, a month or a stored book before it that moved."""
++    faults = []
++    for name in sorted(after):
++        was, now = (json.loads(b) if b else {} for b in (before.get(name), after[name]))
++        if name == "record_books.json":
++            for record, months in now.items():
++                old = was.get(record, {})
++                new = sorted(set(months) - set(old))
++                moved = sorted(m for m in old if months.get(m) != old[m])
++                faults += [f"{record}: the stored book of {m} moved" for m in moved]
++                faults += [f"{record}: stored books {', '.join(new)}, not {month}"] if new not in ([], [month]) else []
++            continue
++        old, new = was.get("months", {}), now.get("months", {})
++        gained = sorted(set(new) - set(old))
++        faults += [f"{name}: {m} moved" for m in sorted(old) if new.get(m) != old[m]]
++        want = [] if name in silent else [month]
++        if gained != want:
++            faults.append(f"{name}: gained {', '.join(gained) or 'nothing'}, expected {', '.join(want) or 'nothing'}")
++    return faults
++
++
++def freeze_differences(first: dict, second: dict) -> list[str]:
++    """How two kept results of `freeze` differ, record by record: the month's figures, its book and the next one's."""
++    lines = []
++    for record in sorted(set(first) | set(second)):
++        a, b = first.get(record), second.get(record)
++        if a is None or b is None:
++            lines.append(f"{record}: only in the {'first' if b is None else 'second'}")
++            continue
++        for what in ("strategy", "benchmark", "alpha", "config", "overlay"):
++            if a["row"].get(what) != b["row"].get(what):
++                lines.append(f"{record}: {what} {a['row'].get(what)}, then {b['row'].get(what)}")
++        for book in sorted(set(a["books"]) | set(b["books"])):
++            one, two = a["books"].get(book, {}), b["books"].get(book, {})
++            if set(one) != set(two):
++                lines.append(f"{record}: the {book} book {', '.join(sorted(set(one) - set(two))) or 'nothing'} out, "
++                             f"{', '.join(sorted(set(two) - set(one))) or 'nothing'} in")
++            elif any(abs(one[s] - two[s]) > 1e-9 for s in one):
++                lines.append(f"{record}: the {book} book's weights moved, the most {max(abs(one[s] - two[s]) for s in one) * 100:.6f} points")
++    return lines
++
++
++def freeze(sandbox: Path, cache: Path, url: str, archive: Path, month: str, twice: bool = False, trial: bool = False,
++           out: Path | None = None, same_as: Path | None = None) -> int:
++    sandbox = _require_sandbox(sandbox)
++    if not _served(url):
++        raise SystemExit(f"nothing serves {url}: run `python -m http.server` in {sandbox / 'serve'} first.")
++    archive, work = archive.resolve(), cache.resolve() / "freeze"
++    for folder in (archive, work):
++        folder.mkdir(parents=True, exist_ok=True)
++    env = {**night_env(cache.resolve(), url), "APP_PACK_OFF": "1"}
++    # The workflow's "Extend NSE closes from R2": to the store's last session.
++    closes, store = sandbox / "data" / "nse_prices" / "closes.parquet", sandbox / "serve" / "screener_prices.parquet"
++    nse, last = pd.read_parquet(closes), pd.read_parquet(store).index.max()
++    days, _ = sessions(nse.index.max(), last, sandbox / "data" / "reference" / "nse" / "holidays.csv")
++    if days:
++        extend_wide(nse, days, SIGMA).to_parquet(closes)
++        print(f"  NSE's closes {nse.index.max():%Y-%m-%d} -> {last:%Y-%m-%d}, as the freeze job extends them")
++    runs = {record_key(args): args for args in freeze_runs(sandbox / FREEZE_WORKFLOW)}
++    silent = silent_records(list(runs), month)
++    before, faults = _ledgers(sandbox), []
++
++    def all_records(tag: str) -> None:
++        for record, args in runs.items():
++            run = subprocess.run([sys.executable, "scripts/update_track_record.py", *args, "--archive-dir", str(archive)],
++                                 cwd=sandbox, env=env, capture_output=True, text=True)
++            log = work / f"{tag}_{record}.log"
++            log.write_text(run.stdout + run.stderr, encoding="utf-8")
++            if run.returncode:
++                why = [line for line in run.stdout.splitlines() if line.startswith("✗")]
++                faults.append(f"{record}: refused (rc {run.returncode}; {why[-1] if why else log})")
++
++    try:
++        all_records("first")
++        after = _ledgers(sandbox)
++        faults += freeze_faults_of(before, after, silent, month)
++        missing = [r for r in runs if ledger_file(r) not in silent and ledger_file(r) not in after]
++        faults += [f"{r}: no ledger written" for r in missing]
++        answer = work / "replay.json"
++        run = subprocess.run([sys.executable, "-c", REPLAY, str(answer), str(archive), month], cwd=sandbox, env=env,
++                             capture_output=True, text=True)
++        (work / "replay.log").write_text(run.stdout + run.stderr, encoding="utf-8")
++        replayed = json.loads(answer.read_text(encoding="utf-8")) if run.returncode == 0 else {}
++        if run.returncode:
++            faults.append(f"the bundles were not replayed ({work / 'replay.log'})")
++        results = {}
++        for record in runs:
++            row = json.loads(after.get(ledger_file(record), b"{}") or b"{}").get("months", {}).get(month)
++            if row is None or record not in replayed:
++                continue
++            faults += replayed[record]["failures"]
++            books = {k: v for k, v in replayed[record]["books"].items() if k >= month}
++            results[record] = {"row": row, "books": books}
++            new = sorted(k for k in books if k > month)
++            was, now = set(books.get(month, {})), set(books[new[-1]]) if new else set()
++            print(f"  {record}: {month} {row['strategy']:+.2%}, index {row['benchmark']:+.2%}, {len(was)} names"
++                  + (f"; {new[-1]}: {len(now)} names, sold {', '.join(sorted(was - now)) or 'none'}, bought "
++                     f"{', '.join(sorted(now - was)) or 'none'}" if new else "; no next book"))
++        if out:
++            out.write_text(json.dumps(results, indent=1, default=str), encoding="utf-8")
++        if same_as:
++            moved = freeze_differences(json.loads(same_as.read_text(encoding="utf-8")), json.loads(json.dumps(results, default=str)))
++            faults += moved
++            print(f"  against {same_as.name}: " + ("the same months, books and next books" if not moved else f"{len(moved)} differences"))
++        if twice:
++            all_records("second")
++            again = _ledgers(sandbox)
++            wrote = sorted(n for n in again if again[n] != after.get(n))
++            faults += [f"run again, the freeze wrote {n}" for n in wrote]
++            print("  run again: " + ("nothing written" if not wrote else "WROTE " + ", ".join(wrote)))
++    finally:
++        if trial:
++            for name in _ledgers(sandbox):
++                if name not in before:
++                    (sandbox / "data" / name).unlink()
++            for name, content in before.items():
++                (sandbox / "data" / name).write_bytes(content)
++            print("  --trial: the ledgers are as they were")
++    print("  freeze: " + ("FAILED\n    " + "\n    ".join(faults) if faults else f"ok, {len(runs)} records run, each bundle replayed"))
++    return 1 if faults else 0
++
++
+ # `late-list` (S330): the steps of `night_steps` that make the 750's list, ranking and timeline, and when the daily sync
+ # reaches them (UTC; 22:35 IST). On an evening between, only the list is read.
+ LATE_FULL = ("membership history", "precompute 750", "750 timeline", "the two Total Market timelines agree",
+@@ -1220,6 +1583,8 @@ def diff(on_csv: Path, off_csv: Path) -> int:
+ def main(argv: list[str] | None = None) -> int:
+     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+     sub = ap.add_subparsers(dest="cmd", required=True)
++    d = sub.add_parser("dates")
++    d.add_argument("--month", required=True, help="the month whose end is rehearsed, e.g. 2027-01")
+     a = sub.add_parser("init")
+     a.add_argument("--sandbox", type=Path, required=True)
+     a.add_argument("--ref", default="HEAD")
+@@ -1230,11 +1595,13 @@ def main(argv: list[str] | None = None) -> int:
+     p.add_argument("--through", required=True, help="the last session to add, e.g. 2026-12-30")
+     p.add_argument("--sigma", type=float, default=SIGMA, help="the made-up daily price step (0: flat)")
+     p.add_argument("--long", type=Path, help="a folder with the release's " + ", ".join(LONG_FILES))
++    p.add_argument("--closes-through", help="leave NSE's closes at this session, where the month before's freeze left them")
+     n = sub.add_parser("night")
+     n.add_argument("--sandbox", type=Path, required=True)
+     n.add_argument("--cache", type=Path, required=True, help="the sandbox's UMIYA_DATA_DIR")
+     n.add_argument("--url", required=True, help="where DIR/serve is served, e.g. http://127.0.0.1:8765")
+     n.add_argument("--momentum", action="store_true", help="also momentum's record (days 2-6 of a month)")
++    n.add_argument("--skip", action="append", default=[], metavar="STEP", help="leave out this step (its label, e.g. 'backtest reference')")
+     s = sub.add_parser("status")
+     s.add_argument("--sandbox", type=Path, required=True)
+     s.add_argument("--session", required=True, help="the prices' date, e.g. 2026-12-30")
+@@ -1242,6 +1609,23 @@ def main(argv: list[str] | None = None) -> int:
+     f.add_argument("--sandbox", type=Path, required=True)
+     f.add_argument("--cache", type=Path, required=True, help="the sandbox's UMIYA_DATA_DIR")
+     f.add_argument("--url", required=True, help="where DIR/serve is served")
++    pl = sub.add_parser("plans")
++    tr = sub.add_parser("traded")
++    fr = sub.add_parser("freeze")
++    for q in (pl, fr):
++        q.add_argument("--sandbox", type=Path, required=True)
++        q.add_argument("--cache", type=Path, required=True, help="the sandbox's UMIYA_DATA_DIR")
++        q.add_argument("--url", required=True, help="where DIR/serve is served")
++    pl.add_argument("--out", type=Path, required=True, help="the JSON to write")
++    pl.add_argument("--systems", default="", help="default: every system whose record runs")
++    tr.add_argument("--plans", type=Path, required=True, help="what `plans` wrote on the signal night")
++    tr.add_argument("--books", type=Path, required=True, help="what `books` wrote after the purchase")
++    fr.add_argument("--archive", type=Path, required=True, help="the folder for the bundles, in place of R2")
++    fr.add_argument("--month", required=True, help="the month to save, e.g. 2027-01")
++    fr.add_argument("--twice", action="store_true", help="run it again on the ledgers just written: nothing may change")
++    fr.add_argument("--trial", action="store_true", help="put the ledgers back at the end")
++    fr.add_argument("--out", type=Path, help="keep each record's month and books in this JSON")
++    fr.add_argument("--same-as", type=Path, help="a kept JSON this freeze must agree with")
+     la = sub.add_parser("late-list")
+     la.add_argument("--sandbox", type=Path, required=True, help="prepared --through the signal")
+     la.add_argument("--cache", type=Path, required=True, help="a folder for its logs and tables")
+@@ -1263,6 +1647,14 @@ def main(argv: list[str] | None = None) -> int:
+     d.add_argument("--on", type=Path, required=True)
+     d.add_argument("--off", type=Path, required=True)
+     args = ap.parse_args(argv)
++    if args.cmd == "dates":
++        return dates(args.month)
++    if args.cmd == "plans":
++        return plans(args.sandbox, args.cache, args.url, args.out, [s for s in args.systems.split(",") if s] or running_systems())
++    if args.cmd == "traded":
++        return traded(args.plans, args.books)
++    if args.cmd == "freeze":
++        return freeze(args.sandbox, args.cache, args.url, args.archive, args.month, args.twice, args.trial, args.out, args.same_as)
+     if args.cmd == "freeze-faults":
+         return freeze_faults(args.sandbox, args.cache, args.url)
+     if args.cmd == "late-list":
+@@ -1276,10 +1668,10 @@ def main(argv: list[str] | None = None) -> int:
+     if args.cmd == "init":
+         return init(args.sandbox, args.ref)
+     if args.cmd == "night":
+-        return night(args.sandbox, args.cache, args.url, args.momentum)
++        return night(args.sandbox, args.cache, args.url, args.momentum, tuple(args.skip))
+     if args.cmd == "status":
+         return status(args.sandbox, args.session)
+-    return prepare(args.sandbox, args.store, args.closes, args.through, args.sigma, args.long)
++    return prepare(args.sandbox, args.store, args.closes, args.through, args.sigma, args.long, args.closes_through)
+ 
+ 
+ if __name__ == "__main__":
 diff --git a/scripts/research/after_sale_tables.py b/scripts/research/after_sale_tables.py
 new file mode 100644
 index 00000000..a5edd19c
@@ -577,17 +1562,28 @@ index 9cf4a4d5..833c7ef5 100644
  # side and stamp duty 0.015% on the buy, with exchange and SEBI fees and GST; docs/BACKTEST_REQUIREMENTS.md,
  # S123). One definition for the pages that quote it (S264 C08-022).
 diff --git a/src/engine/actions.py b/src/engine/actions.py
-index 7bf624d2..46be9b70 100644
+index 7bf624d2..18bcdaf5 100644
 --- a/src/engine/actions.py
 +++ b/src/engine/actions.py
-@@ -29,6 +29,7 @@ class Plan:
+@@ -29,6 +29,8 @@ class Plan:
      weights: pd.Series = field(default_factory=lambda: pd.Series(dtype=float))
      off_list: dict[str, str] = field(default_factory=dict)   # sells by the list rule: {holding: why} (S198 (e) D6)
      ended: str = ""   # the system ends before the book this plan would buy: no trade, and why (S198 (e) D4)
++    no_close: list[str] = field(default_factory=list)   # sells the ranking has no row for: no close on its session (S458)
 +    locked: list[str] = field(default_factory=list)   # held until the sale of the last review goes through (S390): in none of the lists above
  
  
  def off_list_reasons(off: list[str], system: str, day, *, list_name: str, rule: str = "",
+@@ -98,7 +100,8 @@ def plan_rebalance(
+     """Sells, buys and holds if the rebalance were struck at today's close.
+ 
+     `holdings` not in the ranking cannot be judged and are left out of the
+-    plan (the page lists them separately). Weights are the strategy's equal
++    plan (the page lists them separately); model_plan adds the ones the record
++    sells because the ranking's session has no close of them. Weights are the strategy's equal
+     weight projected onto the stock and sector caps.
+ 
+     `exit_ema`: the average a holding is kept above, as `buffer_n` is the place it is kept to
 diff --git a/src/engine/backtester.py b/src/engine/backtester.py
 index 3890e348..61651742 100644
 --- a/src/engine/backtester.py
@@ -1371,6 +2367,39 @@ index 00000000..461c83d1
 +                    and (not sector or held.count(sector.get(s, "Other")) < self.rule.sector_slots) and room(s) > TINY):
 +                return s, why, place[s], room(s)
 +        return None, why, None, 0.0
+diff --git a/src/engine/exit_watch.py b/src/engine/exit_watch.py
+index 3a559f13..0a226ebc 100644
+--- a/src/engine/exit_watch.py
++++ b/src/engine/exit_watch.py
+@@ -154,7 +154,7 @@ def no_high_reason(short_history, sessions: int | None = None) -> str:
+ 
+ 
+ def assess(rank_df: pd.DataFrame, symbols: list[str], rules: Rules = Rules(),
+-           sessions: dict[str, int] | None = None, day=None, book=None) -> pd.DataFrame:
++           sessions: dict[str, int] | None = None, day=None, book=None, no_close_of=()) -> pd.DataFrame:
+     """One row per holding with its room on each rule and a status. `sessions`: closes in each
+     stock's 52-week window, to say how far a recent listing is from having a 52W high.
+ 
+@@ -163,7 +163,8 @@ def assess(rank_df: pd.DataFrame, symbols: list[str], rules: Rules = Rules(),
+     cushion means the rule is already broken. Symbols not in the ranking come
+     back with status "unknown": no rule can be checked for them.
+ 
+-    A stock with no close on the ranking's session (⏸, `day`) is sold, as the record sells it (S309 L4).
++    A stock with no close on the ranking's session (⏸, `day`) is sold, as the record sells it (S309 L4). `no_close_of`: the
++    holdings without one that the ranking has no row for either (actions.Plan.no_close).
+ 
+     `symbols` are read as holdings: each counts in the places of rule 1 where the keep rules pass it. `book`: the other
+     stocks held with them, for a caller that asks about one of a book.
+@@ -177,7 +178,8 @@ def assess(rank_df: pd.DataFrame, symbols: list[str], rules: Rules = Rules(),
+     rows = []
+     for sym in symbols:
+         if sym not in by_sym.index:
+-            rows.append({"Symbol": sym, "status": UNKNOWN, "why": "not in the ranked universe"})
++            rows.append({"Symbol": sym, "status": SELL, "why": no_close_reason(day)} if sym in no_close_of else
++                        {"Symbol": sym, "status": UNKNOWN, "why": "not in the ranked universe"})
+             continue
+         r = by_sym.loc[sym]
+         # A holding above the buying rule's average passes the record's filters whatever its exit average says (backtester:
 diff --git a/src/engine/freeze_bundle.py b/src/engine/freeze_bundle.py
 index 276688d7..8724ddea 100644
 --- a/src/engine/freeze_bundle.py
@@ -2103,6 +3132,60 @@ index 295e7922..bcdb27bd 100644
          out.append([iso(d), OUT if pd.Timestamp(d) <= live and live > begun(y) else LIVE, *(int(said.str.contains(k).sum()) for k in ("BUY", "SELL", "HOLD"))])
      return out
  
+diff --git a/src/newlook/lib/stock_words.py b/src/newlook/lib/stock_words.py
+index bd023a81..fbda137c 100644
+--- a/src/newlook/lib/stock_words.py
++++ b/src/newlook/lib/stock_words.py
+@@ -400,6 +400,12 @@ def _goes(x: dict, f: SimpleNamespace) -> str:
+     return f"it is sold at the close of {day(f.fill)}" if x["plan"] == "sell" else f"it is sold at the next check, on {day(f.check)}"
+ 
+ 
++def _shut(x: dict, f: SimpleNamespace) -> str:
++    """Why a held share is sold that the ranking has no row for: no close of the day (src/ui/model_plan.py, without_a_close; S458)."""
++    return f"It had no close on {day(f.day)}, the day of the check, and is sold at the close of {day(f.fill)}." if x["plan"] == "sell" else \
++        f"It has no place now, as we have no price of {day(f.day)}. A share without a close on the day of the check is sold; the next check is on {day(f.check)}."
++
++
+ def _mute(f: SimpleNamespace) -> bool:
+     """A listed share without a close of the day: it has no place that day, whatever its last price says, and on a check day it is sold for that."""
+     return f.price["last"] != f.day and f.who["kind"] != "gone"
+@@ -408,12 +414,19 @@ def _mute(f: SimpleNamespace) -> bool:
+ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C901, PLR0912, PLR0915 - one line on the page, each branch a state of the share
+     p, check, sold = f.price, day(f.check), _sold_now(f.sold, f.day)
+     at_next = f"it is sold at the close of {day(f.fill)}" if any(x["plan"] == "sell" for x in [*f.lists, *f.left]) else "it is sold at the next check" if f.left else "if it still is at the next check, it is sold"
+-    w["goes"], w["offlist"] = at_next, bool(f.left) and not any(x["held"] for x in f.lists)
++    shut = bool(f.left) and bool(f.left[0].get("no_close"))      # held, on its list, without a row in the ranking because it had no close that day
++    w["goes"], w["offlist"] = at_next, bool(f.left) and not shut and not any(x["held"] for x in f.lists)
++    if not f.lists and shut:
++        x = f.left[0]
++        w["rule"] = _held(x, f.day) + _shut(x, f)
++        w["norules"] = "The rules look only at shares with a close of the day. " + _shut(x, f)
++        w["rulehead"] = "One: a share without a close on the day of the check is sold."
++        return None
+     if not f.lists and f.left:
+         x = f.left[0]
+         w["rule"] = _held(x, f.day) + f"It is no longer {LEFT[x['k']]}, so {_goes(x, f)}."
+         w["norules"] = f"The rules look only at our four groups of companies. It is no longer {LEFT[x['k']]}, so {_goes(x, f)}."
+-        w["rulehead"] = "One: it is no longer in its index, so it is sold."
++        w["rulehead"] = f"One: it is no longer {LEFT[x['k']]}, so it is sold."
+         return None
+     if not f.lists and f.unread and f.who["kind"] != "gone":
+         w["rule"] = f"<b>Whether a paper portfolio holds it is not known just now:</b> {number(len(f.unread))} of our four could not be read, and {n} may be in {'it' if len(f.unread) == 1 else 'one of them'}."
+diff --git a/src/newlook/lib/systems.py b/src/newlook/lib/systems.py
+index 0de84274..ce07201b 100644
+--- a/src/newlook/lib/systems.py
++++ b/src/newlook/lib/systems.py
+@@ -173,7 +173,9 @@ class System:
+     @cached_property
+     def assessed(self) -> pd.DataFrame:
+         from src.engine.exit_watch import assess
+-        return assess(self.ranking, self.book["Symbol"].tolist(), self.rules, day=self.as_of)
++        from src.ui.model_plan import without_a_close
++        held = self.book["Symbol"].tolist()
++        return assess(self.ranking, held, self.rules, day=self.as_of, no_close_of=without_a_close(held, self.ranking, self.deep))
+ 
+     @cached_property
+     def plan(self):
 diff --git a/src/newlook/lib/version.py b/src/newlook/lib/version.py
 index 1bf9792a..4e674f28 100644
 --- a/src/newlook/lib/version.py
@@ -2116,7 +3199,7 @@ index 1bf9792a..4e674f28 100644
                                              "niftynext50list", "niftysmallcap250list", "niftytotalmarket_list")))
  # Read while a page is made, and no figure of it hangs on them: when the lists of members were last fetched (their files are named above).
 diff --git a/src/ui/model_plan.py b/src/ui/model_plan.py
-index 98266c49..6f0a4058 100644
+index 98266c49..b1a21c6c 100644
 --- a/src/ui/model_plan.py
 +++ b/src/ui/model_plan.py
 @@ -9,8 +9,10 @@ from __future__ import annotations
@@ -2148,20 +3231,72 @@ index 98266c49..6f0a4058 100644
      if held and standing is None:
          raise ValueError("The model book has no fill date, so its held weights cannot be read; "
                           "the plan would fall back to equal weight (current_book sets book.attrs['fill_date'])")
-@@ -50,7 +63,13 @@ def model_plan(book: pd.DataFrame, record: dict | None, rank_df: pd.DataFrame, a
+@@ -49,11 +62,35 @@ def model_plan(book: pd.DataFrame, record: dict | None, rank_df: pd.DataFrame, a
+                           buffer_n=int(cfg["buffer_n"]), exit_ema=exit_ema(cfg), stock_cap=float(cfg["stock_cap"]),
                            sector_cap=float(cfg["sector_cap"]), standing=standing,
                            hold_cap=cfg.get("hold_cap") if held else None, buy_weight=buy_w)
-     plan.sells = [s for s in symbols if s in off] + plan.sells
+-    plan.sells = [s for s in symbols if s in off] + plan.sells
 -    plan.off_list = off
++    plan.no_close = [s for s in without_a_close(symbols, rank_df, adj_close) if s not in off]
++    plan.sells = [s for s in symbols if s in off] + plan.no_close + plan.sells
 +    plan.off_list, plan.locked = off, list(waits["still"]["locked"]) if waits else []
-+    for s in coming:            # not held yet. One that is past a selling limit by now is not bought: the sale it waits for buys the first that would come in
++    for s in coming:            # not held yet. One that is past a selling limit by now, or has no close, is not bought: the sale it waits for buys the first that would come in
 +        if s in plan.holds:
 +            plan.holds.remove(s)
 +            continue
-+        plan.sells, plan.buys = [x for x in plan.sells if x != s], plan.buys[1:]
++        plan.sells, plan.no_close, plan.buys = [x for x in plan.sells if x != s], [x for x in plan.no_close if x != s], plan.buys[1:]
 +        off.pop(s, None)
      return plan
  
+ 
++def without_a_close(symbols: list[str], rank_df: pd.DataFrame, prices: pd.DataFrame | None, day=None) -> list[str]:
++    """The holdings the ranking has no row for because its session has no close of them. The record sells them: its filters
++    read that session's close (S309 L4). A stock ranked on its last print (pipeline.carried_symbols) has a row and is not
++    here; but one stock without prices for weeks stops that for its whole list, as ELCIDIN does among the smaller companies.
++    The plan then named neither a sale nor a hold: nineteen of twenty, with a purchase in the twentieth's place (S458).
++    `day`: the session the ranking is of (default: the one these prices are ranked on)."""
++    from src.ui.formats import session_of
++
++    absent = [s for s in symbols if s not in set(rank_df["Symbol"].astype(str))] if "Symbol" in rank_df.columns else []
++    if not absent or prices is None:
++        return []
++    day = session_of(prices) if day is None else pd.Timestamp(day)
++    if day is None or day not in prices.index:
++        return []
++    return [s for s in absent if s in prices.columns and pd.isna(prices.at[day, s])]      # one that is not in the frame left the list: `off_list_sells`
++
++
+ def off_list_sells(symbols: list[str], system: str, check: pd.Timestamp) -> dict[str, str]:
+     """{holding: why} for the model book's holdings that are not on the list its book signalled at `check` is ranked
+     on (rebalance_calendar.member_day, as backtester._index_mask reads it). {} when that day's list is not known:
+diff --git a/src/ui/views/actions_page.py b/src/ui/views/actions_page.py
+index d710f667..e2208c65 100644
+--- a/src/ui/views/actions_page.py
++++ b/src/ui/views/actions_page.py
+@@ -678,7 +678,7 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
+     caveat = " · NSE holidays not yet published" if holiday_caveat(check, fill) else ""
+     return Plan(source=source, as_of=as_of, check=check, fill=fill, sessions=sessions_between(as_of, check),
+                 holiday_note=caveat.strip(" ·"), sells=list(plan.sells), buys=list(plan.buys), holds=list(plan.holds),
+-                next_in_line=list(plan.next_in_line), weights=plan.weights, assess=assess(rank_df, symbols, rules, day=as_of),
++                next_in_line=list(plan.next_in_line), weights=plan.weights, assess=assess(rank_df, symbols, rules, day=as_of, no_close_of=getattr(plan, "no_close", ())),
+                 trails=trails, qrank=q, rank_df=rank_df, value=value, shares=shares, since=since, held_since=held,
+                 buy_limit=limit, rules=rules, now_weights=now_w, sizes=sizes, events=events, events_note=events_note, board_missing=board_file_missing(), swaps=swaps, uninvested=uninv,
+                 old=_fmt.old_closes(px, every + list(plan.next_in_line), as_of),
+diff --git a/src/ui/views/dashboard_home_view.py b/src/ui/views/dashboard_home_view.py
+index e3279aa3..060c7ddd 100644
+--- a/src/ui/views/dashboard_home_view.py
++++ b/src/ui/views/dashboard_home_view.py
+@@ -1550,9 +1550,9 @@ def gather(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_close: pd.S
+     # The labels under each holding and the book by sector read NSE's sector (S226 (A)) from a copy;
+     # the plan reads rank_df itself, whose Industry is the sector cap (switched with S198, January 2027).
+     shown = display_labels(rank_df, system)
+-    a = assess(shown, symbols, rules, day=as_of)
++    from src.ui.model_plan import model_plan, without_a_close
++    a = assess(shown, symbols, rules, day=as_of, no_close_of=without_a_close(symbols, rank_df, adj_close))
+     check, fill = next_rebalance(as_of)
+-    from src.ui.model_plan import model_plan
+     plan = model_plan(book, record, rank_df, adj_close, benchmark_close, system, check)   # the same plan as Actions (S154)
+     n_sess = sessions_between(as_of, check)
  
 diff --git a/static/newlook/pages/actions/page.js b/static/newlook/pages/actions/page.js
 index 18f749eb..54f29c6b 100644
@@ -2406,6 +3541,181 @@ index 72a4b526..7a82ddf2 100644
      for month in pd.period_range("2026-06", "2027-12", freq="M"):
          assert ("fill_rule_from" in config_for_month(cfg, month)) == rc.last_session_fill(month, cfg["fill_rule_from"])
  
+diff --git a/tests/test_s197_index_notices_month.py b/tests/test_s197_index_notices_month.py
+new file mode 100644
+index 00000000..b88df4a0
+--- /dev/null
++++ b/tests/test_s197_index_notices_month.py
+@@ -0,0 +1,118 @@
++"""S197 (b): once a month every change in our eight index lists is set against NSE's notices. Nothing is written or switched on."""
++import json
++import pathlib
++from datetime import date
++
++import pandas as pd
++import pytest
++import yaml
++
++from scripts import index_notices_month as im
++
++nn, tm = im.nn, im.tm          # the same modules the script reads, whatever name they were imported under
++ROOT = pathlib.Path(__file__).resolve().parents[1]
++NOV, DEC = date(2026, 11, 25), date(2026, 12, 25)
++NO_CHANGES = pd.DataFrame({"old": [], "new": [], "date": pd.to_datetime([])})
++NOTICE = {"notice": "ind_prs01122026.pdf", "issued": "2026-12-01", "effective": "2026-12-10", "included": ["NEWCO"], "excluded": ["OLDCO"],
++          "parts": {"nifty_500": {"included": ["NEWCO"], "excluded": ["OLDCO"]}}}
++
++
++def _list(anchor, *changes):
++    return {"current": {"date": "2026-12-20", "symbols": sorted(anchor)}, "anchor": {"date": "2026-12-20", "symbols": sorted(anchor)},
++            "first": "2026-01-01", "changes": [{"date": d, "added": a, "removed": r} for d, a, r in changes]}
++
++
++def _compare(monkeypatch, entry, notices, changes=NO_CHANGES, listings=None):
++    from src.engine import membership
++    monkeypatch.setattr(im, "LISTS", {"nifty_500": "Nifty 500"})
++    monkeypatch.setattr(membership, "members_on", lambda e, day: set(e["anchor"]["symbols"]))
++    return im.compare({"indices": {"nifty_500": entry}}, {"nifty_500": notices}, NOV, DEC, changes, listings or {})["Nifty 500"]
++
++
++def _said(got):
++    return {k: len(v) for k, v in got.items() if v}
++
++
++def test_a_change_a_notice_names_is_accounted_for(monkeypatch):
++    got = _compare(monkeypatch, _list({"NEWCO"}, ("2026-12-10", ["NEWCO"], ["OLDCO"])), [NOTICE])
++    assert _said(got) == {"named": 2} and "ind_prs01122026.pdf" in got["named"][0]
++
++
++def test_a_change_no_notice_names_is_for_a_person(monkeypatch):
++    got = _compare(monkeypatch, _list({"OTHER"}, ("2026-12-10", ["OTHER"], [])), [])
++    assert _said(got) == {"no notice": 1}
++
++
++def test_a_notice_of_another_month_does_not_cover_it(monkeypatch):
++    got = _compare(monkeypatch, _list({"NEWCO"}, ("2026-12-24", ["NEWCO"], ["OLDCO"])), [NOTICE | {"effective": "2026-10-10"}])
++    assert _said(got) == {"no notice": 2}
++
++
++def test_a_new_code_and_a_new_listing_need_no_notice(monkeypatch):
++    codes = pd.DataFrame({"old": ["WAS"], "new": ["IS"], "date": pd.to_datetime(["2026-12-09"])})
++    got = _compare(monkeypatch, _list({"IS", "SPLITOFF"}, ("2026-12-09", ["IS"], ["WAS"]), ("2026-12-15", ["SPLITOFF"], [])), [], codes,
++                   {"SPLITOFF": pd.Timestamp("2026-12-15")})
++    assert _said(got) == {"new code": 2, "new listing": 1}
++
++
++def test_a_notice_the_list_never_took_in_is_a_warning_only_while_it_stands_against_it(monkeypatch):
++    against = _compare(monkeypatch, _list({"OLDCO"}), [NOTICE])
++    assert _said(against) == {"against a notice": 2}
++    never = _compare(monkeypatch, _list({"NEWCO"}), [NOTICE])        # as if it had always been so: a line, not a warning
++    assert _said(never) == {"never taken in": 2}
++
++
++def test_a_held_notice_says_nothing(monkeypatch):
++    assert _said(_compare(monkeypatch, _list({"OLDCO"}), [NOTICE | {"hold": "two lists"}])) == {}
++
++
++def test_the_month_ends_on_the_25th():
++    assert im.month_before(DEC) == NOV and im.month_before(date(2027, 1, 25)) == DEC and im.month_before(date(2027, 1, 2)) == DEC
++
++
++def test_the_empty_boxes_of_the_workflow_are_the_defaults(monkeypatch):
++    asked = []
++    monkeypatch.setattr(im, "compare", lambda history, ledgers, since, today, changes, listings: asked.append((since, today)) or {})
++    assert im.main(["--since", "", "--today", "2027-01-25"]) == 0 and im.main(["--since", "", "--today", ""]) == 0
++    assert asked[0] == (DEC, date(2027, 1, 25)) and asked[1][0] == im.month_before(asked[1][1])
++
++
++def test_december_as_it_was(capsys):
++    """The real ledgers and the real lists, 25 November to 25 December 2026: nothing is left for a person."""
++    assert im.main(["--today", "2026-12-25", "--since", "2026-11-25"]) == 0
++    said = capsys.readouterr().out
++    assert "Every change of the month is accounted for" in said and "::warning::" not in said
++    assert "Nifty Total Market: " in said and "Nifty 1000: " in said and len([x for x in said.splitlines() if x[:5] == "Nifty"]) == 8
++
++
++def test_read_again_finds_a_file_nse_changed_and_a_notice_we_lack(monkeypatch, tmp_path):
++    ledger = tmp_path / "ledger.json"
++    held = {"notice": "ind_prs01122026.pdf", "issued": "2026-12-01", "url": "u", "sha256": "other", "title": "t", "effective": "2026-12-10"}
++    ledger.write_text(json.dumps({"notices": [held]}))
++    monkeypatch.setattr(tm, "LEDGER", ledger)
++    monkeypatch.setattr(nn, "LEDGER", ledger)
++    monkeypatch.setattr(nn, "_get", lambda url, session: b"pdf")
++    monkeypatch.setattr(nn, "_text", lambda pdf: "text")
++    monkeypatch.setattr(nn, "listing", lambda html, since: [{"notice": "ind_prs01122026.pdf", "issued": "2026-12-01"}, {"notice": "ind_prs20122026.pdf", "issued": "2026-12-20"}])
++    for module in (tm, nn):
++        monkeypatch.setattr(module, "read", lambda text, title: {"effective": "2026-12-11"})
++    count, differs = im.read_again(NOV)
++    assert count == 2 and len(differs) == 6
++    assert sum("NSE has changed the file" in d for d in differs) == 2 and sum("effective differ" in d for d in differs) == 2
++    assert sum("ind_prs20122026.pdf is on NSE's page and not in" in d for d in differs) == 2
++
++
++def test_an_empty_page_is_a_fault_not_a_clean_month(monkeypatch):
++    monkeypatch.setattr(nn, "_get", lambda url, session: b"")
++    monkeypatch.setattr(nn, "listing", lambda html, since: [])
++    with pytest.raises(RuntimeError):
++        im.read_again(NOV)
++
++
++def test_it_is_started_by_hand_only_and_the_daily_readings_stay():
++    """On a signal night the day's readings decide the list that is ranked (S309, S330): the monthly check never replaces them."""
++    flow = yaml.safe_load((ROOT / ".github/workflows/index_notices_month.yml").read_text(encoding="utf-8"))
++    assert list(flow[True]) == ["workflow_dispatch"] and flow["permissions"] == {"contents": "read"}
++    for name in ("daily_sync.yml", "nse_reference_sync.yml"):
++        text = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
++        assert "python scripts/total_market_notices.py" in text and "python scripts/nifty1000_notices.py" in text, name
+diff --git a/tests/test_s310_parity_plan_systems.py b/tests/test_s310_parity_plan_systems.py
+index 5615084a..bca9efb6 100644
+--- a/tests/test_s310_parity_plan_systems.py
++++ b/tests/test_s310_parity_plan_systems.py
+@@ -65,6 +65,13 @@ verdict("off_list_sold", c._plan_matches_record(rank, on_signal, record_result(o
+ c.off_list_sells = lambda symbols, system, check: {}
+ verdict("off_list_ignored", c._plan_matches_record(rank, on_signal, record_result(off_book), "nano"))
+ 
++# S10 had no close on the signal, and a stock without prices for weeks kept it out of the ranking (S458): the record sells it and keeps X01, 90th now.
++shut = pd.DataFrame(1.0, index=pd.bdate_range("2027-01-04", "2027-02-01"), columns=syms)
++shut.loc[signal, "S10"] = float("nan")
++shut_rank = rank[rank["Symbol"] != "S10"]
++shut_book = [s for s in struck if s != "S10"] + ["X01"]
++verdict("no_close_sold", c._plan_matches_record(shut_rank, on_signal, record_result(shut_book), "nano", None, shut))
++
+ # Nano Cap plans on TradingView's sector, and on NSE's from the January 2027 book (model_record.nse_cap_since).
+ from src.loaders import nse_classification, tv_loader
+ tv_loader.load_tv_classification = lambda: {"AAA": {"TV_Sector": "Technology", "TV_Industry": "x"}}
+@@ -150,6 +157,13 @@ def test_a_holding_off_the_new_list_is_sold_as_model_plan_sells_it(outcome):
+     assert outcome["off_list_ignored"]["ok"] is False
+ 
+ 
++def test_a_holding_without_a_close_is_sold_as_model_plan_sells_it(outcome):
++    """The gate stops every merge on a plan that is not the record's: this one was the record's in all but the word (S458)."""
++    got = outcome["no_close_sold"]
++    assert got["ok"] is True, got
++    assert got["sells"] == got["expected_sells"] == ["S10", "X02", "X03", "X04", "X05"]
++
++
+ def test_nano_plans_on_the_labels_the_app_gives_it(outcome):
+     labels = outcome["labels"]
+     assert labels["nano_november"] == ["Technology", "list B", "list C"]
+diff --git a/tests/test_s311_rehearse_freeze_faults.py b/tests/test_s311_rehearse_freeze_faults.py
+index 7d616ed5..ccd7148a 100644
+--- a/tests/test_s311_rehearse_freeze_faults.py
++++ b/tests/test_s311_rehearse_freeze_faults.py
+@@ -67,6 +67,14 @@ def test_a_freeze_that_refuses_a_short_benchmark_passes_and_the_file_is_put_back
+     assert (sandbox / "data" / "benchmarks.csv").read_bytes() == whole
+ 
+ 
++def test_the_benchmark_is_short_of_the_new_month_on_a_second_night_too(sandbox, tmp_path):
++    """A freeze a day late: cut by one session only, the benchmark still held the month, the freeze rightly saved it and the
++    rehearsal called that a fault (S458)."""
++    with (sandbox / "data" / "benchmarks.csv").open("a", encoding="utf-8") as fh:
++        fh.write("2027-01-04,4\n")
++    assert rj.lagging_benchmark(sandbox, _env(), tmp_path, freeze=_freeze) == []
++
++
+ def test_a_green_freeze_on_a_short_benchmark_is_named_and_the_ledger_put_back(sandbox, tmp_path):
+     before = (sandbox / "data" / "track_record.json").read_bytes()
+ 
 diff --git a/tests/test_s329_sell_later_live.py b/tests/test_s329_sell_later_live.py
 index 38c4e63f..4d45ec9c 100644
 --- a/tests/test_s329_sell_later_live.py
@@ -2419,6 +3729,52 @@ index 38c4e63f..4d45ec9c 100644
      for m in pd.period_range("2026-01", "2026-12", freq="M"):
          assert tr.config_fingerprint_for_month(tr.RECORD_CONFIG, m) == tr.config_fingerprint_for_month(tr.TRACK_RECORD_CONFIG, m)
  
+diff --git a/tests/test_s388_newlook_frame.py b/tests/test_s388_newlook_frame.py
+index b30741a7..1bc34bb4 100644
+--- a/tests/test_s388_newlook_frame.py
++++ b/tests/test_s388_newlook_frame.py
+@@ -90,8 +90,9 @@ def test_no_page_no_job_and_not_app_py_imports_the_new_look():
+             continue
+         assert not {n for n in _imports(path) if n.startswith("src.newlook")}, path
+         if "src.newlook" in path.read_text(encoding="utf-8"):
+-            # the switch, and the smoke test, which looks whether the switch has loaded it
+-            assert path in (ROOT / "src" / "core" / "new_look.py", ROOT / "scripts" / "headless_smoke.py"), f"{path} names src.newlook"
++            # the switch, the smoke test, which looks whether the switch has loaded it, and the month-end rehearsal, which asks the new
++            # pages' own loader for their lists in a sandbox (S458; no clock starts it)
++            assert path in (ROOT / "src" / "core" / "new_look.py", *(ROOT / "scripts" / n for n in ("headless_smoke.py", "rehearse_january.py"))), f"{path} names src.newlook"
+     for flow in (ROOT / ".github" / "workflows").glob("*.yml"):
+         text = flow.read_text(encoding="utf-8")
+         if flow.name != "app_pack.yml" and "newlook" in text:   # its job `night` makes the figures, after the pack is out (tests/test_s393_night.py)
+diff --git a/tests/test_s388_stock.py b/tests/test_s388_stock.py
+index 1e72e85c..b1985cd3 100644
+--- a/tests/test_s388_stock.py
++++ b/tests/test_s388_stock.py
+@@ -198,10 +198,25 @@ def test_a_share_that_outgrew_its_list_is_still_held_and_is_sold():
+     assert w["offlist"] and w["goes"].endswith("31 December") and r["sell"] == [["No longer one of the smaller companies", "\u2013", "it is sold at the close of 31 December"]] and "nobook" not in w
+     w, r = said(lists=[], left=[x | {"k": "tm", "plan": None}], decided=False)
+     assert r is None and "It is no longer in the Nifty Total Market, so it is sold at the next check, on 28 January." in w["rule"] and w["goes"] == "it is sold at the next check"
++    assert w["rulehead"] == "One: it is no longer in the Nifty Total Market, so it is sold."
++    w, _ = said(lists=[], left=[x])        # the smaller companies are a list of our own, no index (found in the January rehearsal, S458)
++    assert w["rulehead"] == "One: it is no longer one of the smaller companies, so it is sold."
+     w, _ = said(left=[x])
+     assert w["rule"].startswith("<b>In the paper portfolio since") and not w["offlist"] and w["rule"].endswith("The portfolio of smaller companies holds it too; it is no longer one of the smaller companies, so it is sold at the close of 31 December.")
+ 
+ 
++def test_a_held_share_without_a_close_did_not_leave_its_list():
++    """28 January 2027, rehearsed: a smaller company held, on its list, without a close that day, so without a row in the ranking. The page said it was
++    no longer one of the smaller companies and would be sold in February; it is sold the next day, for the missing close (S458)."""
++    x = {"k": "small", "of": 464, "held": True, "since": "2026-11-02", "bought": [100.0, 12.0], "plan": "sell", "no_close": True}
++    w, r = said(lists=[], left=[x])
++    assert r is None and not w["offlist"] and w["rulehead"] == "One: a share without a close on the day of the check is sold."
++    assert w["rule"].endswith("It had no close on 30 December, the day of the check, and is sold at the close of 31 December.")
++    assert "no longer" not in w["rule"] + w["norules"]
++    w, _ = said(lists=[], left=[x | {"plan": None}], decided=False)
++    assert w["rule"].endswith("It has no place now, as we have no price of 30 December. A share without a close on the day of the check is sold; the next check is on 28 January.")
++
++
+ def test_what_could_not_be_read_is_never_said_to_be_so():
+     """With no record to read the page said "does not hold it"; with a list missing, "it is on none of our lists"."""
+     w, r = said(list__held=False, list__known=False, on=False)
 diff --git a/tests/test_s390_buy_after_sale.py b/tests/test_s390_buy_after_sale.py
 new file mode 100644
 index 00000000..93ee3922
@@ -3046,10 +4402,10 @@ index 00000000..93ee3922
 +    assert told(still, px.index) == [*(f"{s} still waits" for s in bought), f"{sold[0]} still locked", f"{sold[1]} still locked"]
 diff --git a/tests/test_s390_pages.py b/tests/test_s390_pages.py
 new file mode 100644
-index 00000000..6d1d4442
+index 00000000..62d974ac
 --- /dev/null
 +++ b/tests/test_s390_pages.py
-@@ -0,0 +1,149 @@
+@@ -0,0 +1,188 @@
 +"""S390 on the pages: who waits after a check, and for which sale. A later evening's sale is no check of its own, no share that waits is named for the
 +next check, and while nobody waits the pages get nothing new (src/newlook/lib/book_figures.py, lib/record.py, figures/, src/ui/model_plan.py)."""
 +from __future__ import annotations
@@ -3065,6 +4421,7 @@ index 00000000..6d1d4442
 +from src.newlook.figures import actions, guide, portfolio
 +from src.newlook.lib import book_figures as bf, record, version
 +from src.ui import model_plan as mp
++from tests.test_s458_a_holding_without_a_close import _row
 +from tests.test_s390_buy_after_sale import FEB, after, bench, covered, february, plain, px, rows, run  # noqa: F401 - its made-up market
 +
 +T = pd.Timestamp
@@ -3176,6 +4533,44 @@ index 00000000..6d1d4442
 +    assert plan.sells == [other] and len(plan.buys) == 1
 +
 +
++def real_plan(monkeypatch, y, shut, check="2027-02-25"):
++    """model_plan with its own choice, on an evening on which `shut` have no close and so no row in the ranking (S458)."""
++    monkeypatch.setattr(mp, "off_list_sells", lambda *a: {})
++    monkeypatch.setattr("src.ui.book_series.book_equity", lambda *a: 1.0)
++    frame, still = y.deep.copy(), y.record["waits"][-1]["still"]
++    frame.loc[y.as_of, shut] = float("nan")
++    names = [s for s in dict.fromkeys([*y.book["Symbol"], *(b["share"] for b in still["waiting"]), *(f"NEW{n}" for n in range(30))]) if s not in shut]
++    past = {"Above 50 EMA": False, "% 50 EMA": -9.0, "Above 200 EMA": False, "% 200 EMA": -9.0, "Near 52W High": False, "% High": -40.0}     # why it was sold
++    return mp.model_plan(y.book, y.record, pd.DataFrame([_row(s, n) | (past if s in still["locked"] else {}) for n, s in enumerate(names, 1)]), frame, None, "750", T(check))
++
++
++def test_one_evening_with_a_share_without_a_close_and_two_that_wait_for_a_sale(monkeypatch, on, february):  # noqa: F811
++    """Both rules at once: the held share without a close is named as the sale it is (S458), the locked one and the one that waits for it stay out of the
++    plan (S390), and every place is counted once."""
++    y, locked, waits = on("2027-02-09"), february[0][0], february[1][-1]
++    other = next(s for s in y.book["Symbol"] if s != locked)
++    stay = sorted(set(y.book["Symbol"]) - {locked, other})
++    for shut in ([other], [other, locked]):             # a locked share may have no close either: it still is no sale of the next check
++        plan = real_plan(monkeypatch, y, shut)
++        assert plan.sells == [other] and plan.no_close == [other] and plan.locked == [locked]
++        assert sorted(plan.holds) == stay and not {locked, waits, other} & {*plan.holds, *plan.buys}
++        assert len(plan.buys) == 20 - len(stay) - 1, "one place is kept for the share that waits"
++
++
++def test_a_share_that_waits_and_has_no_close_is_no_sale_and_keeps_its_place(monkeypatch, on, february):  # noqa: F811
++    y, locked, waits = on("2027-02-09"), february[0][0], february[1][-1]
++    plan = real_plan(monkeypatch, y, [waits])
++    assert plan.sells == [] and plan.no_close == [] and plan.locked == [locked] and waits not in [*plan.holds, *plan.buys]
++    assert len(plan.buys) == 20 - len(plan.holds) - 1
++
++
++def test_on_the_evening_of_the_check_a_locked_share_without_a_close_is_a_sale_like_any_other(monkeypatch, on, february):  # noqa: F811
++    locked = february[0][0]
++    y = on("2027-02-25", [(locked, "L", FEB, "2027-03-10")])
++    plan = real_plan(monkeypatch, y, [locked])
++    assert plan.locked == [] and plan.sells == [locked] and plan.no_close == [locked]
++
++
 +def test_on_the_checks_evening_and_with_nobody_waiting_the_plan_is_made_on_the_book_itself(monkeypatch, on, february):  # noqa: F811
 +    for y in (on("2027-02-25", [(february[0][0], "L", FEB, "2027-03-10")]), on("2027-02-11")):
 +        plan, asked = planned(monkeypatch, y)
@@ -3199,3 +4594,229 @@ index 00000000..6d1d4442
 +    y.series.prices = y.deep
 +    got = list(portfolio.exposures(y, {})["date"])
 +    assert OPEN in [d for d, _ in bf.periods(y)] and OPEN not in got and got[-1] == FEB
+diff --git a/tests/test_s458_a_holding_without_a_close.py b/tests/test_s458_a_holding_without_a_close.py
+new file mode 100644
+index 00000000..4c206a00
+--- /dev/null
++++ b/tests/test_s458_a_holding_without_a_close.py
+@@ -0,0 +1,82 @@
++"""S458: the plan of a check day names every share of the book, also one without a close that day.
++
++Rehearsed for 28 January 2027: a smaller company held, with no close on the day of the check. ELCIDIN has had no price since 30 December, and one
++stock without a price for weeks stops the "ranked on its last print" rule for the whole list, so the held share had no row in the ranking. Actions then
++said "sells one and buys two, the other 18 are not touched": nineteen of twenty. The record sold it, as its filters read that day's close (S309 L4)."""
++import numpy as np
++import pandas as pd
++
++from src.engine.exit_watch import SELL, UNKNOWN, assess
++from src.engine.pipeline import carried_symbols
++from src.ui import model_plan as mp
++
++CHECK = pd.Timestamp("2027-01-28")
++DAYS = pd.bdate_range("2027-01-04", CHECK)
++
++
++def _row(sym, rank):
++    return {"Symbol": sym, "Rank": rank, "% 50 EMA": 5.0, "% High": -2.0, "Above 50 EMA": True, "% 200 EMA": 9.0, "Above 200 EMA": True,
++            "Near 52W High": True, "CMP": 100.0, "Industry": f"I{rank}", "Short History": "No", "Data Gap": ""}
++
++
++def _prices():
++    px = pd.DataFrame(100.0, index=DAYS, columns=["KEPT", "SHUT", "YOUNG", "NEW", "GONE", *(f"O{i}" for i in range(40))])
++    px.loc[CHECK, "SHUT"] = np.nan
++    px.loc[DAYS[1]:, "GONE"] = np.nan       # as ELCIDIN: its last price is weeks old, inside the month the coverage is measured on
++    return px
++
++
++def _plan(monkeypatch, off=()):
++    import src.engine.backtester as bt
++    monkeypatch.setattr(bt, "hold_cap_on", lambda *a: False)
++    monkeypatch.setattr(mp, "off_list_sells", lambda symbols, system, check: {s: "off the list" for s in off})
++    book = pd.DataFrame({"Symbol": ["KEPT", "SHUT", "YOUNG"], "Weight %": [33.0] * 3})
++    return mp.model_plan(book, {}, pd.DataFrame([_row("KEPT", 1), _row("NEW", 2)]), _prices(), None, "nano", CHECK)
++
++
++def test_one_stock_without_prices_for_weeks_takes_the_mark_from_the_others():
++    """Why the ranking has no row at all: with GONE in the frame nothing is ranked on its last print; without it SHUT is."""
++    px = _prices()
++    assert carried_symbols(px) == [] and carried_symbols(px.drop(columns="GONE")) == ["SHUT"]
++
++
++def test_a_held_share_without_a_close_is_sold_in_the_plan(monkeypatch):
++    plan = _plan(monkeypatch)
++    assert plan.sells == ["SHUT"] and plan.no_close == ["SHUT"] and plan.off_list == {}
++    assert plan.holds == ["KEPT"] and plan.buys == ["NEW"]
++    # YOUNG has a close and no row: it cannot be judged, and nothing is said of it, as before
++    assert "YOUNG" not in [*plan.sells, *plan.buys, *plan.holds]
++
++
++def test_a_share_off_its_list_keeps_that_reason(monkeypatch):
++    plan = _plan(monkeypatch, off=("SHUT",))
++    assert plan.sells == ["SHUT"] and plan.no_close == [] and plan.off_list == {"SHUT": "off the list"}
++
++
++def test_the_assessment_says_why_and_the_new_actions_page_reads_it():
++    from src.newlook.figures.actions import why_leaves
++    rank = pd.DataFrame([_row("KEPT", 1)])
++    a = assess(rank, ["KEPT", "SHUT", "YOUNG"], day=CHECK, no_close_of=["SHUT"]).set_index("Symbol")
++    assert a.loc["SHUT", "status"] == SELL and a.loc["SHUT", "why"] == "without a close on 28 Jan, so the record cannot hold it"
++    assert a.loc["YOUNG", "status"] == UNKNOWN
++    assert why_leaves(a.loc["SHUT"], None, None) == "no close on the day of the check"
++
++
++def test_every_page_with_a_plan_asks_for_it():
++    import inspect
++
++    from src.newlook.lib import systems
++    from src.ui.views import actions_page, dashboard_home_view
++    assert "no_close_of=getattr(plan, \"no_close\", ())" in inspect.getsource(actions_page.gather)
++    assert "no_close_of=without_a_close(" in inspect.getsource(dashboard_home_view) and "no_close_of=without_a_close(" in inspect.getsource(systems)
++
++
++def test_a_frame_without_the_day_or_without_prices_names_nobody():
++    rank = pd.DataFrame([_row("KEPT", 1)])
++    assert mp.without_a_close(["SHUT"], rank, None) == [] and mp.without_a_close(["SHUT"], rank, pd.DataFrame()) == []
++    assert mp.without_a_close(["KEPT"], rank, _prices()) == []
++
++
++def test_a_share_that_left_the_list_is_not_called_one_without_a_close():
++    """It is not in the list's prices at all (Manaksia Steels, 28 January, rehearsed: below the floor, with a close of 138.69)."""
++    assert mp.without_a_close(["LEFT", "SHUT"], pd.DataFrame([_row("KEPT", 1)]), _prices()) == ["SHUT"]
+diff --git a/tests/test_s458_rehearse_any_month_end.py b/tests/test_s458_rehearse_any_month_end.py
+new file mode 100644
+index 00000000..5f54578e
+--- /dev/null
++++ b/tests/test_s458_rehearse_any_month_end.py
+@@ -0,0 +1,132 @@
++"""S458: the rehearsal (scripts/rehearse_january.py) for any month's end: its dates, its plans against the record's trades,
++the freeze of every record the workflow saves."""
++from __future__ import annotations
++
++import json
++from pathlib import Path
++
++import pandas as pd
++import pytest
++
++from scripts import rehearse_january as rj
++
++ROOT = Path(__file__).resolve().parents[1]
++WORKFLOW = ROOT / rj.FREEZE_WORKFLOW
++
++
++@pytest.mark.parametrize("month, want", [
++    ("2026-12", ("2026-12-30", "2026-12-31", "2027-01-01", "2027-01-01", "2027-01-01 19:00:00", "2027-01-28")),
++    ("2027-01", ("2027-01-28", "2027-01-29", "2027-02-01", "2027-02-01", "2027-02-01 19:00:00", "2027-02-25")),
++    # 1 May is a Saturday and a holiday: the first session is Monday the 3rd, and the month is saved that night.
++    ("2027-04", ("2027-04-29", "2027-04-30", "2027-05-01", "2027-05-03", "2027-05-03 19:00:00", "2027-05-28")),
++])
++def test_the_days_of_a_months_end_come_from_nses_calendar(month, want):
++    d = rj.month_end(month)
++    assert tuple(d[k] for k in ("signal", "fill", "list", "after", "freeze", "next")) == want
++
++
++def test_the_rehearsal_saves_every_record_the_workflow_saves_and_there_are_no_others():
++    from src.engine.extra_universe import SYSTEMS
++    from src.engine.freeze_bundle import system_key
++    from src.engine.systems import ledger_path
++    from src.engine.track_record import SHADOWS
++
++    runs = rj.freeze_runs(WORKFLOW)
++    keys = [rj.record_key(a) for a in runs]
++    assert keys[0] == "750" and len(keys) == len(set(keys))
++    ledgers = [*(ledger_path(s) for s in SYSTEMS), *(b.ledger_path for b in SHADOWS.values())]
++    assert set(keys) == {system_key(p) for p in ledgers}          # a practice book with no freeze step would show here
++    assert {rj.ledger_file(k) for k in keys} == {p.name for p in ledgers}
++    assert ["--shadow", "best_mix"] in runs and ["--system", "nano"] in runs
++
++
++def test_a_step_a_person_asks_for_is_not_part_of_a_freeze_night(tmp_path):
++    f = tmp_path / "w.yml"
++    f.write_text("jobs:\n  freeze:\n    steps:\n"
++                 "      - run: python scripts/update_track_record.py\n"
++                 "      - if: success() && inputs.first_write == '2026'\n"
++                 "        run: python scripts/update_track_record.py --system 1000 --force\n"
++                 "      - run: |\n          for S in nano 1000; do\n            python scripts/update_track_record.py --system \"$S\" || {\n"
++                 "              echo no\n            }\n          done\n          python scripts/update_track_record.py --shadow\n")
++    assert rj.freeze_runs(f) == [[], ["--system", "nano"], ["--system", "1000"], ["--shadow"]]
++
++
++def test_who_gains_nothing_at_a_freeze():
++    keys = [rj.record_key(a) for a in rj.freeze_runs(WORKFLOW)]
++    begin = {"track_record_shadow_mid25.json", "track_record_shadow_long20.json", "track_record_shadow_best_mix.json"}
++    assert set(rj.silent_records(keys, "2026-12")) == begin          # January's practice books had not begun
++    assert rj.silent_records(keys, "2027-01") == ["track_record_combined.json"]          # and Combined has ended
++    assert set(rj.running_systems()) >= {"750", "1000", "nano"} and "combined" not in rj.running_systems()
++
++
++def _ledger(**months):
++    return json.dumps({"months": months}).encode()
++
++
++def test_a_freeze_that_moves_an_old_month_misses_one_or_wakes_an_ended_record_is_named():
++    before = {"track_record.json": _ledger(**{"2026-12": {"strategy": .01}}),
++              "track_record_nano.json": _ledger(**{"2026-12": {"strategy": .02}}),
++              "track_record_combined.json": _ledger(**{"2026-12": {"strategy": .03}}),
++              "record_books.json": json.dumps({"750": {"2026-12": {"book": [1]}}}).encode()}
++    good = {"track_record.json": _ledger(**{"2026-12": {"strategy": .01}, "2027-01": {"strategy": .04}}),
++            "track_record_nano.json": _ledger(**{"2026-12": {"strategy": .02}, "2027-01": {"strategy": .04}}),
++            "track_record_combined.json": before["track_record_combined.json"],
++            "track_record_shadow_mid25.json": _ledger(**{"2027-01": {"strategy": .05}}),
++            "record_books.json": json.dumps({"750": {"2026-12": {"book": [1]}, "2027-01": {"book": [2]}}}).encode()}
++    silent = ["track_record_combined.json"]
++    assert rj.freeze_faults_of(before, good, silent, "2027-01") == []
++    bad = {**good, "track_record.json": _ledger(**{"2026-12": {"strategy": .011}, "2027-01": {"strategy": .04}}),
++           "track_record_nano.json": before["track_record_nano.json"],
++           "track_record_combined.json": _ledger(**{"2026-12": {"strategy": .03}, "2027-01": {"strategy": .04}}),
++           "record_books.json": json.dumps({"750": {"2026-12": {"book": [3]}, "2027-01": {"book": [2]}}}).encode()}
++    said = rj.freeze_faults_of(before, bad, silent, "2027-01")
++    assert said == ["750: the stored book of 2026-12 moved", "track_record.json: 2026-12 moved",
++                    "track_record_combined.json: gained 2027-01, expected nothing",
++                    "track_record_nano.json: gained nothing, expected 2027-01"]
++
++
++def test_the_record_must_trade_the_plan_on_the_planned_day():
++    planned = {"750": {"book": ["AAA", "BBB"], "sells": ["BBB"], "buys": ["CCC"], "fill": "2027-01-29"}}
++
++    def held(names, fill="2027-01-29"):
++        return pd.DataFrame({"system": "750", "Symbol": names, "fill_date": fill})
++    assert rj.trade_faults(planned, held(["AAA", "CCC"])) == []
++    assert rj.trade_faults(planned, held(["AAA", "BBB"])) == ["750: sold none, planned BBB", "750: bought none, planned CCC"]
++    assert rj.trade_faults(planned, held(["AAA", "CCC"], "2027-02-01")) == ["750: filled on 2027-02-01, planned for 2027-01-29"]
++    assert rj.trade_faults(planned, held([]))[0] == "750: no book"
++
++
++def test_a_freeze_a_day_late_must_save_the_same_month_and_books():
++    one = {"750": {"row": {"strategy": .01, "benchmark": .02, "alpha": -.01, "config": "a"}, "books": {"2027-01": {"AAA": .5}, "2027-02": {"AAA": .5}}}}
++    assert rj.freeze_differences(one, json.loads(json.dumps(one))) == []
++    two = json.loads(json.dumps(one))
++    two["750"]["row"]["strategy"], two["750"]["books"]["2027-02"] = .011, {"BBB": .5}
++    assert rj.freeze_differences(one, two) == ["750: strategy 0.01, then 0.011", "750: the 2027-02 book AAA out, BBB in"]
++
++
++def test_nses_closes_can_stay_where_the_month_before_left_them():
++    """The published closes are extended by the monthly freeze alone, so on a signal night they end a month earlier than the prices."""
++    source = (ROOT / "scripts" / "rehearse_january.py").read_text(encoding="utf-8")
++    assert source.count("publish_nse_closes.sh") == 1
++    jobs = {p.name for p in (ROOT / ".github" / "workflows").glob("*.yml") if "publish_nse_closes.sh" in p.read_text(encoding="utf-8")}
++    assert jobs == {"monthly_track_record.yml", "nse_closes_restore.yml", "nse_prices_backfill.yml"}
++
++
++def test_the_steps_run_inside_a_sandbox_are_python_and_know_their_steps(tmp_path):
++    compile(rj.PLANS, "plans", "exec")
++    compile(rj.REPLAY, "replay", "exec")
++    (tmp_path / rj.MARKER).write_text("x")
++    with pytest.raises(SystemExit, match="no such step"):
++        rj.night(tmp_path, tmp_path / "cache", "http://127.0.0.1:1", skip=("backtest",))
++    for step in (lambda: rj.plans(tmp_path, tmp_path, "http://127.0.0.1:1", tmp_path / "p.json", ["750"]),
++                 lambda: rj.freeze(tmp_path, tmp_path, "http://127.0.0.1:1", tmp_path / "b", "2027-01")):
++        with pytest.raises(SystemExit, match="nothing serves"):
++            step()
++
++
++def test_the_stamp_the_new_pages_read_moves_with_the_evening():
++    """Without it every page said "splits after 2 January are not checked" on a rehearsed evening (S458)."""
++    log = {"last_checked": "2027-01-02", "announced": {"checked": "2027-01-02", "rows": [1]}, "events": {}}
++    got = rj.restamp(log, rj.STAMPS["data/corporate_actions_log.json"], "2027-01-28")
++    assert got == {"last_checked": "2027-01-28", "announced": {"checked": "2027-01-28", "rows": [1]}, "events": {}}
++    assert log["announced"]["checked"] == "2027-01-02"

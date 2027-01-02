@@ -1,0 +1,17 @@
+# Second reader, a-sunday 24217a07 (begun)
+- read: whole diff but page.js and tests. Suspicions to test: split between filing and list; _both's rules; own_values callers (data.py:290, portfolio:532, book_figures:459, sectors:260, everybody:184, guide); _owners_of; edges of F113; --kept restart.
+- S1 (to weigh, probably 2): _both lets a filing of 1/2 or 2 times the list count (WRONG=3) though that is exactly a 1:1 bonus / 2-for-1 split filed of the other side of the ex-date. Real candidates near quarter ends: IRB x2 ex 2026-03-30, BANCOINDIA x2 2024-12-30, HIRECT, MAZDOCK, RAMRAT; BLSE x2 6 Oct 2026, MOLDTKPAC x2 9 Oct 2026 (filed by 21 Oct). Mend: a filing equal to the list's number just before/after its day is of another day.
+- F113 edges checked: LowVol and EqWt first/last day right (app move = TRI move to 0.01 on first, last, day after); 141+2 rows, no dups; no other style index >0.7% off its TRI. Right.
+- own_values callers: Market Cap read only for display/sort (data, portfolio sector weight, guide, sectors, everybody order of names); nothing in src/engine reads it after the ranking. Right.
+- 46 nearest tests pass.
+- clever(): all 24 styles by NSE's own level (estimated False), without files all estimated; every withheld day has a replacement. Right.
+- S2 (2 for the collection): collect_filed_shares --kept: starts by writing only the kept rows over --out, so a restart throws away all a stopped run read; default 20 min for ~1,500 filings at >=1.5 s = never finished by restarting. Also to_csv straight onto the file (not through a .part + replace).
+- total(): docstring says None when it says two things; the code takes the last one silently.
+- S1 proven with sr_g.py: A (bonus ex 29 Sep, filing of 30 Sep with the number before it): times_the_list 0.5 (value halved), "founders hold fewer: 4.8 crore, a year ago 10" (true 9.6 of 20). B (split 6 Oct, filing for 30 Sep with the new number): by_quarter Sep26 = 40 for 20, _count_of Sep 30 for 20. Harmless till the file exists. 
+- C own 12 / list 10, bonus 1:10: own stays 12, true 13.2; rare.
+- newlook_night.unnamed(): reference/nse_index_replaced.csv not in FILES of indices: check if opened in trace (pre-existing?).
+- S3 proven (sr_i.py): collect_filed_shares --kept crashes with KeyError 'quarter' (not caught, line 157 -> owners.wanted) when no filing counts that quarter end: ends include 2026-12-31, second in order, listing 1 Jan..today. Mend: of_day returns [] when `these` is empty.
+- exchange's value = price x list number for all 1,507 companies within 0.3%: base of the factor right. page.js six files parse. 92 more tests pass.
+- S2 proven: a restarted --kept run whose filings are refused leaves 2 rows of 8 (sr_i.py).
+- filings of companies renamed before 20 Dec 2026 (97 listed ones since Sep 2024) keep NSE's old code if NSE gives it: later_codes() only maps changes after 20 Dec 2026 -> orphan rows, list counts (1).
+- done; reporting
