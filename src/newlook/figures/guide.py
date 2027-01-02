@@ -25,7 +25,6 @@ FILES = (*everybody.FILES, "track_record.json", "track_record_1000.json", "track
          "reference/nse_classification.csv", "reference/nse/holidays.csv", "at_limit_study.json", "share_changes.csv")
 WINDOWS = ("1M", "3M", "6M", "9M", "12M")
 AVERAGES = "ITC"                            # the share the two averages are drawn of, as long as it is ranked
-OWN_SHARES = ("total_market", "nifty_1000", "smaller_companies")         # the lists with shares no other one has: every share of the Nifty 500 stands in the first
 PAIR = ("QPOWER", "AUROPHARMA")             # one that rose more and stands lower, as long as that is so
 LOW = "IDEA"
 # Vodafone Idea in December 2018: its price as printed that day and the number of its shares (its own shareholding pattern for that
@@ -251,7 +250,7 @@ def live_line(y: systems.System, market: pd.Series) -> list[list]:
 
 def every_listed(others: list, ranked: dict[str, set]) -> int | None:
     """How many shares are listed: those of the rankings and the others. None without one of these, or without the exchange's list."""
-    return len(others) + len(set.union(*ranked.values())) if ranked.keys() >= set(OWN_SHARES) and others else None
+    return len(others) + len(set.union(*ranked.values())) if ranked.keys() >= set(everybody.OWN_SHARES) and others else None
 
 
 def fell_together(y: systems.System, line: list[list], index: pd.Series) -> dict | None:
@@ -334,7 +333,7 @@ def make(site: Any, first: bool = False) -> dict:
     from src.ui.lw_chart import LW_VERSION
 
     lists, day, _, market = everybody.of_the_day(site, "the Guide", first)
-    tm, n1000, small = (lists[k] for k in OWN_SHARES)
+    tm, n1000, small = (lists[k] for k in everybody.OWN_SHARES)
     n500 = lists["nifty_500"]
     rule = rule_numbers.rule_figures(day)
     co, off = companies(tm, rule["parts"])
@@ -373,7 +372,7 @@ def make(site: Any, first: bool = False) -> dict:
         "of1000": len(n1000.ranking) if n1000 is not None else None,
         "of500": len(n500.ranking) if n500 is not None else None, "two500": len(set(tm.book["Symbol"]) & set(n500.book["Symbol"])) if n500 is not None else None,
         "three": {"ranked": len(set.union(*ranked.values())), "only": len(ranked["nifty_1000"] - ranked["total_market"] - ranked["smaller_companies"]),
-                  "both": len(ranked["total_market"] & ranked["smaller_companies"])} if ranked.keys() >= set(OWN_SHARES) else None,
+                  "both": len(ranked["total_market"] & ranked["smaller_companies"])} if ranked.keys() >= set(everybody.OWN_SHARES) else None,
         "usual3": [middle(traded.get(k)) for k in everybody.LISTS],
         "dots": None if not dots else {"filled": round(dots[0]["of_100"]), "under": [m["under"] for m in dots], "months": dots[0]["months"],
                                        **by_year(dots), "since": guide_counts.SINCE,

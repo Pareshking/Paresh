@@ -988,7 +988,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
     size = at.get("size")
     levels = [v for c in ("NSE_Basic_Industry", "NSE_Industry") if (v := g.fine.get(c, {}).get(s))]
     f = stock_words.SimpleNamespace(
-        name=_called(g, s, w["code"]), full=sh.name(s), who=w, day=iso(day), on=bool(held), left=out, sold=g.sold.get(s, []), unread=[k for k in everybody.LISTS if k not in g.have], new=bool(new and len(p) < FRESH_DAYS), whole_life=whole, price=pr, lists=at["lists"], sector=sec,
+        name=_called(g, s, w["code"]), full=sh.name(s), who=w, day=iso(day), on=bool(held), left=out, sold=g.sold.get(s, []), unread=[k for k in everybody.OWN_SHARES if k not in g.have], new=bool(new and len(p) < FRESH_DAYS), whole_life=whole, price=pr, lists=at["lists"], sector=sec,
         d=d, pay=dividends(g, s, p) if year or (ranked and len(p)) else None, earn=e, paid=paid_, each=exact["each"] if exact is not None and isinstance(exact.get("each"), dict) else {}, check=check, fill=fill, decided=fill is not None, rn=rule_numbers.rule_figures(day), fails=at["fails"], hundred=hundred(q, about["lender"]),
         field=levels[0] if levels else None, was=w["was"], studies=g.studies, still=g.studies.get("still"), keeps=g.keeps, main=len(g.have["total_market"].ranking), limited=bool(limited), stuck=stuck, stands=stands, at_limit=_at_limit(g, w["code"], p) if len(p) else None,
         company=c, trade=trade, hours=len(g.told) > 0, state=g.fine.get("NSE_Basic_Industry", {}).get(s) == "Public Sector Bank", whose=g.whose.get(w["code"]) or g.whose.get(s), stored=g.companies is not None, many=many, parted=[at for at, _ in _parted(g, s)],
@@ -997,7 +997,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
         missing=int(len(g.all.sessions[g.all.sessions >= since].difference(p.index))) if len(p) else 0, taken=" and ".join(TAKEN.get(r[1], "a change of its shares") + " of " + stock_words.month(r[0]) for r in done[-3:]) or ("" if g.inputs.unknown is None and not g.unsplit else None), unlisted=s not in g.all.printed.columns,
         notes=notes_of(g, s, w, p, whole, pd.Timestamp(first) if whole else None, stock_words.came_over(whole, pr)) if len(p) else [], young=young, traded_since=first if first is not None and pd.notna(first) and len(p) and first < p.index[0] else None,
         codes=[w["code"], sec, {"Outside the 750": "smaller companies" if any(x["k"] == "small" for x in at["lists"]) else "Nifty 1000"}.get(size, stock_words.SIZE.get(size) or (f"Nifty {size}" if size and not size.startswith("Nifty") else size)) if ranked else
-               {"gone": "no longer listed"}.get(w["kind"], "no place yet, too young" if young else "on none of our lists" if len(g.have) == len(everybody.LISTS) else "a list of ours is not here"), *([f"until {stock_words.day(w['was'][2])} {w['was'][0]}"] if w["was"] else [])])
+               {"gone": "no longer listed"}.get(w["kind"], "no place yet, too young" if young else "on none of our lists" if g.have.keys() >= set(everybody.OWN_SHARES) else "a list of ours is not here"), *([f"until {stock_words.day(w['was'][2])} {w['was'][0]}"] if w["was"] else [])])
     words, rules = stock_words.words(f)
     third = g.studies.get("twice") if at["lists"] and at["lists"][0]["k"] == "tm" else None
     lists = {x["k"]: [x["pass"], x["of"]] for x in at["lists"]}
