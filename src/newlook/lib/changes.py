@@ -23,6 +23,9 @@ BESIDE = {"not in the money", "no move"}                                        
 FIRST = ("consolidation", "split", "bonus", "demerger", "scheme", "rights", "dividend")           # which one names a day with two
 COLS = ["code", "date", "kind", "factor", "printed", "ours", "before", "after", "status"]
 PARTS = {("VEDL", "2026-04-30"): "four parts split off"}      # a split-off of more than one company; every other is one
+# a share that ended that day though the exchange's list calls it a split-off. NSE Indices, notice of 3 December 2026: "scheme of amalgamation of Hindware Home
+# Innovation Ltd. into Hindware Ltd. ... effective from December 11, 2026 (close of December 10, 2026)"
+ENDED = {("HINDWAREAP", "2026-12-11"): "merged into Hindware Ltd."}
 OLD_NOTICE = pd.Timedelta(days=6)       # the exchange can date one action twice, some days apart
 LATE = pd.Timedelta(days=5)             # the nightly check names the changes of the days to come too: one a few days old still knows this one
 
@@ -59,8 +62,9 @@ def of_one_day(rows: list[dict]) -> dict[tuple[str, str], list[tuple[str, float]
 
 def words(kind: str, factor: float | None, code: str = "", day=None) -> str:
     """ "1 became 20", "3 became 4", "10 became 1"; "" for what is no plain division of shares."""
-    if (code, str(day)[:10]) in PARTS:
-        return PARTS[code, str(day)[:10]]
+    known = {**PARTS, **ENDED}.get((code, str(day)[:10]))
+    if known:
+        return known
     k = shares(factor) if kind in ("split", "bonus", "consolidation") else None
     if k is None:
         return ""

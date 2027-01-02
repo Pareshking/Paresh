@@ -346,6 +346,19 @@ def load_columns(columns, base: str = NSE_LONG_BASE_URL, cache: Path | str = DAT
     return None if close.empty else close.astype("float32")
 
 
+def demergers_left(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR) -> list[tuple[str, str]] | None:
+    """[(code, ex-date)] of every split-off on NSE's list that the published file has not taken out, as its build found them; None when that is not known."""
+    path = _fetch(REPORT_FILE, base, Path(cache))
+    if path is None:
+        return None
+    try:
+        lines = json.loads(path.read_text(encoding="utf-8")).get("demergers_not_taken_out")
+        return None if lines is None or any(str(q).startswith("not checked") for q in lines) else [(s, d) for s, d in (str(q).split(":")[0].split(" ") for q in lines)]
+    except (OSError, ValueError, AttributeError) as exc:
+        logger.info("The long file's report could not be read (%s).", type(exc).__name__)
+        return None
+
+
 def load_value(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR) -> pd.DataFrame | None:
     """The traded-value file alone (Rs Cr), or None if unavailable."""
     path = _fetch(VALUE_FILE, base, Path(cache))
