@@ -37,8 +37,8 @@
 <section id="expect" class="zone z1" tabindex="-1" aria-labelledby="h-expect"><div class="wrap exgrid">
   <div class="exhead">
     <p class="q">What to expect</p>
-    <h2 id="h-expect" class="big2">Ahead in about six years of ten, if a good part of the past lead is gone.</h2>
-    <p class="say">Our judgement on <b>31 December 2026</b>: a little under half of the lead in the tests survives. Not a promise.</p>
+    <h2 id="h-expect" class="big2">Ahead in about <span data-t="ex-h"></span> years of ten, if a good part of the past lead is gone.</h2>
+    <p class="say">Our judgement on <b data-t="ex-day"></b>: a little under half of the lead in the tests survives. Not a promise.</p>
   </div>
   <div class="expic">
     <h3 class="exh">Chance of being ahead of the Nifty 500, after tax, if a little under half of the past lead stays</h3>
@@ -48,23 +48,12 @@
   </div>
   <div class="exlines" data-only="jan">
     <p class="fine exon">On the same guess, that a little under half of the past lead stays:</p>
-    <div class="exl">
-      <p><b>A year, in the middle:</b> 12 to 13% after tax; the index 9 to 10%.</p>
-      <div class="exm" aria-hidden="true"><span class="exten"><em>rules</em><span class="exb" style="--a:12;--b:13"><i></i><i></i></span></span><span class="exten"><em>index</em><span class="exb m" style="--a:9;--b:10"><i></i><i></i></span></span></div>
-    </div>
-    <div class="exl">
-      <p><b>A bad year:</b> 3 in 10 lose money; in 2 of 10 the rules end more than 10 points behind the index.</p>
-      <div class="exm" aria-hidden="true"><span class="exten" data-n="3"><em>lose money</em></span><span class="exten" data-n="2"><em>behind by 10</em></span></div>
-    </div>
-    <div class="exl">
-      <p><b>A deep fall within ten years:</b> down 40% in 6 to 7 of 10 cases; the index in 5 to 6 of 10.</p>
-      <div class="exm" aria-hidden="true"><span class="exten" data-n="6" data-m="7"><em>rules</em></span><span class="exten m" data-n="5" data-m="6"><em>index</em></span></div>
-    </div>
+    <div id="exl"></div>
   </div>
   <div class="folds exfold">
     <details class="qa" id="f-expect"><summary><b>How we worked it out</b><span>Made-up futures from real past months and weeks.</span></summary><div><div class="more">
       <p class="say">12,000 and 40,000 made-up futures from real months and weeks since July 1999, in two separate workings, each made without sight of the other. They agree within 2 in 100 on the same lead; the spans are how far they differ on how much of it to believe.</p>
-      <p class="say"><b>Why less than half:</b> the lead before tax was <span data-t="why-half"></span>; of three momentum indices of the exchange none is clearly ahead of its own index since it began: +0.5, −0.1 and −6.0 points a year to 30 November 2026. The lead we expect, about 5 points a year before tax, takes about 65 years to stand clear of luck in 8 of 10 cases. The Dashboard names fewer years, because it counts with the whole past lead and asks for less certainty.</p>
+      <p class="say"><b>Why less than half:</b> the lead before tax was <span data-t="why-half"></span>; of three momentum indices of the exchange none is clearly ahead of its own index since it began: +0.5, −0.1 and −6.0 points a year to 30 November 2026. The lead we expect, about 5 points a year before tax, takes about 65 years to stand clear of luck in 8 of 10 cases. <a href="./#p-rec">The Dashboard</a> names fewer years, because it counts with the whole past lead and asks for less certainty.</p>
       <p class="fine">Odds are given for our own rules only: tried often enough, any setting looks good.</p>
     </div></div></details>
   </div>
@@ -195,12 +184,12 @@
   </div>
   <p class="say wide2" data-t="buys-2"></p></div>
   <p class="out" id="files"><button class="on-link lk" type="button" data-file="buys"><span class="fof">Every purchase, as a file<span class="ofs"></span></span> <svg class="ic"><use href="#i-file"/></svg></button><button class="on-link lk" type="button" data-file="lists"><span class="fof">Every month-end list, as a file<span class="ofs"></span></span> <svg class="ic"><use href="#i-file"/></svg></button><button class="on-link lk" type="button" data-file="rules">The rule, as a file <svg class="ic"><use href="#i-file"/></svg></button><a class="on-link" href="portfolio#trades">The live trades since October 2026: Portfolio <svg class="ic"><use href="#i-right"/></svg></a></p>
-  <p class="fine" id="filenote">In the files: on paper, no real money. Prices are brought to today’s number of shares after splits and free shares (bonus issues). The cost of each month’s orders is not held yet.</p>
+  <p class="fine" id="filenote">In the files: on paper, no real money. Prices are brought to today’s number of shares after splits and free shares (bonus issues). The files do not say what each month’s orders cost.</p>
   <div class="folds">
     <details class="qa" id="f-all" data-only="jan"><summary><b>Every purchase, with a search</b><span data-t="all-s"></span></summary><div class="one1"><div class="tools"><div class="find"><label for="pf" class="vh">Find a share</label><svg class="ic"><use href="#i-find"/></svg><input type="search" id="pf" autocomplete="off" spellcheck="false" placeholder="Find a share"></div><fieldset class="chips" id="pch"><legend class="vh">Which sales to show</legend><label><input type="radio" name="sale" value="all" checked><span>Newest first</span></label><label><input type="radio" name="sale" value="wrong"><span>Most wrong</span></label><label><input type="radio" name="sale" value="right"><span>Most right</span></label></fieldset></div><p class="fine" id="pn"></p><div class="scroll tall" tabindex="0" role="region" aria-label="Purchases"><table id="t-all" class="num"></table></div></div></details>
     <details class="qa" id="f-groups" data-only="jan"><summary><b>Which rule closed each purchase, and which kinds won?</b><span data-t="groups-s"></span></summary><div class="one1"><p class="say" data-t="groups-0"></p><fieldset class="chips" id="gch"><legend class="vh">Group by</legend></fieldset><div id="t-groups"></div><p class="fine" data-t="groups-1"></p></div></details>
-    <details class="qa" id="f-sell" data-only="jan"><summary><b>Did selling help?</b><span data-t="sell-s"></span></summary><div><figure id="c-sell" class="viz"></figure><div class="more"><p class="say" data-t="sell-1"></p><p class="say" data-t="sell-2"></p><p class="fine">Before costs and tax of the change. No figure yet: purchases judged the same way, one to three months later.</p></div></div></details>
-    <p class="onward"><a href="portfolio#alone"><b>What if January’s list had been left alone?</b> <span>On Portfolio <svg class="ic"><use href="#i-right"/></svg></span></a></p>
+    <details class="qa" id="f-sell" data-only="jan"><summary><b>Did selling help?</b><span data-t="sell-s"></span></summary><div><figure id="c-sell" class="viz"></figure><div class="more"><p class="say" data-t="sell-1"></p><p class="say" data-t="sell-2"></p><p class="fine">Before costs and tax of the change. Purchases were not judged in the same way.</p></div></div></details>
+    <p class="onward"><a href="portfolio#alone"><b>What if a January list had been left alone for a year?</b> <span>On Portfolio <svg class="ic"><use href="#i-right"/></svg></span></a></p>
     <details class="qa" id="f-list" data-only="jan"><summary><b>What was on the list on my date?</b><span data-t="list-s"></span></summary><div class="one1"><p class="calc"><span class="field sel"><select id="lm" aria-label="Month"></select></span><span class="field sel"><select id="ly" aria-label="Year"></select></span> <span id="lhead"></span></p><ol class="lst num" id="lst"></ol><p class="fine" id="ltail" hidden></p><p class="fine">Worked out afterwards; not a list the site showed that day. Days between month ends, and the ranking of the day, are not held.</p></div></details>
   </div>
 </div></section>

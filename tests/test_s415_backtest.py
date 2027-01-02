@@ -157,13 +157,13 @@ def test_a_picture_is_read_by_keyboard_from_where_its_line_says():
 
 
 def test_what_was_worked_out_afterwards_is_striped_on_every_screen():
-    years, start, buys = piece("function theYears()", "const pm="), piece("function theStart()", "let goStart"), piece("function theBuys()", "$('#bch')")
+    years, start, buys = piece("const yearsPic=", "const pm="), piece("function theStart()", "let goStart"), piece("function theBuys()", "$('#bch')")
     assert "?OR:st" not in years and 'style="stroke:${st2}' in start and 'style="stroke:${st2}' in buys
     assert "dashed(q):" in piece("function grow(", "const counts=")
 
 
 def test_on_the_phone_no_word_of_an_axis_lies_on_the_marks():
     """The words of the axis of the falls, the years, the starts, the orders, the purchases and the twelve months stand beside the drawing: none has the pale rim of a word that lies on it."""
-    for first, last in (("tf('#c-fall'", "const N=(d,v,t"), ("function theYears()", "Yr.forEach((y,i)=>{const b="), ("function theStart()", "const a=[],b=[]"), ("tf('#c-ord'", "const L=(k,o,col"),
-                        ("function theRoll()", "return{h:246"), ("function theBuys()", "const ten=n-")):
+    for first, last in (("const fallPic=", "const N=(d,v,t"), ("const yearsPic=", "Yr.forEach((y,i)=>{const b="), ("function theStart()", "const a=[],b=[]"), ("tf('#c-ord'", "const L=(k,o,col"),
+                        ("const rollPic=", "return{h:246"), ("function theBuys()", "const ten=n-")):
         assert "hal(" not in piece(first, last), first

@@ -278,6 +278,10 @@ html:has(#sheet[open]){overflow:hidden;scrollbar-gutter:stable}
 .otab{inline-size:100%;border-collapse:collapse;margin-block-start:var(--s4)}.otab th,.otab td{text-align:start;font-weight:var(--w-text);padding-block:.5rem .38rem;line-height:1.2;vertical-align:baseline}.otab thead th{padding-inline-end:.6rem;font-size:var(--f-note);color:var(--ink2);font-weight:var(--w-name);overflow-wrap:anywhere}.otab tbody tr{border-block-start:1px solid var(--hair)}.otab tbody th{padding-inline-end:1rem}.otab td{font-size:var(--f-h4);inline-size:19%;white-space:nowrap}.otab .you{font-weight:var(--w-big)}
 .oabs{font-size:var(--f-min);font-weight:var(--w-text);color:var(--ink2);border:1.5px dashed var(--ink2);border-radius:var(--r-small);padding:.1rem .35rem 0;white-space:nowrap}.oabsn{margin-block-start:.6rem}
 .own .viz{margin-inline:0}.own .viz>.rd,.own .viz>.under{padding-inline:0}.plot .oink{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.own #o-range{margin-block:var(--s3) var(--s4)}
+/* the folds of a result (S434) */
+.own .folds{margin-block-start:var(--s4)}.own .qa>div.one1{gap:var(--s4)}.own .qa .h4{margin-block:var(--s2) -.6rem}.own .qa .otab{margin-block-start:0}.own .qa .otab td small,.own .qa .tbl th small{display:block;font-size:var(--f-small);font-weight:var(--w-text);color:var(--ink2);line-height:1.2}
+.own .tbl .grp th{font-weight:var(--w-strong);padding-block:.7rem .2rem;text-align:start;padding-inline-start:0}.own .tbl thead th{white-space:normal;vertical-align:bottom}.own .tbl.spans thead th:not(:first-child),.own .tbl.spans td,.own .tbl.spans tbody tr:not(.grp) th{white-space:nowrap}.own .tbl.spans td{padding-inline-start:.3rem}.own .qa .oh{margin-block:0 -.9rem}.own .qa .odds2{margin-block-start:0}.own .qa .h4.gap{margin-block-start:0}
 .own .sure{margin-block-start:.4rem}.own .odds2{max-inline-size:44rem}
 .osave{margin-block-start:var(--s5);padding:.9rem 1rem .6rem;border:1.5px solid var(--ink);border-radius:var(--r-panel)}
 .oform{display:flex;gap:.6rem;margin-block-start:.4rem;flex:1;min-inline-size:0}.oform .field{flex:1;min-inline-size:0}.own .oform .field input{inline-size:100%}.oform .btn{inline-size:auto;min-block-size:2.75rem;padding-inline:1.1rem}
@@ -320,3 +324,8 @@ html:has(#sheet[open]){overflow:hidden;scrollbar-gutter:stable}
   .oo.own .ol{gap:.5rem;padding-block-start:.55rem}.oo.own>input{margin-block-start:.6rem}
   .oo.own .ol>label{position:relative;justify-self:start}.oo.own .ol>label::after{content:"";position:absolute;inset:-.95rem -1rem -.5rem -2.2rem}
 }
+/* two tests side by side: a long name takes three lines, no more */
+.otab .nm3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.otab .key+.nm3{display:inline}
+/* in the answer a picture keeps the margin of its words, on the phone as well (there every picture is drawn 1rem in from its edges) */
+@media (max-width:47.99em){#answer .viz>.plot{margin-inline:calc(-1*var(--gut))}}
+.choose{scroll-margin-block:.75rem}

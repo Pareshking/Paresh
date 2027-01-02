@@ -350,13 +350,13 @@ def data_page(**other) -> dict[str, str]:
     names = {"n": [["AAA", "Alpha"], ["BBB", "Beta"]], "l": [], **dict.fromkeys(("two", "gone", "full", "nick", "on"), []), **dict.fromkeys(("oc", "nc", "now"), {})}
     d = {"to": "2026-12-31", "sizes": [2, 0, 0], "in": 2, "missing": [], "hol": [], "part": 0, "of": [2, 0, 0], "last10": ["2026-12-30", "2026-12-31"], "co": [["AAA", 1, 0, 10.0], ["BBB", 2, 0, 20.0]],
          "same": {"held": 2, "not": [], "to": "2026-12-31"}, "ch": [], "share_days": 1000, "rows": [], "checked": "2026-12-31", "events": [["2026-09-11", "AAA", -50.1, 1, 0]], "rule_now": 0, "since97": 0,
-         "examples": [["AAA", ""]], "faults": {"div": [], "high": [], "tally": [[0, 0, 2, 2], [0, 0, 0, 0], [0, 0, 0, 0]], "two": [], "apart": None}, "held": [], "shown": {}, "older": ["AAA", "2013-04-09", None],
+         "examples": [["AAA", ""]], "faults": {"div": [], "high": [], "tally": [[0, 0, 2, 2], [0, 0, 0, 0], [0, 0, 0, 0]], "two": [], "apart": None}, "held": [], "shown": {}, "left_in": [],
          "files": [["NSE index closes", "daily", "Each evening", 0, "2026-12-31", "Market"]], "lists": {"n": 2, "at": "2027-01-01T03:01", "failed": None, "out": []},
          "pay": {"n": 1, "over3": 0, "to": "2026-12-31", "one": ["AAA", 14.5, -22.9, -26.5]}, "ages": {"looked": "2026-12-31", "quarter": "2026-09-30", "results": 2, "base": "2026-09-30"},
          "history": {"first": "2008-01-01", "gone": 180, "failed": 94, "bought": [], "in_2010": 790, "in_2010_on": "2010-01-04", "of_today_in_2010": 263, "members": 500, "lines": {"d": [], "m": [], "t": [], "rates": [10, 15, 12]}},
          "elsewhere": [0, []], "halves": [], "again": None, "codes": 0, "stuck": [], "began": {"later": 1, "year": 0, "n500": "1999-06-07", "market": "2021-10-14", "m750": "2021-10-29", "m1000": None, "m500": "2009-12-31"}, **other}
     # the figures end on 31 December: by the real clock the page says, rightly, that later prices have not come
-    return written("data", {"D": d, "NAMES": names}, "const TWO2=", "folds1();age()", "const D=FIGURES.D", "2026-12-31T21:00:00+05:30")
+    return written("data", {"D": d, "NAMES": names}, "const TWO2=", "folds1();age();known()", "const D=FIGURES.D", "2026-12-31T21:00:00+05:30")
 
 
 def test_data_with_all_its_files():

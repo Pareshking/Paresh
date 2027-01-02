@@ -110,7 +110,7 @@ def test_the_random_lists_say_to_which_day_they_were_counted():
     piece = cut("portfolio", "const read=i=>({h:NMS[i]", "\n") + "const out=read(5).h;"
     stub = "const B={live_to:'2026-11-30'},NMS=['','','','','','Since 30 September 2026'],BT=Array(6).fill('beat about 7 in 10'),R=Array(6).fill([0,0,0,0,0,0,0,0]),K=[],KEY={},YO='';"
     assert said(piece, [dict(END="2027-01-04"), dict(END="2026-11-30")], stub) == [
-        "Since 30 Sep 2026, live, to 30\u00a0Nov: beat about 7 in 10 lists", "Since 30 Sep 2026, live: beat about 7 in 10 lists"]
+        "Since 30 Sep 2026, live, to 30\u00a0Nov: beat about 7 in 10 random lists", "Since 30 Sep 2026, live: beat about 7 in 10 random lists"]
 
 
 # ── the evening the pages go live: Saturday 2 January 2027 ────────────────────
@@ -259,9 +259,9 @@ def test_the_day_whose_index_close_is_missing_does_not_show_the_close_before_as_
 def test_after_a_crash_the_pages_still_measure_well():
     """26 February 2027, a made-up fall of 37% with three shares left. Portfolio: "Divi's is nearest: a fall of 18.0%"; Actions: ITC, 6.9%, to its averages.
     Dashboard: "on about 1 day in 1", and a picture with 38 lines one on the other."""
-    near = "const PAST=[]," + cut("portfolio", "NEAR=F.held?", ";\n") + ";const out=[NEAR[0].s,NEAR[1].toFixed(1),NEAR[2]];"
+    near = "const PAST=[],UNDER='below its averages'," + cut("portfolio", "NEAR=F.held?", ";\n") + ";const out=[NEAR[0].s,NEAR[1].toFixed(1),NEAR[2]];"
     held = [dict(s="DIVISLAB", hi=-2.4, rule="high", room=18.0), dict(s="ITC", hi=-.2, rule="average", room=6.9)]
-    assert said(near, [dict(F=dict(rules=dict(price=20), held=h)) for h in (held, held[:1])]) == [["ITC", "6.9", "below both its averages"], ["DIVISLAB", "18.0", "to the 20% line"]]
+    assert said(near, [dict(F=dict(rules=dict(price=20), held=h)) for h in (held, held[:1])]) == [["ITC", "6.9", "below its averages"], ["DIVISLAB", "18.0", "to the 20% line"]]
     often = "const " + cut("dashboard", "often=k=>", ",wide=") + ";const out=[1,2].map(often);"
     assert said(often, [{}]) == [["most days", "about 1 day in 2"]]
     steps = cut("dashboard", "const by=[1,2,5", "const L=") + "got.push(q)}const out=got;"
