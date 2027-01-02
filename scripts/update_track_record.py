@@ -436,7 +436,7 @@ def main() -> int:
         core = idx_info["Symbol"].unique().tolist() if not idx_info.empty else []
     extra: list[str] = []
     if system != SYSTEM_750:
-        listed = xl.nifty_1000_members() if system == SYSTEM_1000 else xl.members()
+        listed = xl.added_list(system)
         extra = [s for s in listed["Symbol"] if s not in set(core)]
     symbols = core + extra
     if not symbols:

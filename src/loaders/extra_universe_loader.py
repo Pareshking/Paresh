@@ -142,10 +142,18 @@ def fetch_company_names() -> dict[str, str]:
 
 
 def extra_members(system: str) -> pd.DataFrame:
-    """The list a system adds to the 750: none, the ₹2,000 Cr list, or the Nifty 1000."""
-    if system == xu.SYSTEM_750:
+    """The list a system adds to the 750: none, the ₹2,000 Cr list, or the Nifty 1000. An unknown key is an error (S446)."""
+    if xu.known(system) == xu.SYSTEM_750:
         return pd.DataFrame(columns=["Symbol"])
     return fetch_nifty_1000_members() if system == xu.SYSTEM_1000 else fetch_members()
+
+
+def added_list(system: str) -> pd.DataFrame:
+    """extra_members() read from the files as they are now, for the scripts that run once: the nightly rankings and the
+    monthly freeze. They each chose the list with an "otherwise", which gave an unknown system the ₹2,000 Cr list (S446)."""
+    if xu.known(system) == xu.SYSTEM_750:
+        return pd.DataFrame(columns=["Symbol"])
+    return nifty_1000_members() if system == xu.SYSTEM_1000 else members()
 
 
 def nanocap_250(base: pd.DataFrame, n1000: pd.DataFrame) -> pd.DataFrame:
@@ -186,9 +194,10 @@ def system_universe(system: str, base: pd.DataFrame, extra: pd.DataFrame) -> pd.
     `extra` is the list the system adds (extra_members): the ₹2,000 Cr list,
     or for the Nifty 1000 NSE's list. One definition for the app and the
     nightly precompute. The persisted Nano
-    list is only a candidate list; the current 750 always has priority.
+    list is only a candidate list; the current 750 always has priority. An
+    unknown key is an error, no longer the 750 (S446).
     """
-    if system == xu.SYSTEM_1000:
+    if xu.known(system) == xu.SYSTEM_1000:
         # The 750 with its own rows and tags, then NSE's other 250 (NIFTY NANOCAP 250). NSE's own Nifty 1000 file
         # decides who is in (owner, 2 Dec 2026, S263 C-F8): a Total Market stock that file does not list
         # (HEGRAPHITE, added to the Total Market on 27 Nov) is not ranked under the 1000, as its book leaves it out.
@@ -224,7 +233,7 @@ def split_symbols(system: str, idx_info: pd.DataFrame) -> tuple[list[str], list[
     symbols = idx_info["Symbol"].unique().tolist()
     tags = (idx_info.set_index("Symbol")["Indices"].astype(str)
             if "Indices" in idx_info else pd.Series(dtype=str))
-    nano = system == xu.SYSTEM_NANO
+    nano = xu.known(system) == xu.SYSTEM_NANO
     extra = [s for s in symbols if nano or tags.get(s, "") == xu.SHORT_FORM]
     extra_set = set(extra)
     return [s for s in symbols if s not in extra_set], extra

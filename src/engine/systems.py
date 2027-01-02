@@ -34,6 +34,7 @@ from src.engine.extra_universe import (
     SYSTEM_INCEPTION,
     SYSTEM_NAMES,
     SYSTEM_NANO,
+    known,
 )
 from src.engine.ultra_nano import SWITCH_BOOK
 from src.engine.membership import (
@@ -178,7 +179,8 @@ def combined_history(h750: dict[str, Any] | None,
 
 
 def membership_for(system: str) -> dict[str, Any] | None:
-    """The point-in-time membership timeline the backtest scores a system on."""
+    """The point-in-time membership timeline the backtest scores a system on. An unknown key is an error (S446)."""
+    known(system)
     h750 = load_history_or_none()
     if system == SYSTEM_750:
         return h750

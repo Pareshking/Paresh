@@ -40,6 +40,19 @@ SYSTEM_COMBINED = "combined"
 # ?sys=nano links are unchanged, and is shown as "> ₹2,000 Cr" (it is every
 # stock of ₹2,000 Cr or more outside the 750, not NSE's nano caps).
 SYSTEMS = (SYSTEM_750, SYSTEM_1000, SYSTEM_NANO, SYSTEM_COMBINED)
+
+
+def known(system: str) -> str:
+    """`system` itself, or an error for a key that names none of SYSTEMS.
+
+    The functions that answer by system end in an "otherwise", and that is Combined or the 750: with the key "500" added
+    to the name tables alone, twelve months of Combined's companies came out under the Nifty 500's name, without an
+    error (S446). Each of them asks here first."""
+    if system not in SYSTEMS:
+        raise ValueError(f"no system has the key {system!r}; the systems are {', '.join(SYSTEMS)}")
+    return system
+
+
 # Nano's words under each list rule (the month entry's "rule" in data/nanocap_membership.json). Owner, 22-23 Nov
 # 2026: from the January 2027 book "N750, N1000, and Ultra Nano", every stock outside the 1000 "Ultra Nano Cap"
 # (S198). The ₹ figures are the two rules' floors; tests/test_s198e_pr3.py holds them to FLOOR_RUPEES and

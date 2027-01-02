@@ -184,7 +184,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--adjusted", default="nse_adjusted_close.parquet")
     args = ap.parse_args(argv)
 
-    from src.engine.extra_universe import SYSTEMS, SYSTEM_1000, SYSTEM_NAMES
+    from src.engine.extra_universe import SYSTEMS, SYSTEM_NAMES
     from src.loaders import extra_universe_loader as xl
     from src.loaders.indices_loader import fetch_indices_data
     from src.loaders.ranking_store import asset_name, read_snapshot
@@ -255,9 +255,8 @@ def main(argv: list[str] | None = None) -> int:
                "where it has them, so a figure built on highs or lows can differ for that reason alone.\n")
     progress("step 4: rankings, per system")
     base = fetch_indices_data(["NIFTY TOTAL MARKET"])
-    extra = xl.members()
     for system in SYSTEMS:
-        listed = xl.nifty_1000_members() if system == SYSTEM_1000 else extra
+        listed = xl.added_list(system)
         idx_info = xl.system_universe(system, base, listed)
         symbols = idx_info["Symbol"].unique().tolist()
         published, contract = read_snapshot(os.path.join(args.published_dir, asset_name(system)))
