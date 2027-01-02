@@ -135,3 +135,6 @@ body:has(.bar:not(.away)) .held{inset-block-start:var(--slimh,0px)}
 .adds{display:grid;grid-template-columns:auto auto;justify-content:start;margin-block-end:.4rem}.adds b{text-align:end;white-space:nowrap;padding-inline-start:2rem}.adds :nth-last-child(-n+2){border-block-start:1px solid var(--hair)}
 /* everything held was forgotten: what is so now, and the way back */
 .gone{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin-block:.5rem 1rem;padding:.75rem 1rem;border:2px solid var(--ink);border-radius:var(--r-box)}.gone .say{margin:0;flex:1 1 14rem}
+/* the phone's figures of the room: a name of two words on one line */
+@media (max-width:47.99em){#c-room .scroll tbody th{min-inline-size:7.4rem}#c-room .scroll :is(th,td){padding-inline:.3rem}}
+/* the names do not touch the frame of the box */#t-all tr>:first-child{padding-inline-start:.45rem}
