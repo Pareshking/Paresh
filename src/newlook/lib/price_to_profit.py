@@ -40,6 +40,7 @@ WHOSE_ONCE = "outside owners: who bore the one-offs, the file does not say"
 ODD_TAX = "an odd tax or a one-off: the file does not say which"
 MANY = "many new shares within the year"
 UNREAD = "the newest splits are not here yet"         # said for MANY while the nightly check of announced splits is missing: it may be one of them
+HOLDS = ("Holding Company", "Investment Company")                # NSE's own words for a company that holds others
 NO_TRADE = "whether other income is its trade is not known just now"       # without the file of trades: an insurer, or a company that lives on one-offs?
 WHY = {"owners": OUTSIDE, "owners_half": OUTSIDE, "once_least": WHOSE_ONCE, "once_most": WHOSE_ONCE, "tax_low": ODD_TAX, "tax_high": ODD_TAX, "usual_tax": ODD_TAX, "shares": MANY}
 
@@ -160,7 +161,7 @@ def own_business(label: str, kind, rows=()) -> str | None:
         return None
     if kind.Industry == "Insurance":
         return "an insurer"
-    if kind.Basic_Industry not in ("Holding Company", "Investment Company"):
+    if kind.Basic_Industry not in HOLDS:
         return None
     lives = lives_on(rows) or "a holding company"
     return None if lives == "customers" else lives

@@ -19,12 +19,12 @@ from src.core.logger import logger
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import market_figures as mf
 from src.newlook.lib import share_past as sp
-from src.newlook.lib import changes, fear, names, past_prices, price_to_profit, profits, slices, studies, systems, version, yardstick
+from src.newlook.lib import changes, fear, names, past_prices, price_to_profit, profits, rule_numbers, slices, studies, systems, version, yardstick
 from src.newlook.lib.kept import Kept
 
 ROOT = Path(__file__).resolve().parents[3]
 MARKET = yardstick.MARKET
-NEW_RULES = pd.Timestamp("2026-12-30")      # the first check by the rules from January 2027
+NEW_RULES = pd.Timestamp(rule_numbers.LATER_SIGNAL)      # the first check by the rules from January 2027
 # What a page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = ()              # S389: the fear index, days at a price limit and numbers of shares are written at night
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "benchmark_indices.csv", "breadth_history.csv",
@@ -132,7 +132,7 @@ def restated(y: systems.System) -> dict | None:
         own = (float(curve[m["to"]]) / float(curve[m["from"]]) - 1) * 100
         if m["from"] >= start and abs(own - m["list"]) >= .5:
             why = WHY_RESTATED.get((y.system, str(m["month"])))
-            return {"month": f"{m['month']:%B}", "printed_pct": bf.number(m["list"]), "own_shares_pct": bf.number(own), **({"why": why} if why else {})}
+            return {"month": f"{m['month']:%B}", "at": str(m["month"]), "printed_pct": bf.number(m["list"]), "own_shares_pct": bf.number(own), **({"why": why} if why else {})}
     return None
 
 

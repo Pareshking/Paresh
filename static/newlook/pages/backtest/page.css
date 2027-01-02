@@ -36,13 +36,12 @@ h1 em.paper{white-space:nowrap;text-decoration-color:var(--yours);text-decoratio
 .saycol{position:relative;min-inline-size:0}
 .wish{font-size:var(--f-big);line-height:1.12;font-stretch:88%;font-weight:var(--w-big);letter-spacing:-.016em;margin-block-start:.35rem}
 .wish .q2{font-size:var(--f-h3);font-weight:var(--w-text);letter-spacing:0;color:var(--ink2)}
-.w{position:relative;border:0;background:none;padding:0;font:inherit;font-stretch:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;text-align:start;text-decoration:underline;text-decoration-color:var(--yours);text-decoration-thickness:.085em;text-underline-offset:.13em;text-decoration-skip-ink:none;white-space:nowrap}
-.w::after{content:"";position:absolute;inset:-.6rem -.2rem}
-.w:hover,.w[aria-expanded=true]{color:var(--yours-t)}.w[aria-expanded=true]{background:color-mix(in srgb,var(--yours) 14%,var(--bg));border-radius:var(--r-small)}
-.w.new{background:var(--ink);color:var(--bg);padding-inline:.18em;border-radius:var(--r-small)}
+/* a word of the rule that opens its setting: drawn by .press of the theme; full orange is the colour of the rule and opens nothing */
+.w{white-space:nowrap}.w[aria-expanded=true]{background:color-mix(in srgb,var(--ink) 10%,var(--bg));border-radius:var(--r-small)}
+.w.new{background:var(--ink);color:var(--bg);padding-inline:.18em;border-radius:var(--r-small);text-decoration-color:var(--bg)}.w.new::after{border-color:var(--bg)}
 .sell-h{margin-block-start:var(--s4);font-size:var(--f-lead);font-weight:var(--w-name)}
 .sells{margin-block-start:.2rem;font-size:var(--f-lead);line-height:1.4}.sells li{padding-inline-start:1.5rem;position:relative;padding-block:.35rem}.sells li::before{content:"";position:absolute;inset-inline-start:0;inset-block-start:.82em;inline-size:.8rem;block-size:3px;background:var(--yours);border-radius:var(--r-mark)}
-.sells .w,.second .w{font-weight:var(--w-name);text-decoration-thickness:2px;text-underline-offset:.22em}
+.sells .w,.second .w{font-weight:var(--w-name)}
 .second{margin-block-start:var(--s3);color:var(--ink2);max-inline-size:36rem}.second .w{color:var(--ink)}.second .w.new{color:var(--bg)}.second b{color:var(--ink)}
 .strip{margin-block-start:var(--s4);min-block-size:3.75rem}
 #setpic:not(:empty){margin-block-start:var(--s4)}

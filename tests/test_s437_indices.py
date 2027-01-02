@@ -89,7 +89,7 @@ def test_the_lead_of_a_style_says_ahead_or_behind_and_of_whom():
 def test_the_other_readings_have_their_words():
     """the first day of a line is no "0.0% since that day"; "ahead" and "behind" name the index; "public", "counted" and "staying" say what of."""
     for s in ("[null,'here','the line starts']", "'its 200-day average','thin'", "'ahead of'} the Nifty 500 in ${r.led}", "'since its first public day'", "'companies counted'", "'the money of '+mthOf(R[0].month_end)+', staying'",
-              "' was not public for the whole year'", "'the middle one of the lists'", "' times','on its middle day'", "', counted another way than today'", "'under that lead now'"):
+              "' was not public for the whole year'", "'the middle one of the portfolios'", "' times','on its middle day'", "', counted another way than today'", "'under that lead now'"):
         assert s in JS, s
     for s in ("'too young'", "'not public yet'", "'an older count'", "'its middle day'", "'from it']", "'the measure today'", "'days were cheaper'", "'in the year','sq'"):
         assert s not in JS, s
@@ -235,3 +235,8 @@ def test_no_sentence_is_right_only_for_the_day_it_was_written():
     piece = "const out=`" + cut("indices", "${Math.round(f.stay_late)===", "By days the Nifty 500 fell") + "`;"
     got = said(piece, [{"f": {"stay": -61, "stay_late": v, "rule_late": -22}} for v in (-30, -61.2)], "const u=v=>Math.abs(Math.round(v))+'%';")
     assert got == ["The great falls came before 2013: since then it was 22% against 30%. ", ""]
+
+
+def test_the_middle_share_beside_an_index_says_why_the_two_differ():
+    """"The Microcap 250 gained 7.7%" above "only the large held up" of Market: the index counts by size, the middle share counts each company once."""
+    assert "textContent=`In an index the largest companies count most. ${side(q[0])===side(far.d.year)?'The':'But the'} middle share of the ${far.n}" in JS

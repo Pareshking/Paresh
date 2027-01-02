@@ -71,13 +71,13 @@ def test_the_shorter_average_is_told_beside_the_share_that_it_keeps():
 def test_the_reading_of_a_day_says_points_and_of_how_many_days():
     piece = "const L=rows,lead=(i,k)=>L[i][k===5?4:5];const o={" + cut("portfolio", "    tip:i=>({h:day(L[i][0]", "    how:'one bar is one trading day") + "};const t=o.tip(0),out=[t.h,...t.r.map(r=>r[1]+' '+r[2])];"
     got = said(piece, [dict(rows=[["Fri", -.5, -.1, -.4, -4.2, None]]), dict(rows=[["Mon", 2.0, 0, 2.0, 1, -3]]), dict(rows=[["Tue", .1, .1, .01, None, None]])], SMALL)
-    assert got == [["Fri: 0.4 points behind", "-0.5% the list", "-0.1% the market", "-4.2 points over 5 days"],
-                   ["Mon: 2.0 points ahead", "+2.0% the list", "0.0% the market", "+1.0 points over 5 days", "-3.0 points over 20 days"],
-                   ["Tue: level", "+0.1% the list", "+0.1% the market"]]
+    assert got == [["Fri: 0.4 points behind", "-0.5% the portfolio", "-0.1% the market", "-4.2 points over 5 days"],
+                   ["Mon: 2.0 points ahead", "+2.0% the portfolio", "0.0% the market", "+1.0 points over 5 days", "-3.0 points over 20 days"],
+                   ["Tue: level", "+0.1% the portfolio", "+0.1% the market"]]
 
 
 @pytest.mark.parametrize("words", ["'points since '+LD(LIVE0),'ful'", "'points before costs','ful'", "'costs of buying and selling'", "'points to '+day(GAP),'pal'", "its largest sectors',r:", "'back at its old high']",
-                                   "', from the high so far',r:", "' random lists'),r:", "'the middle random list'", "'90 of 100 of them'", "'January’s list, left alone'", "[r[3],'m',OWN[L](r[0])]"])
+                                   "', from the high so far',r:", "' random portfolios'),r:", "'the middle random one'", "'90 of 100 of them'", "'January’s shares, left alone'", "[r[3],'m',OWN[L](r[0])]"])
 def test_figures_of_readings_have_words(words):
     assert words in PAGE
 
@@ -91,13 +91,13 @@ def test_the_strip_of_a_year_gives_the_rule_its_own_figure():
     piece = "const o={" + cut("portfolio", "const read=i=>({h:NMS[i]", "\n  fr('c-luck'").replace("const read=", "read:").rstrip().rstrip(";") + "};const t=o.read(0),out=[t.h,...t.r.map(r=>r[1]+' '+r[2]),t.r[0][3]];"
     row = [0, 0, -1.7, -6, 0, 6.2, 0, 19.9]
     assert said(piece, [dict(NMS=["2022"], BT=["beat 15 of 100"], R=[row], K=["B"], B=dict(live_to="a"), END="a")], SMALL) == [
-        ["2022, worked out: beat 15 of 100 random lists", "-1.7% the rule", "+6.2% the middle random list", "-6.0% to +19.9% 90 of 100 of them", "hol"]]
+        ["2022, worked out: beat 15 of 100 random portfolios", "-1.7% the rule", "+6.2% the middle random one", "-6.0% to +19.9% 90 of 100 of them", "hol"]]
 
 
 # ── S439: nothing stands out by a fixed rule ──────────────────────────────────
 
 def test_every_sector_of_a_reading_has_the_same_sign():
-    piece = "const LM=i=>'L',NOUT=0,o={" + cut("portfolio", "tip:i=>({h:LM(i)+', its largest", "\n    how:'one column is one list").rstrip().rstrip(",") + "};const out=o.tip(0).r.map(r=>[r[0],r[2]]);"
+    piece = "const LM=i=>'L',NOUT=0,o={" + cut("portfolio", "tip:i=>({h:LM(i)+', its largest", "\n    how:'one column is the portfolio").rstrip().rstrip(",") + "};const out=o.tip(0).r.map(r=>[r[0],r[2]]);"
     assert said(piece, [dict(A=[["a", 5], ["b", 40], ["c", 0], ["d", 20], ["e", 30]])], SMALL) == [[["y", "b"], ["y", "e"], ["y", "d"]]]
 
 

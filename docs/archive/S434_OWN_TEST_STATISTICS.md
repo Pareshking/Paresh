@@ -94,3 +94,30 @@ instead of four decimals (today's rule too) and the monthly depth of the falls.
 - The two places differ in one thing: the page dates its falls by weeks (the low of March 2009 on the 13th), the Result by days (the 9th). The depths are the same.
 
 Planted cases in the tests: two identical runs, a clearly better one, one like the rule, three years only, mostly cash, another list, only the cost, only the tax, an answer from before S434.
+
+## What is counted only when its fold is opened (items 5 to 9)
+
+`src/engine/owntest/parts.py` counts it, `own_test.part_of` runs it for the reader's rules and for today's rule, on the same bench, one after another and never beside a test. The first answer
+names what this server can count (`more`), so an older answer shows no such fold. What came back is kept packed. Of rules that look at the whole list on most evenings one run takes about a
+minute: a fold that takes several runs says so and does not run.
+
+| | before | after |
+|---|---|---|
+| The first answer, prices at hand | 0.9 to 1.5 s, 22.7 kB | 0.8 to 0.9 s, 22.7 to 22.8 kB |
+| Costs: when its fold is opened | – | 1.1 to 1.9 s (six runs), 0.5 kB; 0 s for today's rule once it was counted |
+
+- **Costs** (item 6). Question: what is left when a sale and its purchase cost 0.3, 0.6 or 1.0% together, and what cost ends the lead? Real runs at each, without tax. With the costs of the time
+  before 2010 on, what a reader sets acts only from January 2010, so only those months count. The cost at which a lead ends: the line through the runs at 0.3 and 1.0%, up to 5%. Second way
+  (`second_a.py`): one run's line freed of each deal's cost by the turnover of its reviews and charged anew: four tests, equal within 0.03 points a year; and a real run at the cost named
+  (10 shares against the index, 2.63%): a gap of 0.03 points a year, a hundredth of a per cent of cost. Turnover by the reviews' own figures: 1.92 for 1.9, 2.27 for 2.3.
+
+## A gap in points is one measure (2 January 2027)
+
+Everywhere on the page "points a year" is the plain difference of two yearly rates over the same months. The file holds the lead of each change before 2010 and since in average months (1,200 times the
+log return), as its odds are counted on months; the page showed that as points. So 10 shares stood 2.8 points behind over all years, yet 1.3 and 2.7 behind in the halves. Now `figures/backtest.in_points`
+lays the lead on the rule's own rate of each half: 1.7 and 3.3. Of 165 changes (average of five buying days) the whole lay outside both halves for 22 before, for none after; of ten ready sets with that
+average for 5 before, none after. The odds are untouched. Where a ready set is told on our own day only, the halves say that they are the average of five days. The replays of an own test
+(`measures.replays`), the lead by start year and since 2022, and the costs were plain differences before. The three-year alarm was in average months as well (1.9 is now 2.0). The points a
+single purchase gave are parts of the growth, and the picture says so.
+
+The 750 keep the 20 shares of the portfolio that picks from them, and beside them stands the Nifty Total Market; an address sent before names no number of shares there and still means 30.

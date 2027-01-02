@@ -64,7 +64,7 @@ def test_a_clearly_better_run_is_never_called_better(whole):
     """One run on one buying day: the page's “Better, on paper” needs five days and double costs."""
     got = said(whole, answer(BETTER), nth=12)
     n = answer(BETTER)["beside"]["all"]["ahead"]
-    assert got["head"][0] == f"Yours was ahead in {n} of 100 reshuffled pasts: clearly ahead." and "run once, on one buying day and at one cost" in got["head"][1]
+    assert got["head"][0] == f"Perhaps: yours was ahead in {n} of 100 reshuffled pasts, clearly ahead." and "run once, on one buying day and at one cost" in got["head"][1]
     assert not re.search(r"Better, on paper|>Better", " ".join(got["head"]) + got["folds"].split("What are reshuffled pasts")[0])
     assert "You have tried twelve changes. Were none of them truly better than today’s rule" in got["folds"]
     assert [r[0] for r in got["small"]] == ["today’s rule", "the Nifty 500"] and got["small"][0][4] > 0
@@ -74,15 +74,15 @@ def test_a_run_like_the_rule_is_a_coin_toss_or_not_clear(whole):
     a = answer(ALIKE)
     got = said(whole, a)
     n = a["beside"]["all"]["ahead"]
-    assert got["head"][0] == f"Yours was ahead in {n} of 100 reshuffled pasts: {'a coin toss' if 40 <= n <= 60 else 'not clear'}."
+    assert got["head"][0] == f"Not shown: yours was ahead in {n} of 100 reshuffled pasts{', a coin toss' if 40 <= n <= 60 else ''}."
     assert [q for q, _ in heads(got["folds"])] == FOLDS
 
 
-@pytest.mark.parametrize("n,word", [(3, "clearly behind"), (10, "just at the line"), (22, "not clear"), (40, "a coin toss"), (60, "a coin toss"), (61, "not clear"), (90, "just at the line"), (96, "clearly ahead")])
+@pytest.mark.parametrize("n,word", [(3, ", clearly behind"), (10, ", just at the line"), (22, ""), (40, ", a coin toss"), (60, ", a coin toss"), (61, ""), (90, ", just at the line"), (96, ", clearly ahead")])
 def test_the_word_for_how_often_it_was_ahead(whole, n, word):
     a = answer(ALIKE)
     a["beside"]["all"]["ahead"] = n
-    assert said(whole, a)["head"][0] == f"Yours was ahead in {n} of 100 reshuffled pasts: {word}."
+    assert said(whole, a)["head"][0] == f"{'No' if n <= 10 else 'Perhaps' if n >= 90 else 'Not shown'}: yours was ahead in {n} of 100 reshuffled pasts{word}."
 
 
 def test_three_years_only_say_that_they_are_too_short(whole):

@@ -15,6 +15,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.core import once
 from src.core.logger import logger
 from src.newlook.lib.book_figures import to_show
 
@@ -143,15 +144,18 @@ def rule_on_past_prices(path: Path = FILE, day: pd.Timestamp | None = None, *, w
     return out
 
 
+DRAWN = 160                 # the average of 200 days stands in a picture once a share has so many closes
+
+
 def average_200(closes: pd.Series, record: pd.Series | None) -> pd.Series:
     """The average of 200 days as every page prints it: the record's own, which the rule sells by (S373). `record`: the closes it is counted on. They
     begin at the end of September 2024, so until the average has forgotten its first day (400 sessions) the one over all `closes` stands."""
-    of = lambda x: x.ewm(span=200, min_periods=160).mean()  # noqa: E731
+    of = lambda x: x.ewm(span=200, min_periods=DRAWN).mean()  # noqa: E731
     if record is None:
         return of(closes)
     own = of(record)
     if len(record) and record.index[0] > closes.index[0] + pd.Timedelta(days=10):
-        at = record.index[400 if len(record) > 400 else min(160, len(record) - 1)]
+        at = record.index[400 if len(record) > 400 else min(DRAWN, len(record) - 1)]
         own = pd.concat([of(closes)[:at - pd.Timedelta(days=1)], own[at:]])
     return own
 
@@ -169,6 +173,7 @@ def results_day(path: Path = RESULTS_DAY) -> dict | None:
 def one_block(frame: pd.DataFrame) -> pd.DataFrame:
     """The same closes in one piece of memory. Joined and re-indexed frames keep a piece for every company, and the ranking of a past day
     then takes seven times as long (1.1 s against 7.5 s for 14 days of the 750, 31 December 2026); the answers are the same."""
+    once.step()
     return pd.DataFrame(frame.to_numpy("float64", copy=True), index=frame.index, columns=frame.columns)
 
 
@@ -221,6 +226,7 @@ def daily(own: pd.DataFrame, wanted, since: str, filed: bool = False) -> tuple[p
     which are daily for about the last year. `filed`: the long file's closes to its last day, as the counts of data/breadth_history.csv and the
     questions of past prices are made from them; else the last MONTHS are the site's own (`on_ours`)."""
     from src.loaders import nse_long
+    once.step()
     wanted = sorted(set(wanted) | set(own.columns))
     long = nse_long.load_columns(wanted, start=pd.Timestamp(since))
     return join(long, own, None if filed else own.index[-1] - pd.DateOffset(months=MONTHS)), None if long is None or long.empty else min(long.index[-1], own.index[-1])

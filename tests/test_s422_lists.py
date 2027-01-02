@@ -78,7 +78,7 @@ def test_right_opens_a_row_and_left_closes_it():
                [dict(key=k, open=o, alt=a) for k, o, a in (("ArrowRight", False, 0), ("ArrowRight", True, 0), ("ArrowLeft", True, 0), ("ArrowLeft", False, 0), ("Enter", True, 0), ("Tab", False, 0),
                                                             ("ArrowLeft", True, 1), ("ArrowRight", False, 1))])
     assert got == [1, 0, 1, 0, 1, 0, 0, 0]                  # Alt with an arrow is the browser's own way back and forward
-    assert "aria-label=\"${r.n}, ${ord(r.place)}${ours(r)?', on the list':''}\"" in cut("screener", "function row(r,cs)", "\n")
+    assert "aria-label=\"${r.n}, ${ord(r.place)}${ours(r)?', in the portfolio':''}\"" in cut("screener", "function row(r,cs)", "\n")
 
 
 def test_the_note_of_a_head_can_be_reached_and_is_told():
@@ -175,7 +175,7 @@ def test_the_guide_stands_before_the_record_has_begun():
     assert guide.holdings(y) == ([], []) and float(guide.weights(y).sum()) == 0
     sold = guide.sold(y)
     assert sold["live"] is None and sold["check"] is None and not sold["within_a_year"] and sold["up"] == 0
-    assert "D.bought?`Bought at the close of" in page("guide") and '(tm.record.get("live_meta") or {}).get("fill_date")' in open(guide.__file__, encoding="utf-8").read()
+    assert "D.bought?`Bought or kept at the close of" in page("guide") and '(tm.record.get("live_meta") or {}).get("fill_date")' in open(guide.__file__, encoding="utf-8").read()
 
 
 def _drawn(what: str, wide: int, phone: bool, **given) -> tuple[list, int]:

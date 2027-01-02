@@ -15,6 +15,7 @@ import pandas as pd
 from src.core import disk_memo
 from src.core.config import CRORE
 from src.core.logger import logger
+from src.engine.exit_watch import Rules
 from src.newlook.figures import dashboard
 from src.newlook.lib import index_counts as ic
 from src.newlook.lib import index_past as ip
@@ -283,6 +284,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["short"] = {s: v for s, v in names.shorts(out["names"]).items() if s in {o["big"][0] for lv in groups for o in g[lv].values()}}
     out["sec"] = {k: names.sector(k) for k in g["sector"]}
     out["twenty"] = on_the_list(tm)
+    buys = Rules()      # what a share must pass to be bought: its average in days, and how far under its one-year high, in percent
+    out["filters"] = [buys.exit_ema, round((1 - buys.high_pct) * 100)]
     out["deal"] = {}
     for lv in groups:
         big = [o["sp"]["6"] for o in g[lv].values() if o["n"] >= sc.RANKED and o["sp"]["6"]]

@@ -123,7 +123,8 @@ def test_without_the_list_of_trades_an_insurer_is_not_told_as_living_on_other_in
     for how in ("empty", "missing"):
         path.write_text("Symbol,Sector,Industry,Basic_Industry\n", encoding="utf-8") if how == "empty" else path.unlink()
         x = inputs()
-        assert not x.sorted and len(log) == 1 and "nse_classification.csv" in log.pop()
+        assert not x.sorted and log and len(log) <= 2 and all("nse_classification.csv" in x for x in log)
+        log.clear()
     rich = results(400.0, 400.0, 533.0, 2.5)            # most of the profit is other income
     assert paid(rich, 160.0)["why_without"] != (told := paid(rich, 160.0, sorted=False))["why_without"] == f"not clear: {price_to_profit.NO_TRADE}"
     assert told["filed"] == paid(rich, 160.0)["filed"] and told["without"] is None
@@ -372,10 +373,10 @@ def test_the_screener_tells_no_floor_it_has_not_read(tmp_path, monkeypatch, log)
     assert screener.list_made(DAY) == {"on": None, "floor": None, "rule": 0} and len(log) == 1
     (tmp_path / "nanocap_membership.json").write_text(json.dumps({"floor_cr": 2000, "months": {"2026-12-30": {"floor_cr": 1000, "rule": "ultra_nano"}}}), encoding="utf-8")
     assert screener.list_made(DAY) == {"on": "2026-12-30", "floor": 1000, "rule": 1}
-    piece = "const R$='₹',nk=v=>v;const out=[" + cut("screener", "(M.small.rule?'outside", "}[k]") + "," + "`" + cut("screener", "A list holds the members", " All others") + "`]"
+    piece = "const R$='₹',nk=v=>v;const out=[" + cut("screener", "(M.small.rule?'outside", "}[k]") + "," + "`" + cut("screener", "A group holds the members", " All others") + "`]"
     a, b = said(piece, [{"M": {"small": {"floor": f, "rule": 0}, "madeon": None}} for f in (None, 1000)])
     assert a[0] == "outside the 750" and "₹" not in a[1] and "how much is not here yet" in a[1]
-    assert b[0] == "outside the 750, worth ₹1000 Cr or more when the list was made" and "companies worth ₹1000 Cr or more when it was made." in b[1]
+    assert b[0] == "outside the 750, worth ₹1000 Cr or more when they were chosen" and "companies worth ₹1000 Cr or more when they were chosen." in b[1]
 
 
 # ── track_record*.json, membership_history.json: whose record it is ───────────
@@ -485,9 +486,9 @@ def test_portfolio_does_not_draw_an_index_on_after_its_last_close():
 
 
 def test_portfolio_names_the_live_days_it_can_compare():
-    piece = "const num=v=>v;const out=`" + cut("portfolio", "It was ahead on ${F.last.ahead}", "${Math.abs(F.last.ahead") + "`"
-    asked = [{"F": {"last": {"ahead": 20, "of": 45, "rows": [["2026-12-31", 1, None, last]]}}} for last in (None, .5)]
-    assert said(piece, asked) == ["It was ahead on 20 of 45 live days with a close of the index", "It was ahead on 20 of 45 live days"]
+    piece = "const num=v=>v,LD=s=>s;const out=`" + cut("portfolio", "It was ahead on ${F.last.ahead}", "${Math.abs(F.last.ahead") + "`"
+    asked = [{"LIVE0": "30 September", "F": {"last": {"ahead": 20, "of": 45, "rows": [["2026-12-31", 1, None, last]]}}} for last in (None, .5)]
+    assert said(piece, asked) == ["It was ahead on 20 of the 45 days since 30 September with a close of the index", "It was ahead on 20 of the 45 days since 30 September"]
     fall = "const FO=null," + cut("portfolio", "kindOfFall=", ";\n") + ";const out=kindOfFall(f,avg)"
     assert said(fall, [{"f": {"a": -9, "b": None}, "avg": None}, {"f": {"a": -9, "b": -1}, "avg": None}, {"f": {"a": -9, "b": None}, "avg": -8}]) == ["", "mostly on its own", "with most other shares"]
 

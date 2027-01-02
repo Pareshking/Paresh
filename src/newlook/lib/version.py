@@ -15,7 +15,7 @@ from collections.abc import Callable
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from src.core import code_reload, disk_memo
+from src.core import code_reload, disk_memo, once
 
 ROOT = Path(__file__).resolve().parents[3]
 # What the three lists and their order are made from, whatever page asks for them (lib/systems.py; the trace of 31 December 2026).
@@ -79,6 +79,7 @@ def counted(name: str, key: str, count: Callable[[], dict], slot: str) -> dict:
     """A long count, kept until its file changes. An empty answer is not kept: the file was named and did not come, and a minute later it may (it stood
     for a week)."""
     got: dict = {}
+    once.step()
 
     def made() -> dict:
         got.update(count() or {})

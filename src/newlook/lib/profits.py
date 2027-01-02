@@ -1,6 +1,7 @@
 """A quarter's profit without other income: the site's one profit rule (user, 29 December 2026; docs/archive/S353_PAGES/profit_rule).
 
-Net profit less the other income after the quarter's own tax; banks and lenders as reported. Where that tax lies outside 0 to
+Net profit less the other income after the quarter's own tax; banks and other lenders, insurers and holding companies as reported (`as_reported`,
+S448: in growth, in profit a share and in price to profit alike; HDFC Life grew by 0.3% in one column and by 15.4% in the next). Where that tax lies outside 0 to
 60 in 100 (a credit, a one-off) the plain rule gives nonsense, so there it is the profit before tax without other income, less
 25 in 100, unless that turns a filed profit into a loss which is unlike the company: then the net profit less three quarters of
 the other income stands.
@@ -26,6 +27,7 @@ from src.core.logger import logger
 from src.loaders import result_parts
 
 QUARTERS = Path(__file__).resolve().parents[3] / "data" / "reference" / "screener_quarters.csv"
+TRADES = "nse_classification.csv"   # beside it: which company is an insurer or a holding company
 COLUMNS = {"symbol": "object", "quarter_end": "datetime64[ns]", "basis": "object", "sales_label": "object", "sales": "float64", "operating_profit": "float64", "pbt": "float64",
            "net_profit": "float64", "other_income": "float64", "tax_pct": "float64", "eps": "float64", "fetched": "datetime64[ns]"}
 USUAL_TAX = 0.25
@@ -52,7 +54,35 @@ def _read(path: Path) -> pd.DataFrame:
         return q.reindex(columns=list(COLUMNS)).astype(COLUMNS)
     q = q.drop_duplicates(["symbol", "quarter_end"], keep="last").sort_values(["symbol", "quarter_end"], ignore_index=True)
     filed = result_parts.read(Path(path).with_name(result_parts.FILE.name))
-    return q if filed is None else q.join(result_parts.agree(q, filed).add_prefix("f_"))
+    q = q if filed is None else q.join(result_parts.agree(q, filed).add_prefix("f_"))
+    return q.assign(whole=_whole(q, Path(path).with_name(TRADES)))
+
+
+def _whole(q: pd.DataFrame, trades: Path) -> pd.Series:
+    """Whether other income is a company's own business, by the one rule of price_to_profit.own_business; by the heading of its sales alone where the file of
+    trades is not here."""
+    from src.newlook.lib import price_to_profit     # it reads this module
+    lender = _lender(q)
+    try:
+        kinds = pd.read_csv(trades).drop_duplicates("Symbol").set_index("Symbol")
+    except (OSError, ValueError) as exc:
+        logger.warning("New look: %s could not be read (%s): the profits of insurers and holding companies are counted without their other income.", trades.name, type(exc).__name__)
+        return lender
+    some = kinds.index[(kinds["Sector"] == "Financial Services") & ((kinds["Industry"] == "Insurance") | kinds["Basic_Industry"].isin(price_to_profit.HOLDS))]
+    last = q[q["symbol"].isin(some) & ~lender].groupby("symbol").tail(4)
+    last = last.join(filing_lines(last).add_prefix("w_")) if "f_net" in last else last
+    own = {s for s, g in last.groupby("symbol") if price_to_profit.own_business(g["sales_label"].iloc[-1], kinds.loc[s], list(g.itertuples()) if "f_net" in g else ())}
+    return lender | q["symbol"].isin(own)
+
+
+def _lender(q: pd.DataFrame) -> pd.Series:
+    return q["sales_label"].astype(str).str.lower().str.startswith("revenue")
+
+
+def as_reported(q: pd.DataFrame) -> pd.Series:
+    """Whose profit counts as filed, other income in it: a bank's or another lender's, an insurer's, a holding company's. Rows that are not from `read`: by the
+    heading of their sales."""
+    return q["whole"].eq(True) if "whole" in q else _lender(q)
 
 
 def filing_lines(q: pd.DataFrame) -> pd.DataFrame:
@@ -87,7 +117,7 @@ def from_the_filing(q: pd.DataFrame) -> pd.Series:
 
 def without_other_income(q: pd.DataFrame, only: pd.Series | None = None) -> pd.Series:
     """The rule, row by row of `q` (read). `only`: the rows asked for; the mend of an odd tax is worked out for those alone."""
-    lender = q["sales_label"].astype(str).str.lower().str.startswith("revenue")
+    lender = as_reported(q)
     tax, other = q["tax_pct"], q["other_income"]
     plain = q["net_profit"] - other * (1 - tax / 100)
     out = plain.where(~lender & other.notna() & tax.notna(), q["net_profit"])
@@ -121,7 +151,7 @@ def counted(q: pd.DataFrame, only: pd.Series | None = None) -> pd.DataFrame:
     fine = (q[["net_profit", "other_income", "pbt"]] % 1).fillna(0).ne(0).any(axis=1)
     if "f_net" not in q:
         return pd.DataFrame({"core": ours, "ours": ours, "told": False, "exact": fine})
-    lender, told = q["sales_label"].astype(str).str.lower().str.startswith("revenue"), q["f_net"].notna()
+    lender, told = as_reported(q), q["f_net"].notna()
     core = without_other_income(q, only).where(~(lender & told), q["f_net"])
     return pd.DataFrame({"core": core, "ours": ours, "told": told, "exact": fine | told})
 
@@ -178,12 +208,12 @@ def as_filed(tax, other, before) -> bool | str:
 
 
 def odd_tax(q: pd.DataFrame, end: pd.Timestamp | None) -> pd.DataFrame:
-    """The rows of the quarter to `end` and of the same one a year before whose tax was under 0 or over 60 of 100, finance left out: the one profit rule
+    """The rows of the quarter to `end` and of the same one a year before whose tax was under 0 or over 60 of 100, those as filed left out: the one profit rule
     counts the usual 25 for it, so what is left is a fair part of a year's profit but no profit to compare. Of such a company no page gives a per cent
     (Stock, Screener, Dashboard: "not compared"); the middle of many keeps it."""
     if end is None:
         return q.iloc[:0]
-    two = q[q["quarter_end"].isin([end, year_before(end)]) & ~q["sales_label"].astype(str).str.lower().str.startswith("revenue")]
+    two = q[q["quarter_end"].isin([end, year_before(end)]) & ~as_reported(q)]
     rate = two["tax_pct"] / 100
     if "f_net" in two:
         rate = filing_lines(two)["rate"].fillna(rate)

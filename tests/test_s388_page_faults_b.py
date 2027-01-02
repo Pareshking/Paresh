@@ -149,8 +149,8 @@ const ROWS={'~names':{two:[{typed:'HEG',name:'HEG',into:['HEGAM','HEGRAPHITE']}]
     kept = lambda *g: dict(KEPT=dict(on="2026-07-01", st=dict(list="tm"), gone=list(g)))  # noqa: E731
     here, left = said(piece, [kept("INFY"), kept("INFY", "KABRA", "JBCHEPHARM", "FREDUN", "TCIEXP", "HEG", "ZZZ")], before)
     assert here == ["Gone since 1 July|Infosys: now 335th", []]                                                   # opens at once, as before
-    assert left == ["Gone since 1 July|Infosys: now 335th|Kabra Extrusion: no longer on the list|JB Chemicals: not traded now|Fredun: now in none of our lists"
-                    "|TCI Express: now traded as TCIEXG|HEG: now traded as HEGAM and HEGRAPHITE|ZZZ: now in none of our lists", ["~names"]]
+    assert left == ["Gone since 1 July|Infosys: now 335th|Kabra Extrusion: no longer among these companies|JB Chemicals: not traded now|Fredun: now in none of our three groups"
+                    "|TCI Express: now traded as TCIEXG|HEG: now traded as HEGAM and HEGRAPHITE|ZZZ: now in none of our three groups", ["~names"]]
 
 
 # ── Portfolio: a hair past the line, and no sector that can be counted ────────

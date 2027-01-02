@@ -47,8 +47,30 @@ def whole() -> bool:
     return getattr(_HERE, "held", None) is None or not _HERE.missing
 
 
+@contextmanager
+def watched(ask: Callable[[], None] | None):
+    """Makings begun in this thread ask `ask` at each step, and it may raise to give them up (src/newlook/lib/ahead.py)."""
+    before, _HERE.ask = getattr(_HERE, "ask", None), ask
+    try:
+        yield
+    finally:
+        _HERE.ask = before
+
+
+def asked() -> Callable[[], None] | None:
+    """What this thread's makings ask, for a thread that goes on with one of them (src/newlook/lib/kept.py, Apart)."""
+    return getattr(_HERE, "ask", None)
+
+
+def step() -> None:
+    """A place at which a making can be given up: nothing is half written here."""
+    if (ask := asked()) is not None:
+        ask()
+
+
 def of(key: Hashable | None, make: Callable[[], Any]) -> Any:
     """`key` None: nothing names what `make` reads, so it is made."""
+    step()
     held = getattr(_HERE, "held", None)
     if held is None or key is None:
         return make()
