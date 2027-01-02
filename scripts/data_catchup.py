@@ -19,6 +19,8 @@ same for every dated file in `src/core/datasets.py`, run by `screener_catchup.ym
        not published  its last run started after the data was due and succeeded, and the file is still
                       behind: the source has not published it (or refused); not dispatched again, except a
                       source that keeps no history (NSE's FII/DII report), which is retried every slot;
+       waits          only files of the new pages' nights are behind and the market is open: started by the first slot
+                      after 16:00 IST, so that no job's commit sets the site at work while it is read most (S430);
        alert only     a writer the catch-up must not start (the track record and model book, the Screener sync,
                       which the price step decides). The long file's build is started only as a nightly one
                       (nightly=yes, #741), which publishes nothing while held.
@@ -29,7 +31,8 @@ same for every dated file in `src/core/datasets.py`, run by `screener_catchup.ym
      GitHub fetched in the morning is last evening's slot, and the dates told since would wait for the next one.
   3. The app pack (`app_pack.yml`, what the site serves from R2) is dispatched when a file it carries was
      committed after its last successful run started and nothing else was dispatched (each writer's run
-     starts it when it finishes: a run this job dispatched does so as its last step, S300).
+     starts it when it finishes: a run this job dispatched does so as its last step, S300). Also once more when its last
+     run made no figures for the new pages: that job may fail without turning the run red (S430).
   4. Issues (label `scheduled-failure`, one per file, titled "Data behind its rule: <name>"): opened or
      commented for a file still behind when the catch-up can do no more ("not published", "alert only") in any
      slot, and for one it dispatches from the 02:07 IST slot (or a run by hand); never while a run that may bring
@@ -103,10 +106,14 @@ class RunState:
     last_success_url: str = ""
 
 
+# No job is started for the new pages' files alone in these hours of a trading day (S430).
+MARKET = (time(9, 15), time(16, 0))
+
+
 @dataclass(frozen=True)
 class Action:
     writer: str
-    verb: str          # running, dispatch, held, not published, alert only
+    verb: str          # running, dispatch, waits, held, not published, alert only
     reason: str
     files: tuple[str, ...]
 
@@ -144,11 +151,11 @@ def check(d: ds.Dataset, root: Path, target: date | None, today: date) -> Findin
             return Finding(d, last, True, _ist(today.replace(day=1), time(0, 0)),
                            f"ends {last:%b %Y}, {months} months before {today:%b %Y} (its rule: {allowed})")
         return Finding(d, last, False, None, f"ends {last:%b %Y}")
-    days = (pd.Timestamp(today) - last).days
+    days, word = (pd.Timestamp(today) - last).days, "built" if d.how == "built" else "ends"
     if days > d.lag:
         return Finding(d, last, True, _ist((last + pd.Timedelta(days=d.lag)).date(), time(0, 0)),
-                       f"built {_fmt(last)}, {days} days ago (its rule: {d.lag})")
-    return Finding(d, last, False, None, f"built {_fmt(last)}")
+                       f"{word} {_fmt(last)}, {days} days ago (its rule: {d.lag})")
+    return Finding(d, last, False, None, f"{word} {_fmt(last)}")
 
 
 def downstream(writer: str) -> set[str]:
@@ -170,11 +177,12 @@ def covered_by_price_step(price_action: str) -> set[str]:
 
 
 def plan(findings: list[Finding], runs: dict[str, RunState], *, held: bool, covered: set[str],
-         retry: bool = False, settled: datetime | None = None) -> list[Action]:
+         retry: bool = False, settled: datetime | None = None, market: bool = False) -> list[Action]:
     """One action per writer with a file behind, upstream writers first (pure: no I/O). retry: a press of
     Configuration's "Sync everything behind" (S249) starts again a job the night found "not published".
     settled: when the newest session's files were settled; an `evening` writer whose last good run began before it
-    is started once more (S362). Its late slot on GitHub stays, for what is told after that."""
+    is started once more (S362). Its late slot on GitHub stays, for what is told after that. market: NSE is open; a
+    writer behind only with files of the new pages' nights waits (S430)."""
     covered = set(covered)
     for w, state in runs.items():
         if state.busy:
@@ -202,8 +210,11 @@ def plan(findings: list[Finding], runs: dict[str, RunState], *, held: bool, cove
                                                       and state.last_success >= f.due_since for f in fs):
             actions.append(Action(w, "not published",
                                   f"its run of {state.last_success:%-d %b %H:%M} UTC succeeded after the data was due "
-                                  f"and the file is still behind: the source has not published it, or refused "
-                                  f"({state.last_success_url})", files))
+                                  f"and the file is still behind: the source has not published it, or refused, or the step that "
+                                  f"writes it failed ({state.last_success_url})", files))
+        elif market and not any(f.dataset.page for f in fs):
+            actions.append(Action(w, "waits", "only files of the new pages' nights are behind and the market is open: it is "
+                                              "started by the first look after 16:00 IST (S430)", files))
         else:
             ran = state.last_success is not None and all(f.due_since is not None and state.last_success >= f.due_since
                                                          for f in fs)
@@ -212,9 +223,12 @@ def plan(findings: list[Finding], runs: dict[str, RunState], *, held: bool, cove
                       "behind after a green run, retried: its source keeps no history")
             actions.append(Action(w, "dispatch", reason, files))
             covered |= downstream(w)
+    # A file of it that stays behind after green runs holds this up no longer: one failing step of the Results calendar must not
+    # keep the evening's dates from the pages (S430).
+    on_its_way = {a.writer for a in actions if a.verb in ("running", "dispatch")}
     for w, writer in ds.WRITERS.items():
         ran = runs.get(w, RunState()).last_success
-        if (writer.evening and settled is not None and w not in behind and w not in covered
+        if (writer.evening and settled is not None and w not in on_its_way and w not in covered
                 and (ran is None or ran < settled)):
             actions.append(Action(w, "dispatch", "no run of it has succeeded since the session settled: what was told this "
                                                  "evening is not in yet (S362)", ()))
@@ -227,9 +241,14 @@ def dispatch_inputs(writer: str) -> list[str]:
     return [arg for k, v in (w.inputs if w else ()) for arg in ("-f", f"inputs[{k}]={v}")]
 
 
-def pack_action(last_commit: datetime | None, pack: RunState, dispatched: bool) -> Action | None:
-    """Dispatch the app pack when a file it carries changed after its last successful run started."""
-    if last_commit is None or dispatched or pack.busy:
+def pack_action(last_commit: datetime | None, pack: RunState, dispatched: bool, nights_failed: int = 0) -> Action | None:
+    """Dispatch the app pack when a file it carries changed after its last successful run started, or when that run's figures for the new pages
+    failed (`nights_failed` in a row, newest first): once more, not again and again, as the scan of green runs tells of it (S430)."""
+    if dispatched or pack.busy:
+        return None
+    if nights_failed == 1:
+        return Action(APP_PACK, "dispatch", "its last run put the pack out and failed to make the new pages' figures (S430)", ())
+    if last_commit is None:
         return None
     if pack.last_success is not None and pack.last_success >= last_commit:
         return None
@@ -252,6 +271,31 @@ def run_state(repo: str, workflow: str) -> RunState:
     return RunState(busy=any(r.get("status") in BUSY for r in rows),
                     last_success=_when(ok and (ok.get("run_started_at") or ok.get("created_at"))),
                     last_success_url=(ok or {}).get("html_url", ""))
+
+
+def nights_failed(repo: str) -> int:
+    """How many of the app pack's last runs in a row made no figures for the new pages, newest first. A run whose `night` never began (the pack failed,
+    or a newer run took its place while it waited) says nothing of it."""
+    rows = json.loads(_gh(f"repos/{repo}/actions/workflows/{APP_PACK}/runs?branch=main&status=completed&per_page=6")).get("workflow_runs", [])
+    n = 0
+    for r in rows:
+        jobs = json.loads(_gh(f"repos/{repo}/actions/runs/{r['id']}/jobs?per_page=100")).get("jobs", [])
+        night = next((j for j in jobs if j.get("name") == "night" and j.get("steps")), None)
+        if night is None:
+            continue
+        if night.get("conclusion") == "success":
+            break
+        n += 1
+        if n == 2:
+            break
+    return n
+
+
+def market_open(now: datetime) -> bool:
+    """Whether `now` (India time) lies in the trading hours of a session, and the half hour after them in which its closes settle."""
+    from src.loaders.nse_calendar import sessions
+    day = pd.Timestamp(now.date())
+    return MARKET[0] <= now.time() < MARKET[1] and len(sessions(day, day)) > 0
 
 
 def long_file_held(repo: str) -> bool:
@@ -318,7 +362,7 @@ def should_open(f: Finding, action: Action | None, escalate: bool) -> bool:
     hold (reported, never an issue of its own) or when the due session cannot be told. A conclusion ("not
     published", "alert only") is named in any slot; a writer dispatched now only from the 02:07 IST slot or a
     run by hand, as by then an earlier slot's dispatch has not brought the file."""
-    if not f.behind or f.due_since is None or action is None or action.verb in ("running", "held"):
+    if not f.behind or f.due_since is None or action is None or action.verb in ("running", "held", "waits"):
         return False
     return escalate or action.verb != "dispatch"
 
@@ -378,9 +422,15 @@ def main(argv: list[str] | None = None) -> int:
     writers = {f.dataset.writer for f in findings if f.behind} | set(ds.WRITERS)
     runs = {w: run_state(a.repo, w) for w in sorted(writers)}
     actions = plan(findings, runs, held=long_file_held(a.repo), covered=covered_by_price_step(a.price_action),
-                   retry=a.retry == "true", settled=settled_at(target) if target else None)
+                   retry=a.retry == "true", settled=settled_at(target) if target else None, market=market_open(now))
     dispatched = any(x.verb == "dispatch" for x in actions) or a.price_action in ("screener", "daily")
-    pack = pack_action(last_pack_commit(root), run_state(a.repo, APP_PACK), dispatched)
+    state = run_state(a.repo, APP_PACK)
+    try:
+        failed_nights = 0 if dispatched or state.busy else nights_failed(a.repo)
+    except (RuntimeError, ValueError) as exc:   # one unreadable list must not stop the catch-up
+        print(f"::warning::could not read whether the new pages' figures were made: {exc}")
+        failed_nights = 0
+    pack = pack_action(last_pack_commit(root), state, dispatched, failed_nights)
     if pack is not None:
         actions.append(pack)
 

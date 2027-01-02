@@ -1,5 +1,6 @@
 """The night catch-up starts a missed writer once, never one it must not, and names what it cannot fix (S248)."""
 import importlib.util
+import json
 import sys
 from datetime import date, datetime, UTC
 from pathlib import Path
@@ -38,10 +39,13 @@ def _root(tmp_path, **ends):
             pd.DataFrame({"A": [1.0]}, index=pd.DatetimeIndex([end])).to_parquet(p)
         elif d.how == "book_month":
             pd.DataFrame({"date": [ends.get(Path(d.file).stem, "2026-10-01")]}).to_csv(p, index=False)
+        elif d.how == "header":
+            pd.DataFrame({"symbol": ["A"], "2026-10-01": [1.0], end: [1.0]}).to_csv(p, index=False)
         elif d.how == "month":
             pd.DataFrame({"month": [ends.get(Path(d.file).stem, "2026-10")]}).to_csv(p, index=False)
         elif p.suffix == ".json":
-            p.write_text('{"%s": "%s"}' % (d.how, end if d.kind != ds.MONTHLY else ends.get(Path(d.file).stem, "2026-10-30")))
+            held = "2026-10-30" if d.lag else "2026-11-30"
+            p.write_text('{"%s": "%s"}' % (d.how, end if d.kind != ds.MONTHLY else ends.get(Path(d.file).stem, held)))
         elif d.kind == ds.MONTHLY:
             pd.DataFrame({d.how: [ends.get(Path(d.file).stem, "2026-10-01")]}).to_csv(p, index=False)
         else:
@@ -221,3 +225,110 @@ def test_a_press_of_the_page_button_retries_what_the_night_found_not_published(t
     root = _root(tmp_path, breadth_history="2026-11-30", nse_indices_recent="2026-11-27")
     busy = {"nse_indices.yml": dc.RunState(busy=True)}
     assert dc.plan(_findings(root), busy, held=False, covered=set(), retry=True)[0].verb == "running"
+
+
+# ── the files of the new pages' nights (S430) ─────────────────────────────────────────────────────────────────────
+
+NIGHTS = {d.file: d for d in ds.DATASETS if d.kind != ds.REFERENCE and not d.page}
+
+
+def test_each_file_of_the_new_pages_nights_is_watched():
+    for f in ("closes_beside.csv", "highest_close.json", "index_funds.json", "results_days.csv", "results_told.csv", "rule_on_past_prices.json",
+              "strong_by_size.csv", "share_changes.csv", "at_limit_study.json", "at_limit.csv", "price_limits.json", "gold.csv", "fear_bonds_cash.csv",
+              "reference/nse_result_parts.csv", "reference/nse/index_weights.csv", "reference/nse/founders.csv", "reference/nse/owner_kinds.csv"):
+        assert f"data/{f}" in NIGHTS, f
+    root = Path(__file__).resolve().parents[1]
+    late = [f.detail for d in NIGHTS.values() if (f := dc.check(d, root, None, date(2027, 1, 2))) and d.kind != ds.DAILY and f.behind]
+    assert not late                                                         # the checkout's own files, as they stood that day
+
+
+def _year(every: int) -> int:
+    """Most days a file is old in 2027, which each session's night writes anew once its last day is `every` days back."""
+    from src.loaders.nse_calendar import sessions
+    held, most = pd.Timestamp("2026-12-31"), 0
+    open_ = set(sessions("2027-01-01", "2027-12-31"))
+    for day in pd.date_range("2027-01-01", "2027-12-31"):
+        most = max(most, (day - held).days)                                 # the looks of the day, before its night
+        if day in open_ and (day - held).days >= every:
+            held = day
+    return most
+
+
+def test_a_weekly_file_does_not_cry_over_a_weekend_or_a_holiday():
+    from scripts import build_closes_beside, build_price_limits
+    for f, every in (("data/highest_close.json", build_closes_beside.WEEK), ("data/at_limit_study.json", build_price_limits.STUDY_DAYS)):
+        assert _year(every) <= ds.BY_FILE[f].lag <= _year(every) + 4, (f, _year(every))
+    sunday = ds.BY_FILE["data/rule_on_past_prices.json"]
+    assert sunday.lag == ds.BY_FILE["data/backtest_reference.json"].lag == 8 and sunday.writer == "backtest_reference.yml"
+
+
+def test_a_monthly_file_is_late_from_the_7th_and_a_result_after_three_weeks(tmp_path):
+    def late(today, **ends):
+        return {Path(f.dataset.file).stem for f in _findings(_root(tmp_path, **ends), today=today) if f.behind}
+    january = {"index_funds": "2027-01-01", "strong_by_size": "2026-12", "index_weights": "2026-12-31"}
+    for today in (date(2027, 1, 31), date(2027, 2, 1), date(2027, 2, 6)):
+        assert not late(today, **january) & set(january)
+    assert {"index_funds", "strong_by_size"} <= late(date(2027, 2, 7), **january) and "index_weights" not in late(date(2027, 2, 14), **january)
+    assert "index_weights" in late(date(2027, 2, 15), **january)
+    quiet = {"results_days": "2026-03-20 2026-03-28", "results_told": "2026-03-28 18:02", "nse_result_parts": "2026-03-27 20:07"}
+    assert not late(date(2026, 4, 8), **quiet) & set(quiet) and set(quiet) <= late(date(2026, 4, 21), **quiet)
+
+
+def test_a_step_that_fails_in_a_green_run_is_named_and_its_job_not_started_again_and_again(tmp_path):
+    root = _root(tmp_path, closes_beside="2026-11-27")
+    green = dc.RunState(last_success=datetime(2026, 11, 30, 17, 14, tzinfo=UTC), last_success_url="u")
+    found = _findings(root)
+    actions = dc.plan(found, {"nse_long_prices.yml": green}, held=False, covered=set())
+    assert [(a.writer, a.verb) for a in actions] == [("nse_long_prices.yml", "not published")] and "failed" in actions[0].reason
+    late = next(f for f in found if f.behind)
+    assert late.detail.startswith("ends 27 Nov 2026") and dc.should_open(late, actions[0], escalate=False)
+
+
+def test_while_the_market_is_open_nothing_is_started_for_the_new_pages_files_alone(tmp_path):
+    found = _findings(_root(tmp_path, closes_beside="2026-11-27", rule_on_past_prices="2026-11-20"))
+    waits = dc.plan(found, {}, held=False, covered=set(), market=True, retry=True)
+    assert {(a.writer, a.verb) for a in waits} == {("nse_long_prices.yml", "waits"), ("backtest_reference.yml", "waits")}
+    assert not any(dc.should_open(f, waits[0], escalate=True) for f in found)
+    assert {a.verb for a in dc.plan(found, {}, held=False, covered=set())} == {"dispatch"}
+    # A file every page needs is fetched at any hour, as before.
+    found = _findings(_root(tmp_path, closes_beside="2026-11-27", breadth_history="2026-11-27"))
+    assert [a.verb for a in dc.plan(found, {}, held=False, covered=set(), market=True)] == ["dispatch"]
+
+
+def test_the_hours_the_market_is_open():
+    from src.core.market_time import INDIA_TZ
+    at = lambda *a: dc.market_open(datetime(*a, tzinfo=INDIA_TZ))  # noqa: E731
+    assert [at(2027, 1, 4, 9, 14), at(2027, 1, 4, 9, 15), at(2027, 1, 4, 15, 59), at(2027, 1, 4, 16, 0)] == [False, True, True, False]
+    assert not at(2027, 1, 2, 11, 7) and not at(2027, 1, 26, 11, 7)         # a Saturday, Republic Day
+
+
+def test_a_late_side_file_does_not_hold_up_the_evening_results_calendar(tmp_path):
+    found = _findings(_root(tmp_path, results_told="2026-10-20 18:00"))
+    settled = datetime(2026, 11, 30, 17, 0, tzinfo=UTC)
+    said = lambda ran: [(a.writer, a.verb) for a in dc.plan(found, {"results_calendar.yml": dc.RunState(last_success=ran)}, held=False, covered=set(), settled=settled)]  # noqa: E731
+    assert said(datetime(2026, 11, 30, 3, 0, tzinfo=UTC)) == [("results_calendar.yml", "not published"), ("results_calendar.yml", "dispatch")]
+    assert said(datetime(2026, 11, 30, 17, 9, tzinfo=UTC)) == [("results_calendar.yml", "not published")]
+
+
+def _pack_runs(monkeypatch, *nights):
+    """GitHub's answers: the app pack's last runs, newest first, each with how its `night` ended (None: it never began)."""
+    def gh(path, *a, **k):
+        if "/workflows/" in path:
+            return json.dumps({"workflow_runs": [{"id": i} for i in range(len(nights))]})
+        night = nights[int(path.split("/runs/")[1].split("/")[0])]
+        return json.dumps({"jobs": [{"name": "pack", "conclusion": "success", "steps": [{}]},
+                                    {"name": "night", "conclusion": night or "cancelled", "steps": [{}] if night else []}]})
+    monkeypatch.setattr(dc, "_gh", gh)
+    return dc.nights_failed("o/r")
+
+
+def test_a_pack_whose_night_failed_is_not_done_and_is_tried_once_more(monkeypatch):
+    done = dc.RunState(last_success=datetime(2027, 1, 5, 17, 20, tzinfo=UTC))
+    earlier = datetime(2027, 1, 5, 17, 19, tzinfo=UTC)
+    assert dc.pack_action(earlier, done, False) is None
+    for commit in (earlier, None):
+        again = dc.pack_action(commit, done, False, _pack_runs(monkeypatch, None, "failure", "success"))
+        assert again.verb == "dispatch" and again.writer == "app_pack.yml" and "new pages" in again.reason
+    assert dc.pack_action(earlier, done, False, _pack_runs(monkeypatch, "failure", "failure", "success")) is None     # tried: the scan tells of it
+    assert _pack_runs(monkeypatch, "success", "failure") == 0 and _pack_runs(monkeypatch, None, None) == 0 and _pack_runs(monkeypatch) == 0
+    assert dc.pack_action(earlier, dc.RunState(busy=True), False, 1) is None and dc.pack_action(earlier, done, True, 1) is None
