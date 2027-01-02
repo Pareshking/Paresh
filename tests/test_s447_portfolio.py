@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from pathlib import Path
 
 import pandas as pd
 
@@ -101,3 +102,29 @@ def test_what_the_sixty_one_of_a_hundred_hangs_on_is_told_from_the_strips():
     assert told(*[[*y[:2], 60.0, *y[3:]] for y in years], nine) == "", "the years before stand ahead of the middle one too: nothing hangs on the nine months"
     assert said(code, [dict(B=None)], before) == [""]
     assert "one-year stretches, which overlap, the rules" in PAGE
+
+
+# ── one word for one thing ────────────────────────────────────────────────────
+
+WORD = re.compile(r"(?<![\w.$#?=])(?<!-)[Ll]ists?\b(?![\w(=.)\]])|\b(?:the|a|this|that|its|random|paper|each|every|these|those|both|two|three|one|other) lists?\b|\b[Mm]odel (?:portfolio|book)\b|\b[Tt]he book\b|[Oo]n paper, no real")
+KEYS = ("'t-lists'", '"get-lists"', "'get-lists'", '"t-lists"', "portfolio_lists.csv", "name=list", '"list"')        # addresses, ids and file names stay
+
+
+def test_no_list_and_no_book_stands_in_a_sentence_of_the_page():
+    """The table of docs/archive/S447_ONE_WORD_2027-01-02.md, over every word of the page's script, its downloads and its words for a screen reader, and over
+    the names its figures bring along; the disclaimer at the foot stays word for word."""
+    script = re.sub(r"/\*.*?\*/", "", PAGE, flags=re.S)
+    for k in KEYS:
+        script = script.replace(k, "")
+    found = [script[max(0, m.start() - 30):m.end() + 30] for m in WORD.finditer(script) if "`" not in m[0]]
+    assert not found, found
+    html = (pages.STATIC / "pages/portfolio/page.html").read_text(encoding="utf-8")
+    seen = re.sub(r"<[^>]+>", " ", html[:html.index('<p class="fine legal">')])
+    assert not WORD.search(seen) and "The ranks, the lists, the model book and every" in html
+    figures = Path(portfolio.__file__).read_text(encoding="utf-8")
+    assert '["The portfolio", number(own), "y"]' in figures and "the list\\u2019s own" not in figures
+
+
+def test_the_first_words_name_the_paper_portfolio():
+    assert PAGE.count("<b>The paper portfolio") == 2 and PAGE.count("<b>A paper portfolio: no real money.</b>") == 2
+    assert "'kind','portfolio %','Nifty" in PAGE and ">Portfolios ${ico2('file')}" in PAGE
