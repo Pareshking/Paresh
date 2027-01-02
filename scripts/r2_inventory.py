@@ -182,6 +182,7 @@ DAILY_DATASETS = (
     # The other systems' rankings, published by the same daily_sync step (S194 L5: a failed
     # precompute is only a warning there, so without these a stale Nifty 1000 went unseen).
     "snapshots/rankings_1000",
+    "snapshots/rankings_500",
     "snapshots/rankings_nano",
     "snapshots/rankings_combined",
     # market_caps/nse_history left on 25 Nov 2026: retired by the owner 24 Nov (S224 (d)),

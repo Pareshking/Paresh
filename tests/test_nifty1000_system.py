@@ -95,16 +95,16 @@ def test_a_freeze_is_refused_while_a_member_has_no_close_on_the_signal_day():
 def test_the_nightly_jobs_carry_the_fourth_system(monkeypatch):
     daily = (ROOT / ".github" / "workflows" / "daily_sync.yml").read_text()
     monthly = (ROOT / ".github" / "workflows" / "monthly_track_record.yml").read_text()
-    assert daily.count("for SYS in nano combined 1000; do") == 2      # release upload and R2 publish
-    assert "for SYSTEM in nano combined 1000; do" in monthly
-    # The precompute run with no --system ranks all three (S264 T02-011: this grepped the source and
+    assert daily.count("for SYS in nano combined 1000 500; do") == 2      # release upload and R2 publish
+    assert "for SYSTEM in nano combined 1000 500; do" in monthly
+    # The precompute run with no --system ranks every system but the 750 (S264 T02-011: this grepped the source and
     # asserted `spec is not None`, which any existing path gives).
     pcs = importlib.import_module("scripts.precompute_systems")
     ran: list[str] = []
     monkeypatch.setattr(pcs, "run", ran.append)
     monkeypatch.setattr(sys, "argv", ["precompute_systems.py"])
     assert pcs.main() == 0
-    assert ran == [SYSTEM_NANO, SYSTEM_COMBINED, SYSTEM_1000]
+    assert ran == [SYSTEM_NANO, SYSTEM_COMBINED, SYSTEM_1000, xu.SYSTEM_500]
 
 
 def test_the_750s_nightly_ranking_gets_only_the_750s_caps():

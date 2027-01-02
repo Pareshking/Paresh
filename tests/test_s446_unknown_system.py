@@ -90,3 +90,12 @@ def test_no_script_chooses_a_list_with_an_otherwise():
         tree = ast.parse((ROOT / "scripts" / f"{name}.py").read_text(encoding="utf-8"))
         calls = {n.func.attr for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)}
         assert "added_list" in calls and not calls & {"members", "nifty_1000_members"}, name
+
+
+def test_the_500s_momentum_record_is_the_monthly_file_itself():
+    # data/momentum_health.csv is the Nifty 500's own members against their average: a second file would be a copy.
+    from src.engine import system_momentum as sm
+    from src.engine.extra_universe import SYSTEM_500, SYSTEM_1000
+    assert sm.path(SYSTEM_500).name == "momentum_health.csv" and SYSTEM_500 not in sm.SYSTEMS
+    assert sm.path(SYSTEM_1000).name == "momentum_health_1000.csv"
+    assert {"top", sm.BENCH_COLUMN} <= set(sm.read(SYSTEM_500).columns)

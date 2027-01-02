@@ -82,7 +82,7 @@ def test_plan_drops_only_the_retained_datasets_and_only_unkept_dates():
                           "snapshots/daily_history",                            # S304 B, 13 Dec 2026
                           "prices/own_test_tables",                             # S395
                           "snapshots/rankings", "snapshots/rankings_nano", "snapshots/rankings_combined",
-                          "snapshots/rankings_1000",
+                          "snapshots/rankings_1000", "snapshots/rankings_500",
                           "snapshots/application", "prices/yahoo/bootstrap",
                           "calculations/rankings", "indices/prices/research",   # retired 22 Nov (S195)
                           "prices/yahoo", "prices/yahoo/raw", "app/prices_snapshot",
@@ -335,7 +335,7 @@ def test_the_nse_history_and_its_products_are_protected_too():
 
     for ds in ("nse/prices_daily", "nse/corporate_actions_history", "indices/membership/nifty_500",
                "indices/constituents/nifty50", "indices/nse_close_all",
-               "snapshots/rankings", "snapshots/rankings_nano", "snapshots/rankings_1000",
+               "snapshots/rankings", "snapshots/rankings_nano", "snapshots/rankings_1000", "snapshots/rankings_500",
                "market_caps/nse_market_caps", "trading_sessions/confirmed"):
         with pytest.raises(ValueError, match="protected"):
             rr.check_protected({ds: f"archive/{ds}"}, {})
