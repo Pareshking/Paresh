@@ -109,6 +109,17 @@ def explained(change: pd.Series, group: dict[str, str]) -> list:
     return [n, number((1 - (1 - part) * (n - 1) / (n - k)) * 100)]
 
 
+def explained_by_year(moves: Moves, members, group: dict[str, str], first: int = 2011) -> dict | None:
+    """`explained` for each calendar year that is over, with the members of its first day: the lowest, the middle and the highest of the years."""
+    from src.engine.rebalance_calendar import closes_month
+    end, parts = moves.days[-1], {}
+    for year in range(first, end.year + 1 if end.month == 12 and closes_month(end) else end.year):
+        a, b = (moves.days[moves.days <= pd.Timestamp(y, 12, 31)] for y in (year - 1, year))
+        if len(a) and (who := members(a[-1])) and (v := explained(moves(who, a[-1], b[-1]), group)[1]) is not None:
+            parts[year] = v
+    return {"first": min(parts), "last": max(parts), "low": to_show(min(parts.values()), 2), "middle": to_show(np.median(list(parts.values())), 2), "high": to_show(max(parts.values()), 2)} if len(parts) > 2 else None
+
+
 # ── does a lead last ──────────────────────────────────────────────────────────
 
 PARTS = (("2010 to mid-2015", "2010-01-01", "2015-06-30"), ("mid-2015 to 2020", "2015-07-01", "2020-12-31"), ("since 2021", "2021-01-01", "2100-01-01"))
