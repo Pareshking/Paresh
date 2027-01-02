@@ -269,8 +269,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     pe = index.pe[MARKET].dropna()
     priced = len(pe) > 0 and pe.index[-1] == day
     year_ago = market.index[market.index <= day - pd.DateOffset(years=1)][-1]
-    lead_days, count = mf.leaders(past_prices.one_block(long[day - pd.DateOffset(months=32):][list(m_mask.columns)].dropna(axis=1, how="all")), history,
-                                  fetch_sector_map()) if history else ([], pd.DataFrame())
+    lead_days, best = mf.strongest(past_prices.one_block(long[day - pd.DateOffset(months=32):][list(m_mask.columns)].dropna(axis=1, how="all")), history) if history else ([], None)
     health, nsdl = _read("momentum_health.csv"), _read("nsdl_fpi_daily.csv")
     rule = past_prices.rule_on_past_prices(day=day, way=True)
     if rule.get("way"):         # the lowest day is not a week's end: where the market stood that day
@@ -289,7 +288,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
         "fear": fear.figures(other_prices.series("vix", day), benchmark_store.read()["nifty50"], day), "slice": slices.figures(bf.last_close(wide, day).get(slices.COMPANY), day),
         "ways12": three_ways(long, members_on(history, year_ago, canonical=True) or set(), market, year_ago, day),
         "size_year": {n: bf.number(mf.window_return(index.close[k].dropna(), year_ago, day, as_percent=True)) for n, k in bf.SIZES if k in index.close and index.close[k].last_valid_index() == day},
-        "lead": lead(lead_days, count), "led_again": studies.led_again(index.close), "foreign": mf.foreign_money(nsdl, long.index) if nsdl is not None else None,
+        "lead": lead(lead_days, mf.by_sector(lead_days, best, fetch_sector_map()), *mf.by_index(lead_days, best, {n: index_history(k) for n, k in INDICES})) if lead_days else None, "led_again": studies.led_again(index.close), "foreign": mf.foreign_money(nsdl, long.index) if nsdl is not None else None,
         "strong": mf.strong_lately(health) if health is not None else None, "weather": mf.strong_by_weather(health, broad) if health is not None and len(broad) else None,
         "noguide": no_guide(nsdl, health) if len(broad) else None, "invest": mf.day_you_invest(broad) if len(broad) else None, "after": {str(p): mf.after_a_fall(broad, p) if len(broad) else None for p in (3, 5, 7)},
         "rebuilt": rebuilt(tm, market) if "total_market" in lists else None, "rule": rule, "asked": asked,
@@ -348,9 +347,14 @@ def _growers(times: pd.DataFrame, growth: pd.DataFrame, range_: list[str]) -> di
     return {"fastest_fifth": bf.number(cost[g.index][fifth == 5].median(), 0), "rest": bf.number(cost[g.index][fifth < 5].median(), 0), "companies": len(g)}
 
 
-def lead(days: list[pd.Timestamp], count: pd.DataFrame) -> dict | None:
+# The five indices the Nifty Total Market is made of, largest companies first, by the names a reader knows them under.
+INDICES = (("Nifty 50", "nifty_50"), ("Nifty Next 50", "nifty_next_50"), ("Midcap 150", "nifty_midcap_150"), ("Smallcap 250", "nifty_smallcap_250"), ("Microcap 250", "nifty_microcap_250"))
+
+
+def lead(days: list[pd.Timestamp], count: pd.DataFrame, sizes: pd.DataFrame | None = None, even: dict[str, float] | None = None) -> dict | None:
     """Three sectors of the 50 strongest shares, month by month: the first a year ago, the one with the highest month since, and the
-    first now; when two of them are one and the same, the next largest now."""
+    first now; when two of them are one and the same, the next largest now. `all`: where every one of the 50 was (S445), by sector, the largest now first,
+    and by index (`sizes`, and how an even spread would be: lib/market_figures.py, by_index)."""
     if count.empty:
         return None
     first, now = count[days[0]].idxmax(), count[days[-1]].sort_values(ascending=False)
@@ -358,7 +362,11 @@ def lead(days: list[pd.Timestamp], count: pd.DataFrame) -> dict | None:
     last = next(s for s in now.index if s not in (first, peak)) if now.index[0] in (first, peak) else now.index[0]
     rows = [{"name": names.sector(s), "n": [int(v) for v in count.loc[s]]} for s in (first, peak, last)]
     top = [int(count[d].sum()) for d in days]
-    return {"days": [bf.iso(d) for d in days], "sectors": rows, "of": top[-1], "leads_now": names.sector(now.index[0])}
+    every = count[count.sum(axis=1) > 0].groupby(names.sector).sum()
+    every = every.assign(most=every.max(axis=1), name=every.index).sort_values([days[-1], "most", "name"], ascending=[False, False, True])[days]
+    return {"days": [bf.iso(d) for d in days], "sectors": rows, "of": top[-1], "leads_now": names.sector(now.index[0]),
+            "all": {"n": top, "sectors": [[s, v] for s, v in zip(every.index, every.to_numpy().tolist())],
+                    "sizes": [[s, v, bf.number((even or {}).get(s), 4)] for s, v in zip(sizes.index, sizes.to_numpy().tolist())] if sizes is not None and even else None}}
 
 
 def rebuilt(y: systems.System, market: pd.Series) -> dict | None:
