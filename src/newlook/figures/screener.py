@@ -14,7 +14,7 @@ from typing import Any
 
 import pandas as pd
 
-from src.core import once
+from src.core import config, once
 from src.core.logger import logger
 from src.loaders import result_parts
 from src.newlook.lib import everybody, listed, names, past_prices, pieces, price_to_profit, profits, rule_numbers, shares, systems, usual_counts, version
@@ -243,7 +243,8 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
     rules, out, edge = tm.rules, {}, {}
     back = {n: o for o, n in sh.new_code.items()}
     large = all_.changed[(all_.changed["kind"] == "dividend") & (all_.changed["status"] == "ok") & (all_.changed["date"] > day - pd.DateOffset(years=1)) & (all_.changed["date"] <= day)]
-    paid = {back.get(s, s): iso(d) for s, d in zip(large["code"], large["date"])}            # the fall of that day stands in our closes, as Data says (its first fault)
+    # while the fall of that day stands in our closes, as Data says (its first fault); with this setting on it is taken out of them (S402)
+    paid = {} if config.RANKING_AS_BACKTEST else {back.get(s, s): iso(d) for s, d in zip(large["code"], large["date"])}
     delivery = {back.get(s, s) for s, v in sh.nse["series"].items() if v in listed.FOR_DELIVERY}
     there = px.notna().to_numpy()                # of each share's closes the first, the last and how many
     spans = {s: (px.index[a], px.index[len(px) - 1 - z], int(n)) for s, a, z, n in zip(px.columns, there.argmax(axis=0), there[::-1].argmax(axis=0), there.sum(axis=0)) if n}

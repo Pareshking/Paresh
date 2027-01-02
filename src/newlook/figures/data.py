@@ -228,15 +228,9 @@ def of_the_history(still: set[str]) -> dict:
     from src.loaders import nse_long
 
     def count() -> dict:
-        from pathlib import Path
-
-        import pyarrow.parquet as pq
-
-        from src.core.config import DATA_DIR
-        path = Path(DATA_DIR) / nse_long.CLOSE_FILE
-        if not path.is_file():
+        if not (held := nse_long.names()):
             return {}
-        all_ = nse_long.load_columns([c for c in pq.read_schema(path).names if c != "date" and not c.startswith("__")])
+        all_ = nse_long.load_columns(held)
         if all_ is None or all_.empty:
             return {}
         h500 = index_history("nifty_500") or {}
