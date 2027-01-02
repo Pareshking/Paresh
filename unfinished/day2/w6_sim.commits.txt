@@ -1,3 +1,5 @@
+72cae089 Indices: the randomly picked portfolios have one name on every page (S447)
+3e7a6936 S447 on Market, Indices and Sectors: "the portfolio" for the 20 shares on paper, "the 750" for those counted, "chance portfolio" for 20 picked blind
 76cd6aa7 Market and Indices say in each sentence on the sizes which of the two is counted: the middle share or the index
 f2e22628 Merge the word table of S447 (claude/a-third) into b6/b-sim
 9dc38464 Merge branch 'b6/b-joined' into b6/b-sim

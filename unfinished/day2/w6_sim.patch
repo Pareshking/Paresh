@@ -4553,7 +4553,7 @@ index 7d55ebd8..899097b5 100644
  @media (max-width:22.4em){.yt thead tr+tr th{padding-inline-start:0}#kind span{font-stretch:88%}.yt thead tr:first-child td{inline-size:4.7rem}.six .ce b,.sh,.six .nm b,.yt th,.yt td{font-stretch:84%;font-size:var(--f-small)}.yt th,.yt td{padding-inline-start:.2rem}}
  /* a second fold under a part, and the button that saves a file */
 diff --git a/static/newlook/pages/indices/page.html b/static/newlook/pages/indices/page.html
-index 7a74c6ff..32079d43 100644
+index 7a74c6ff..fca21c98 100644
 --- a/static/newlook/pages/indices/page.html
 +++ b/static/newlook/pages/indices/page.html
 @@ -11,8 +11,8 @@
@@ -4610,7 +4610,7 @@ index 7a74c6ff..32079d43 100644
    <figure id="c-blind" class="viz pic"></figure>
    <p class="say" id="usual"><span data-t="usual"></span></p>
 -  <p class="fine">A list drawn by chance: 20 of the 500 companies, picked blind, equal money in each, held for the year.</p></div>
-+  <p class="fine">A chance portfolio: 20 of the 500 companies, picked blind, equal money in each, held for the year.</p></div>
++  <p class="fine">A random portfolio: 20 of the 500 companies, picked blind, equal money in each, held for the year.</p></div>
   <details class="qa" id="falls"><summary><b>Each size, year by year</b><span>The change of every year since 2017, and the deepest fall inside it<span class="wide">: smaller companies fall further</span>.</span></summary><div><figure id="c-falls" class="viz"></figure><p class="fine onph">Swipe the table for the other sizes.</p><div id="fallt"></div><p class="fine">A fall: from a high to a later low inside the same calendar year, which opens at the last close before it. The Microcap 250 is public since May 2021, so all sizes share only the years since 2022. The middle fall: that of the middle one of those years. A fall that runs over New Year is cut in two: from 26 September 2024 to 28 February 2025 the Nifty 500 fell 19%; the table shows 11% and 13%.</p></div></details>
   <details class="qa" id="ten" data-src="I10"><summary><b>Does it help to leave when it falls below its average?</b><span>A seat belt, not a forecast: <span data-t="tenline"></span></span></summary><div>
    <p class="say" data-t="ten1"></p>
@@ -4624,7 +4624,7 @@ index 7a74c6ff..32079d43 100644
    <symbol id="i-care" viewBox="0 0 20 20"><path d="M10 2.6 18.4 17H1.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 7.8v4.4M10 14.2v.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
    <symbol id="i-down" viewBox="0 0 20 20"><path d="M10 3v13M4.5 10.8 10 16.3l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 diff --git a/static/newlook/pages/indices/page.js b/static/newlook/pages/indices/page.js
-index e557865d..85718a49 100644
+index e557865d..ffc1a6ec 100644
 --- a/static/newlook/pages/indices/page.js
 +++ b/static/newlook/pages/indices/page.js
 @@ -50,7 +50,7 @@ const part=(id,fn)=>QUEUE.guard(fn,()=>{const f=typeof id==='string'?$('#'+id):i
@@ -4943,10 +4943,10 @@ index e557865d..85718a49 100644
 -/* a count next to the half is a half: [how many, the word before "lists"] */
 -const ofLists=n=>Math.abs(n-50)<=2?['about half','of the ']:[n+' of 100',''];
 -part('c-blind',()=>{const R=Object.entries(S('I5')),OPEN=+R.at(-1)[0]>+HELD.last_whole?R.at(-1)[0]:'';/* the year that runs */frame($('#c-blind'),{n:R.length,read:'Read year by year',label:'Of 100 lists of 20 shares drawn by chance, how many beat the Nifty 500, '+R[0][0]+' to '+R.at(-1)[0],tip:i=>({h:R[i][0]+(R[i][0]===YEAR?', to '+longDay(NOW):''),r:[[I2,ofLists(R[i][1].lists_ahead_of_100)[0],ofLists(R[i][1].lists_ahead_of_100)[1]+(phone.matches?'chance lists ahead':'lists drawn by chance ahead'),'sq'],[MK,p1(R[i][1].market,'%'),'Nifty 500','thin'],[null,p1(R[i][1].middle_list,'%'),'the middle list']]}),how:'each column is a year: of 100 lists of 20 shares drawn by chance, so many beat the Nifty 500. '+inr(HELD.lists)+' lists a year, no costs or dividends.'+(OPEN?` Hatched: ${OPEN} is not over, it ends here on ${longDay(NOW)}.`:''),table:{head:['Year','Of 100 ahead','Nifty 500','Middle list'],rows:R.map(([y,v])=>[y===OPEN?y+' to '+dNow:y,v.lists_ahead_of_100,p1(v.market,'%'),p1(v.middle_list,'%')])},
-+/* ---------- chance portfolios; each size year by year; the ten-month rule ---------- */
-+/* a count next to the half is a half: [how many, the word before "chance portfolios"] */
++/* ---------- random portfolios; each size year by year; the ten-month rule ---------- */
++/* a count next to the half is a half: [how many, the word before "random portfolios"] */
 +const ofChance=n=>Math.abs(n-50)<=2?['about half','of the ']:[n+' of 100',''];
-+part('c-blind',()=>{const R=Object.entries(S('I5')),OPEN=+R.at(-1)[0]>+HELD.last_whole?R.at(-1)[0]:'';/* the year that runs */picks($('#c-blind'),{n:R.length,read:'Read year by year',label:'Of 100 chance portfolios of 20 shares, how many beat the Nifty 500, '+R[0][0]+' to '+R.at(-1)[0],tip:i=>({h:R[i][0]+(R[i][0]===YEAR?', to '+longDay(NOW):''),r:[[I2,ofChance(R[i][1].lists_ahead_of_100)[0],ofChance(R[i][1].lists_ahead_of_100)[1]+(phone.matches?'portfolios':'chance portfolios')+' beat the Nifty 500','sq'],[MK,p1(R[i][1].market,'%'),'the Nifty 500 itself','thin'],[null,p1(R[i][1].middle_list,'%'),'the middle one of the portfolios']]}),how:'each column is a year: of 100 chance portfolios of 20 shares, so many beat the Nifty 500. '+inr(HELD.lists)+' a year, no costs or dividends.'+(OPEN?` Hatched: ${OPEN} is not over, it ends here on ${longDay(NOW)}.`:''),table:{head:['Year','Of 100 ahead','Nifty 500','Middle portfolio'],rows:R.map(([y,v])=>[y===OPEN?y+' to '+dNow:y,v.lists_ahead_of_100,p1(v.market,'%'),p1(v.middle_list,'%')])},
++part('c-blind',()=>{const R=Object.entries(S('I5')),OPEN=+R.at(-1)[0]>+HELD.last_whole?R.at(-1)[0]:'';/* the year that runs */picks($('#c-blind'),{n:R.length,read:'Read year by year',label:'Of 100 random portfolios of 20 shares, how many beat the Nifty 500, '+R[0][0]+' to '+R.at(-1)[0],tip:i=>({h:R[i][0]+(R[i][0]===YEAR?', to '+longDay(NOW):''),r:[[I2,ofChance(R[i][1].lists_ahead_of_100)[0],ofChance(R[i][1].lists_ahead_of_100)[1]+(phone.matches?'portfolios':'random portfolios')+' beat the Nifty 500','sq'],[MK,p1(R[i][1].market,'%'),'the Nifty 500 itself','thin'],[null,p1(R[i][1].middle_list,'%'),'the middle one of the portfolios']]}),how:'each column is a year: of 100 random portfolios of 20 shares, so many beat the Nifty 500. '+inr(HELD.lists)+' a year, no costs or dividends.'+(OPEN?` Hatched: ${OPEN} is not over, it ends here on ${longDay(NOW)}.`:''),table:{head:['Year','Of 100 ahead','Nifty 500','Middle portfolio'],rows:R.map(([y,v])=>[y===OPEN?y+' to '+dNow:y,v.lists_ahead_of_100,p1(v.market,'%'),p1(v.middle_list,'%')])},
    draw(w,g){const h=phone.matches?230:280,t0=22,bot=h-24,c=(w-2*g)/R.length,x=i=>g+c*(i+.5),y=X(0,100,bot,t0);let s=`<defs><pattern id="hatB" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.6" height="6" style="fill:${I2}"/></pattern></defs>`+H(g,w-g,bot,'base'),nums='';R.forEach(([yr,v],i)=>{const n=v.lists_ahead_of_100;s+=`<rect x="${x(i)-c*.36}" y="${t0}" width="${c*.72}" height="${bot-t0}" rx="2" style="fill:var(--soft)"/>`+(n?box(x(i)-c*.36,y(n),c*.72,bot-y(n),yr===OPEN?'url(#hatB)':I2):'');nums+=(w>560||n===Math.min(...R.map(q=>q[1].lists_ahead_of_100))||n===Math.max(...R.map(q=>q[1].lists_ahead_of_100))?T(x(i),y(n)-5,n,'n','middle',`style="${HALO(3)}"`):'');s+=(!phone.matches||i%4===0?T(x(i),h-5,phone.matches?yr:'’'+yr.slice(2),'','middle'):'')});s+=H(g,w-g,y(50),'base')+T((x(8)+x(9))/2,y(50)-5,'half','n','middle')+nums;/* the numbers last: the line of the half runs behind them */
 -   return{h,svg:s+'<g class="cur"></g>',x,top:t0,bot,cur:i=>around(x(i)-c/2,t0-4,c,bot-t0+5)}}})});
 -late('c-falls',f=>{const SZ=Object.keys(HELD.yrs).filter(n=>n!=='Nifty 100'),YR=Object.keys(HELD.yrs[SZ[0]]).map(Number),P=SZ.flatMap((s,j)=>YR.map((y,i)=>[j,i])),val=([j,i])=>HELD.yrs[SZ[j]][YR[i]],tp=k=>{const v=val(P[k]);return{h:`${SZ[P[k][0]]}, ${YR[P[k][1]]}${YR[P[k][1]]===+YEAR?' to '+longDay(NOW):''}`,r:v?[[SZ[P[k][0]]==='Nifty 500'?MK:MP,p1(v[0],'%'),'in the year','sq'],[MP,p1(v[1],'%'),'deepest fall from a high',SZ[P[k][0]]==='Nifty 500'?'sq ho mk':'sq ho']]:[[null,'not public yet','']]}};
@@ -4988,7 +4988,7 @@ index e557865d..85718a49 100644
 - ()=>{const R=Object.entries(HELD.blind||{}).filter(([y])=>y!==YEAR||YEAREND||+NOW.slice(5,7)>6).map(([y,v])=>[y,v.lists_ahead_of_100]);if(!R.length)return put('measline','One year decides too much.');const hi=R.reduce((a,b)=>b[1]>a[1]?b:a),lo=R.reduce((a,b)=>b[1]<a[1]?b:a);put('measline',`One year decides too much. In ${hi[0]}, ${ofLists(hi[1]).join(' ')}lists drawn by chance beat the Nifty&nbsp;500. In ${lo[0]} ${lo[1]<=2?'almost none did':Math.abs(lo[1]-50)<=2?'about half did':`only ${lo[1]} did`}.`)},
 +  const old=Object.keys(HELD.waits).filter(k=>!I.some(r=>r.key===k)&&BY[k]).map(k=>BY[k].n),t=`${old.length?`${cap(num(old.length))} more are older than our file, so their first day is not known: ${and(old)}. `:''}Dividends are our estimate from the published yield. `;put('young1','Style indices with at least five years of public life. '+t);put('young2',`<a href="#clever">The ${I.length} style indices</a>: those with at least five years of public life. ${t}`);const k=I.filter(r=>r.ahead_by_price).length;put('byprice',`By price alone ${k||'none'} of the ${I.length} ${k===1?'is':'are'} ahead.`)},
 + ()=>{const all=Object.entries(HELD.cal).filter(([n,y])=>{const v=Object.entries(y).filter(([q])=>q!==YEAR||YEAREND);return v.length&&v.every(q=>q[1]>0)}).map(q=>q[0].toLowerCase());put('calline',!Object.keys(HELD.cal).length?'Not here yet.':all.length?`Only ${and(all)} led the index it picks from in every whole year.`:'None led the index it picks from in every whole year.');put('runyear',YEAREND?'':`${YEAR} is not over: it ends here on ${longDay(NOW)}.`)},
-+ ()=>{const R=Object.entries(HELD.blind||{}).filter(([y])=>y!==YEAR||YEAREND||+NOW.slice(5,7)>6).map(([y,v])=>[y,v.lists_ahead_of_100]);if(!R.length)return put('measline','One year decides too much.');const hi=R.reduce((a,b)=>b[1]>a[1]?b:a),lo=R.reduce((a,b)=>b[1]<a[1]?b:a);put('measline',`One year decides too much. In ${hi[0]}, ${ofChance(hi[1]).join(' ')}chance portfolios beat the Nifty&nbsp;500. In ${lo[0]} ${lo[1]<=2?'almost none did':Math.abs(lo[1]-50)<=2?'about half did':`only ${lo[1]} did`}.`)},
++ ()=>{const R=Object.entries(HELD.blind||{}).filter(([y])=>y!==YEAR||YEAREND||+NOW.slice(5,7)>6).map(([y,v])=>[y,v.lists_ahead_of_100]);if(!R.length)return put('measline','One year decides too much.');const hi=R.reduce((a,b)=>b[1]>a[1]?b:a),lo=R.reduce((a,b)=>b[1]<a[1]?b:a);put('measline',`One year decides too much. In ${hi[0]}, ${ofChance(hi[1]).join(' ')}random portfolios beat the Nifty&nbsp;500. In ${lo[0]} ${lo[1]<=2?'almost none did':Math.abs(lo[1]-50)<=2?'about half did':`only ${lo[1]} did`}.`)},
   ()=>{const F=HELD.fall,z=HELD.last_whole,n=z-2021,g=k=>F.same[k]==null?null:Math.abs(Math.round(F.same[k])),crash=Array.from({length:n},(_,i)=>HELD.yrs['Nifty 500'][2022+i]?.[1]).some(v=>v<=-30);put('usual',`In the ${num(n)} years 2022 to ${z}${crash?'':', all without a crash'}, the middle fall from a high inside a year was ${g('Nifty 50')}% for the Nifty 50, ${g('Smallcap 250')}% for the Smallcap 250 and ${g('Microcap 250')}% for the Microcap 250.${F.since_2000==null?'':` Since 2000, crashes included, it is about ${Math.abs(Math.round(F.since_2000))}% for the Nifty 500.`}`)},
   ()=>{const T=HELD.ten;if(!T){put('tenline','what the average of ten months gave is not here yet.');return}const z=T.rows.at(-1),a=Math.round(z.money_rule),b=Math.round(z.money_stay),f=T.fall,u=v=>Math.abs(Math.round(v))+'%',x=T.next;put('tenline',`the average of ten months gave a ${f.rule>f.stay?'smaller':'larger'} deepest fall, and ${z.money_rule<z.money_stay?'less':'more'} money.`);
    put('ten1',`Since ${mthOf(T.rows[0].month_end)} the Nifty 500 ended ${Math.round(T.of_100)} of 100 months above its average of ten months. Held only after such months it made ${a} times the money, against ${b} for staying.`);
@@ -7984,7 +7984,7 @@ index 4a154d7c..db3f08a8 100644
  
  @pytest.mark.parametrize("how", ["sold", "unread", "held"])
 diff --git a/tests/test_s388_recount_a.py b/tests/test_s388_recount_a.py
-index ff6f2af4..0757c359 100644
+index ff6f2af4..444a0be5 100644
 --- a/tests/test_s388_recount_a.py
 +++ b/tests/test_s388_recount_a.py
 @@ -15,7 +15,7 @@ T = pd.Timestamp
@@ -8004,10 +8004,10 @@ index ff6f2af4..0757c359 100644
 -        "One year decides too much. In 2024, about half of the lists drawn by chance beat the Nifty 500. In 2025 only 15 did.",
 -        "One year decides too much. In 2024, 94 of 100 lists drawn by chance beat the Nifty 500. In 2025 about half did.",
 -        "One year decides too much. In 2024, 53 of 100 lists drawn by chance beat the Nifty 500. In 2025 almost none did."]
-+        "One year decides too much. In 2024, 94 of 100 chance portfolios beat the Nifty 500. In 2025 only 15 did.",
-+        "One year decides too much. In 2024, about half of the chance portfolios beat the Nifty 500. In 2025 only 15 did.",
-+        "One year decides too much. In 2024, 94 of 100 chance portfolios beat the Nifty 500. In 2025 about half did.",
-+        "One year decides too much. In 2024, 53 of 100 chance portfolios beat the Nifty 500. In 2025 almost none did."]
++        "One year decides too much. In 2024, 94 of 100 random portfolios beat the Nifty 500. In 2025 only 15 did.",
++        "One year decides too much. In 2024, about half of the random portfolios beat the Nifty 500. In 2025 only 15 did.",
++        "One year decides too much. In 2024, 94 of 100 random portfolios beat the Nifty 500. In 2025 about half did.",
++        "One year decides too much. In 2024, 53 of 100 random portfolios beat the Nifty 500. In 2025 almost none did."]
  
  
  def test_records_are_counted_from_the_day_of_the_markets_top():
@@ -10843,3 +10843,71 @@ index 00000000..80e27b2f
 +    tablet = css[css.index("@media (min-width:48em) and (max-width:63.99em){\n  .row{"):]
 +    tablet = tablet[:tablet.index("\n}")]
 +    assert "display:inline" not in tablet and ".row.hd>.c-move" not in tablet and ".row.hd>.c-t{" not in tablet      # "this month", "traded a day": in the head, not in the rows
+diff --git a/tests/test_s447_market_indices_sectors.py b/tests/test_s447_market_indices_sectors.py
+new file mode 100644
+index 00000000..f7e8718b
+--- /dev/null
++++ b/tests/test_s447_market_indices_sectors.py
+@@ -0,0 +1,62 @@
++"""S447 on Market, Indices and Sectors: one word for one thing. The 20 shares held on paper are "the portfolio", the shares counted "the 750", 20 shares picked blind
++"a random portfolio"; "list" stays only in its plain sense, and in the legal words at the foot. And what a page counts says of how many and since when."""
++from __future__ import annotations
++
++import html
++import re
++from pathlib import Path
++
++import pytest
++
++from tests.test_s388_second_reader import said
++
++ROOT = Path(__file__).resolve().parents[1]
++PAGES = ROOT / "static" / "newlook" / "pages"
++JS, HTML = ({p: (PAGES / p / f"page.{k}").read_text(encoding="utf-8") for p in ("market", "indices", "sectors")} for k in ("js", "html"))
++# "list" in its plain sense: what an index is, and the exchange's own papers
++PLAIN = ("An index is a list of shares kept by a rule", "the exchange’s list of funds", "by the exchange’s own list", "The exchange’s own list, by today’s label")
++
++
++def words(page: str) -> str:
++    """Every word a reader sees or hears: the text and the spoken names of the page, and each piece of text in its script that holds a space, without the legal words."""
++    page_ = re.sub(r"<[^>]*>", " ", " ".join(re.findall(r'(?:aria-label|title|alt)="([^"]*)"', HTML[page])) + " " + re.sub(r'<p class="fine legal">.*?</p>', "", HTML[page], flags=re.S))
++    code = re.sub(r"/\*.*?\*/", "", JS[page], flags=re.S)
++    text = re.sub(r"\$\{[^{}]*\}", " # ", code)
++    pieces = [t for q in ("'", "`", '"') for t in re.findall(rf"{q}([^{q}\n]*){q}", text)]
++    return html.unescape(page_ + " | " + " | ".join(re.sub(r"<[^>]*>", " ", t) for t in pieces if " " in t and not re.search(r"[;=]|=>", re.sub(r"<[^>]*>", "", t))))
++
++
++@pytest.mark.parametrize("page", sorted(JS))
++def test_none_of_the_old_words_is_read_or_heard(page):
++    text = words(page)
++    assert len(text) > 9000
++    for ok in PLAIN:
++        text = text.replace(ok, "")
++    found = re.findall(r".{0,40}\b(?:[Ll]ists?|book of|the book\b(?! value)|model book|paper list)\b.{0,30}", text)
++    assert not found, found
++
++
++def test_the_portfolio_is_called_a_paper_portfolio_once_and_first():
++    text = words("sectors")
++    assert HTML["sectors"].count("paper portfolio") == 1 and "The paper portfolio holds no real money." in HTML["sectors"] and "paper portfolio" not in JS["sectors"]
++    assert "a share in the portfolio, no real money" in text and 'class="vh">in the portfolio: </span>' in JS["sectors"] and "<a href=\"portfolio#sectors\">The sectors of the portfolio</a>" in HTML["sectors"]
++
++
++def test_a_place_on_sectors_says_of_how_many():
++    """Gland Pharma is 38th here, of all 750, and 36th on Actions, among those that pass both filters. The number comes from the figures."""
++    js = JS["sectors"]
++    assert "'Its ten highest places'} of ${ALL.n}</h3>" in js and "['Place of '+ALL.n," in js and "`${ord(s[0])} of ${ALL.n}`" in js and "rank among all ${ALL.n} by" in js and "'of '+ALL.n]" in js
++    assert "of 750`" not in js and "'of 750'" not in js
++
++
++def test_the_two_filters_are_told_with_the_rules_own_numbers():
++    from src.engine.exit_watch import BUY_EMA, Rules
++    source = (ROOT / "src" / "newlook" / "figures" / "sectors.py").read_text(encoding="utf-8")
++    assert 'out["filters"] = [buys.exit_ema, round((1 - buys.high_pct) * 100)]' in source and Rules().exit_ema == BUY_EMA
++    piece = "const out=`" + re.search(r"\$\{HELD\.filters\?.*?passes both filters\.", JS["sectors"]).group(0) + "`;"
++    assert said(piece, [{"HELD": {"filters": [60, 25]}}, {"HELD": {}}]) == ["Filters: above its 60-day average, and within 25% of its one-year high; the rule buys only what passes both filters.", "The rule buys only what passes both filters."]
++
++
++def test_what_a_study_found_says_since_when():
++    assert "`Since ${a.first} a sector index ahead in one year was ahead the next in ${n} of 100: no better than a coin toss.`" in JS["sectors"]
++    assert "Since 1999 the Nifty 500 showed a loss on ${D.loss.day} of 100 days" in JS["market"] and "`In years since 2010 in which the Nifty 500 moved by less than 5%," in JS["market"]

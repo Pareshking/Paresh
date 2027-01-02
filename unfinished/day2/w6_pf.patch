@@ -1989,7 +1989,7 @@ index 139242af..0ed68dcf 100644
      # styles
      styles = of("Strategy")
 diff --git a/src/newlook/figures/portfolio.py b/src/newlook/figures/portfolio.py
-index 1dade676..4db7c760 100644
+index 1dade676..9514491a 100644
 --- a/src/newlook/figures/portfolio.py
 +++ b/src/newlook/figures/portfolio.py
 @@ -1,5 +1,5 @@
@@ -2173,8 +2173,8 @@ index 1dade676..4db7c760 100644
          if y is not None and not fits:
              logger.warning("Portfolio: the list %s is left out (prices to %s, the page to %s).", k, iso(y.as_of), iso(day))
          out[k] = young(y, yardstick.of(k, index.close, day), market, mom, n500, tm, volume(k)) if fits else None
-+        if out[k]:
-+            out[k]["left_out"] = left_out(k, out[k]["months"])
++        if out[k] and (f := left_out(k, out[k].get("months") or [])):
++            out[k]["left_out"] = f
      return out
  
  
@@ -5072,7 +5072,7 @@ index e557865d..f4d7028f 100644
   ()=>{put('agesline',`Prices of ${full(NOW)}.`);const age=(a,b)=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`;put('ages',`<table class="ages"><tbody>${age('Prices, averages, highs',full(NOW))+age('“A month ago”',full(AGO1))+age('“Three months ago”',full(AGO3))+(QE.length?age('Company profits and sales','Quarter to '+full(QE.at(-1))):'')+(HELD.ten?age('Ten-month rule','Month ends to '+full(HELD.ten.rows.at(-1).month_end)):'')+age('Dividends',HELD.clever.length?`Left out, except in the ${HELD.clever.length} style indices`:'Left out')+age('Past of an index','From its first public day only')}</tbody></table>`)}];
  sayAll.forEach(f=>{try{f()}catch(e){console.error('a sentence of the day',e)}});
 diff --git a/static/newlook/pages/portfolio/page.css b/static/newlook/pages/portfolio/page.css
-index 36802352..a91ed134 100644
+index 36802352..db5a7cf2 100644
 --- a/static/newlook/pages/portfolio/page.css
 +++ b/static/newlook/pages/portfolio/page.css
 @@ -91,18 +91,19 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
@@ -5110,7 +5110,7 @@ index 36802352..a91ed134 100644
  @media (max-width:22.4em){.sr:not(.hd) .sd{font-stretch:84%}.card dl.two{grid-column:1/-1;grid-row:auto;justify-content:space-between;margin-block:.15rem}.card .how{grid-column:1/-1}.pf .card{padding-inline:.5rem}.card .now{gap:0 .25rem}.card .now dt,.card .now dd{font-size:var(--f-min)}.card .now dd b{margin-inline-end:.18rem}.sr{gap:0 .4rem}.sr .sw1{font-size:var(--f-small)}.mini th,.mini td{padding-inline-start:.12rem}.mini thead th{font-size:var(--f-min)}}
  .rd i.hat.i{background:repeating-linear-gradient(135deg,var(--ink2) 0 2px,transparent 2px 4.5px)!important;box-shadow:inset 0 0 0 1px var(--ink2)}.rd i.hol.i{border-color:var(--ink2)}
  .wide-t .sum th,.wide-t .sum td{font-weight:var(--w-strong)}.wide-t .sum td{background:var(--soft)}
-@@ -172,17 +175,44 @@ th:first-child>.sort{justify-content:flex-start}
+@@ -172,17 +175,45 @@ th:first-child>.sort{justify-content:flex-start}
  .wide-t th:not(.t):not(:first-child)>.sort::after{order:-1;text-align:start}
  /* Where each row starts with a key's mark, the first head starts where the names do. */
  #t-made thead th:first-child,#t-lists thead th:first-child{padding-inline-start:1.55rem}
@@ -5155,11 +5155,12 @@ index 36802352..a91ed134 100644
 +@media (min-width:48em){.mg tr>:first-child{inline-size:5.7rem}.mg .sum{inline-size:3.5rem;padding-inline-end:.1rem}.mg tbody td{font-size:var(--f-note)}}
 +@media (min-width:64em){.mg tr>:first-child{inline-size:10rem}.mg tbody td{font-size:var(--f-plain)}.mg tr .sum{inline-size:5rem;padding-inline-end:.25rem;font-size:var(--f-body)}.mpic .how{max-inline-size:60rem}}
 +@media (max-width:47.99em){.mg{border-spacing:2px}.mg tr>:first-child{inline-size:2.1rem}.mg tbody td{block-size:2.1rem;font-size:var(--f-min)}.mg th{font-size:var(--f-min)}.mg .sum{text-align:center;font-size:var(--f-min)}.mg tfoot :is(th,td){border-block-start:2px solid var(--ink);padding-block:.45rem .2rem}.mtop .seg{inline-size:100%}.mtop .seg label>span{min-inline-size:0}.mg :is(.A,.L)::after{inset:-2px}}
-+@media (max-width:22.4em){.mg td{font-stretch:84%}}
++@media (max-width:22.4em){.mg td{font-stretch:84%}.mtop .seg label>span{font-stretch:80%;padding-inline:.2rem}}/* 320 px: the three words of the switch stood 20 px past the edge */
++#t-all thead th:nth-child(5){max-inline-size:8rem;min-inline-size:7.4rem}@media (min-width:48em){#t-all thead th:nth-child(5){max-inline-size:none}#t-all th:nth-child(5) .sort{max-inline-size:none;inline-size:10rem}}/* says what a place is counted in, and is no taller than its neighbours */
 +@media (forced-colors:active){.mg td,.mk{forced-color-adjust:none}}
 +.asfigs{border:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit;font-weight:var(--w-name);text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1.5px;text-decoration-color:var(--ink2)}
 diff --git a/static/newlook/pages/portfolio/page.js b/static/newlook/pages/portfolio/page.js
-index aada9d0d..8685c281 100644
+index aada9d0d..9f85c2df 100644
 --- a/static/newlook/pages/portfolio/page.js
 +++ b/static/newlook/pages/portfolio/page.js
 @@ -2,9 +2,9 @@
@@ -5731,7 +5732,7 @@ index aada9d0d..8685c281 100644
 +const noPlace=(r,k)=>!F.placedays?.[k]||r[4]>F.placedays[k]?'new':'no place';
  /* every column of the 20, sortable; a tap on a head sorts, a second tap turns it round */
 -const C19=[['Share',0,r=>shareLink(r[1],r[0]),'t'],['Value',14,r=>r[14]==null?NA:inr(r[14])],['Below its one-year high',17,r=>r[17]==null?NA:Math.abs(r[17])<.05?'0%':sg(r[17])],['Above its 200-day average',16,r=>r[16]==null?NA:sg(r[16])],['Place now',20,r=>r[20]??'did not pass'],['Part of the money',12,r=>r[12].toFixed(1)+'%'],['Change since',8,r=>sg(r[8])],['On '+ED,11,r=>r[11]==null?NA:sg(r[11])],['Bought',4,r=>day(r[4])],['Trading days held',5,r=>r[5]],['Price paid',6,r=>inr(r[6],2)],['Close of '+ED,7,r=>r[7]==null?'no price yet':inr(r[7],2)+(LASTOF[r[1]]?`<small>${day(LASTOF[r[1]])}</small>`:'')],['of it to '+day(LIVE0),9,r=>r[9]==null?NA:sg(r[9])],['of it since',10,r=>r[10]==null?NA:sg(r[10])],['Gain since '+day(F.fill||END)+' or purchase',15,r=>r[15]==null?NA:(r[15]>0?'+':r[15]<0?'\u2212':'')+inr(Math.abs(r[15]))],['Shares',13,r=>r[13].toLocaleString('en-IN')],['Sector',2,r=>r[2],'t'],['Size group',3,r=>r[3],'t'],['Place a month ago',19,r=>r[19]??'did not pass'],['Place three months ago',18,r=>r[18]??'did not pass']];
-+const C19=[['Share',0,r=>shareLink(r[1],r[0]),'t'],['Value',14,r=>r[14]==null?NA:inr(r[14])],['Below its one-year high',17,r=>r[17]==null?NA:Math.abs(r[17])<.05?'0%':sg(r[17])],[`Above its ${F.rules.average}-day average`,16,r=>r[16]==null?NA:sg(r[16])+(KEPT[r[1]]?`<small>above its ${KEPT[r[1]]}-day one, which keeps it</small>`:'')],['Place now, of those that pass',20,r=>r[20]??'did not pass'],['Part of the money',12,r=>r[12].toFixed(1)+'%'],['Change since',8,r=>sg(r[8])],['On '+ED,11,r=>r[11]==null?NA:sg(r[11])],['Bought',4,r=>DO(r[4])],['Trading days held',5,r=>r[5]],['Price paid',6,r=>inr(r[6],2)],['Close of '+ED,7,r=>r[7]==null?'no price yet':inr(r[7],2)+(LASTOF[r[1]]?`<small>${day(LASTOF[r[1]])}</small>`:'')],['of it to '+DY(LIVE0),9,r=>r[9]==null?NA:sg(r[9])],['of it since',10,r=>r[10]==null?NA:sg(r[10])],['Gain since '+day(F.fill||END),15,r=>r[15]==null?NA:(r[15]>0?'+':r[15]<0?'\u2212':'')+inr(Math.abs(r[15]))],['Shares',13,r=>r[13].toLocaleString('en-IN')],['Sector',2,r=>r[2],'t'],['Size group',3,r=>r[3],'t'],['Place 1M ago, of those that passed',19,r=>r[19]??noPlace(r,1)],['Place 3M ago, of those that passed',18,r=>r[18]??noPlace(r,0)]];
++const C19=[['Share',0,r=>shareLink(r[1],r[0]),'t'],['Value',14,r=>r[14]==null?NA:inr(r[14])],['Below its one-year high',17,r=>r[17]==null?NA:Math.abs(r[17])<.05?'0%':sg(r[17])],[`Above its ${F.rules.average}-day average`,16,r=>r[16]==null?NA:sg(r[16])+(KEPT[r[1]]?`<small>above its ${KEPT[r[1]]}-day one, which keeps it</small>`:'')],['Place now, of\u00a0those\u00a0that\u00a0pass',20,r=>r[20]??'did not pass'],['Part of the money',12,r=>r[12].toFixed(1)+'%'],['Change since',8,r=>sg(r[8])],['On '+ED,11,r=>r[11]==null?NA:sg(r[11])],['Bought',4,r=>DO(r[4])],['Trading days held',5,r=>r[5]],['Price paid',6,r=>inr(r[6],2)],['Close of '+ED,7,r=>r[7]==null?'no price yet':inr(r[7],2)+(LASTOF[r[1]]?`<small>${day(LASTOF[r[1]])}</small>`:'')],['of it to '+DY(LIVE0),9,r=>r[9]==null?NA:sg(r[9])],['of it since',10,r=>r[10]==null?NA:sg(r[10])],['Gain since '+day(F.fill||END),15,r=>r[15]==null?NA:(r[15]>0?'+':r[15]<0?'\u2212':'')+inr(Math.abs(r[15]))],['Shares',13,r=>r[13].toLocaleString('en-IN')],['Sector',2,r=>r[2],'t'],['Size group',3,r=>r[3],'t'],['Place 1M ago',19,r=>r[19]??noPlace(r,1)],['Place 3M ago',18,r=>r[18]??noPlace(r,0)]];
  let sortBy=12,sortDir=-1;
  function all(){
 -  const t=$('#t-all');if(!t.tHead){t.innerHTML='<thead><tr>'+C19.map((c,i)=>`<th scope="col"${c[3]?' class="t"':''}><button class="sort" type="button" data-c="${i}">${c[0]}</button></th>`).join('')+'</tr></thead><tbody></tbody><tfoot></tfoot>';
@@ -7688,6 +7689,19 @@ index 70237de9..7acf4d9e 100644
  
  
  def test_data_with_all_its_files():
+diff --git a/tests/test_s415_audit.py b/tests/test_s415_audit.py
+index 22b24709..8c95a174 100644
+--- a/tests/test_s415_audit.py
++++ b/tests/test_s415_audit.py
+@@ -98,7 +98,7 @@ def test_the_indices_count_months_as_market_does():
+ def test_a_younger_list_names_a_share_past_the_last_place():
+     young = said(cut("portfolio", "const crossed=", ";\n") + ";" + cut("portfolio", "const overLine=", "\n") + "\nconst out=overLine({line:20,buffer:90,shares:S});",
+                  [dict(F={"rules": {"place": 90, "price": 20}}, S=[dict(s="A", hi=-4.0, st="sell", rule="place", pl=100), dict(s="B", hi=-3.0, st="hold", rule="place", pl=8)])], "const brief=s=>s,list3=and;")
+-    assert young == ["One is past a selling line of the rules from January 2027: A, 100th, below 90th place."]
++    assert young == ["One is past a selling line of the rules from January 2027: A, 100th of those that pass both filters, below 90th place."]
+ 
+ 
+ # ── Dashboard ─────────────────────────────────────────────────────────────────
 diff --git a/tests/test_s415_backtest.py b/tests/test_s415_backtest.py
 index 440471b9..9d4b1eed 100644
 --- a/tests/test_s415_backtest.py
@@ -8922,7 +8936,7 @@ index 00000000..c7f5bde8
 +    assert got == ["The great falls came before 2013: since then it was 22% against 30%. ", ""]
 diff --git a/tests/test_s437_portfolio.py b/tests/test_s437_portfolio.py
 new file mode 100644
-index 00000000..f3b9b2a8
+index 00000000..8c384a48
 --- /dev/null
 +++ b/tests/test_s437_portfolio.py
 @@ -0,0 +1,111 @@
@@ -8962,7 +8976,7 @@ index 00000000..f3b9b2a8
 +
 +def test_the_rule_is_told_by_the_average_that_decides():
 +    got = said(cut("portfolio", "const RULE=", "/* the same rule") + ";const out=[RULE(),UNDER];", [dict(F=dict(rules=dict(place=90, price=20, average=200)))], "const ord=n=>n+'th';")
-+    assert got == [["below 90th place; more than 20% below its one-year high; or below its 200-day average",
++    assert got == [["below 90th place of those that pass both filters; more than 20% below its one-year high; or below its 200-day average",
 +                    "below its 200-day average"]]
 +    assert not re.search(r"both (its|their) averages|averages, of|unless it is above|not above its", PAGE)
 +
@@ -10078,7 +10092,7 @@ index 00000000..80e27b2f
 +    assert "display:inline" not in tablet and ".row.hd>.c-move" not in tablet and ".row.hd>.c-t{" not in tablet      # "this month", "traded a day": in the head, not in the rows
 diff --git a/tests/test_s447_portfolio.py b/tests/test_s447_portfolio.py
 new file mode 100644
-index 00000000..e1c655fd
+index 00000000..293dc337
 --- /dev/null
 +++ b/tests/test_s447_portfolio.py
 @@ -0,0 +1,191 @@
@@ -10265,11 +10279,11 @@ index 00000000..e1c655fd
 +    line = cut("portfolio", "const leftOut=", "\nconst young=") + "\nconst out=[leftOut({left_out:F}),leftOut({left_out:null})];"
 +    told = said(line, [dict(F=got)], FLAT.replace(",B=F.before", "") + "const LD=longDay;")[0]
 +    assert told == ["October 2026 was recorded without STL Networks, for which our files had no prices then; it fell 21%. With it the month would be \u22126.6 before costs; "
-+                    "the recorded \u22125.7 stays. Found on 2 January 2027.", ""]
++                    "the recorded \u22125.7 stays. Found on 2\u00a0January 2027.", ""]
 +
 +
 +def test_a_place_is_said_to_be_one_of_those_that_pass():
 +    """The Screener, a share's own page and Sectors count a place in all 750; here only what passes both filters is counted."""
-+    assert all(f"['{h}'," in PAGE for h in ("Place now, of those that pass", "Place 1M ago, of those that passed", "Place 3M ago, of those that passed"))
++    assert r"['Place now, of\u00a0those\u00a0that\u00a0pass'," in PAGE
 +    assert "place of those that pass both filters" in cut("portfolio", "const RULE=()=>", ",UNDER=")
 +    assert "A place is the one among the shares that passed both filters that day." in PAGE
