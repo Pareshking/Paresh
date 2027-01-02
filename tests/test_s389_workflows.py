@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 NEW = {"nse_long_prices.yml": ["Price limits, numbers of shares and gold (S389)", "Closes beside the long file, and the highest close ever (S389)", "Commit the price limits, numbers of shares and gold",
                                "The days at a price limit, for a reader's own test (S395)"],
        "nse_indices.yml": ["Fear index, bonds and overnight money (S389)"],
-       "nse_reference_sync.yml": ["Index weights at the month's end, and the founders' part (S389)"],
+       "nse_reference_sync.yml": ["Index weights at the month's end, and the founders' part (S389)", "The shares each company says it has (S461)"],
        "backtest_reference.yml": ["The rule on past prices (S389)", "Commit the rule on past prices"],
        "results_calendar.yml": ["The days results came a year ago (S389)", "Commit the days results came a year ago",
                             "The hour results became known (S397)", "Commit the hour results became known"],
@@ -50,6 +50,6 @@ def test_what_is_written_is_committed(name):
 def test_git_takes_every_new_file():
     """A file .gitignore names cannot be added: the step would stop there and commit none of them."""
     import subprocess
-    files = [f"data/{f.removeprefix('data/')}" for v in OUTPUTS.values() for f in v] + ["data/reference/nse/index_weights.csv", "data/reference/nse/founders.csv"]
+    files = [f"data/{f.removeprefix('data/')}" for v in OUTPUTS.values() for f in v] + ["data/reference/nse/index_weights.csv", "data/reference/nse/founders.csv", "data/reference/nse/shares_filed.csv"]
     r = subprocess.run(["git", "check-ignore", *files], cwd=ROOT, capture_output=True, text=True)
     assert r.returncode in (1, 128) and not r.stdout, r.stdout

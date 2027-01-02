@@ -22,7 +22,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30       # 15 before S461: nine more in the weeks after a quarter's end
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -100,6 +100,16 @@ jobs:
         continue-on-error: true
         timeout-minutes: 5
         run: python scripts/build_owner_kinds.py renew --most 60 || echo "::warning::the kinds of owners could not be renewed"
+
+      # S461: how many shares each company says it has, from the ownership filings of the last ten days not read yet (one request for the list, then
+      # one a filing, 1.5 seconds apart). On most nights a handful; about 1,500 come in the last days of the three weeks after a quarter's end, so
+      # at most 300 a night, nine minutes, and the rest on the nights after. Writes data/reference/nse/shares_filed.csv, committed below; a refusal
+      # leaves the file as it was, and the pages count by NSE's list where a company's own number is missing.
+      - name: The shares each company says it has (S461)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 12
+        run: python scripts/collect_filed_shares.py --most 300 --minutes 9 || echo "::warning::the shares as filed could not be renewed"
 
       - name: Commit and push the snapshot
         if: ${{ !cancelled() }}
