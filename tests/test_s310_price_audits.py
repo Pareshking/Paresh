@@ -44,9 +44,10 @@ def _run_limits(tmp_path, live: dict, capsys) -> tuple[int, str]:
 
 # ── F28: the live-store comparison ───────────────────────────────────────────
 
-def test_the_four_known_steps_are_named_and_screeners_side_only_warns():
+def test_the_known_steps_are_named_and_screeners_side_only_warns():
     known = sorted(al.SCREENER_LIVE_STEPS)
-    assert known == ["FMGOETZE 2026-09-04", "JAGRAN 2026-06-05", "PTC 2026-08-10", "VERANDA 2026-10-06"]
+    assert known == ["FMGOETZE 2026-09-04", "JAGRAN 2026-06-05", "PTC 2026-08-10", "SIYSIL 2026-08-21",
+                     "TRIVENI 2026-07-23", "VERANDA 2026-10-06"]
     assert al.check({"screener_live_summary.json": _live(known)}, _live_limits()) == []
     assert al.check({"screener_live_summary.json": _live(known)}, al.LONG_WARNINGS) == []
     # A new 10%+ dividend: Screener moved, the long file took it out (owner, 3 Oct 2026). A warning, not a failure.

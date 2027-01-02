@@ -83,9 +83,9 @@ def test_todays_history_audit_passes():
 
 
 @pytest.mark.parametrize("file, path, worse", [
-    ("summary.json", ("big_moves", "up fake"), 2),
+    ("summary.json", ("big_moves", "up fake"), 3),
     ("summary.json", ("big_moves", "down disputed"), 3),
-    ("screener_summary.json", ("level_shifts_ours_moved",), 266),
+    ("screener_summary.json", ("level_shifts_ours_moved",), 241),
     ("raw_summary.json", ("calendar", "dropped by the build (a holiday copy?)"), 74),
     ("raw_summary.json", ("symbol_changes", "no ISIN history"), 141),
     ("raw_summary.json", ("symbol_changes", "ISIN changed"), 1),
@@ -106,7 +106,7 @@ def test_a_new_break_where_ours_moved_fails_even_against_a_clean_reference():
     docs = copy.deepcopy(LONG)
     docs["summary.json"]["breaks"].append({"ref": "ss", "who": "ours", "n": 1})
     assert al.check(docs, al.LONG_LIMITS) == ["summary.json: breaks_by / ss / ours: 1 > 0 allowed"]
-    docs["summary.json"]["breaks"][1]["n"] = 3            # eod2, ours: 2 -> 3
+    docs["summary.json"]["breaks"][1]["n"] = 8            # eod2, ours: 7 -> 8
     assert len(al.check(docs, al.LONG_LIMITS)) == 2
 
 
@@ -119,9 +119,9 @@ def test_a_verdict_the_audit_did_not_write_counts_as_none():
 
 def test_shares_may_drift_by_the_tolerance_but_not_beyond():
     docs = copy.deepcopy(LONG)
-    docs["summary.json"]["yahoo_levels"]["days_within_2pct"] = 0.8938 - al.SHARE_TOLERANCE + 0.0001
+    docs["summary.json"]["yahoo_levels"]["days_within_2pct"] = 0.8882 - al.SHARE_TOLERANCE + 0.0001
     assert al.check(docs, al.LONG_LIMITS) == []
-    docs["summary.json"]["yahoo_levels"]["days_within_2pct"] = 0.8938 - al.SHARE_TOLERANCE - 0.0001
+    docs["summary.json"]["yahoo_levels"]["days_within_2pct"] = 0.8882 - al.SHARE_TOLERANCE - 0.0001
     broken = al.check(docs, al.LONG_LIMITS)
     assert len(broken) == 1 and "yahoo_levels" in broken[0] and "required" in broken[0]
     # TejHQ adjusts within an ISIN only: its share is not a limit.
