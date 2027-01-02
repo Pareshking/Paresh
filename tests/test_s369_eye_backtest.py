@@ -72,3 +72,13 @@ def test_the_three_longest_waits_stand_in_one_table_and_years_with_a_loss_count_
     assert "Longest wait in months: from a high until it was back" in SCRIPT and "the same, for a new best lead over the Nifty 500" in SCRIPT
     assert "Y=D.years.filter(y=>!partYear(y))" in SCRIPT and "whole years`,lossJ,lossN" in SCRIPT
     assert "At every month’s check since January 2010 it picked" in SCRIPT and "203 checks" not in SCRIPT
+
+
+def test_a_set_with_its_own_way_shows_its_values():
+    from src.engine.owntest import settings as st
+    off = {"buy_average": 0, "buy_far": None, "keep_average": 0, "keep_far": None}
+    for name, want in {"plain12": {"score": "plain12"}, "calmest": {"score": "calm"}, "likeindex": {"weights": st.MONTHS["6-12"], "place": 45}}.items():
+        assert (off | want).items() <= st.OWN_WAY[name].items(), name
+    words = re.search(r"const HAS=\{.*?\}\};", SCRIPT, re.S)[0]
+    for text in ("buyavg:'No average needed'", "keephigh:'Never for this'", "likeindex:'45th place'", "likeindex:'Six and twelve months'", "plain12:'Twelve months'", "calmest:'Only the swing counts'"):
+        assert text in words
