@@ -78,8 +78,9 @@ def test_the_page_is_handed_the_file_and_nothing_else(monkeypatch, tmp_path):
     monkeypatch.setattr(pages, "STATIC", tmp_path)
     got = backtest.make(WHOLE)
     assert got["as_of"] == WHOLE["F"]["last"] and set(got["_with"]) == {"BUYS", "LISTS", "NAMES", "OWN"}
-    for key in ("F", "J", "line", "years", "expect"):
+    for key in ("F", "line", "years", "expect"):
         assert got["DATA"][key] == WHOLE[key]
+    assert got["DATA"]["J"] == {**WHOLE["J"], "ch": {**WHOLE["J"]["ch"], "two": got["DATA"]["J"]["ch"]["two"]}}      # the page counts these by itself (S448)
     for key in ("R", "chg"):                # their leads as the plain difference of two rates (S447)
         assert got["DATA"][key] == backtest.in_points(WHOLE)[key]
     assert not set(backtest.OTHERS) & set(got["DATA"])
