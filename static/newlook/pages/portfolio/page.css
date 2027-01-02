@@ -186,7 +186,7 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
 /* the number of months and the first month are two figures: closer they read as one date */
 #t-practice :is(th,td):nth-child(3){padding-inline-start:1.1rem}
 @media (min-width:48em){#t-practice th[scope=row]{white-space:nowrap}}
-@media (max-width:47.99em){#t-practice :is(td,thead th){font-stretch:84%}#t-practice :is(th,td):nth-child(3){padding-inline-start:.9rem}}
+@media (max-width:47.99em){#t-practice :is(td,thead th){font-stretch:84%}#t-practice :is(th,td):nth-child(3){padding-inline-start:.9rem}#t-practice thead th{font-stretch:75%}#t-periods thead th{font-stretch:84%}}
 /* the last column ends where the tables above it end */
 #t-lists :is(th,td):last-child{padding-inline-end:0}
 /* ---- every month in one table: the tint by size, hatched and framed as the marks of the page are. The figure with its sign says it all without them ---- */
@@ -213,6 +213,7 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
 @media (min-width:48em){.mg tr>:first-child{inline-size:5.7rem}.mg .sum{inline-size:3.5rem;padding-inline-end:.1rem}.mg tbody td{font-size:var(--f-note)}}
 @media (min-width:64em){.mg tr>:first-child{inline-size:10rem}.mg tbody td{font-size:var(--f-plain)}.mg tr .sum{inline-size:5rem;padding-inline-end:.25rem;font-size:var(--f-body)}.mpic .how{max-inline-size:60rem}}
 @media (max-width:47.99em){.mg{border-spacing:2px}.mg tr>:first-child{inline-size:2.1rem}.mg tbody td{block-size:2.1rem;font-size:var(--f-min)}.mg th{font-size:var(--f-min)}.mg .sum{text-align:center;font-size:var(--f-min)}.mg tfoot :is(th,td){border-block-start:2px solid var(--ink);padding-block:.45rem .2rem}.mtop .seg{inline-size:100%}.mtop .seg label>span{min-inline-size:0}.mg :is(.A,.L)::after{inset:-2px}}
-@media (max-width:22.4em){.mg td{font-stretch:84%}}
+@media (max-width:22.4em){.mg td{font-stretch:84%}.mtop .seg label>span{font-stretch:80%;padding-inline:.2rem}}/* 320 px: the three words of the switch stood 20 px past the edge */
+#t-all thead th:nth-child(5){max-inline-size:8rem;min-inline-size:7.4rem}@media (min-width:48em){#t-all thead th:nth-child(5){max-inline-size:none}#t-all th:nth-child(5) .sort{max-inline-size:none;inline-size:10rem}}/* says what a place is counted in, and is no taller than its neighbours */
 @media (forced-colors:active){.mg td,.mk{forced-color-adjust:none}}
 .asfigs{border:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit;font-weight:var(--w-name);text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1.5px;text-decoration-color:var(--ink2)}
