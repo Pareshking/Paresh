@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -295,3 +296,10 @@ def test_the_name_of_another_place_can_be_pressed():
     assert 'id="p-rec"' in (PAGES / "dashboard" / "page.html").read_text(encoding="utf-8") and 'href="./#p-rec"' in HTML
     notes = page("notes({set:null,ch:{list:'mid150',rsidays:'20'}},null)")
     assert any('data-goto="shares"' in n for n in notes) and any('data-goto="rsidays"' in n for n in notes)
+
+
+def test_a_word_that_opens_a_setting_wears_the_shared_look_and_no_line_in_the_colour_of_the_rule():
+    here = Path(backtest.__file__).parents[3] / "static" / "newlook" / "pages" / "backtest"
+    js, css = ((here / n).read_text(encoding="utf-8") for n in ("page.js", "page.css"))
+    assert '<button type="button" class="w press${Z[k]' in js
+    assert not [r for r in css.splitlines() if r.startswith((".w{", ".w:", ".w[")) and "--yours" in r]

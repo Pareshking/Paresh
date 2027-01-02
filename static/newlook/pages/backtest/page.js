@@ -579,7 +579,7 @@ const swap=n=>{let m;
 /* ---- the sentence ---- */
 /* only the words that change are struck through and written anew; what stays stands as it stood */
 const mark=(was,now)=>{const a=was.split(' '),b=now.split(' ');let i=0,j=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;while(j<a.length-i&&j<b.length-i&&a.at(-1-j)===b.at(-1-j))j++;const cut=q=>q.slice(i,q.length-j).join(' '),o=cut(a),n=cut(b);return[a.slice(0,i).join(' '),(o?`<s>${o}</s> `:'')+(n?`<b>${n}</b>`:''),j?a.slice(-j).join(' '):''].filter(Boolean).join(' ')};
-const wd=(k,t)=>OLD||SET?`<b>${t}</b>`:`<button type="button" class="w${Z[k]!==BASE[k]?' new':''}" data-w="${k}" aria-expanded="false" aria-controls="choose">${t}</button>`;
+const wd=(k,t)=>OLD||SET?`<b>${t}</b>`:`<button type="button" class="w press${Z[k]!==BASE[k]?' new':''}" data-w="${k}" aria-expanded="false" aria-controls="choose">${t}</button>`;
 const REV={1:'every month',2:'every two months',3:'every three months'},ATEND={1:'At each month’s end',2:'At every second month’s end',3:'At every third month’s end'};
 const secondText=()=>{const X=OTHER?swap(OTHER):{},ln=k=>X[k]?mark(WAS[k],X[k]):WAS[k];return`${MX[Z.months]&&!OLD?`<b>${MX[Z.months]}</b> `:''}To pass, and to be bought, a share is ${ln('bh')} and ${ln('ba')}. Checked ${wd('review',REV[Z.review])}; a sale and its purchase cost ${wd('cost',Z.cost+'%')}.`};
 function sentence(){
