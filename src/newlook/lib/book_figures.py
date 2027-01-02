@@ -11,7 +11,7 @@ import pandas as pd
 
 from src.core.config import CRORE
 from src.engine.dashboard_insights import first_fill, month_end_before
-from src.engine.extra_universe import SYSTEM_NANO
+from src.engine.extra_universe import RECORDED_FROM, SYSTEM_500, SYSTEM_NANO
 from src.engine.membership import members_on
 from src.engine.metrics import drawdown
 from src.engine.peer_index import window_return
@@ -26,6 +26,10 @@ SIZES = (("Nifty 50", "nifty_50"), ("next 50", "nifty_next_50"), ("150 middle-si
 SMALLER = "smaller still"
 MARKET = "nifty_total_market"
 MICRO = "nifty_microcap_250"
+KEPT_BESIDE = "Nifty 500"             # the index every month is recorded beside: told apart (`was`) where the list's own is another
+# The first month of the first figure of a list whose months before it were calculated from past prices, whatever its own record holds: the Total Market's. Under
+# every button the same words then cover the same time; +24.6% of a year beside +2.2% of three months read as the better list (S446). It moves with the Total Market's.
+SPAN_FROM = {SYSTEM_500: "2026-10"}
 MOMENTUM = ("nifty500_mom50", "nifty200_mom30", "midcap150_mom50", "smallcap250_mq100", "total_market_mq50")
 
 
@@ -56,18 +60,34 @@ def iso(day) -> str | None:
 
 # ── the live record ───────────────────────────────────────────────────────────
 
+def record_from(y: System) -> str | None:
+    """The first month of this site's own record of a list, as "2026-10": the first that was written down as it happened, or the one a list with none yet begins
+    with. What January 2027 of the Nifty 500 is hangs on one word alone, extra_universe.RECORDED_FROM (S446). None: a list whose first month is the running one."""
+    months = y.ledger.get("months") or {}
+    return min((m for m in months if months[m].get("origin") == "recorded"), default=None) or RECORDED_FROM.get(getattr(y, "system", None))
+
+
 def live_start(y: System) -> tuple[pd.Timestamp, float]:
     """(the close the live record is measured from, the list's value there). A list with months before its first recorded one
-    starts at that month's first close; a young list at its first purchase, worth what was put in, so its first costs count."""
-    months = y.ledger.get("months") or {}
-    live = [m for m in sorted(months) if months[m].get("origin") == "recorded"]
-    eq = y.series.equity
-    first = pd.Period(live[0] if live else y.as_of.to_period("M"), "M")
+    starts at that month's first close; a young list at its first purchase, worth what was put in, so its first costs count. The Nifty 500 starts where
+    the Total Market does (SPAN_FROM), before and after its own record begins."""
+    months, eq, first = y.ledger.get("months") or {}, y.series.equity, SPAN_FROM.get(getattr(y, "system", None)) or record_from(y)
+    first, now = pd.Period(first or y.as_of.to_period("M"), "M"), y.as_of.to_period("M")
+    if first > now:
+        first = pd.Period(min(months), "M") if months else now
     base = month_end_before(eq.index, first.start_time)
     if any(m < str(first) for m in months) and base is not None:
         return pd.Timestamp(base), float(eq[base])
     fill = first_fill(y.deep.iloc[:, 0], first)
     return pd.Timestamp(fill if fill is not None else eq.index[0]), float(eq.iloc[0])
+
+
+def from_past(y: System) -> dict:
+    """{"past": [the last month calculated from past prices]} of a list whose first figure holds such months, {"past": []} while it holds no other; {} for every other list."""
+    first = record_from(y)
+    if getattr(y, "system", None) not in SPAN_FROM or first is None:
+        return {}
+    return {"past": [str(pd.Period(first, "M") - 1)] if first <= str(y.as_of.to_period("M")) else []}
 
 
 def emptied(y: System, beside: Yardstick) -> dict:
@@ -486,8 +506,8 @@ def list_figures(y: System, *, beside: Yardstick, market: pd.Series, momentum: d
     ahead = None if index_month is None else sum(h["c"] > (index_fill if h["nw"] else index_month) for h in held if h["c"] is not None)
     under = [h["t"] for h in held if h["t"] is not None]
     return {
-        **beside.words(start), "start": iso(start), "line": rows, "res": res,
-        "was": [[f"{m['month']:%B}", number(m["recorded_index"])] for m in months_ if m["finished"] and m["recorded_index"] is not None],
+        **beside.words(start), "start": iso(start), **from_past(y), "line": rows, "res": res,
+        "was": [[f"{m['month']:%B}", number(m["recorded_index"])] for m in months_ if m["finished"] and m["recorded_index"] is not None and beside.name != KEPT_BESIDE],
         "use": {"list_since_start_pct": since["a"], "list_month_pct": month["a"], "index_since_start_pct": since["b"],
                 "index_month_pct": month["b"], "list_below_its_high_pct": stood["below_high_pct"], "high_on": stood["high_on"],
                 "worst_fall_pct": stood["worst_fall_pct"], "worst_on": stood["worst_on"], "fell_from": stood["fell_from"],

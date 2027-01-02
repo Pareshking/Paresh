@@ -61,11 +61,11 @@ def test_nano_is_named_by_its_newest_list(rule):
     assert xu.SYSTEM_NAMES[SYSTEM_NANO] == "> ₹2,000 Cr"
     assert xu.UNIVERSE_SHORT[SYSTEM_NANO] == "> ₹2,000 Cr list"
     assert dict(xu.SYSTEM_NAMES) == {SYSTEM_750: "Nifty 750", SYSTEM_1000: "Nifty 1000", SYSTEM_NANO: "> ₹2,000 Cr",
-                                     SYSTEM_COMBINED: "Combined"}
+                                     SYSTEM_COMBINED: "Combined", xu.SYSTEM_500: "Nifty 500"}
     rule(xl.ULTRA_NANO)
     assert xu.SYSTEM_NAMES[SYSTEM_NANO] == xu.SYSTEM_NAMES.get(SYSTEM_NANO) == "Ultra Nano Cap"
     assert xu.UNIVERSE_SHORT[SYSTEM_NANO] == "Ultra Nano Cap list"
-    assert list(xu.SYSTEM_NAMES) == [SYSTEM_750, SYSTEM_1000, SYSTEM_NANO, SYSTEM_COMBINED]   # the table's order
+    assert list(xu.SYSTEM_NAMES) == [SYSTEM_750, SYSTEM_1000, SYSTEM_NANO, SYSTEM_COMBINED, xu.SYSTEM_500]   # the table's order
     assert stock_view.INDEX_NAMES["NANO"] == screener_table.INDEX_NAMES["NANO"] == wl.SYSTEM_TAGS["NANO"] == "Ultra Nano Cap"
     assert stock_view.INDEX_NAMES["NANO250"] == "Nano Cap"                 # the Nifty 1000's other 250 keep theirs
     assert xu.nano_terms()["outside"] == "Nifty 1000"

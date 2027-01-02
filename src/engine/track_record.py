@@ -678,8 +678,12 @@ def finalize_months(
     pit_from: str | None = None,
     force: bool = False,
     until: pd.Period | None = None,
+    recorded_from: pd.Period | None = None,
 ) -> tuple[dict[str, Any], list[str], list[str]]:
     """Write newly CLOSED months into the ledger. Never rewrite a stored one.
+
+    `recorded_from`: the first month a system was live (systems.recorded_from; the Nifty 500's is January 2027, S446). An
+    earlier month is worked out, also when it is the one that has just closed.
 
     `until`: the last month a retired system's record holds (systems.last_month; Combined's is December 2026,
     S198 (e)); no later month is written.
@@ -725,7 +729,8 @@ def finalize_months(
         # inferred from a finalisation date.
         # A forced rewrite is a reconstruction by definition, whatever the month:
         # nothing it writes was frozen as that month closed.
-        origin = "recorded" if (period == current_month - 1 and not force) else "backfill"
+        live = recorded_from is None or period >= recorded_from
+        origin = "recorded" if (period == current_month - 1 and live and not force) else "backfill"
         # Which universe the month was scored against. A month whose rebalances
         # knew the real index membership is survivorship-free; one scored
         # against today's constituent list is not, and the difference is worth

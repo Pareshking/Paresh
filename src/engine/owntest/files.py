@@ -3,6 +3,8 @@
 The prices are those today's Backtest page reads, joined as it joins them (early_history.join_close): before 2010, and 2008 to date, out of
 the one price file or the two old ones (config.ONE_PRICE_FILE, S402).
 
+DATA, COUNTS and FETCHED name all of it: a result is kept, and a panel held, under what they hold (src/newlook/own_test.py, S456).
+
 Read by the page, scripts/run_backtest_page_studies.py and scripts/build_backtest_page_figures.py. The files come as the site reads them (R2, then
 the release); BACKTEST_PAGE_FILES names a folder that already holds them, and then nothing is fetched: the one price file when it is there.
 """
@@ -19,15 +21,47 @@ from src.engine import backtest_page as bp
 from src.engine import early_history as eh
 from src.engine import index_universe as iu
 from src.engine.owntest.panel import Panel
+from nse_index_rebuild.shares import market_cap
 from src.loaders import benchmark_store, nse_early, nse_indices, nse_long, own_test_tables, price_history
 
 EARLY, EARLY_VALUE = nse_early.CLOSE_FILE, nse_early.VALUE_FILE
 FROM_BENCHMARKS = {"nifty_500": "nifty500", "nifty_50": "nifty50"}
+# under data/: the lists, the sectors, the indices' closes, the sessions, the companies' names and the page's last day. A file left out here is found by tests/test_s456_own_test_prices.py
+DATA = ("backtest_page.json", benchmark_store.FILE.name, "indices/ind_nanocap_list.csv", "indices/ind_nifty1000_list.csv", "indices/ind_niftytotalmarket_list.csv", "membership_history.json",
+        "nse_indices_history.parquet", "nse_indices_recent.csv", "nse_tv_classification.csv", "nse_tv_classification_changes.csv", "reference/early_lists.json", "reference/historical_industries.csv",
+        "reference/nse/equity_l.csv", "reference/nse/holidays.csv", "reference/nse/isin_history.csv", "reference/nse/special_sessions.csv", "reference/nse/symbolchange.csv",
+        "reference/nse_index_replaced.csv", "reference/nse_index_withheld.csv")
+COUNTS = (market_cap.COUNTS, market_cap.COUNTS.with_name("old_tickers.csv"))            # the shares in issue (own_test_tables.company_values)
+# kept in DATA_DIR as R2 or the release has them, each with its revision beside it: file -> its dataset on R2. The long file's report is read too, and no figure hangs on it.
+# The two old files stay named beside the one price file: they are read while that one cannot be had (S402)
+FETCHED = {**(price_history.R2_DATASETS if price_history.on() else {}),
+           EARLY: nse_early.R2_DATASETS[EARLY], EARLY_VALUE: nse_early.R2_DATASETS[EARLY_VALUE], nse_long.CLOSE_FILE: nse_long.R2_DATASETS[nse_long.CLOSE_FILE],
+           nse_long.VALUE_FILE: nse_long.R2_DATASETS[nse_long.VALUE_FILE], own_test_tables.FILE: own_test_tables.R2_DATASET}
 
 
 def _file(name: str) -> Path | None:
     folder = os.environ.get("BACKTEST_PAGE_FILES")
     return Path(folder) / name if folder and (Path(folder) / name).exists() else None
+
+
+def fetched() -> dict[str, str]:
+    """FETCHED without the files no test reads now: a folder that holds the prices in one form is asked for no other."""
+    one, two = {*price_history.R2_DATASETS}, {EARLY, EARLY_VALUE, nse_long.CLOSE_FILE, nse_long.VALUE_FILE}
+    skip = two if _file(price_history.CLOSE_FILE) else one if _file(nse_long.CLOSE_FILE) else set()
+    return {f: dataset for f, dataset in FETCHED.items() if f not in skip}
+
+
+def _prices_read(one: str, *two: str) -> tuple[str, ...]:
+    """Of the files that hold the same prices, those just read: the one price file; or the two old ones, and that the one was not there."""
+    here = fetched()
+    if one in here and (_file(one) or nse_long._held_revision(Path(DATA_DIR) / one)):
+        return (one,)
+    return tuple(f for f in (one, *two) if f in here)
+
+
+def copies(*names: str) -> dict[str, str | None]:
+    """The revision of this machine's copy of each, asked when it was just read: an older one than is published, when that could not be fetched."""
+    return {n: nse_long._held_revision(Path(DATA_DIR) / n) for n in names if _file(n) is None}
 
 
 def _closes(name: str) -> pd.DataFrame | None:
@@ -95,7 +129,13 @@ def panel(key: str = "nifty_500", failed: float = 0.5) -> Panel:
     before = bp.industry_history(list(px), bp.index_file_industries(), now)
     path = _file(own_test_tables.FILE)
     tables = own_test_tables.Tables.read(path) if path is not None else own_test_tables.load(cache=DATA_DIR)
-    p = Panel(px, held, eh.sectors(early_lists, list(px), now), gate=gate, sector_before=before, levels=level, large=lists, tables=tables, value=value,
+    read = copies(*_prices_read(price_history.CLOSE_FILE, EARLY, nse_long.CLOSE_FILE), own_test_tables.FILE)
+
+    def traded() -> pd.DataFrame | None:
+        got = value()
+        read.update(copies(*_prices_read(price_history.VALUE_FILE, EARLY_VALUE, nse_long.VALUE_FILE)))
+        return got
+    p = Panel(px, held, eh.sectors(early_lists, list(px), now), gate=gate, sector_before=before, levels=level, large=lists, tables=tables, value=traded,
               caps=lambda q: own_test_tables.company_values(q.frame, q.ratio()))
-    p.revision = str(report.get("revision"))
+    p.revision, p.read = str(report.get("revision")), read
     return p

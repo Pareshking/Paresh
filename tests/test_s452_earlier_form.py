@@ -57,6 +57,17 @@ def test_an_earlier_page_says_what_it_is_and_leads_back(tab):
     assert 'href="?sys=nano"' in tab.said[0] and "the new page is right" in tab.said[0]
 
 
+def test_it_says_that_it_has_no_nifty_500(tab):
+    """The link keeps the portfolio chosen; the earlier form knows three, and showed the Total Market without a word (S446)."""
+    tab.q.update(look="today", list="nifty500")
+    new_look.asks_earlier()
+    new_look.say_earlier()
+    assert "It has no portfolio of the Nifty 500" in tab.said[0] and 'href="?list=nifty500"' in tab.said[0]
+    tab.q["list"] = "nifty1000"
+    new_look.say_earlier()
+    assert "no portfolio" not in tab.said[1]
+
+
 def test_with_the_switch_off_the_address_does_nothing(tab, monkeypatch):
     monkeypatch.setattr(new_look, "position", lambda: new_look.OFF)
     monkeypatch.setattr(new_look, "_say", lambda where: None)

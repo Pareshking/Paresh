@@ -34,7 +34,7 @@ const when=d=>{const n=between(NOW,d).length;return n===1&&!isPast(d)?'at the ne
 
 /* ---------- the portfolio that is shown: one shape for all three ---------- */
 let LIST='tm',L=null,TM=true,EARLY,CHECK,AFTER,PLAN,QUIET,FREE,NEAR,LOW,MONTH,MONTH3,CHANGE;
-const LISTS={tm:['total_market','Total Market'],n1000:['nifty_1000','Nifty 1000'],small:['smaller_companies','Smaller companies']};
+const LISTS={tm:['total_market','Total Market'],n1000:['nifty_1000','Nifty 1000'],n500:['nifty_500','Nifty 500'],small:['smaller_companies','Smaller companies']};
 function take(v){LIST=v;TM=v==='tm';L=F.lists[LISTS[v][0]];if(!L||!L.state)return;
   EARLY=L.state==='early';CHECK=L.state==='check';AFTER=L.state==='after';
   const row=q=>({c:q.s,p:q.p,h:q.h,a:q.a,i:q.i,z:q.z,n:q.n,was:ago(q.m),was3:ago(q.q),room:Math.min(q.h??999,q.a??999)});
@@ -174,7 +174,7 @@ const AV=`${RULE.average}-day average`,P90=nth(RULE.place),LOWER='Can fall to it
 const fitted=(t,n)=>{const L=[''];t.split(' ').forEach(w=>{if(L.at(-1)&&(L.at(-1)+' '+w).length>n)L.push(w);else L[L.length-1]=(L.at(-1)+' '+w).trim()});return L};
 const BANDS=[[1,40],[41,60],[61,75],[76,RULE.place]],rowOf=p=>p==null?3:Math.max(0,BANDS.findIndex(b=>p<=b[1])),colOf=r=>r>10?0:r>=5?1:2;
 function room(){
-  const host=$('#c-room');if(!host)return;const {ins,out,come,wait}=PLAN,queue=[...come.map(q=>({...q,in:1})),...(phone.matches&&out.length?wait.slice(0,3):wait)],pts=[...ins,...out.map(q=>({...q,out:1})),...queue.map(q=>({...q,q:1}))];
+  const host=$('#c-room');if(!host)return;const {ins,out,come,wait}=PLAN,queue=[...come.map(q=>({...q,in:1})),...(phone.matches&&out.length?wait.slice(0,3):wait)],pts=[...ins,...out.map(q=>({...q,out:1})),...queue.map(q=>({...q,q:1}))],WASN=pts.some(q=>q.was);
   const K=ins.length,EMPTY=FREE>0?[`${cap(num(FREE))} place${FREE>1?'s stay':' stays'} empty:`,'too few shares pass.']:null;
   pic(host,{n:pts.length,near:true,read:'Read the picture share by share',
     label:`Inside: ${K} shares that would stay, sorted by place and by how far each can fall before it reaches a price line; nearest ${NEAR.length?fn(NEAR[0].c)+', '+least(NEAR[0].room):'none'}. ${QUIET?'All would stay.':'Would leave: '+(out.map(q=>fn(q.c)+', '+q.why).join('; ')||'none')+'.'} ${come.length?'Would come in: '+and(come.map(q=>fn(q.c)))+'. ':''}First in line then: ${and(wait.map(q=>fn(q.c)))||'none'}.`,
@@ -182,7 +182,7 @@ function room(){
     tip:i=>{const q=pts[i];return q.out?{h:fn(q.c)+' would leave: '+q.why,r:[]}:q.q?{h:fn(q.c)+(q.in?', would come in':', in line'),r:[['var(--mkt)',nth(q.p),EVE?'place tonight':'place on '+day(NOW),'sq'],...(q.was?[['',q.was,'place '+MONTH]]:[]),...(q.b?[['',q.b,'below its one-year high']]:[])]}
       :{h:(phone.matches?nm(q.c):fn(q.c))+': '+nth(q.p)+(q.was?', '+q.was+' '+MONTH:''),r:[['','can fall '+(q.h==null?NA:least(q.h)),`before the ${RULE.price}% line`],['',q.a==null?NA:un(q.a),'to its average line']]}},
     how:'one dot is one share. A row is a range of places, a column a range of room to fall, the least on the right. Inside a box the shares are only sorted by place. '+(out.length?'Dashed: not decided. ':'')+'Orange: in the portfolio. Blue: not in it.'+(out.length||come.length?' Open ring: where a share would go.':''),
-    table:phone.matches?{head:['Share','Place',...(TM?[MONTH.replace('on ','')]:[]),`Fall to the ${RULE.price}% line`,'Fall to its average line'],rows:pts.map(q=>[nm(q.c)+(q.out?'\nwould leave: '+q.why:q.q?q.in?'\nwould come in':'\nin line':''),q.p?nth(q.p):NA,...(TM?[q.was?q.q?asNew(q.was):q.was:NA]:[]),q.h?un(q.h):NA,q.a?un(q.a):NA])}:{head:['Share',`Can fall before the ${RULE.price}% line`,'Place',...(TM?['Place '+MONTH]:[]),LOWER,''],rows:pts.map(q=>[fn(q.c),q.h?un(q.h):NA,q.p?nth(q.p):NA,...(TM?[q.was||NA]:[]),q.a?un(q.a):NA,q.out?'would leave: '+q.why:q.q?q.in?'would come in':'in line':'stays'])},
+    table:phone.matches?{head:['Share','Place',...(WASN?[MONTH.replace('on ','')]:[]),`Fall to the ${RULE.price}% line`,'Fall to its average line'],rows:pts.map(q=>[nm(q.c)+(q.out?'\nwould leave: '+q.why:q.q?q.in?'\nwould come in':'\nin line':''),q.p?nth(q.p):NA,...(WASN?[q.was?q.q?asNew(q.was):q.was:NA]:[]),q.h?un(q.h):NA,q.a?un(q.a):NA])}:{head:['Share',`Can fall before the ${RULE.price}% line`,'Place',...(WASN?['Place '+MONTH]:[]),LOWER,''],rows:pts.map(q=>[fn(q.c),q.h?un(q.h):NA,q.p?nth(q.p):NA,...(WASN?[q.was||NA]:[]),q.a?un(q.a):NA,q.out?'would leave: '+q.why:q.q?q.in?'would come in':'in line':'stays'])},
     draw(w,g){const sm=w<1080,P=[];let s='',h;
       const cell=(r,c)=>ins.filter(q=>rowOf(q.p)===r&&colOf(q.room)===c).sort((a,b)=>a.p-b.p),place=b=>nth(b[0])+' to '+nth(b[1]);
       const plan=(cx,cols,top,rh,step,pad)=>{let y=top;BANDS.forEach((b,r)=>{[0,1,2].forEach(c=>{const a=cell(r,c),n=cols[c],cw=(cx[c+1]-cx[c]-(c?0:!sm?15:w<375?8:0))/n,per=Math.max(1,Math.ceil(a.length/n));a.forEach((q,i)=>{const X=cx[c]+Math.floor(i/per)*cw+8,Y=y+pad+(i%per)*(c?38:step);
@@ -271,7 +271,7 @@ function model(){const host=$('#c-model');if(!host?.closest('details').open)retu
    mt_holdings_v1 is the name and the form today's site saves under ("SYMBOL" or "SYMBOL@price", commas between): such a list opens here. The counts stand beside it, under a name of their own */
 const KEY='mt_holdings_v1',KEYQ='mt_holdings_count_v1',KEYS='mt_holdings_shared';const SYM=/^[A-Z0-9][A-Z0-9&._-]{0,29}$/;/* what can be a symbol of the exchange: nothing else is taken from a file or from what the browser kept */let MINE=[],BAD=[],EDIT=false,NOTE='',GONE=null;/* GONE: what was held before all of it was forgotten, for Undo */
 /* which shares: the one list of every page (mine, theme.js), read and written here. How many and at what price: beside it, as today's site saves them. A list saved before the pages shared one is put together with it once (KEYS says that it was) */
-const U750=[...ALL.values()],BES=F.beside||{},PLACE={smaller_companies:n=>`of ${n} smaller companies`,nifty_1000:()=>'of the Nifty 1000'},besides=s=>BES[s]?nth(BES[s][2])+' '+PLACE[BES[s][1]](BES[s][3]):'',known=s=>ALL.has(s),clean=s=>s.toUpperCase().replace(/\b(LTD|LIMITED)\b\.?/g,'').replace(/[^A-Z0-9&]+/g,' ').trim();
+const U750=[...ALL.values()],BES=F.beside||{},PLACE={smaller_companies:n=>`of ${n} smaller companies`,nifty_1000:()=>'of the Nifty 1000',nifty_500:()=>'of the Nifty 500'},besides=s=>BES[s]?nth(BES[s][2])+' '+PLACE[BES[s][1]](BES[s][3]):'',known=s=>ALL.has(s),clean=s=>s.toUpperCase().replace(/\b(LTD|LIMITED)\b\.?/g,'').replace(/[^A-Z0-9&]+/g,' ').trim();
 const parts=t=>t.replace(/(\d),(?=\d{2,3}(?!\d))/g,'$1').split(/[\n,;]+/).map(p=>p.trim()).filter(Boolean)/* a comma between digits belongs to the number: 1,200 */;
 /* what one of the 750 was called before, or is called: zomato finds Eternal, as in the other pages’ searches. And the whole names of the shares the two other lists rank */
 const WAS=new Map([...Object.entries(F.nick||{}).map(([n,s])=>[clean(n),[null,s]]),...Object.entries(F.was||{}).map(([n,s])=>[clean(n),[n,s]])]),BN=new Map(Object.entries(BES).map(([s,r])=>[clean(r[0]),s]));

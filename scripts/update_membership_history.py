@@ -35,10 +35,12 @@ ACCEPTED_FILE = ROOT / "data" / "reference" / "membership_accepted.json"
 # Indices whose list is NSE's file with NSE's due notices applied (S309 L0, src/engine/index_notices.py): NSE's Nifty
 # 1000 file still listed HINDWAREAP on 23 Dec 2026, twelve days after its own notice took it out. The Nifty Total Market
 # since S330: its file changes overnight, before or after the run that ranks a signal night. Its parts (the Nifty 50, Next
-# 50, Midcap 150, Smallcap 250, 500 and Microcap 250) are recorded as NSE serves them, and the sum rule compares them with
-# their own due notices applied (index_notices.part_lists).
+# 50, Midcap 150, Smallcap 250 and Microcap 250) are recorded as NSE serves them, and the sum rule compares them with their
+# own due notices applied (index_notices.part_lists). The Nifty 500 follows its notices too since S446: it is a system of
+# its own, and its book needs one list whether NSE changes its file before our run or after it.
 NOTICES = {"nifty_1000": index_notices.NIFTY_1000_LEDGER,
-           index_notices.TOTAL_MARKET: index_notices.TOTAL_MARKET_LEDGER}
+           index_notices.TOTAL_MARKET: index_notices.TOTAL_MARKET_LEDGER,
+           index_notices.NIFTY_500: index_notices.TOTAL_MARKET_LEDGER}
 # Of those, the ones whose late change is dated by its notice. The Total Market's two timelines (S310 F18) are dated by the
 # night each is written, and a notice date in one of them alone would set them apart.
 DATED_BY_NOTICE = ("nifty_1000",)
@@ -125,7 +127,7 @@ def with_notices(key, path, observed, ledger):
     Returns {symbol: the notice that moved it} for each name the notices changed against NSE's file."""
     raw = Path(path).read_bytes().decode("utf-8-sig")       # as served: NSE ends its lines with \r\n
     text, changed, gone = notice_lists.with_notices(
-        raw, index_notices.due(index_notices.load(ledger), observed), list_row)
+        raw, index_notices.due(index_notices.load_for(key, ledger), observed), list_row)
     if not changed:
         return {}
     tmp = Path(str(path) + ".tmp")
@@ -138,7 +140,7 @@ def with_notices(key, path, observed, ledger):
     late = sorted({n["notice"] for n in changed.values()
                    if date.fromisoformat(n["effective"]) + timedelta(days=index_notices.GRACE_DAYS)
                    < date.fromisoformat(observed)})
-    if late and key == index_notices.TOTAL_MARKET:
+    if late and ledger == NOTICES.get(index_notices.TOTAL_MARKET):
         print(f"::warning::{key}: NSE's file still does not carry {', '.join(late)}, more than "
               f"{index_notices.GRACE_DAYS} days after it took effect. The list follows the notice; read it again, and "
               "NSE's later notices for these companies.")

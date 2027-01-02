@@ -82,7 +82,7 @@ def unnamed(opened: set[str], named: set[str], cached: tuple[str, ...] = ()) -> 
 
 
 def _site() -> SimpleNamespace:
-    """What app.py hands a page (its call of `draw`), with no list loaded: the page then reads all three itself (lib/systems.py, all_of)."""
+    """What app.py hands a page (its call of `draw`), with no list loaded: the page then reads them all itself (lib/systems.py, all_of)."""
     from src.core.config import DEFAULT_LOOKBACK_WEIGHTS
     from src.loaders.price_loader import fetch_benchmark_history
     return SimpleNamespace(system=None, ranking=None, prices=None, deep_prices=None, volume=None, weights=DEFAULT_LOOKBACK_WEIGHTS, show=None,

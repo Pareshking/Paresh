@@ -167,7 +167,7 @@ PROTECTED_DATASETS: tuple[str, ...] = (
     "corporate_actions/",
     "market_caps/",
     "classifications/",
-    "snapshots/rankings*",              # rankings, rankings_nano, rankings_combined, rankings_1000
+    "snapshots/rankings*",              # rankings, rankings_nano, rankings_combined, rankings_1000, rankings_500
     "record/freezes/",                  # each frozen month's evidence bundle (S185): every revision kept
     "record/ledger/",                   # the track-record ledger's nightly copy of git (S174 "1 a" D2)
     "backup/",                          # the repository's own copies, thinned by repository_backup.py (S332)
@@ -204,6 +204,7 @@ PROTECTED_SUPERSEDED_ONLY: dict[str, str] = {
     "snapshots/rankings_nano": "snapshots/rankings_nano",
     "snapshots/rankings_combined": "snapshots/rankings_combined",
     "snapshots/rankings_1000": "snapshots/rankings_1000",
+    "snapshots/rankings_500": "snapshots/rankings_500",
 }
 
 # A scheduled run deletes at most this many keys; a larger plan waits for a

@@ -5,7 +5,10 @@ whole process, on a thread of its own, the others wait in turn. While a reader w
 stops asking, and his place is free. One list's prices are held between two tests, and none ten minutes after the last.
 
 The site computes one heavy thing at a time (src/engine/compute_gate.py): while it makes a page, a test waits and says so, and lets its prices go when both would
-be too much; while a test runs, a page waits. A result that is kept waits for nobody."""
+be too much; while a test runs, a page waits. A result that is kept waits for nobody.
+
+A result is kept under the name of all it was counted from, `prices()`, and so are the prices held: when a past price is corrected, both are counted and read anew,
+though the last day stays (S456)."""
 from __future__ import annotations
 
 import json
@@ -13,12 +16,13 @@ import threading
 import time
 import zlib
 from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Any
 
 import pandas as pd
 
-from src.core import code_reload
+from src.core import code_reload, disk_memo
 from src.core.logger import logger
 from src.core.memory import GUARD_MB, release_freed_memory, resident_mb
 from src.engine import compute_gate
@@ -68,9 +72,29 @@ class Job:
         return self.state in ("wait", "run")
 
 
+Name = tuple[tuple[str, Any], ...]
+
+
+def prices() -> Name:
+    """A name for all a test is counted from: the code, and what each file holds (src/engine/owntest/files.py), a pair a file. Nothing is read for it: a file under data/ is when it was
+    written since the last time, and of those on R2 the revision is asked every ten minutes (nse_long.published), of all at once."""
+    from src.engine.owntest import files
+    from src.loaders import nse_long
+    from src.newlook.lib import version
+
+    def published(name: str) -> str | None:
+        return nse_long.published(name=name, dataset=files.FETCHED[name])
+    own = {f: files._file(f) for f in files.fetched()}
+    if due := [f for f in own if own[f] is None and not nse_long.asked_lately(f)]:
+        with ThreadPoolExecutor(len(due)) as pool:
+            list(pool.map(published, due))
+    return (("code", disk_memo.code_fingerprint()), *((f, version.stamp(version.held(f))) for f in files.DATA), *((p.name, version.stamp(p)) for p in files.COUNTS),
+            *((f, published(f) if path is None else version.stamp(path)) for f, path in own.items()))
+
+
 class Bench:
     def __init__(self, run=None, more=None):
-        self.run, self.more = run or run_one, more or part_of
+        self.run, self.more, self.code = run or run_one, more or part_of, disk_memo.code_fingerprint()
         self.turn = threading.Condition()
         self.line: list[Job] = []
         self.jobs: OrderedDict[str, Job] = OrderedDict()
@@ -79,14 +103,18 @@ class Bench:
         self.worker: threading.Thread | None = None
         self.shut = False                       # the first in the line waits for the site to have made a page
         self.held: dict[str, Any] = {}          # the one list's panel, and the live rules over the months asked for
+        self.of: Name | None = None             # the name of the prices in `held`
+        self.over = False                       # a bench with newer code has taken its place
 
     def ask(self, id_: str, text: str, want: str = "") -> dict:
         """A new test, or one of PARTS of it, or how far it is."""
         from src.engine.owntest import settings
         from src.newlook.figures import backtest
+        of = None if id_ in self.jobs else prices()             # before the turn is taken: R2 may have to be asked
         with self.turn:
             job = self.jobs.get(id_)
             if job is None:
+                of = of or prices()
                 job = self.jobs[id_] = Job(id_, text, want=want)
                 while len(self.jobs) > 200:
                     self.jobs.popitem(last=False)
@@ -94,12 +122,12 @@ class Bench:
                     if len(text) > LONGEST:
                         raise settings.CannotRun("", "This address is too long to be a test.")
                     rules = settings.read(text).rules
-                    job.cold, job.slow = self.held.get("list") != rules.list, slow(rules)
+                    job.cold, job.slow = self.held.get("list") != rules.list or self.of not in (None, of), slow(rules)
                     if want and later(rules)[want] is None:
                         raise settings.CannotRun("", "This is not counted for rules that rank the whole index on most evenings.")
                 except settings.CannotRun as no:
                     job.state, job.words = "cannot", str(no)
-                if job.open and (told := self.kept.get((text, backtest.last_day(), want))) is not None:
+                if job.open and (told := self._at_hand((text, backtest.last_day(), want, of))) is not None:
                     job.state, job.result = "done", _open(told)                    # run before: it waits for nobody
                 self._sweep()
                 if job.open and len(self.line) >= WAITING:
@@ -121,6 +149,24 @@ class Bench:
                 job.state = "stop"
             self._sweep()
             return self._told(job) if job else None
+
+    def _at_hand(self, key: tuple) -> dict | bytes | None:
+        """What was counted under this key. What was counted from other prices nobody asks for again: it goes."""
+        with self.turn:
+            for old in [k for k in self.kept if k[-1] != key[-1]]:
+                del self.kept[old]
+            if key in self.kept:
+                self.kept.move_to_end(key)
+            return self.kept.get(key)
+
+    def close(self) -> None:
+        """The site has newer code: whoever waits here begins anew at the bench with it, and these prices go."""
+        with self.turn:
+            for job in self.line:
+                job.state = "stop"
+            self.over = True
+            self._sweep()
+            self.turn.notify_all()
 
     def _sweep(self) -> None:
         for job in self.line:
@@ -148,8 +194,8 @@ class Bench:
             with self.turn:
                 self._sweep()
                 until = time.monotonic() + IDLE_S
-                while not self.line and time.monotonic() < until:
-                    self.turn.wait_for(lambda: self.line, timeout=min(2.0, max(until - time.monotonic(), 0)))
+                while not self.line and not self.over and time.monotonic() < until:
+                    self.turn.wait_for(lambda: self.line or self.over, timeout=min(2.0, max(until - time.monotonic(), 0)))
                     if not self.line and compute_gate.busy():
                         self._make_room()
                 if not self.line:
@@ -193,30 +239,43 @@ class Bench:
 
     def _result(self, job: Job, beat) -> tuple[dict, bool]:
         from src.newlook.figures import backtest
-        last = backtest.last_day()
-        key = (job.text, last, job.want)
-        if key not in self.kept:
-            def page_is_made() -> None:
-                self.shut = True
-                self._make_room()                       # the prices make room for it as it grows
-                beat(0.0)                               # who has left or pressed Stop meanwhile
-            self.shut = compute_gate.busy()
-            if self.shut:
-                self._make_room()
-            try:
-                with compute_gate.turn("A reader's own test", page_is_made, LOOK_S):
-                    self.shut, job.began = False, time.monotonic()          # the waiting is no part of how long a test takes
-                    beat(0.0)
-                    before = self.held.get("list")
-                    self.kept[key] = self.run(job.text, last, beat, self.held) if not job.want else _packed(self.more(job.want, job.text, last, beat, self.held))
-                    job.cold = before != self.held.get("list")
-            finally:
-                self.shut = False
-            while len(self.kept) > KEPT:
-                self.kept.popitem(last=False)
-            return _open(self.kept[key]), True
-        self.kept.move_to_end(key)
-        return _open(self.kept[key]), False
+        told = self._at_hand((job.text, backtest.last_day(), job.want, prices()))
+        if told is not None:
+            return _open(told), False
+
+        def page_is_made() -> None:
+            self.shut = True
+            self._make_room()                       # the prices make room for it as it grows
+            beat(0.0)                               # who has left or pressed Stop meanwhile
+        self.shut = compute_gate.busy()
+        if self.shut:
+            self._make_room()
+        try:
+            with compute_gate.turn("A reader's own test", page_is_made, LOOK_S):
+                self.shut, job.began = False, time.monotonic()          # the waiting is no part of how long a test takes
+                beat(0.0)
+                of, last = prices(), backtest.last_day()                # what is here now: the page that was waited for may have brought new prices
+                if self.of not in (None, of):
+                    self.held.clear()
+                    release_freed_memory()
+                self.of, before = of, self.held.get("list")
+                told = self.run(job.text, last, beat, self.held) if not job.want else _packed(self.more(job.want, job.text, last, beat, self.held))
+                job.cold = before != self.held.get("list")
+                if self._is_of(of):
+                    with self.turn:
+                        self.kept[job.text, last, job.want, of] = told
+                        while len(self.kept) > KEPT:
+                            self.kept.popitem(last=False)
+                else:                                                   # something came in while it ran: this reader has it and nobody after him
+                    logger.info("Own test: the prices changed while it ran; its result is not kept.")
+                    self.held.clear()
+        finally:
+            self.shut = False
+        return _open(told), True
+
+    def _is_of(self, of: Name) -> bool:
+        """Whether what has just been counted is of these prices: nothing has changed since, and no older copy was read because the one that is published could not be fetched."""
+        return prices() == of and set(getattr(self.held.get("panel"), "read", {}).items()) <= set(of)
 
 
 def _packed(part: dict) -> bytes:
@@ -401,9 +460,13 @@ def short(o: dict) -> dict:
 
 
 def bench() -> Bench:
-    held = code_reload.PERSISTENT.setdefault("newlook_bench", {})
-    if not hasattr(held.get("bench"), "more"):      # none yet, or one of before S434 that counts no fold
+    """The process's one bench. It outlives a pull, and with it the prices it holds, unless the pull brought other code: that one would count by the old."""
+    held, code = code_reload.PERSISTENT.setdefault("newlook_bench", {}), disk_memo.code_fingerprint()
+    old = held.get("bench")
+    if getattr(old, "code", None) != code:
         held["bench"] = Bench()
+        if hasattr(old, "close"):
+            old.close()
     return held["bench"]
 
 

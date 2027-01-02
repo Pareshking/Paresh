@@ -15,7 +15,7 @@ from src.ui.sell_rules import exit_ema
 
 
 def model_plan(book: pd.DataFrame, record: dict | None, rank_df: pd.DataFrame, adj_close: pd.DataFrame,
-               benchmark_close: pd.Series | None, system: str, check: pd.Timestamp) -> Plan:
+               benchmark_close: pd.Series | None, system: str, check: pd.Timestamp, ledger: dict | None = None) -> Plan:
     """What the record would do at `check` on today's closes: sells, buys, holds and the
     weights it strikes. Between the six-monthly resets the kept names keep their drift up
     to the hold cap and each buy gets the record's buy size (owner, 8 Nov 2026)."""
@@ -39,7 +39,7 @@ def model_plan(book: pd.DataFrame, record: dict | None, rank_df: pd.DataFrame, a
         raise ValueError("The model book has no fill date, so its held weights cannot be read; "
                          "the plan would fall back to equal weight (current_book sets book.attrs['fill_date'])")
     # The record's buy size as set: `or 0.05` turned a size of 0 into 5% (S264 C06-021).
-    buy_w = (fixed_buy_weight(book_equity(book, record, rank_df, adj_close, benchmark_close, system),
+    buy_w = (fixed_buy_weight(book_equity(book, record, rank_df, adj_close, benchmark_close, system, ledger),
                               resets, float(cfg["buy_size"])) if held else None)
     # A holding off the list the next book is ranked on is sold there whatever its rank (S198 (e) D6): it takes no
     # place in the plan, as the record ranks members only.

@@ -171,15 +171,18 @@ def _from_r2(name: str, cache: Path, as_of: str | None = None, dataset: str | No
         reader = R2DatasetReader(R2Archive(config))
         ref = reader.resolve_current(dataset or _dataset(name), as_of=as_of)
         revision = f"r2:{ref.revision_sha256}"
+        PUBLISHED_AT[revision] = str((getattr(ref, "manifest", None) or {}).get("created_at") or "")
         path = cache / name
         if _held_revision(path) == revision:
             _note_source(name, path, "held")
+            _just_read(path, revision, as_of)
             return path, ref.as_of
         data = reader.read_bytes(ref)          # size and SHA-256 checked against the manifest
         if name == REPORT_FILE:
             data = _report_text(data)
         path = _write(cache, name, data, revision)
         _note_source(name, path, "downloaded")
+        _just_read(path, revision, as_of)
         logger.info("Long NSE file %s from R2 (as_of %s, revision %s).", name, ref.as_of, ref.revision_sha256[:16])
         return path, ref.as_of
     except Exception as exc:  # noqa: BLE001  the release is the fallback
@@ -210,6 +213,7 @@ def _fetch(name: str, base: str, cache: Path, as_of: str | None = None,
             return _stale(path, name)
         if etag and _held_revision(path) == f"release:{etag}":
             _note_source(name, path, "held")
+            _just_read(path, f"release:{etag}")
             return path
         resp = requests.get(url, timeout=TIMEOUT_S)
         if resp.status_code != 200 or not resp.content:
@@ -218,6 +222,7 @@ def _fetch(name: str, base: str, cache: Path, as_of: str | None = None,
         tag = resp.headers.get("ETag", "").strip() or etag
         out = _write(cache, name, resp.content, f"release:{tag}" if tag else "release:unknown")
         _note_source(name, out, "downloaded")
+        _just_read(out, f"release:{tag}" if tag else "release:unknown")
         return out
     except Exception as exc:  # noqa: BLE001  a stale copy beats none
         logger.info("Long NSE file %s fetch failed (%s).", name, type(exc).__name__)
@@ -231,20 +236,36 @@ _PUBLISHED: dict[str, tuple[float, str | None, float | None]] = {}
 PUBLISHED_AT: dict[str, str] = {}       # a revision -> when it was published, where R2 says it
 
 
-def published(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR, name: str = CLOSE_FILE) -> str | None:
-    """The revision of the closes (or of `name`, the build's report) that load() would read now, without reading them: what R2's pointer names, else the release's ETag, else the
+def _just_read(path: Path, revision: str, as_of: str | None = None) -> None:
+    """A page has just read this revision, so published() tells it from now on: the answer of nine minutes ago would stand for the file before, and what was made
+    from the new one be kept under the old one's name (S456). The release's only where it gave the name so far; not a reading of a day that was asked for."""
+    asked, now = _PUBLISHED.get(str(path)), time.monotonic()
+    if revision.startswith("r2:") and not as_of:
+        _PUBLISHED[str(path)] = (now, revision, now)
+    elif revision.startswith("release:") and asked is not None and asked[2] is None:
+        _PUBLISHED[str(path)] = (now, revision, None)
+
+
+def asked_lately(name: str = CLOSE_FILE, cache: Path | str = DATA_DIR) -> bool:
+    """Whether published() has its answer at hand."""
+    asked = _PUBLISHED.get(str(Path(cache) / name))
+    return asked is not None and time.monotonic() - asked[0] < PUBLISHED_RECHECK_S
+
+
+def published(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR, name: str = CLOSE_FILE, dataset: str | None = None) -> str | None:
+    """The revision of the closes (or of `name`, the build's report; a file of another module with its `dataset`) that load() would read now, without reading them: what R2's pointer names, else the release's ETag, else the
     copy on disk; None when there is none. Asked at most every PUBLISHED_RECHECK_S.
     While R2 does not answer its last answer stands, and it is asked again in a minute: the release names the same closes another way, and one question
     that failed gave every kept page of the site a new name for ten minutes (S415). Once load() has written the release's copy here, that copy gives the name (S422).
     For the names of the new pages' figures (src/newlook/lib/version.py), which must not cost 19 MB after a restart (S393)."""
-    if _is_closes(name) and (one := published(base, cache, price_history.CLOSE_FILE)) is not None:
-        return one
+    if dataset is None and _is_closes(name) and (one := published(base, cache, price_history.CLOSE_FILE)) is not None:
+        return one                      # with its `dataset` a file is asked for itself
     path = Path(cache) / name
     key, now = str(path), time.monotonic()
     asked = _PUBLISHED.get(key)
     if asked is not None and now - asked[0] < PUBLISHED_RECHECK_S:
         return asked[1]
-    found, said, at = _named_on_r2(name), asked[2] if asked else None, now
+    found, said, at = _named_on_r2(name, *((dataset,) if dataset else ())), asked[2] if asked else None, now
     if found is not None:
         said = now
     elif said is not None and now - said < R2_SILENT_S and not (_held_revision(path) or "").startswith("release:"):
@@ -268,7 +289,7 @@ def _as_published(base: str, cache: Path, name: str = CLOSE_FILE) -> Path | None
     return path if named and _held_revision(path) == named else None
 
 
-def _named_on_r2(name: str = CLOSE_FILE) -> str | None:
+def _named_on_r2(name: str = CLOSE_FILE, dataset: str | None = None) -> str | None:
     try:
         from r2.consumers import r2_streamlit
         from src.loaders.app_source import r2_config
@@ -279,7 +300,7 @@ def _named_on_r2(name: str = CLOSE_FILE) -> str | None:
         from src.storage.r2 import R2Archive
         from src.storage.reader import R2DatasetReader
 
-        ref = R2DatasetReader(R2Archive(config)).resolve_current(_dataset(name))
+        ref = R2DatasetReader(R2Archive(config)).resolve_current(dataset or _dataset(name))
         PUBLISHED_AT[f"r2:{ref.revision_sha256}"] = str((ref.manifest or {}).get("created_at") or "")
         return f"r2:{ref.revision_sha256}"
     except Exception as exc:  # noqa: BLE001  the release is asked next, as _fetch does

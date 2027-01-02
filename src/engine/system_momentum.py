@@ -13,6 +13,7 @@ Membership per system, each read on the month-end that signals the month:
   list, src/engine/nifty1000_backfill.py). No earlier list exists: its record is collected from now.
 - nano: the > ₹2,000 Cr list's month-ends in `data/nanocap_membership.json` (from Aug 2026), also
   collected from now.
+- 500: `data/momentum_health.csv` itself, which the same monthly run writes first: no second copy (S446).
 
 The tiles read `top` against `bench`, the equal-weighted average (`ew`), points per month.
 """
@@ -23,7 +24,7 @@ from typing import Any
 
 import pandas as pd
 
-from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_NANO
+from src.engine.extra_universe import SYSTEM_500, SYSTEM_750, SYSTEM_1000, SYSTEM_NANO
 from src.loaders.app_pack import resolve as _pack
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,6 +37,8 @@ BENCH_COLUMN = "ew"
 
 
 def path(system: str) -> Path:
+    if system == SYSTEM_500:
+        return ROOT / "data" / "momentum_health.csv"
     return ROOT / "data" / f"momentum_health_{system}.csv"
 
 

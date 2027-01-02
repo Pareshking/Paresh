@@ -24,7 +24,7 @@ from src.newlook.lib.kept import Kept
 
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = ()             # S389: the closes before 2008 and those of shares outside the long file come from scripts/build_closes_beside.py
-FILES = tuple(dict.fromkeys((*everybody.FILES, "track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json", "membership_history.json", "price_limits.json", "at_limit.csv", "closes_beside.csv", "highest_close.json",
+FILES = tuple(dict.fromkeys((*everybody.FILES, "track_record.json", "track_record_1000.json", "track_record_500.json", "track_record_nano.json", "record_books.json", "membership_history.json", "price_limits.json", "at_limit.csv", "closes_beside.csv", "highest_close.json",
                              "reference/nse/corporate_actions_recent.json", "reference/nse/holidays.csv", "reference/screener_quarters.csv", "reference/nse_result_parts.csv",
                              "indices/ind_niftytotalmarket_list.csv", *(f"indices/{os.path.basename(p)}" for p in INDICES_LOCAL.values()), *(d.file.removeprefix("data/") for d in datasets.DATASETS if d.page))))
 CACHED = ("nse_long_report.json",)      # fetched beside the long file; its revision stands in the page's name (_version)
@@ -324,7 +324,7 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
     ours = all_.ranked[[s for s in all_.ranked.columns if s in group]].reindex(sessions[sessions >= pd.Timestamp(SINCE) - pd.Timedelta(days=70)])
     here = set(ours.columns[ours.loc[day].notna()]) if day in ours.index else set()
     shut = [iso(d) for d in pd.date_range(day - pd.Timedelta(days=20), day + pd.Timedelta(days=130)) if d.weekday() < 5 and not_a_session(d.date())]
-    d: dict[str, Any] = {"to": iso(day), "sizes": [sum(v == g for v in group.values()) for g in range(3)], "in": sum(s in here for s in group), "missing": [s for s in group if s not in here],
+    d: dict[str, Any] = {"to": iso(day), "sizes": [sum(v == g for v in group.values()) for g in range(len(ORDER))], "in": sum(s in here for s in group), "missing": [s for s in group if s not in here],
                          "hol": shut, "part": int(first), "of": [0 if lists[k] is None else len(lists[k].ranking) for k in ORDER], "last10": [iso(x) for x in sessions[-10:]]}
     if first:
         return {"as_of": iso(day), "D": d, "_with": {"NAMES": pieces.table("names", all_.names)}}

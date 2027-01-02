@@ -1,4 +1,4 @@
-"""The Screener's figures: a row for every share of the three lists, by which the page orders and filters in the reader's browser.
+"""The Screener's figures: a row for every share of the four lists, by which the page orders and filters in the reader's browser.
 
 The places, the filters and what the file holds are the site's published ranking; the place among those that pass is exit_watch.qualified_ranks,
 Best mix is ranking_view.best_mix_now: what today's Screener shows comes from the same functions.
@@ -28,9 +28,9 @@ NOT_HELD = {
               "number of its shares itself is held (src/loaders/share_counts.py)",
 }
 FILES = tuple(f for f in everybody.FILES) + (
-    "track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json", "nanocap_membership.json", "membership_history.json",
+    "track_record.json", "track_record_1000.json", "track_record_500.json", "track_record_nano.json", "record_books.json", "nanocap_membership.json", "membership_history.json",
     "reference/screener_quarters.csv", "reference/nse_result_parts.csv", "reference/nse_classification.csv", "nse_market_caps.csv", "reference/nse/holidays.csv", "price_limits.json", "at_limit.csv", "highest_close.json", "share_changes.csv", "nse_trading_days.json")
-SHORT = {"total_market": "tm", "nifty_1000": "n1000", "smaller_companies": "small"}      # the page's own words for the lists
+SHORT = {"total_market": "tm", "nifty_1000": "n1000", "nifty_500": "n500", "smaller_companies": "small"}      # the page's own words for the lists
 MONTHS = (1, 3, 6, 9, 12)
 SPLITS = pd.Timedelta(days=430)
 SOON = pd.Timedelta(days=15)
@@ -62,7 +62,7 @@ def kept() -> tuple[dict, bool] | None:
 
 
 def figures(site: Any) -> dict:
-    """`site.show`, when there is one, puts the Total Market list before a reader who has no figures yet, while the other two are read."""
+    """`site.show`, when there is one, puts the Total Market list before a reader who has no figures yet, while the others are read."""
     return pieces.figures(KEPT, lambda: make(site), lambda: make(site, first=True), getattr(site, "show", None))
 
 

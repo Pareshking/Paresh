@@ -252,7 +252,7 @@ def _script(name):
 NOTICE = {"issued": "2027-01-20", "notice": "ind_prs20012027.pdf", "effective": "2027-01-29", "mentions": True, "kind": "table"}
 
 
-def _world(tmp_path, monkeypatch, notices, before=None):
+def _world(tmp_path, monkeypatch, notices, before=None, follows=(ix.TOTAL_MARKET,)):
     """The record and NSE's eight files as they stood on 20 Dec 2026, with a ledger of made-up notices."""
     umh = _script("update_membership_history")
     before = before or {k: set(members_at(HISTORY[k], "2026-12-20")) for k in ir.SIZES}
@@ -261,7 +261,7 @@ def _world(tmp_path, monkeypatch, notices, before=None):
         k: {"baseline": {"date": "2026-12-01", "symbols": sorted(v)}, "changes": []} for k, v in before.items()}}))
     ledger.write_text(json.dumps({"notices": notices}))
     monkeypatch.setattr(mh, "HISTORY_FILE", str(hist))
-    monkeypatch.setattr(umh, "NOTICES", {ix.TOTAL_MARKET: ledger})
+    monkeypatch.setattr(umh, "NOTICES", dict.fromkeys(follows, ledger))
     monkeypatch.setattr(umh, "committed_list", lambda path: None)
     monkeypatch.setattr(umh, "RECORDED", {NAMES[k]: str(tmp_path / f"{k}.csv") for k in before})
     monkeypatch.setattr(umh, "TOTAL_MARKET_FILE", str(tmp_path / "nifty_total_market.csv"))
@@ -314,6 +314,37 @@ def test_the_signal_nights_list_is_the_same_with_nses_file_changed_before_or_aft
     assert got["before the run"] == got["after the run"]
 
 
+def test_the_nifty_500s_list_is_the_same_too_and_its_parts_are_recorded_as_served(tmp_path, monkeypatch, capsys):
+    """S446: a stock that trades places between the 500 and the Microcap 250 leaves the Total Market as it is, and the
+    Nifty 500's own book would hang on the hour NSE changed its file."""
+    start = {k: set(members_at(HISTORY[k], "2026-12-20")) for k in ir.SIZES}
+    down, up = sorted(start["nifty_smallcap_250"])[3], sorted(start["nifty_microcap_250"])[3]
+    big = {"included": [up], "excluded": [down]}
+    notice = {**NOTICE, "mentions": False, "included": [], "excluded": [], "parts": {
+        "nifty_500": big, "nifty_smallcap_250": big, "nifty_microcap_250": {"included": [down], "excluded": [up]}}}
+    assert ix.as_said_of("nifty_500", [notice])[0]["included"] == [up] and ix.as_said_of("nifty_50", [notice]) == []
+    got = {}
+    for case in ("before the run", "after the run"):
+        folder = tmp_path / case.replace(" ", "_")
+        folder.mkdir()
+        before, night = _world(folder, monkeypatch, [notice], start, follows=(ix.TOTAL_MARKET, "nifty_500"))
+        changed = {**_swap(before, down, up, ("nifty_500", "nifty_smallcap_250")),
+                   "nifty_microcap_250": (before["nifty_microcap_250"] - {up}) | {down}}
+        night("2027-01-27", before)
+        refused, record, total = night("2027-01-28", changed if case == "before the run" else before)
+        listed = set(pd.read_csv(folder / "nifty_500.csv")["Symbol"])
+        assert refused == [] and record["held_back"] == {} and up in listed and down not in listed and len(listed) == 500
+        assert total == before[ix.TOTAL_MARKET]
+        refused, record, _total = night("2027-01-29", changed)
+        timeline = record["indices"]["nifty_500"]
+        assert refused == [] and members_on(timeline, "2027-02-01") == listed
+        assert timeline["changes"] == [{"date": "2027-01-28", "added": [up], "removed": [down]}]
+        got[case] = (listed, timeline)
+        said = capsys.readouterr().out
+        assert "::error::" not in said and "::warning::nifty_500" not in said
+    assert got["before the run"] == got["after the run"]
+
+
 def test_a_change_no_notice_named_is_recorded_as_nse_serves_it_and_said_after_a_signal(tmp_path, monkeypatch, capsys):
     before, night = _world(tmp_path, monkeypatch, [])
     out, keys, _notice = _joins(before)
@@ -348,10 +379,15 @@ def test_without_the_ledger_the_list_is_nses_file_as_before(tmp_path, monkeypatc
 
 # --- today: no list, rank or record moves -------------------------------------------------------------------------
 
-@pytest.mark.parametrize("key, ledger", [(ix.TOTAL_MARKET, FIRST_LEDGER), ("nifty_1000", ix.NIFTY_1000_LEDGER)])
+def test_both_scripts_follow_the_same_three_indices():
+    want = {"nifty_1000": ix.NIFTY_1000_LEDGER, ix.TOTAL_MARKET: ix.TOTAL_MARKET_LEDGER, "nifty_500": ix.TOTAL_MARKET_LEDGER}
+    assert _script("update_membership_history").NOTICES == want == cia.NOTICES
+
+
+@pytest.mark.parametrize("key, ledger", [(ix.TOTAL_MARKET, FIRST_LEDGER), ("nifty_500", ix.TOTAL_MARKET_LEDGER), ("nifty_1000", ix.NIFTY_1000_LEDGER)])
 def test_no_list_of_1_january_moves(key, ledger):
     listed = set(members_at(HISTORY[key], "2027-01-01"))
-    notices = ix.load(ledger)
+    notices = ix.load_for(key, ledger)
     assert notices and ix.follow(listed, ix.due(notices, "2027-01-01")) == (listed, {})
 
 

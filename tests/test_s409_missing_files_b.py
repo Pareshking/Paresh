@@ -521,8 +521,8 @@ def test_the_guide_tells_no_live_record_without_the_kept_months(monkeypatch, cap
 def test_the_guide_counts_the_listed_shares_only_with_the_exchanges_list():
     """Without it the 1,467 ranked ones were "every share"."""
     from src.newlook.figures import guide
-    ranked = {"a": {"X"}, "b": {"X", "Y"}, "c": {"Z"}}
-    assert guide.every_listed([["V", "Vee"]], ranked) == 4 and guide.every_listed([], ranked) is None and guide.every_listed([["V", "Vee"]], {"a": {"X"}}) is None
+    ranked = {"total_market": {"X"}, "nifty_1000": {"X", "Y"}, "smaller_companies": {"Z"}}
+    assert guide.every_listed([["V", "Vee"]], ranked) == 4 and guide.every_listed([], ranked) is None and guide.every_listed([["V", "Vee"]], {"total_market": {"X"}}) is None
 
 
 def test_nothing_is_counted_of_trades_worked_out_without_the_closes_or_the_lists_of_members(monkeypatch):

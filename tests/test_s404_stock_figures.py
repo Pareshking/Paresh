@@ -152,10 +152,10 @@ def test_a_share_on_a_list_without_quarters_is_not_told_that_we_read_those_of_ou
     w = said(d__q=[], d__y=[{"e": "Mar 2025"}, {"e": "Mar 2026"}], earn=None, hundred=None)
     assert (w["k2"], w["l2"], w["h6"]) == ("No quarters here", "We have its yearly accounts, not its quarters.", "We have its years, not its quarters.")
     assert w["res"] == "Years to Mar 2026; we do not have its quarters" and w["l3"] == "We do not have its quarters." and w["agesum"].endswith(", no quarters.")
-    assert "our three groups" not in str(w) and "We have no results" not in str(w)
+    assert "our four groups" not in str(w) and "We have no results" not in str(w)
     none = said(d__q=[], earn=None, hundred=None)
-    assert none["l2"] == "We have none of it yet." and "our three groups" not in none["l2"]
-    assert said(d__q=[], earn=None, hundred=None, lists=[])["l2"] == "We read the results of our three groups of companies."
+    assert none["l2"] == "We have none of it yet." and "our four groups" not in none["l2"]
+    assert said(d__q=[], earn=None, hundred=None, lists=[])["l2"] == "We read the results of our four groups of companies."
 
 
 def test_a_usual_day_of_trading_says_what_it_needs():
@@ -163,7 +163,7 @@ def test_a_usual_day_of_trading_says_what_it_needs():
     young = said(d__use=[None, None], lists=[], young=["small", 5, "2027-03-24"], traded=5)
     assert young["s12"] == "What is traded on a usual day needs ten trading days with a trade; it has had five trading days."
     assert said(d__use=[None, None], traded=2)["l5"].startswith("What is traded on a usual day needs ten trading days with a trade; it has had two trading days in the last twenty.")
-    assert said(d__use=[None, None], lists=[], traded=None)["s12"].endswith("for our three groups of companies.")
+    assert said(d__use=[None, None], lists=[], traded=None)["s12"].endswith("for our four groups of companies.")
     assert said(d__use=[None, None], traded=None)["s12"] == "What is traded on a day: we do not have it."
 
 
