@@ -326,6 +326,9 @@ every page.
 
 ## 7. Pages: done, and still to do
 
+This table is of the pages visitors see today. Since 1 January 2027 a new look of all twelve pages is on `main` behind the switch
+`NEW_LOOK`, off (S388, [PAGE_MOVES](PAGE_MOVES.md)); Configuration is not among them (S366).
+
 Updated 22 Nov 2026 from `git log` and `docs/TODO.md` (S151, S174). A page is
 done when it is built from an approved mock-up, its requirements list passes and
 CI runs its layout audit (`v1-full-validation.yml`).
