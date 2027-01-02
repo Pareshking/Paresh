@@ -52,5 +52,7 @@ browser each time, in the host's own frame (about 8 of them are the host's):
 
 - The same browser coming back: 2.7 s, three times.
 - A test of one's own on Backtest (30 shares, then 15; July 1999 to December 2026) while another check ran: 11.3 s, then 2.4 s.
-- No page error. **Not read there:** memory (only the app's owner sees it), and the same with the night's figures: on the live site with the switch on "owner".
+- No page error, and no fault in `scripts/newlook_check.mjs` for any of the twelve pages, run against that host (08:03).
+- **Memory, from the app's own notes after all of this:** at most 1,492 MB, 1,294 MB at rest. Today's live site at most 2,189 MB; the host's limit is 2,700 MB.
+- **Not read there:** the same with the night's figures: on the live site with the switch on "owner".
 - So between a merge of code and the end of the job "night" the first reader of Actions or Portfolio waits a minute: why S428 starts that job after every merge.
