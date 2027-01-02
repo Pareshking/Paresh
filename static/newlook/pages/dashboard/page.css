@@ -160,7 +160,7 @@
 }
 /* a tablet: two lines to a share, and the head says once what the figures are (each row said "this month" and "traded a day") */
 @media (min-width:48em) and (max-width:63.99em){
-  .row{grid-template-columns:2rem minmax(0,1fr) 5.4rem 4.4rem 5.6rem 8.25rem;gap:.1rem .7rem;align-items:start;padding-block:.6rem .5rem}
+  .row{grid-template-columns:2rem minmax(0,1fr) 5.4rem 4.4rem 5.6rem 8.25rem;gap:.3rem .7rem;align-items:start;padding-block:.6rem .5rem}
   .row.hd{align-items:end;padding-block:0 .3rem}.row.hd>.c-room{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}.row .c-trail,.c-move .mv{display:none}
   .row>:not(.c-room,.c-tick){grid-row:1;line-height:1.3}.row .c-tick{grid-column:1;grid-row:1/3}.row .c-name{grid-column:2}
   .row .c-move{grid-column:3;display:block;text-align:end}.row .c-w{grid-column:4}.row .c-t{grid-column:5}
@@ -254,6 +254,7 @@
   .heat thead th{white-space:nowrap}.heat thead .now{text-align:end}.heat thead .now>span{display:block;margin-inline-start:-1rem}.heat thead .first{text-align:start}.heat thead :not(.now,.first)>span:not(.vh,.wide){display:inline-block;margin-inline:-1rem}
 }
 @media (max-width:23.9em){.heat table{--name:5.3rem;--ev:1.7rem}.heat .sizes{--name:4rem}.heat :is(th,td){font-stretch:78%}}
+@media (max-width:19.9em){.heat .alt,.heat thead em{display:none}}
 
 /* ---------- the market ---------- */
 #market{padding-block-end:0} /* the fall hangs from its last line */
