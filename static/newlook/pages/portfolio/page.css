@@ -91,18 +91,19 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
 .mini td.t,.mini th.t{padding-inline-start:1.25rem;text-align:start;font-weight:var(--w-text);white-space:normal}
 .mini small{display:block;white-space:normal;font-weight:var(--w-text);font-size:var(--f-small);color:var(--ink2);line-height:1.25}
 .mini .grp th{text-align:start;font-weight:var(--w-strong);padding-inline-start:0;padding-block-start:.9rem}
-.mini td.l{font-weight:var(--w-text)}
+.mini td.l,.when td:last-child{font-weight:var(--w-text)}.mini thead th.first{text-align:start;padding-inline-start:0}
 .wide-t{overflow-x:auto;overscroll-behavior-x:contain;border-block:1px solid var(--hair)}
 .wide-t table{border-collapse:separate;border-spacing:0;inline-size:max-content;min-inline-size:100%;line-height:1.25}
 .wide-t th,.wide-t td{padding:.45rem .7rem .35rem;text-align:end;white-space:nowrap;border-block-end:1px solid var(--hair);font-weight:var(--w-text)}
 .wide-t th[scope=row],.wide-t thead th:first-child{text-align:start;position:sticky;inset-inline-start:0;background:var(--bg);z-index:1;padding-inline-start:0;font-weight:var(--w-name)}
 .wide-t thead th{font-size:var(--f-small);color:var(--ink2);vertical-align:bottom;white-space:normal;padding-block:0}
-@media (min-width:48em){#t-months thead th+th{max-inline-size:5.4rem}}
-.wide-t td.t,.wide-t thead th.t{text-align:start}.wide-t th.t>.sort{justify-content:flex-start}#t-months :is(th,td)+*,#t-made :is(th,td)+*{padding-inline:.4rem}.wide-t tfoot td,.wide-t tfoot th{font-weight:var(--w-strong)}
+@media (min-width:48em){:is(#t-quarters,#t-months) thead th+th{max-inline-size:5.4rem}}
+.wide-t td.t,.wide-t thead th.t{text-align:start}.wide-t :is(th.t,th:first-child)>.sort{grid-template-columns:minmax(0,max-content) .75rem}#t-quarters :is(th,td)+*,#t-months :is(th,td)+*,#t-made :is(th,td)+*{padding-inline:.4rem}.wide-t tfoot td,.wide-t tfoot th{font-weight:var(--w-strong)}
 .wide-t.tall{max-block-size:26rem;overflow-y:auto}.wide-t.tall thead th{position:sticky;inset-block-start:0;background:var(--bg);z-index:2;padding-block:.5rem .3rem}.wide-t.tall thead th:first-child{z-index:3}
-.sort{border:0;background:none;cursor:pointer;min-block-size:2.75rem;inline-size:100%;text-align:inherit;line-height:1.2;color:inherit;display:inline-flex;align-items:flex-end;justify-content:flex-end;padding:.3rem 0;max-inline-size:7.5rem}
-th:first-child>.sort{justify-content:flex-start}
-.sort::after{content:"";inline-size:.75rem;flex:none;text-align:end}
+.sort{border:0;background:none;cursor:pointer;min-block-size:2.75rem;inline-size:100%;text-align:inherit;line-height:1.2;color:inherit;display:inline-grid;grid-template-columns:minmax(0,1fr) .75rem;align-content:end;align-items:end;padding:.3rem 0;max-inline-size:7.5rem}
+/* the head keeps the room of its heavier letters from the start, so that nothing moves when it is the one that sorts */
+.sort>span,.sort::before{grid-area:1/1}.sort::before{content:attr(data-t);font-weight:var(--w-strong);visibility:hidden}
+.sort::after{content:"";grid-area:1/2;text-align:end}
 .sort[data-dir=down]::after{content:"\2193"}.sort[data-dir=up]::after{content:"\2191"}
 .sort[data-dir]{color:var(--ink);font-weight:var(--w-strong)}
 .sort:hover{text-decoration:underline;text-underline-offset:.25em}
@@ -161,6 +162,8 @@ th:first-child>.sort{justify-content:flex-start}
 }
 /* the closing line under the last fold has the rule */
 #four{border-block-end:0}
+/* two losses of over ten per cent side by side stay inside the card */
+@media (min-width:22.41em) and (max-width:24.3em){.card .now{gap:0 .3rem}.card .now dd{font-size:var(--f-min)}.card .now dd b{margin-inline-end:.2rem}}
 @media (max-width:22.4em){.sr:not(.hd) .sd{font-stretch:84%}.card dl.two{grid-column:1/-1;grid-row:auto;justify-content:space-between;margin-block:.15rem}.card .how{grid-column:1/-1}.pf .card{padding-inline:.5rem}.card .now{gap:0 .25rem}.card .now dt,.card .now dd{font-size:var(--f-min)}.card .now dd b{margin-inline-end:.18rem}.sr{gap:0 .4rem}.sr .sw1{font-size:var(--f-small)}.mini th,.mini td{padding-inline-start:.12rem}.mini thead th{font-size:var(--f-min)}}
 .rd i.hat.i{background:repeating-linear-gradient(135deg,var(--ink2) 0 2px,transparent 2px 4.5px)!important;box-shadow:inset 0 0 0 1px var(--ink2)}.rd i.hol.i{border-color:var(--ink2)}
 .wide-t .sum th,.wide-t .sum td{font-weight:var(--w-strong)}.wide-t .sum td{background:var(--soft)}
@@ -172,17 +175,44 @@ th:first-child>.sort{justify-content:flex-start}
 .wide-t th:not(.t):not(:first-child)>.sort::after{order:-1;text-align:start}
 /* Where each row starts with a key's mark, the first head starts where the names do. */
 #t-made thead th:first-child,#t-lists thead th:first-child{padding-inline-start:1.55rem}
-@media (min-width:48em){#t-made thead th:first-child,#t-lists thead th:first-child,#t-months thead th:first-child{padding-inline-start:1.93rem}}
+@media (min-width:48em){#t-made thead th:first-child,#t-lists thead th:first-child,#t-months thead th:first-child,#t-quarters thead th:first-child{padding-inline-start:1.93rem}}
 /* On a phone the column of names is wide enough for a long name in two lines. */
 @media (max-width:47.99em){.wide-t th[scope=row]{min-inline-size:9.8rem;max-inline-size:10.4rem}
   .wide-t th[scope=row]>.nl{font-size:var(--f-small)}
   #t-practice th[scope=row]{inline-size:55%;font-size:var(--f-small)}
   /* months are short: a narrow first column leaves a piece of the next one in sight, the sign that the table goes on */
-  #t-months th[scope=row]{min-inline-size:6.4rem;max-inline-size:8.2rem}
-  #t-months th[scope=row]:has(>.sw){padding-inline-start:1.45em;text-indent:-1.45em}#t-months th[scope=row]>.sw{text-indent:0}}
+  :is(#t-quarters,#t-months) th[scope=row]{min-inline-size:5.6rem;max-inline-size:7.2rem}#t-months{table-layout:fixed;min-inline-size:0;inline-size:100%}#t-months thead th:first-child{inline-size:6.7rem}#t-months th[scope=row]{padding-inline-end:0}#t-months :is(th,td)+*{padding-inline:.15rem;max-inline-size:none}
+  :is(#t-quarters,#t-months) th[scope=row]:has(>.sw){padding-inline-start:1.55em;text-indent:-1.55em}:is(#t-quarters,#t-months) th[scope=row]>*{text-indent:0}}
 /* the number of months and the first month are two figures: closer they read as one date */
 #t-practice :is(th,td):nth-child(3){padding-inline-start:1.1rem}
 @media (min-width:48em){#t-practice th[scope=row]{white-space:nowrap}}
 @media (max-width:47.99em){#t-practice :is(td,thead th){font-stretch:84%}#t-practice :is(th,td):nth-child(3){padding-inline-start:.9rem}}
 /* the last column ends where the tables above it end */
 #t-lists :is(th,td):last-child{padding-inline-end:0}
+/* ---- every month in one table: the tint by size, hatched and framed as the marks of the page are. The figure with its sign says it all without them ---- */
+.mpic{display:grid;gap:var(--s3);min-inline-size:0}.mpic>*{min-inline-size:0}
+.mtop{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5);align-items:center}.mtop .seg label>span{min-inline-size:6.5rem}
+.mkey{display:flex;flex-wrap:wrap;gap:.1rem 1.1rem;color:var(--ink2);font-size:var(--f-note);line-height:1.35}.mkey li{display:inline-flex;align-items:center;gap:.4rem}
+.mk{--q:38%;flex:none;inline-size:1.25rem;block-size:.85rem;border-radius:var(--r-mark);background:var(--bg)}
+.mg{inline-size:100%;table-layout:fixed;border-collapse:separate;border-spacing:3px;line-height:1.2;font-variant-numeric:tabular-nums}.mg+.mg{margin-block-start:var(--s4)}
+.mg caption{text-align:start;color:var(--ink2);font-size:var(--f-note);padding-block-end:.25rem}
+.mg th{font-weight:var(--w-name);font-size:var(--f-note);color:var(--ink);padding:.2rem 0 .1rem;vertical-align:bottom}.mg thead th{text-align:center}
+.mg th small{display:block;font-weight:var(--w-text);font-size:var(--f-small);color:var(--ink2);line-height:1.15}
+.mg tbody th,.mg tfoot th{text-align:start;vertical-align:middle;white-space:nowrap}.mg tbody th small{white-space:normal}
+.mg :is(td,.sum){white-space:nowrap}.mg tbody td{position:relative;text-align:center;block-size:2.5rem;padding:.15rem 0 0;border-radius:var(--r-mark);font-size:var(--f-plain)}
+.mg .sum{font-weight:var(--w-strong);text-align:end}
+.mg :is(.o,.b,.g),.mk{background:color-mix(in srgb,var(--c) var(--q),var(--bg))}
+:is(.mg,.mkey) .o{--c:var(--yours)}:is(.mg,.mkey) .b{--c:var(--mkt)}:is(.mg,.mkey) .g{--c:var(--ink2);--q2:calc(var(--q)*.76);background:color-mix(in srgb,var(--c) var(--q2),var(--bg))}
+.mk.A{--c:var(--ink2);--q:34%}.mk.L{--q:0%;--c:var(--ink2)}
+.mg .A{text-shadow:0 0 2px var(--bg),0 0 3px var(--bg)}.mpic .how{margin-block-start:var(--s3)}
+.mg .A:is(.o,.b,.g),.mk.A{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) calc(var(--q)*.8 + 9%),var(--bg)) 0 2.5px,color-mix(in srgb,var(--c) calc(var(--q)*.38),var(--bg)) 2.5px 7px)}
+.mg :is(.A,.L)::after,.mk.A,.mk.L{border:0 solid var(--ink);box-sizing:border-box}.mg .A::after,.mk.A{border-color:var(--ink2);border-style:dashed}
+.mg :is(.A,.L)::after{content:"";position:absolute;inset:-2.5px;pointer-events:none}
+.mg .e0::after{border-block-start-width:2px}.mg .e1::after{border-inline-end-width:2px}.mg .e2::after{border-block-end-width:2px}.mg .e3::after{border-inline-start-width:2px}
+.mk.A{border-width:1.5px}.mk.L{border-width:2px}
+@media (min-width:48em){.mg tr>:first-child{inline-size:5.7rem}.mg .sum{inline-size:3.5rem;padding-inline-end:.1rem}.mg tbody td{font-size:var(--f-note)}}
+@media (min-width:64em){.mg tr>:first-child{inline-size:10rem}.mg tbody td{font-size:var(--f-plain)}.mg tr .sum{inline-size:5rem;padding-inline-end:.25rem;font-size:var(--f-body)}.mpic .how{max-inline-size:60rem}}
+@media (max-width:47.99em){.mg{border-spacing:2px}.mg tr>:first-child{inline-size:2.1rem}.mg tbody td{block-size:2.1rem;font-size:var(--f-min)}.mg th{font-size:var(--f-min)}.mg .sum{text-align:center;font-size:var(--f-min)}.mg tfoot :is(th,td){border-block-start:2px solid var(--ink);padding-block:.45rem .2rem}.mtop .seg{inline-size:100%}.mtop .seg label>span{min-inline-size:0}.mg :is(.A,.L)::after{inset:-2px}}
+@media (max-width:22.4em){.mg td{font-stretch:84%}}
+@media (forced-colors:active){.mg td,.mk{forced-color-adjust:none}}
+.asfigs{border:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit;font-weight:var(--w-name);text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1.5px;text-decoration-color:var(--ink2)}

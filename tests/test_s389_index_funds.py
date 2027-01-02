@@ -51,6 +51,7 @@ def test_a_usual_day_and_the_file(tmp_path, monkeypatch):
     assert indices.with_funds(["nifty_50"], T("2027-03-01"), out) is None and indices.with_funds(["nifty_50"], T("2027-01-04"), tmp_path / "none") is None
 
 
-def test_the_page_keeps_its_dated_count_without_the_file():
+def test_without_the_file_the_page_says_that_the_funds_were_not_counted():
     page = ROOT / "static" / "newlook" / "pages" / "indices"
-    assert "In December 2026 about 65 indices" in (page / "page.html").read_text(encoding="utf-8") and "if(f)$('#funds')" in (page / "page.js").read_text(encoding="utf-8")
+    html = (page / "page.html").read_text(encoding="utf-8")
+    assert "was not counted today: the exchange’s list of funds has not come" in html and "about 65 indices" not in html and "if(f)$('#funds')" in (page / "page.js").read_text(encoding="utf-8")

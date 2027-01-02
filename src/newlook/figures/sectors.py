@@ -166,7 +166,7 @@ def cost(tm: Any, day: pd.Timestamp, who: list[str], sectors: dict[str, str]) ->
 
 
 def _past(px: pd.DataFrame, ix: Any, histories: dict, groups: dict, wanted: dict[str, list[str]], day: pd.Timestamp, reach: pd.Timestamp | None) -> dict:
-    """What is slow and needs many days: each week's lead of three years, each month's of the last twelve, and whether a lead lasted since 2010."""
+    """What is slow and needs many days: each week's lead of three years, each month's of the last twelve, whether a lead lasted since 2010, and what the sector explained in each year since 2011."""
     from src.engine.membership import members_on
     tm = lambda d: members_on(histories[MARKET], d, canonical=True)  # noqa: E731
     recent = px[day - pd.DateOffset(years=3, months=7):]
@@ -180,7 +180,8 @@ def _past(px: pd.DataFrame, ix: Any, histories: dict, groups: dict, wanted: dict
     if reach is not None and histories[BROAD]:
         since = px["2009-06-01":]
         since = since[[c for c in since.columns if since[c].notna().any()]]
-        out["lasts"] = sc.lead_lasts(sc.Moves(since), lambda d: members_on(histories[BROAD], max(d, pd.Timestamp(histories[BROAD]["baseline"]["date"])), canonical=True), groups["sector"])
+        then, moved = lambda d: members_on(histories[BROAD], max(d, pd.Timestamp(histories[BROAD]["baseline"]["date"])), canonical=True), sc.Moves(since)  # noqa: E731
+        out["lasts"], out["years"] = sc.lead_lasts(moved, then, groups["sector"]), sc.explained_by_year(moved, then, groups["sector"])
     return out
 
 
@@ -341,7 +342,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     wanted = {lv: [k for k, o in g[lv].items()] for lv in g}
     key = disk_memo.digest("newlook_sectors_past", str(px.shape), iso(day), number(last.sum(), 2), version.stamp(version.held("membership_history.json")), *(sorted(of.items()) for of in groups.values()), disk_memo.code_fingerprint())
     slow = disk_memo.get("newlook_sectors_past", key, lambda: _past(px, ix, histories, groups, wanted, day, reach))
-    out["wk"], out["months"], out["lasts"] = slow["wk"], slow["months"], slow.get("lasts")
+    out["wk"], out["months"], out["lasts"], out["years"] = slow["wk"], slow["months"], slow.get("lasts"), slow.get("years")
     for lv in g:
         for name, o in g[lv].items():
             v = np.array(slow["ln"][lv].get(name, []), dtype=float)

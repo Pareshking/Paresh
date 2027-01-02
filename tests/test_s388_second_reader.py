@@ -154,8 +154,8 @@ def test_the_line_a_share_is_past_is_the_one_the_rule_names():
     piece = cut("portfolio", "const crossed=", ";\n") + ";const out=crossed(h);"
     F = {"rules": {"place": 90, "price": 20}}
     got = said(piece, [dict(F=F, h=dict(st="sell", hi=hi, o=[1, 2, o], rule=r)) for hi, o, r in ((-22.0, 8, "price"), (-11.5, None, "average"), (-3.0, 108, "place"))],
-               "const flat=v=>Math.abs(v).toFixed(1);")
-    assert got == ["22.0% below its one-year high", "below both its averages", "below 90th place"]
+               "const flat=v=>Math.abs(v).toFixed(1),F0={rules:{average:200}}," + cut("portfolio", "UNDER=", "/* the same rule").replace("F.rules", "F0.rules") + ";")
+    assert got == ["22.0% below its one-year high", "below its 200-day average", "below 90th place"]
 
 
 # ── a list that is mostly cash ────────────────────────────────────────────────

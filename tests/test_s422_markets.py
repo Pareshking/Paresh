@@ -106,7 +106,7 @@ def test_the_five_best_are_ahead_by_a_figure_not_by_a_sign():
     piece = cut("indices", "a=r=>r.gain-r.market", ";later") if ";later" in cut("indices", "a=r=>r.gain-r.market", "\n") else cut("indices", "a=r=>r.gain-r.market", "]]})") + "]]})"
     out = said("const MP='',pt=v=>Math.abs(v).toFixed(1),p1=(v,u='')=>(v<0?'\u2212':'+')+Math.abs(v).toFixed(1)+u," + piece + ";const out=tp(r).r.map(x=>x[1]+' '+x[2])",
                [{"r": {"led": 2025, "gain": 28.2, "market": 6.7, "next_year": -5.0, "market_next": -2.0}}])[0]
-    assert out == ["21.5 points ahead in 2025 (+28.2% against +6.7%)", "3.0 points behind the year after (\u22125.0% against \u22122.0%)"]
+    assert out == ["21.5 points ahead of the Nifty 500 in 2025 (+28.2% against +6.7%)", "3.0 points behind it the year after (\u22125.0% against \u22122.0%)"]
 
 
 def test_the_thin_lines_of_a_phone_stand_at_a_round_number_the_bars_reach():
@@ -133,7 +133,7 @@ def test_a_year_that_is_not_over_is_named_with_its_question():
     piece = cut("sectors", "nm=r=>KN[r.sector]", "};\n") + "}"
     r = {"sector": "x", "day": "2026-03-02", "further": -4.0, "y1": None, "y3": None, "m3": None}
     out = said("const BP='',B='',pcs=v=>v+'%',p1=(v,u='')=>v+u,KN={x:'Realty'},R=[r]," + piece + ";const out=tp(0).r.slice(1).map(q=>q[1]+' '+q[2])", [{"r": r}, {"r": {**r, "y1": 12.5}}])
-    assert out == [["A year later: not over yet", "Three years later: not over yet"], ["12.5% a year later", "Three years later: not over yet"]]
+    assert out == [["A year later: not over yet", "Three years later: not over yet"], ["12.5% a year after that day", "Three years later: not over yet"]]    # since S438: not a year after the lowest
 
 
 def test_the_rows_of_falls_and_rises_carry_their_counts():

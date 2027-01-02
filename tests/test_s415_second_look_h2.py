@@ -15,15 +15,16 @@ plain = lambda html: re.sub(r"<[^>]*>", "", html)  # noqa: E731
 
 
 def test_the_year_of_a_sector_is_not_told_as_its_largest_companys():
-    """"HDFC Bank: −1.6%; without it +0.4%": the whole of finance lost 1.6% in 2026, HDFC Bank 14.5%."""
-    piece = "const ASK={\n" + cut("sectors", " one:{by:", "\n  nm:") + "}};const out=[ASK.one.sy(o),ASK.one.lt()];"
-    before = "const NA='–',amp=s=>s,co=s=>({HDFCBANK:'HDFC Bank',LT:'Larsen & Toubro'})[s]||s,cs=s=>({LT:'L&T'})[s]||co(s),pcs=v=>(v<0?'−':'+')+Math.abs(v).toFixed(1)+'%',HELD={told:2026};"
+    """"HDFC Bank: −1.6%; without it +0.4%": the whole of finance lost 1.6% in 2026, HDFC Bank 14.5%. Since S437 the two stand as figures under a head that says whose they are, and the largest company with the count."""
+    piece = cut("sectors", "const kindOf=", "\nconst ASK") + ";const ASK={\n" + cut("sectors", " one:{by:", "\n  ax:") + "}};const out=[ASK.one.sy(o),ASK.one.lt(),ASK.one.nm(o)];"
+    before = ("const phone={matches:false},NA='–',amp=s=>s,co=s=>({HDFCBANK:'HDFC Bank',LT:'Larsen & Toubro'})[s]||s,cs=s=>({LT:'L&T'})[s]||co(s),pcs=v=>(v<0?'−':'+')+Math.abs(v).toFixed(1)+'%',pcs2=v=>v==null?NA:pcs(v),"
+              "count=z=>z.n+(z.n===1?' company':' companies'),HELD={told:2026};")
     bank = ["HDFCBANK", 11, -1.6, 0.4, -10.5, 117]
     got = said(piece, [dict(lv="sector", o={"n": 117, "big": bank}), dict(lv="industry", o={"n": 34, "big": bank}), dict(lv="sector", o={"n": 1, "big": bank}),
                        dict(lv="sector", o={"n": 3, "big": ["X", 90, None, None, None, 0]}), dict(lv="sector", o={"n": 2, "big": ["X", 90, 5.0, None, 5.0, 1]}), dict(lv="sector", o={"n": 23, "big": ["LT", 71, -8.6, -26.8, -28.7, 23]})], before)
-    assert [plain(a) for a, _ in got] == ["The sector\u00a0−1.6%; without HDFC Bank +0.4%", "The industry\u00a0−1.6%; without HDFC Bank +0.4%", "HDFC Bank: the only company in it now", "X: –",
-                                          "The sector\u00a0+5.0%; without X nothing is left", "The sector\u00a0−8.6%; without Larsen & ToubroL&T −26.8%"]        # the long name, and the short one where the column is narrow
-    assert got[1][1] == "The industry in 2026, and without its largest"
+    assert [f for f, _, _ in got] == [["−1.6%", "+0.4%"], ["−1.6%", "+0.4%"], ["−1.6%", "+0.4%"], ["–", "–"], ["+5.0%", "nothing left"], ["−8.6%", "−26.8%"]]
+    assert got[0][1][:3] == ["The sector in 2026", "whole", "without its largest"] and got[1][1][0] == "The industry in 2026"
+    assert "HDFC Bank" in plain(got[0][2]) and plain(got[2][2]).startswith("1 company")
 
 
 def test_each_end_of_the_order_stands_beside_the_lead_it_was_tested_against():
@@ -57,7 +58,7 @@ def test_the_styles_are_shown_from_their_first_whole_year():
     piece = cut("indices", "const ST=Object.keys(HELD.cal)", ",P=ST.flatMap") + ";const out=YR;"
     assert said(piece, [dict(YEAR="2027", HELD={"cal": {"Momentum": {"2021": 1.0, "2027": 0.1}, "Low volatility": {"2017": 1.7, "2027": 0.0}}})]) == [list(range(2017, 2028))]
     page = (LOOK / "pages" / "indices" / "page.js").read_text(encoding="utf-8")
-    assert "rest:tp(YR.length-1)" in page and "c=(w-g-nw)/10" not in page
+    assert page.count("YR.indexOf(TOLDYEAR)") == 2 and "c=(w-g-nw)/10" not in page
 
 
 def test_the_names_of_a_wide_table_stay_when_it_is_pushed_sideways():
