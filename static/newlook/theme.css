@@ -534,6 +534,8 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
 /* and with letters up to twice as large (S464). No phone with letters of the usual size is as narrow as these, so there nothing changes.
    The names at the foot stand in two rows, clear of the host's corner; each is as high as a finger needs, which does not grow with the letters */
 @media (max-width:19.9em){.stops{flex-wrap:wrap}.stops a{min-block-size:48px}}
+/* a bar that grew to three rows more leaves the screen whole on the way down the page */
+@media (max-width:19.9em){.bar.away{inset-block-start:-16rem}}
 /* "Close of" stands over its day, not on the page's name */
 @media (max-width:16em){.asof a{line-height:1.2;padding-block:.35rem}.asof .slim{display:block}}
 /* a phone of 360 px with letters at 200%: the day is a little smaller, and a reading breaks after its figure */

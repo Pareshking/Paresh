@@ -135,6 +135,18 @@ def test_the_sheet_of_filters_is_as_wide_as_the_phone():
     assert ".sheet[open]{grid-template-columns:minmax(0,1fr)}.sheet .ch{white-space:normal;text-align:start}" in large and ".shfoot .btn{min-inline-size:min(12rem,100%)}" in large
 
 
+def test_the_room_to_the_selling_limit_keeps_its_words_on_the_screen():
+    """The bar grows with the letters and its words had 101 px beside it: the page of every share in the portfolio was 429 px wide on a phone of 390."""
+    css = _below(_page("stock", "css"), 12.2)
+    assert ".near1:not(.past){flex-wrap:wrap}" in css and ".near1:not(.past) span{flex:1 1 100%}" in css
+
+
+def test_the_bar_of_a_share_leaves_the_screen_whole():
+    """Three links under each other made it 393 px high; 105 px of it stayed on the screen all the way down."""
+    assert ".bar.away{inset-block-start:-16rem}" in _below(THEME, 12.2)
+    assert ".acts :is(.act,.on-link){min-block-size:48px}" in _below(_page("stock", "css"), 12.2)
+
+
 @pytest.mark.parametrize("name,rule", [
     ("dashboard", ".fourfig{grid-template-columns:auto}"), ("actions", ".plan div{grid-template-columns:minmax(0,1fr)}"), ("screener", ".tw{columns:1}"),
     ("portfolio", ".beneath{grid-template-columns:minmax(0,1fr)}"), ("indices", ".yt{min-inline-size:19rem}"), ("sectors", ".rd strong{white-space:normal;flex:initial}"),

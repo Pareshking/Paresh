@@ -5,6 +5,8 @@
 .act:hover{text-decoration-color:currentColor}
 .act .on,.act[aria-pressed=true] .off{display:none}.act[aria-pressed=true] .on{display:inline;font-weight:var(--w-strong)}
 .act[popovertarget]{anchor-name:--moreof}
+/* large letters on a phone: the three stand under each other, each as high as a finger needs */
+@media (max-width:19.9em){.acts :is(.act,.on-link){min-block-size:48px}}
 .moreof[popover]{position:fixed;inset:auto;inset-block-start:9rem;inset-inline-start:var(--gut);border:1.5px solid var(--ink);border-radius:var(--r-panel);padding:.4rem;background:var(--z1);color:var(--ink)}
 @supports (top:anchor(bottom)){.moreof[popover]{position-anchor:--moreof;inset-block-start:anchor(bottom);inset-inline-start:min(anchor(left),100vw - 14.5rem - var(--gut))}}
 .moreof[popover]:popover-open{display:grid}
@@ -143,6 +145,8 @@
 .near1 i{flex:0 0 calc(var(--w)*8rem);block-size:6px;background:var(--yours);margin-inline-end:-.95rem}
 .near1 u{flex:none;inline-size:.8rem;block-size:.8rem;border-radius:50%;background:var(--yours);box-shadow:0 0 0 2px var(--bg)}
 .near1 span{padding-block-start:.12em}
+/* large letters on a phone: the words stand under the bar, as the bar grows with the letters and left them no room */
+@media (max-width:19.9em){.near1:not(.past){flex-wrap:wrap}.near1:not(.past) span{flex:1 1 100%}}
 .twotab{display:grid;gap:var(--s4) 4rem}[data-t=made]>*+*{margin-block-start:var(--s4)}[data-t=rules]>.say+*{margin-block-start:var(--s4)}
 @media (min-width:64em){.twotab{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:24em){.twotab thead th{white-space:normal;vertical-align:bottom}}
