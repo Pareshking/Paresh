@@ -57,7 +57,7 @@ def test_a_correction_scales_only_the_closes_before_its_date():
 def test_genus_powers_demerger_is_taken_out_at_the_other_shares_close():
     """S426, F108: the correction was written on 27 Dec 2026 and lay on a branch while the record called it done. One share of Genus
     Prime for every six held, 32.14 on BSE on 6 Feb 2026: the day gained what the holder gained, both shares together."""
-    mine = [c for c in json.loads((Path(__file__).resolve().parents[1] / "data/nse_prices/notes.json").read_text())["corrections"] if c["symbol"] == "GENUSPOWER"
+    mine = [c for c in json.loads((npx.DIR / "notes.json").read_text())["corrections"] if c["symbol"] == "GENUSPOWER"
             and c["before"] == "2026-02-06"]
     assert len(mine) == 1 and mine[0]["factor"] == round(262.35 / (262.35 + 32.14 / 6), 3)
     days = pd.DatetimeIndex(["2026-02-05", "2026-02-06"])
