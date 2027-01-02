@@ -221,7 +221,8 @@ def test_actions_says_which_index_since_the_change():
 
 
 def test_portfolio_says_which_index():
-    piece = ("const IX='Nifty Total Market';" + cut("portfolio", "const IXY=", "\n") + "const ixw=" + cut("portfolio", "INDEXED(id,y)?'its index'", "\n") + "const line=`"
+    dates = "const F={as_of:'2027-01-01'};" + cut("portfolio", "const B=F.before", ",MYR=") + ";" + cut("portfolio", "const TWOIX=", "\n")
+    piece = ("const IX='Nifty Total Market';" + dates + cut("portfolio", "const IXY=", "\n") + "const ixw=" + cut("portfolio", "INDEXED(id,y)?'its index'", "\n") + "const line=`"
              + cut("portfolio", "${id==='small'?'That index is the nearest", "</p>") + "`;" + "const Y=()=>y;" + cut("portfolio", "const OWN=", "\n")
              + "const out=[IXY(y),ixw,line,OWN.n1000('2026-12'),OWN.n1000('2027-01')];")
     new, old = said(piece, [dict(y=dict(ON), id="n1000"), dict(y=dict(OLD), id="n1000")])
