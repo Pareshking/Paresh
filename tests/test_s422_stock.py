@@ -91,6 +91,8 @@ def test_the_market_s_move_is_of_the_same_session_or_not_told(monkeypatch, gone)
     ("2023-12-31", "2024-06-03", False, None),                  # the usual day had passed before it was listed
     ("2026-06-30", "2026-10-26", False, "2026-11-16"),          # two days after the 14th
     ("2026-06-30", "2026-10-20", False, "2026-11-14"),          # 21 days end before the usual day, which stays
+    ("2026-06-30", "2026-11-05", None, None),                   # nobody knows whether it was traded before: the 14th or the 26th
+    ("2026-06-30", "2026-10-20", None, "2026-11-14"),           # the same day either way
     ("2026-09-30", "2003-02-26", False, "2027-02-14"), ("2026-09-30", None, False, "2027-02-14"), (None, "2026-12-01", False, None)])
 def test_a_company_just_listed_has_21_days_for_its_first_results(newest, listed, elsewhere, due):
     assert stock.next_due(newest and T(newest), listed and T(listed), elsewhere) == (due and T(due))

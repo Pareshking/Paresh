@@ -215,6 +215,11 @@ def test_one_question_to_the_store_that_fails_names_no_page_anew(tmp_path, monke
     assert at(770 + nse_long.R2_SILENT_S + 601, None) == "release:xx"           # silent for six hours: what the site then reads names it
     monkeypatch.setattr(nse_long, "_PUBLISHED", {})
     assert at(0, None) == "release:xx"
+    # Another page has read the release meanwhile: its copy is what the site draws from, so it gives the name at once (S422).
+    monkeypatch.setattr(nse_long, "_PUBLISHED", {})
+    assert at(0, "r2:aa") == "r2:aa"
+    monkeypatch.setattr(nse_long, "_held_revision", lambda path: "release:xx")
+    assert at(700, None) == "release:xx"
 
 
 def test_foreign_money_of_days_we_have_no_closes_for_waits():
@@ -242,6 +247,8 @@ def test_what_is_traded_on_a_usual_day_is_counted_one_way():
     assert got["D"] is None and all(abs(got[s] - each[s]) < 1e-3 for s in "ABC")
     assert share_past.traded(close, volume, list("ABC")) == round(each["B"])
     assert each["A"] == np.median(np.arange(9., 29) ** 2)
+    volume.loc[days[12]:, "A"] = np.nan                 # halted for a month: no usual day, asked for alone as among others
+    assert book_figures.traded_a_day(["A"], close, volume) == {"A": None} and book_figures.traded_a_day(["A", "B"], close, volume)["A"] is None
 
 
 # ── from the lists of the keyboard and of the charts (docs/archive/S422_SKILLS) ────────────────

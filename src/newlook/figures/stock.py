@@ -740,7 +740,7 @@ def meetings(g: Ground, codes: set[str], end: pd.Timestamp | None) -> tuple[str 
 NEW_COMPANY = pd.Timedelta(days=21)
 
 
-def next_due(newest: pd.Timestamp | None, listed: pd.Timestamp | None, elsewhere: bool) -> pd.Timestamp | None:
+def next_due(newest: pd.Timestamp | None, listed: pd.Timestamp | None, elsewhere: bool | None) -> pd.Timestamp | None:
     """The last day for the results of the quarter after `newest`, the last one it reported. None: nobody knows, or the usual day had passed before it was
     `listed` (then it may have told that quarter in its offer document, and the next one is due later).
 
@@ -748,11 +748,13 @@ def next_due(newest: pd.Timestamp | None, listed: pd.Timestamp | None, elsewhere
     SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015, regulation 33(3)(j), in force since 15 July 2023; the usual days, 45 after a
     quarter and 60 after the year, are clauses (a) and (d). Read on 1 January 2027 in SEBI's own text, amended up to 15 October 2026:
     www.sebi.gov.in/sebi_data/attachdocs/oct-2026/1792664915776.pdf, pages 71 to 73. Go Digit, listed on 23 May 2024, told its year on 11 June, in time: the
-    page said "was due by 30 May". The clause is for a public offer: one that was traded on another exchange before (`elsewhere`) has the usual day."""
+    page said "was due by 30 May". The clause is for a public offer: one that was traded on another exchange before (`elsewhere`) has the usual day;
+    where nobody knows that (`elsewhere` None) the day is not named while the two differ."""
     due = price_to_profit._due(newest + pd.offsets.QuarterEnd(1)) if newest is not None else None
     if due is None or listed is None or pd.isna(listed):
         return due
-    return None if listed > due else due if elsewhere else max(due, pd.Timestamp(listed) + NEW_COMPANY)
+    later = max(due, pd.Timestamp(listed) + NEW_COMPANY)
+    return None if listed > due or elsewhere is None and later > due else due if elsewhere else later
 
 
 def told_since(g: Ground, codes: set[str], end: pd.Timestamp | None) -> list | None:
@@ -921,7 +923,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
         later = [filed["e"], filed["at"]]
     newest = pd.Timestamp(later[0]) if later else day_end
     older = first is not None and pd.notna(first) and len(p) > 0 and not whole and p.index[0] < first
-    due = next_due(newest, first, older or pr is not None and stock_words.came_over(whole, pr))
+    due = next_due(newest, first, older or (None if pr and whole and s not in g.highs else pr is not None and stock_words.came_over(whole, pr)))
     young = None if ranked or w["kind"] == "gone" else too_young(g, s)
     ty = {k: y_ for k, y_ in g.have.items()}
     for x in at["lists"]:

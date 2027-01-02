@@ -73,10 +73,11 @@ def test_the_shares_of_the_list_are_larger_on_the_map():
 
 
 def test_right_opens_a_row_and_left_closes_it():
-    press = cut("screener", "else if(e.key==='Enter'||e.key===' '||e.key===", "\n")[5:]
-    got = said("let hit=0;const e={key,preventDefault(){}},toggle=()=>{hit=1},r={dataset:{s:'A'},getAttribute:()=>String(open)};" + press + "const out=hit;",
-               [dict(key=k, open=o) for k, o in (("ArrowRight", False), ("ArrowRight", True), ("ArrowLeft", True), ("ArrowLeft", False), ("Enter", True), ("Tab", False))])
-    assert got == [1, 0, 1, 0, 1, 0]
+    press = cut("screener", "else if(e.key==='Enter'||e.key===' '||", "\n")[5:]
+    got = said("let hit=0;const e={key,altKey:!!alt,preventDefault(){}},toggle=()=>{hit=1},r={dataset:{s:'A'},getAttribute:()=>String(open)};" + press + "const out=hit;",
+               [dict(key=k, open=o, alt=a) for k, o, a in (("ArrowRight", False, 0), ("ArrowRight", True, 0), ("ArrowLeft", True, 0), ("ArrowLeft", False, 0), ("Enter", True, 0), ("Tab", False, 0),
+                                                            ("ArrowLeft", True, 1), ("ArrowRight", False, 1))])
+    assert got == [1, 0, 1, 0, 1, 0, 0, 0]                  # Alt with an arrow is the browser's own way back and forward
     assert "aria-label=\"${r.n}, ${ord(r.place)}${ours(r)?', on the list':''}\"" in cut("screener", "function row(r,cs)", "\n")
 
 
@@ -117,10 +118,10 @@ def test_a_change_among_the_reader_s_shares_is_one_sentence():
     piece = cut("watchlist", "function splitWords(){", "\n") + "\nsplitWords();const out=T_.split.replace(/<[^>]*>/g,'').replace(/\\u00a0/g,' ');"
     got = said(piece, [dict(D=dict(acts=1, changed=c)) for c in ([["ABC", "2026-08-25", "rights", "", "ok", 1]], [["ABC", "2026-06-10", "split", "1 became 2", "ok", 0], ["ABC", "2026-08-25", "demerger", "", "ok", 1]])],
                "const T_={},put=(k,t)=>{T_[k]=t},has=()=>['ABC'],parts=c=>[c],ROWS={ABC:[1]},OTH={},sh=()=>({name:'Abc'}),list=['ABC'],full=s=>longDay(s)+' '+s.slice(0,4);")
-    assert got == ["In twelve months there was one change among your shares: Abc offered new shares on 25 August, which moved its price by under half a per cent.",
-                   "In twelve months there were two changes among your shares: Abc, 1 became 2 on 10 June 2026; Abc split off a small part on 25 August, which moved its price by under half a per cent."]
-    from src.newlook.figures import watchlist
-    assert "abs(r.factor - 1) < .005" in open(watchlist.__file__, encoding="utf-8").read()          # "under half a per cent"
+    assert got == ["In twelve months there was one change among your shares: Abc offered new shares on 25 August 2026.",
+                   "In twelve months there were two changes among your shares: Abc, 1 became 2 on 10 June 2026; Abc split off a part on 25 August 2026."]
+    # Genus Power rose by 3.4% on the day it split off a part: how far the day moved its price is not what the page holds (S422)
+    assert "half a per cent" not in page("watchlist")
 
 
 @pytest.mark.parametrize("name,what", [("watchlist", "$('#say').textContent=$('[data-t=title]').innerText"), ("guide", "$('#say').textContent=b.innerText")])
