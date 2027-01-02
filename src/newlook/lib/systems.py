@@ -17,13 +17,14 @@ import pandas as pd
 from src.core import code_reload, once
 from src.core import startup_metrics as metrics
 from src.core.logger import logger
-from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_COMBINED, SYSTEM_NANO
+from src.engine.extra_universe import SYSTEM_500, SYSTEM_750, SYSTEM_1000, SYSTEM_COMBINED, SYSTEM_NANO
 from src.newlook.lib import at_hand, version
 
 # The name of a list in the new pages' address and figures, in the order they are shown.
-LISTS = {"total_market": SYSTEM_750, "nifty_1000": SYSTEM_1000, "smaller_companies": SYSTEM_NANO}
+LISTS = {"total_market": SYSTEM_750, "nifty_1000": SYSTEM_1000, "nifty_500": SYSTEM_500, "smaller_companies": SYSTEM_NANO}
+COUNTED = {SYSTEM_500}          # a list with no month on record yet: its finished months are counted from past prices on each reading (`ledger`), nothing is stored
 FIRST = ("total_market",)       # what a reader sees first when nothing stands ready
-RECORD = ("track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json")       # what a list's book and record read besides version.LISTS
+RECORD = ("track_record.json", "track_record_1000.json", "track_record_500.json", "track_record_nano.json", "record_books.json")       # what a list's book and record read besides version.LISTS
 # One ranking of each list for each state of the data (half a MB each): every page ranked two lists again after a start, 4 to 9 seconds each time (S440)
 _RANKED: dict[str, tuple[tuple, pd.DataFrame]] = code_reload.PERSISTENT.setdefault("newlook_ranked", {})
 FROZEN = pd.Timedelta(days=45)  # a list's first month is written into its record in the days after it: a list this young needs none yet
@@ -87,8 +88,14 @@ class System:
         from src.loaders import app_pack, nse_calendar
         began = inception(self.system)
         lack = "the lists of its members" if membership_for(self.system) is None else None
-        if not self.ledger.get("months") and self.as_of > began.end_time + FROZEN:
+        try:
+            kept = self._kept
+        except (OSError, ValueError) as exc:        # a record cut short, or another file under its name: this list's, not the page's (S446)
+            logger.warning("New look: the record of the %s list cannot be read: %s.", self.system, exc)
             lack = ledger_path(self.system).name
+        else:
+            if self.system not in COUNTED and not kept.get("months") and self.as_of > began.end_time + FROZEN:
+                lack = ledger_path(self.system).name
         for path, here in ((nse_calendar.HOLIDAYS, len(nse_calendar._lists()[0]) > 0), (Path(TV_CLASSIFICATION_FILE), _has_rows(app_pack.resolve(TV_CLASSIFICATION_FILE)))):
             lack = lack or (None if here else path.name)
         if not lack and without_nse():
@@ -113,10 +120,30 @@ class System:
         return self._book[1] or {}
 
     @cached_property
-    def ledger(self) -> dict:
+    def _kept(self) -> dict | None:
+        """The record as its file holds it; None for a list of COUNTED whose file is not here or holds no month yet."""
         from src.engine.systems import inception, ledger_path
         from src.engine.track_record import load_ledger
-        return load_ledger(ledger_path(self.system), inception(self.system))
+        path = ledger_path(self.system)
+        if self.system in COUNTED and not path.exists():
+            return None
+        held = load_ledger(path, inception(self.system))
+        return held if held.get("months") or self.system not in COUNTED else None
+
+    @cached_property
+    def ledger(self) -> dict:
+        from src.engine.systems import inception
+        return self._kept if self._kept is not None else self._counted(inception(self.system))
+
+    def _counted(self, began: pd.Period) -> dict:
+        """The finished months of a list whose record has not begun, from its own curve: what the monthly freeze would write for them (S446), in memory only."""
+        from src.engine import systems as engine
+        from src.engine.track_record import empty_ledger, finalize_months
+        run = self.record
+        if run.get("equity_curve") is None:
+            return empty_ledger(began)
+        return finalize_months(empty_ledger(began), run["equity_curve"], run["benchmark"], fingerprint=None, as_of=self.as_of,
+                               pit_from=(run.get("stats") or {}).get("pit_from"), recorded_from=engine.recorded_from(self.system))[0]
 
     @cached_property
     def series(self):
@@ -155,7 +182,7 @@ class System:
         from src.engine.rebalance_calendar import next_rebalance
         from src.ui.model_plan import model_plan
         return Plan([], [], [], []) if self.emptied or self.unread else model_plan(self.book, self.record, self.ranking, self.deep, self._bench, self.system,
-                          next_rebalance(self.as_of)[0])
+                          next_rebalance(self.as_of)[0], self.ledger)
 
 
 def in_cash(y: System):

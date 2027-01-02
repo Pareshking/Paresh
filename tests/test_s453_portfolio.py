@@ -85,7 +85,7 @@ def test_the_one_line_stands_once_and_takes_its_month_from_the_data():
     """It says what the months before October 2026 are. Never that somebody earned them."""
     piece = DATES + cut("portfolio", "const BEGINS=", "\n") + "\nconst out=BEGINS;"
     assert said(piece, [dict(M1="2026-10", OUT=[1], B=None), dict(M1="2026-10", OUT=[], B={}), dict(M1="2027-02", OUT=[], B=None)]) == [LINE, LINE, "This site’s record begins in February 2027."]
-    assert PAGE.count("${BEGINS}") == 1 and sum(t.count("calculated from past prices") for t in texts(PAGE)) == 1 and not any("2026" in t and "record begins" in t for t in texts(PAGE))
+    assert PAGE.count("${BEGINS}") == 1 and sum(t.count("calculated from past prices") for t in texts(PAGE)) == 2 and PAGE.count("${RECBEGINS(y)}") == 1 and not any("2026" in t and "record begins" in t for t in texts(PAGE))
     first = cut("portfolio", "const first=()=>`", "const young=id=>")
     assert first.index("${headline()}") < first.index("${BEGINS}") < first.index('<div class="cards">')
 

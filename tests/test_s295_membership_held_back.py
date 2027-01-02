@@ -26,6 +26,7 @@ def _setup(tmp_path, monkeypatch, committed=None):
         "nifty_500": {"baseline": {"date": "2026-12-01", "symbols": OLD}, "changes": []}}}))
     monkeypatch.setattr(mh, "HISTORY_FILE", str(hist))
     monkeypatch.setattr(umh, "ACCEPTED_FILE", tmp_path / "membership_accepted.json")
+    monkeypatch.setattr(umh, "NOTICES", {})                     # a made-up list, which no real notice speaks of (S446)
     monkeypatch.setattr(umh, "committed_list", lambda path: committed)
     path = tmp_path / "ind_nifty500list.csv"
     monkeypatch.setattr(umh, "RECORDED", {"NIFTY 500": str(path)})

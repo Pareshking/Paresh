@@ -23,7 +23,7 @@ from src.newlook.lib.kept import Kept
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = ()             # S389: the closes of shares no list ranks, and the days results came a year ago (closes_beside.csv, results_days.csv)
 FILES = ("reference/nse/holidays.csv", "nse_indices_history.parquet", "nse_indices_recent.csv", "results_calendar.csv", "results_calendar_meta.json", "corporate_actions_log.json",
-         "track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json", "nse_prices/actions.parquet", "nse_prices/notes.json",
+         "track_record.json", "track_record_1000.json", "track_record_500.json", "track_record_nano.json", "record_books.json", "nse_prices/actions.parquet", "nse_prices/notes.json",
          "reference/nse/equity_l.csv", "reference/nse/symbolchange.csv", "reference/nse/namechange.csv", "reference/nse/corporate_actions_recent.json",
          "reference/nse/MANIFEST.json", "reference/nse/isin_history.csv", "price_limits.json", "at_limit.csv", "closes_beside.csv", "results_days.csv")
 LATELY = 26                     # trading days that are kept day by day; before them, a week's last close
@@ -45,7 +45,7 @@ def kept() -> tuple[dict, bool] | None:
 
 
 def figures(site: Any) -> dict:
-    """`site.show`, when there is one, puts the Nifty Total Market's shares before a reader who has no figures yet, while the other two lists
+    """`site.show`, when there is one, puts the Nifty Total Market's shares before a reader who has no figures yet, while the other lists
     and the closes of every other share are read (a new machine, or a change of this page's code)."""
     return pieces.figures(KEPT, lambda: make(site), lambda: make(site, first=True), getattr(site, "show", None))
 
@@ -153,7 +153,7 @@ def plans(lists: dict[str, systems.System | None]) -> tuple[dict[str, list], dic
                 if not why and pd.notna(q) and q > y.rules.buffer_n:
                     why.append(["place", int(q)])
             if s in off:
-                why.append(["off", "nifty_1000" if "Nifty 1000" in off[s] else off[s]])
+                why.append(["off", "nifty_1000" if "Nifty 1000" in off[s] and not off[s].startswith("not in") else off[s]])
             leaves = s in y.plan.sells
             if leaves and not why:
                 why.append(["close"])

@@ -174,9 +174,9 @@ def test_a_share_in_two_lists_is_told_so_that_the_sums_come_out():
     js = script("guide")
     a = js.index("${inr(D.three.ranked)} shares are ranked")
     told = said("const inr=String,out=`" + js[a:js.index("`:`How many shares are ranked", a)] + "`;", [{"D": {"three": {"ranked": 1469, "only": 251, "both": b}}} for b in (0, 1, 2)])
-    assert told == ["1469 shares are ranked: 251 of the Nifty 1000 stand in neither other group.",
-                    "1469 shares are ranked: 251 of the Nifty 1000 stand in neither other group, and one of the smaller companies stands in the Nifty Total Market too, so it is counted once.",
-                    "1469 shares are ranked: 251 of the Nifty 1000 stand in neither other group, and two of the smaller companies stand in the Nifty Total Market too, so they are counted once."]
+    assert told == ["1469 shares are ranked: 251 of the Nifty 1000 stand in no other group.",
+                    "1469 shares are ranked: 251 of the Nifty 1000 stand in no other group, and one of the smaller companies stands in the Nifty Total Market too, so it is counted once.",
+                    "1469 shares are ranked: 251 of the Nifty 1000 stand in no other group, and two of the smaller companies stand in the Nifty Total Market too, so they are counted once."]
     js = script("data")
     a = js.index("${(b=>b>0?")
     assert said("const out=`" + js[a:js.index("`);", a)] + "`;", [{"D": {"of": [750, n, 1000], "sizes": [750, 468, 251]}} for n in (468, 469)]) == [
@@ -195,7 +195,7 @@ def test_enter_on_a_word_the_guide_does_not_know_stays_and_a_name_of_two_compani
 def test_the_guide_says_what_its_sentences_rest_on():
     """Money traded: of the shares held, not of the whole list; sold within a year: the record's shares, not every one the rule ever sold."""
     js = script("guide")
-    assert "the middle one of the shares held in the first portfolio changes hands" in js and "Every share the record has sold since ${mY(D.sold.from)} was sold within a year" in js
+    assert "the middle one of the shares held for the Total Market changes hands" in js and "Every share the record has sold since ${mY(D.sold.from)} was sold within a year" in js
     assert "Every share the rule has sold" not in js and "On equal days" not in js
 
 

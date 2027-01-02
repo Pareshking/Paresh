@@ -194,7 +194,7 @@ FPI record and November 2026's size (S106); a leaver of the Nano list with no pr
 ### What moves the audit's narrow lines (S247, 1 Jan 2027)
 
 - **Days within 2% of SS (limit 97.63%).** Since 1 January 2027 the weekly check reads SS's own store, which a job renews every Friday, and no longer a copy of 1 October 2026 (S247). Against the copy, every split, demerger or large dividend after that day cost up to 0.1 points at once without a fault in our file: 98.06% on 7 October, 97.92% on 31 December. The store gives 98.13% on the same file, over the last 1,000 sessions of 1,306 shares instead of 1,112. About 25 shares still make nine tenths of the days outside. The file of a Saturday runs a week past the store, so a split in that week is set level by `levels`, as before. A store older than three weeks is a warning (`SS_DAYS_BEHIND`).
-- **Breaks against TejHQ.** It takes dividends out of its closes, this file does not. 195 of 216 breaks on our side are a dividend on NSE's list (`breaks_by_dividend` names them); the limit is on the 21 others.
+- **Breaks against TejHQ.** It takes dividends out of its closes, this file does not. 195 of 222 breaks on our side are a dividend on NSE's list (`breaks_by_dividend` names them); the limit is on the 27 others (2 Jan 2027).
 
 ## 6. Gaps in the file: NSE-only, or a real suspension
 

@@ -217,6 +217,26 @@ def test_the_large_dividend_list_says_where_it_stops():
     assert arb.dividends_reach(acts.iloc[:0], long_days)["dividends_not_checked_after"] == "its start"
 
 
+def test_large_dividends_are_looked_for_after_the_yearly_list_ends(tmp_path):
+    """S458: the yearly lists on the release end on 9 October 2026; the days after come from NSE's daily files."""
+    from scripts import audit_raw_bars as arb
+
+    listed = pd.DataFrame({"symbol": ["A"], "ex_date": pd.to_datetime(["2026-10-09"]), "purpose": "Dividend - Rs 2 Per Share"})
+    daily = tmp_path / "nse_actions_pack.parquet"
+    rows = [("2026-12-10", "B", "2026-12-15", "INTDIV - RS 30 PER SH"), ("2026-12-11", "B", "2026-12-15", "INTDIV - RS 30 PER SH"),
+            ("2026-08-05", "C", "2026-10-08", "INTDIV - RS 23 PER SH"),              # before the list's end: the list has it
+            ("2026-09-11", "D", "2026-12-09", "INTDIV - RS 50 PER SH")]              # 12 September, day and month exchanged
+    pd.DataFrame(rows, columns=["date", "symbol", "ex_date", "purpose"]).assign(
+        date=lambda d: pd.to_datetime(d["date"]), ex_date=lambda d: pd.to_datetime(d["ex_date"])).to_parquet(daily)
+    acts = arb.with_later(listed, daily)
+    assert list(acts["symbol"]) == ["A", "B"]
+    assert arb.dividends_reach(acts, pd.bdate_range("2026-12-01", "2026-12-22"))["dividends_not_checked_after"] is None
+    pack = pd.DataFrame([(d, "EQ", "B", c, c, c, c, c, 10.0, 10.0 * c) for d, c in (("2026-12-14", 200.0), ("2026-12-15", 171.0))],
+                        columns=["date", "series", "symbol", "close", "prev_close", "open", "high", "low", "volume", "value"])
+    assert arb.large_dividends(pack, acts, {"A", "B"}).iloc[0]["yield"] == 0.15
+    assert arb.with_later(listed, None) is listed and arb.with_later(listed, tmp_path / "none.parquet") is listed
+
+
 def test_the_sample_check_says_where_its_calendar_stops():
     from scripts import nse_sample_check as nsc
 

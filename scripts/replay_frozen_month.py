@@ -41,7 +41,7 @@ commit that froze the month against HEAD and each default that has changed since
 (S264 C12-024).
 
 Exits 0 when every check holds, 1 otherwise. Reads only; writes nothing.
-`--system` takes the ledger's key: 750, nano, combined, 1000, shadow, shadow_high90...
+`--system` takes the ledger's key: 750, nano, combined, 1000, 500, shadow, shadow_high90...
 """
 from __future__ import annotations
 
@@ -196,7 +196,7 @@ def book_sizes(book: list[dict]) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--system", help="ledger key: 750, nano, combined, 1000, shadow_<book>")
+    ap.add_argument("--system", help="ledger key: 750, nano, combined, 1000, 500, shadow_<book>")
     ap.add_argument("--month", help="YYYY-MM")
     ap.add_argument("--bundle", type=Path, help="a local bundle instead of R2's")
     ap.add_argument("--frozen-since", metavar="REF",

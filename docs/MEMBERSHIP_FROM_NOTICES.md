@@ -33,11 +33,11 @@ and the backtester says so. The Nifty 500 back to 1 Aug 1998 is in `nse_index_re
 
 - `scripts/update_membership_history.py` (daily sync) records NSE's lists. A list breaking NSE's size or sum rules is held back (DATA_CORRECTNESS §4),
   and it warns when the Nifty 1000 does not hold 1,000.
-- **The Nifty 1000 and the Nifty Total Market follow NSE's notices, not the hour NSE changes its file** (S309 L0, S330;
+- **The Nifty 1000, the Nifty Total Market and the Nifty 500 follow NSE's notices, not the hour NSE changes its file** (S309 L0, S330, S446;
   `src/engine/index_notices.py`). A notice counts for a night's list when it takes effect by the next session; from a month's signal to its end, by
-  the session after the next 1st (below). The Nifty 1000's change is recorded on its notice's date, the Total Market's on the night it is taken.
-  The Ultra Nano list and band apply the same notices first. The Total Market's parts (the Nifty 50, Next 50, Midcap 150, Smallcap 250, Microcap 250,
-  Nifty 500) are recorded as NSE serves them; the sum rule compares all seven with the due notices applied.
+  the session after the next 1st (below). The Nifty 1000's change is recorded on its notice's date, the two others' on the night it is taken.
+  The Ultra Nano list and band apply the same notices first. The Total Market's parts (the Nifty 50, Next 50, Midcap 150, Smallcap 250, Microcap 250)
+  are recorded as NSE serves them; the sum rule compares all seven with the due notices applied.
 - **The notices:** `scripts/nifty1000_notices.py` and `scripts/total_market_notices.py` read them into `data/reference/nse/nifty1000_notices.json` and
   `total_market_notices.json`, each morning (`nse_reference_sync.yml`) and each evening before the lists are used (`daily_sync.yml`); a ledger is
   read whole again when its `PARSER` rises. `scripts/check_index_anchor.py` compares our lists with NSE's two hosts and marks a notice both carry.

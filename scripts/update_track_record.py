@@ -59,7 +59,7 @@ from src.engine.track_record import (  # noqa: E402
 )
 from src.engine import systems  # noqa: E402
 from src.engine.model_record import record_cap  # noqa: E402
-from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_NANO, SYSTEMS  # noqa: E402
+from src.engine.extra_universe import RUN, SYSTEM_500, SYSTEM_750, SYSTEM_1000, SYSTEM_NAMES, SYSTEM_NANO  # noqa: E402
 from src.engine.index_universe import index_history  # noqa: E402
 from src.engine.systems import unpriced_members  # noqa: E402,F401  (also read as utr.unpriced_members)
 from src.engine import membership as membership_mod  # noqa: E402
@@ -375,9 +375,22 @@ def missing_sessions(index: pd.DatetimeIndex, as_of: pd.Timestamp, start: pd.Per
     return out
 
 
+def _gaps(adj_close, membership, start: pd.Period, months: int, frozen: set[str],
+          live: pd.Period | None) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
+    """({signal day: members without a close} of the worked-out months, the same of the live ones), frozen months apart.
+
+    A live month waits until every member is priced; a month worked out afterwards (before `live`, systems.recorded_from) has
+    nothing to wait for, so its gaps are named and it is made. RELINFRA traded on Mondays only from 22 Dec 2025 to 30 Jan
+    2026: the exchange itself has no close of it on two of the Nifty 500's signal days (S446)."""
+    every = {str(start + k) for k in range(months)}
+    worked = {m for m in every if live is not None and pd.Period(m, freq="M") < live}
+    named = unpriced_members(adj_close, membership, start, months, skip=frozen | (every - worked)) if worked else {}
+    return named, unpriced_members(adj_close, membership, start, months, skip=frozen | worked)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--system", default=SYSTEM_750, choices=list(SYSTEMS))
+    ap.add_argument("--system", default=SYSTEM_750, choices=list(RUN))
     ap.add_argument("--shadow", nargs="?", const=True, default=False,
                     help="a shadow record instead of the live one: alone, the Recommendation "
                          f"(750, from Nov 2026); or one of: {', '.join(SHADOWS)}")
@@ -436,7 +449,12 @@ def main() -> int:
         core = idx_info["Symbol"].unique().tolist() if not idx_info.empty else []
     extra: list[str] = []
     if system != SYSTEM_750:
-        listed = xl.nifty_1000_members() if system == SYSTEM_1000 else xl.members()
+        listed = xl.added_list(system)
+        if system == SYSTEM_500:
+            # Its own 500, not the 750 they are part of: a wider frame moved January to August 2026 by up to 1.4 points
+            # a month (docs/archive/S446_NIFTY_500/PLAN.md, 1.4). Without NSE's list the universe is empty: refused below.
+            own = set(listed["Symbol"])
+            core = [s for s in core if s in own]
         extra = [s for s in listed["Symbol"] if s not in set(core)]
     symbols = core + extra
     if not symbols:
@@ -569,16 +587,19 @@ def main() -> int:
     # The Nifty 1000's ~250 extra members are still being priced (S175): a month is
     # frozen only when every member of its signal close has a close that day, so a
     # book is never formed from the part of the index we happen to hold.
-    if system == SYSTEM_1000:
+    # The Nifty 500's are all in the 750, and a member without a close was left out of it in silence (S446): the same.
+    if system in (SYSTEM_1000, SYSTEM_500):
         # Only the months this run will freeze: a past month already in the ledger is
         # the record, and a close lost from it later must not block every new month.
         frozen = set() if args.force else set(load_ledger(ledger_file, start).get("months") or {})
-        gaps = unpriced_members(adj_close, membership, start, months, skip=frozen)
+        named, gaps = _gaps(adj_close, membership, start, months, frozen, systems.recorded_from(system))
+        for day, names in named.items():
+            print(f"  ! {day}: {SYSTEM_NAMES[system]} worked out without {', '.join(names)}: no close that day")
         if gaps:
             for day, names in gaps.items():
-                print(f"✗ {day}: {len(names)} Nifty 1000 member(s) without a close: "
+                print(f"✗ {day}: {len(names)} {SYSTEM_NAMES[system]} member(s) without a close: "
                       f"{', '.join(names[:20])}{' …' if len(names) > 20 else ''}")
-            print("✗ refusing to freeze the Nifty 1000 until every member is priced")
+            print(f"✗ refusing to freeze the {SYSTEM_NAMES[system]} until every member is priced")
             return 1
 
     # Per month: a forward-dated rule (members_only_scoring_from) is part of
@@ -693,6 +714,7 @@ def main() -> int:
         pit_from=pit_from,
         force=args.force,
         until=systems.last_month(system),
+        recorded_from=systems.recorded_from(system),
     )
 
     if book is not None and book.breadth_rule:

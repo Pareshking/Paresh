@@ -76,8 +76,9 @@ def say_earlier() -> None:
     """One line over a page shown in its earlier form, with the way to the new one: the same address without ?look=."""
     if in_earlier():
         query = urlencode({k: v for k, v in st.query_params.to_dict().items() if k != EARLIER[0]})
+        other = " It has no portfolio of the Nifty 500: what stands here is the Total Market's." if st.query_params.get("list") == "nifty500" else ""          # S446
         st.html('<p class="pg-cap">This is the site in its earlier form. Its figures come in every evening, but its words are no longer '
-                f'mended: where the two differ, the new page is right. <a href="?{html.escape(query)}" target="_self">Open the new page →</a></p>')
+                f'mended: where the two differ, the new page is right.{other} <a href="?{html.escape(query)}" target="_self">Open the new page →</a></p>')
 
 
 def _is_owner(owner_mode: Callable[[], bool]) -> bool:

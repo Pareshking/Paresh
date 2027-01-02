@@ -48,7 +48,8 @@ from src.engine.membership import coverage, members_on  # noqa: E402
 
 # Indices whose history follows NSE's notices over NSE's file (scripts/update_membership_history.NOTICES).
 NOTICES = {"nifty_1000": index_notices.NIFTY_1000_LEDGER,
-           index_notices.TOTAL_MARKET: index_notices.TOTAL_MARKET_LEDGER}
+           index_notices.TOTAL_MARKET: index_notices.TOTAL_MARKET_LEDGER,
+           index_notices.NIFTY_500: index_notices.TOTAL_MARKET_LEDGER}
 
 
 class AnchorError(RuntimeError):
@@ -136,7 +137,7 @@ def main(argv: list[str] | None = None) -> int:
                 continue                              # not recorded yet: nothing to anchor
             lists = {host: parse_symbols(fetch(base + fname)) for host, base in HOSTS.items()
                      if host not in NOT_ON.get(index, ())}
-            due = index_notices.due(index_notices.load(NOTICES[index]), today) if index in NOTICES else None
+            due = index_notices.due(index_notices.load_for(index, NOTICES[index]), today) if index in NOTICES else None
             rec = {"date_utc": today, **compare(history, index, lists, due)}
             if NOT_ON.get(index):
                 rec["not_published_on"] = list(NOT_ON[index])

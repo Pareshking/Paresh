@@ -35,6 +35,7 @@ ROOT = Path(__file__).resolve().parents[2]
 NIFTY_1000_LEDGER = ROOT / "data" / "reference" / "nse" / "nifty1000_notices.json"
 TOTAL_MARKET_LEDGER = ROOT / "data" / "reference" / "nse" / "total_market_notices.json"
 TOTAL_MARKET = "nifty_total_market"
+NIFTY_500 = "nifty_500"
 # How long after its effective day a notice still rules a list whose file NSE has already brought in line: past it NSE's
 # file is the newer word. A file that never followed stays overruled, as the Nifty 1000's was for twelve days.
 GRACE_DAYS = 7
@@ -209,18 +210,28 @@ def follow(symbols: Iterable[str], notices: Iterable[dict[str, Any]],
     return apply(symbols, read)
 
 
+def as_said_of(key: str, notices: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+    """`notices` as each speaks of the index `key`: its own two lists for the Total Market, its "parts" for an index that is
+    a part of it; a notice that says nothing of `key` is left out."""
+    boxes = [(n, n if key == TOTAL_MARKET else (n.get("parts") or {}).get(key)) for n in notices]
+    return [{**n, "included": box.get("included") or [], "excluded": box.get("excluded") or []} for n, box in boxes if box]
+
+
+def load_for(key: str, path: Path | str) -> list[dict[str, Any]]:
+    """`load` for the index `key`: a part of the Total Market (the Nifty 500, S446) is read from the Total Market's ledger."""
+    return as_said_of(key, load(path, parts=True)) if key == NIFTY_500 else load(path)
+
+
 def part_lists(notices: Iterable[dict[str, Any]], changes: pd.DataFrame | None = None
                ) -> Callable[[str, set[str]], set[str]]:
     """(index key, its list) -> that list once `notices` are applied to it, from what each notice says of the indices that
-    make up the Total Market ("parts"). Their own files are recorded as NSE serves them; the sum rule compares them so
+    make up the Total Market ("parts"). Their own files are recorded as NSE serves them but the Nifty 500's (S446); the sum rule compares them so
     (index_rules.judge, `after`)."""
     notices = list(notices)
     changes = _rows(changes) if notices else []
 
     def after(key, symbols):
-        boxes = [(n, n if key == TOTAL_MARKET else (n.get("parts") or {}).get(key)) for n in notices]
-        mine = [{**n, "included": box.get("included") or [], "excluded": box.get("excluded") or []}
-                for n, box in boxes if box]
+        mine = as_said_of(key, notices)
         return follow(symbols, mine, changes)[0] if mine else set(symbols)
     return after
 

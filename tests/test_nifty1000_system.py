@@ -32,7 +32,8 @@ def _rows(syms, tag="", industry="Financial Services"):
 def test_four_systems_in_order_with_the_old_keys_kept():
     assert xu.SYSTEMS == ("750", "1000", "nano", "combined")
     assert xu.SYSTEM_NAMES == {"750": "Nifty 750", "1000": "Nifty 1000",
-                               "nano": "> ₹2,000 Cr", "combined": "Combined"}
+                               "nano": "> ₹2,000 Cr", "combined": "Combined",
+                               "500": "Nifty 500"}         # S446: a record, not offered on a page yet
     assert xu.SYSTEM_INCEPTION["1000"] == "2026-11"
     assert systems.ledger_path("1000").name == "track_record_1000.json"
     assert systems.ledger_path("nano").name == "track_record_nano.json"     # unchanged
@@ -94,16 +95,16 @@ def test_a_freeze_is_refused_while_a_member_has_no_close_on_the_signal_day():
 def test_the_nightly_jobs_carry_the_fourth_system(monkeypatch):
     daily = (ROOT / ".github" / "workflows" / "daily_sync.yml").read_text()
     monthly = (ROOT / ".github" / "workflows" / "monthly_track_record.yml").read_text()
-    assert daily.count("for SYS in nano combined 1000; do") == 2      # release upload and R2 publish
-    assert "for SYSTEM in nano combined 1000; do" in monthly
-    # The precompute run with no --system ranks all three (S264 T02-011: this grepped the source and
+    assert daily.count("for SYS in nano combined 1000 500; do") == 2      # release upload and R2 publish
+    assert "for SYSTEM in nano combined 1000; do" in monthly                # the Nifty 500 comes with its record branch (S446)
+    # The precompute run with no --system ranks every system but the 750 (S264 T02-011: this grepped the source and
     # asserted `spec is not None`, which any existing path gives).
     pcs = importlib.import_module("scripts.precompute_systems")
     ran: list[str] = []
     monkeypatch.setattr(pcs, "run", ran.append)
     monkeypatch.setattr(sys, "argv", ["precompute_systems.py"])
     assert pcs.main() == 0
-    assert ran == [SYSTEM_NANO, SYSTEM_COMBINED, SYSTEM_1000]
+    assert ran == [SYSTEM_NANO, SYSTEM_COMBINED, SYSTEM_1000, xu.SYSTEM_500]
 
 
 def test_the_750s_nightly_ranking_gets_only_the_750s_caps():
@@ -222,4 +223,4 @@ def test_the_live_books_gap_is_named_not_only_the_completed_months():
     assert systems.unpriced_members(prices, h, start, completed) == {}
     assert systems.unpriced_members(prices, h, start, completed + 2) == {"2026-12-30": ["X"]}
     src = (ROOT / "src" / "engine" / "model_record.py").read_text(encoding="utf-8")
-    assert "unpriced_members(prices, membership, start, months + 2)" in src
+    assert "unpriced_members(prices, membership, start, months + 2, skip=worked_out)" in src

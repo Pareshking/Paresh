@@ -106,7 +106,7 @@ STATES = {
     "just sold": ({**SOLD, "sold": [out("tm", "more than 20% below its one-year high"), out("n1000", "more than 20% below its one-year high")]},
                   "<b>Sold from the paper portfolio at the close of 31 December:</b> at the check it was more than 20% below its one-year high. The Nifty 1000 portfolio sold it too, for the same reason. "
                   + FREE + "For Sai Life that high sets a line of <b>₹1,800</b>; it closed at ₹2,230."),
-    "in no group": ({"lists": [], "on": False}, "<b>Not in the paper portfolio, and it cannot be bought:</b> Sai Life is in none of our three groups of companies."),
+    "in no group": ({"lists": [], "on": False}, "<b>Not in the paper portfolio, and it cannot be bought:</b> Sai Life is in none of our four groups of companies."),
     "not known": ({**OFF, "list__known": False, "decided": False}, "<b>The paper portfolio could not be read just now,</b> so whether it holds this share is not known. " + FREE
                   + "Sai Life passes and is 2nd of the 200 shares counted; the next check is on 28 January."),
 }
