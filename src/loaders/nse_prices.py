@@ -425,6 +425,26 @@ def correct(close: pd.DataFrame, corrections: Iterable[dict[str, Any]] | None) -
     return out
 
 
+def on_joined_symbol(corrections: Iterable[dict[str, Any]] | None, columns: Iterable[str],
+                     renames: dict[str, Any] | None) -> tuple[list[dict[str, Any]], list[str]]:
+    """(corrections under the symbol the joined series carries, those no series carries).
+
+    A correction written under the name of its day (SUNCLAYLTD, now TVSHLTD; GAMMNINFRA, now AJRINFRA)
+    found no column once the series were joined, and was left out without a word (S331 F86).
+    """
+    have, out, lost = set(columns), [], []
+    for c in corrections or []:
+        s, seen = c["symbol"], set()
+        while s not in have and s in (renames or {}) and s not in seen:
+            seen.add(s)
+            s = _target(renames[s])
+        if s in have:
+            out.append({**c, "symbol": s})
+        else:
+            lost.append(f"{c['symbol']} {c['before']}")
+    return out, lost
+
+
 # A correction and the factor applied near its date this close (|log ratio|) are one action.
 CORRECTION_MATCH = 0.02
 
@@ -601,7 +621,7 @@ def _on_todays_codes(closes: pd.DataFrame, actions: pd.DataFrame, notes: dict[st
 
     renames = {**auto_renames(set(closes.columns)), **(notes.get("renames") or {})}
     # One basis for every caller (S264 C02-024): the kinds are chosen here, not by what the caller kept.
-    actions = na.basis_actions(actions)
+    actions = na.basis_actions(actions, na.READ_KINDS)
     moved = on_trading_symbol(actions, closes, renames)
     actions_moved = int((moved["symbol"] != actions["symbol"]).sum()) if len(actions) else 0
     factors, verdicts = _action_factors(closes, moved)
@@ -618,7 +638,8 @@ def _all_adjusted(closes: pd.DataFrame, actions: pd.DataFrame, notes: dict[str, 
     raw, landed, factors, verdicts, renames, not_joined, actions_moved = on_todays_codes(closes, actions, notes, of=of)
     joined = join_landed(factors, landed, product=True)
     # Before the adjustment: a correction that disagrees with the applied factor takes its place.
-    corrections, superseded, replacing = uncovered(notes.get("corrections"), joined, renames)
+    noted, no_series = on_joined_symbol(notes.get("corrections"), raw.columns, renames)
+    corrections, superseded, replacing = uncovered(noted, joined, renames)
     close = na.adjust(raw, joined)
     close = correct(close, corrections)
     return close, landed, close.notna().any(), {
@@ -626,6 +647,7 @@ def _all_adjusted(closes: pd.DataFrame, actions: pd.DataFrame, notes: dict[str, 
         "rights_issues": verdicts.loc[verdicts["kind"] == "rights", "verdict"].value_counts().to_dict(),
         "actions_moved_to_old_symbol": actions_moved,
         "corrections_superseded_by_an_action": superseded,
+        "corrections_without_a_series": no_series,
         "corrections_replacing_an_action": replacing,
         "renames_joined": len(landed),
         "renames_not_joined": not_joined,

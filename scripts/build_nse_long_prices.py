@@ -18,7 +18,8 @@ files and NSE's yearly list), keeps every stock any index ever listed
     nse_long_value.parquet   traded value per session, in Rs crore (NSE's own
                              TOTTRDVAL, which no split changes), joined the same way.
     nse_long_report.json     what was built: sessions, symbols, unpriced names,
-                             renames joined and refused, gaps filled from BSE.
+                             renames joined and refused, gaps filled from BSE,
+                             demergers on NSE's list nothing was taken out for.
     bse_fill_cells.csv       every close taken from BSE (symbol, date, BSE code,
                              BSE close), and bse_fill_gaps.csv every gap looked
                              at, filled or refused and why (src/loaders/bse_fill.py).
@@ -93,6 +94,82 @@ TEJHQ_ACTIONS = Path(__file__).resolve().parents[1] / "data" / "reference" / "te
 PRICE_KINDS = ("split", "bonus", "consolidation", "demerger", "bonus_preference")
 
 
+DEMERGERS = Path(__file__).resolve().parents[1] / "data" / "reference" / "known_demergers.csv"
+
+
+def with_known_demergers(actions: pd.DataFrame, path: Path = DEMERGERS) -> tuple[pd.DataFrame, int]:
+    """NSE's actions plus a demerger row for each scheme a source says was one (S331; each row has its source).
+
+    NSE lists many demergers only as a "Scheme Of Arrangement", which a merger can be too, so nse_adjusted
+    prices one only on a fall over 15% (SCHEME_CAP). Wipro 2013 and Reliance Capital 2017 fell 8 to 12% and stayed
+    as losses. The demerger's own fall still prices it.
+    """
+    d = pd.read_csv(path, parse_dates=["ex_date"])
+    rows = d.assign(series="EQ", date=d["ex_date"], purpose="Demerger (known_demergers.csv)", kind="demerger", price_factor=np.nan)[
+        ["date", "series", "symbol", "ex_date", "purpose", "kind", "price_factor"]]
+    return pd.concat([actions, rows], ignore_index=True), int(len(rows))
+
+
+SPLIT_OFF_DAYS = 400          # a new company lists within this many days of the parent's ex-date
+MOVED_DAYS = 15               # NSE lists one demerger under its first ex-date and its later one: IDFC 29 Sep and 1 Oct 2015, YAARI 25 Aug and 1 Sep 2022
+
+
+def first_rows(prices: pd.DataFrame) -> pd.DataFrame:
+    """Each symbol's first row (date, symbol, prev_close) but those of the file's own first days, which are no new listings."""
+    p = prices.loc[prices["series"].isin(na.PRICE_SERIES), ["date", "symbol", "prev_close"]]
+    first = p.sort_values("date", kind="stable").drop_duplicates("symbol")
+    return first[(first["date"] > p["date"].min() + pd.Timedelta(days=15)) & (first["prev_close"] > 0)]
+
+
+def missed_demergers(first: pd.DataFrame, raw: pd.DataFrame, actions: pd.DataFrame, factor_days: pd.DataFrame) -> list[str]:
+    """Demergers on NSE's list the build took nothing out for, one line each (S331, S426): GENUSPOWER's of 6 Feb 2026 stood so for eleven months.
+
+    An action NSE calls a demerger is named whenever our factor does not step on its ex-date. One it files only as a scheme, which a merger can be
+    too, is named when NSE's prices prove it: a demerged company's first "previous close" is its parent's last close before the ex-date (ZEEMEDIA
+    2017 and WELCORP 2014 hardly fell). One taken out on the date with day and month exchanged is no miss (GENUSPOWER is listed on 2 Jun 2026 too), nor
+    one taken out on another date NSE lists for it (MOVED_DAYS), nor that of a share with no close after it. `first`: first_rows of every symbol; `raw`: NSE's closes by the ticker of the day;
+    `factor_days`: our closes over those, a demerger taken out being a step in it. The fix is a correction in notes.json, with its source.
+    """
+    kinds = actions[actions["kind"].isin(["demerger", "scheme"])].copy()
+    kinds["ex"] = pd.to_datetime(kinds["ex_date"], errors="coerce")
+    kinds = kinds.dropna(subset=["ex"]).sort_values("kind", kind="stable").drop_duplicates(["symbol", "ex"])
+    by_close = first.groupby(first["prev_close"].round(2))
+
+    def taken(symbol: str, day: pd.Timestamp | None) -> bool:
+        f = factor_days[symbol].dropna() if day is not None else pd.Series(dtype=float)
+        a, b = f[f.index < day], f[f.index >= day]
+        return bool(len(a) and len(b) and abs(float(a.iloc[-1] / b.iloc[0]) - 1) >= 5e-4)
+
+    out, dates = {}, kinds.groupby("symbol")["ex"].agg(list)
+    for r in kinds.itertuples():
+        if r.symbol not in factor_days.columns:
+            continue
+        s = raw[r.symbol].dropna()
+        before, after = s[s.index < r.ex], s[s.index >= r.ex]
+        same = [na._swapped(r.ex), *(d for d in dates[r.symbol] if abs(d - r.ex).days <= MOVED_DAYS)]      # its own date among them
+        if before.empty or after.empty or any(taken(r.symbol, d) for d in same):
+            continue
+        last, new = round(float(before.iloc[-1]), 2), first.iloc[:0]
+        if last in by_close.groups:
+            new = by_close.get_group(last)
+            new = new[(new["date"] > r.ex) & (new["date"] <= r.ex + pd.Timedelta(days=SPLIT_OFF_DAYS)) & (new["symbol"] != r.symbol)]
+        if len(new) or r.kind == "demerger":
+            day = after.index[0].date()
+            out[r.symbol, day] = f"{r.symbol} {day}: " + (f"{', '.join(new['symbol'])} listed on {new['date'].iloc[0].date()}" if len(new) else str(r.purpose))
+    return [out[k] for k in sorted(out)]
+
+
+def not_taken_out(first: pd.DataFrame, raw: pd.DataFrame, ours: pd.DataFrame, actions: pd.DataFrame, renames: dict, landed: dict) -> list[str]:
+    """missed_demergers for the closes just built. A fault in this check is one line of the report: it never stops the build."""
+    try:
+        there = {s: npx.landed_in(landed, s) for s in raw.columns}
+        factor_days = pd.DataFrame({s: ours[c].reindex(raw.index) / raw[s] for s, c in there.items() if c in ours.columns})
+        # NSE's list names a company by its later ticker (RELMEDIA) while the prices of the day are under the old one (ADLABSFILM)
+        return missed_demergers(first, raw, npx.on_trading_symbol(actions, raw, renames), factor_days)
+    except Exception as exc:  # noqa: BLE001
+        return [f"not checked: {type(exc).__name__}: {exc}"]
+
+
 def with_tejhq(actions: pd.DataFrame, path: Path = TEJHQ_ACTIONS,
                days: int = 5) -> tuple[pd.DataFrame, int]:
     """NSE's actions plus TejHQ's where NSE lists none for that stock nearby.
@@ -120,14 +197,15 @@ def with_tejhq(actions: pd.DataFrame, path: Path = TEJHQ_ACTIONS,
 
 def build(prices: pd.DataFrame, actions: pd.DataFrame, notes: dict, renames: dict,
           keep: list[str], *, bse: pd.DataFrame | None = None, isin_history: pd.DataFrame | None = None,
-          current_isins: dict[str, str] | None = None, fill_log: dict | None = None
+          current_isins: dict[str, str] | None = None, fill_log: dict | None = None, first: pd.DataFrame | None = None
           ) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     """(adjusted closes, traded value in Rs Cr, report) for `keep`, from NSE's raw rows.
 
     `bse` (BSE's table) fills NSE-only gaps in the RAW closes before anything is
     adjusted (src/loaders/bse_fill.py); `fill_log`, when given, receives the
     filled cells and every gap's verdict ("cells", "gaps"). Traded value is not
-    filled: it is NSE's own turnover, and NSE dealt nothing those days.
+    filled: it is NSE's own turnover, and NSE dealt nothing those days. With `first`
+    (first_rows of every symbol) the report names the demergers nothing was taken out for.
     """
     w = na.wide(prices)
     for k in w:
@@ -152,6 +230,8 @@ def build(prices: pd.DataFrame, actions: pd.DataFrame, notes: dict, renames: dic
     value = value.copy()
     value.loc[rescaled] = value.loc[rescaled] / nse_value.MIRROR_SCALE
     adj, report = npx.adjusted_close(close, actions, keep, notes=notes)
+    if first is not None:
+        report["demergers_not_taken_out"] = not_taken_out(first, close, adj, actions, renames, report["renames_landed"])
     report["copied_sessions_dropped"] = [str(d.date()) for d in copies.index]
     report["bse_fill"] = fill_report
     # Left after that, a day NSE cannot have traded (src/loaders/nse_calendar.py):
@@ -265,6 +345,7 @@ def main(argv=None) -> int:
     print(f"full bhavcopy: {full_added:,} stock-days Pd left out added")
     renames = {**auto_renames(set(prices["symbol"].dropna().unique())), **(notes.get("renames") or {})}
     keep, raw = wanted_symbols(notes, renames)
+    first = first_rows(prices)
     prices = prices[prices["symbol"].isin(raw)]
     # The daily corporate-action files, through their own pack (owner, 2026-10-07:
     # one request pair per day, one at a time, was ~32 of the build's ~33 minutes).
@@ -276,6 +357,8 @@ def main(argv=None) -> int:
     if len(bc_rows):
         bc_rows.to_parquet(args.out / ACTIONS_PACK_FILE, index=False, compression="zstd")
     actions, from_tejhq = with_tejhq(read_actions(reader, archive, args.since, until, bc_rows=bc_rows))
+    actions, known_demergers = with_known_demergers(actions)
+    print(f"demergers NSE lists only as a scheme: {known_demergers} added from known_demergers.csv")
     actions = actions[actions["symbol"].isin(raw)] if len(actions) else actions
     print(f"keeping {len(keep)} symbols ({len(raw)} raw tickers): "
           f"{len(prices):,} price rows, {len(actions):,} actions")
@@ -292,11 +375,13 @@ def main(argv=None) -> int:
         print(f"::warning::no BSE table at {args.bse}: NSE-only gaps stay empty")
     log: dict = {}
     close, value, report = build(prices, actions, notes, renames, keep, bse=bse, isin_history=isin_hist,
-                                 current_isins=current, fill_log=log)
+                                 current_isins=current, fill_log=log, first=first)
     args.out.mkdir(parents=True, exist_ok=True)
     log["cells"].to_csv(args.out / FILL_CELLS_FILE, index=False)
     log["gaps"].to_csv(args.out / FILL_GAPS_FILE, index=False)
     print("BSE fill:", json.dumps(report["bse_fill"]))
+    for line in report["demergers_not_taken_out"]:
+        print(f"::warning::a demerger the price file has not taken out: {line} (add a sourced correction to data/nse_prices/notes.json)")
     close.to_parquet(args.out / CLOSE_FILE, compression="zstd")
     value.to_parquet(args.out / VALUE_FILE, compression="zstd")
     report = {**report, **run_fields(from_tejhq, args.since, until, days), "full_bhavcopy_rows_added": full_added}

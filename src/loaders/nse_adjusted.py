@@ -83,19 +83,28 @@ ACTION_KINDS = ("split", "bonus", "consolidation")
 # consolidations, demergers and rights, so a scheme NSE filed for a demerger and a dividend of 10% or more stayed in
 # its closes while the long file took them out (S264 C02-024).
 BASIS_KINDS = ACTION_KINDS + ("demerger", "scheme", "rights", "dividend")
+# Preference shares given free are read too where NSE's whole list is at hand, as the long file's build has it (_preference_bonus).
+# The two-year store does not keep them: behind the ranking and the record a payout stays as it is until the owner decides that (S331, F80).
+READ_KINDS = BASIS_KINDS + ("bonus_preference",)
 
 
-def basis_actions(actions: pd.DataFrame) -> pd.DataFrame:
-    """The rows of `actions` the price basis reads (BASIS_KINDS)."""
+def basis_actions(actions: pd.DataFrame, kinds: tuple[str, ...] = BASIS_KINDS) -> pd.DataFrame:
+    """The rows of `actions` the price basis reads (`kinds`)."""
     if actions is None or actions.empty or "kind" not in actions.columns:
         return actions
-    return actions[actions["kind"].isin(BASIS_KINDS)]
+    return actions[actions["kind"].isin(kinds)]
 DEMERGER_FLOOR, DEMERGER_CAP = 0.05, 0.98   # a demerger's fall is applied only inside this
 # A scheme of arrangement is priced as a demerger only on a fall beyond 15%:
 # a merger or capital change under the same words leaves the price where it
 # trades, and an ordinary down day on its ex-date must stay a real move.
 SCHEME_CAP = 0.85
 SMALL_FACTOR, SMALL_DAYS = 0.7, 45
+# After a demerger the old share can sit at its lower price limit for days (GFLLIMITED 2019: 13 sessions, 95.95 to 42.05; GREENPLY
+# 2019: four). Those falls are part of the demerger's (user, 26 Dec 2026: "Yes"); runs up stay a return: against what the holder
+# really had, old and new share together, the rule is nearer in 11 of 13 runs down and in 3 of 10 runs up (S331).
+LOCK_LIMITS = (0.05, 0.10, 0.20)
+LOCK_MIN_DAYS = 2             # one day at a limit is an ordinary move
+LOCK_TICK, LOCK_BAND = 0.06, 0.0015   # the limit price is rounded to a tick; the band is for dear shares
 
 
 def gap_days(close: pd.DataFrame, prev_close: pd.DataFrame,
@@ -182,6 +191,16 @@ def _confirms(move: float, factor: float) -> bool:
     return off < CONFIRM_BAND and off < abs(np.log(move))
 
 
+def locked_moves(s: pd.Series, day: pd.Timestamp) -> list[tuple[pd.Timestamp, float]]:
+    """[(session, its move)] for the unbroken run of sessions at the lower daily limit straight after `day`."""
+    after, run = s[s.index >= day].dropna(), []
+    for prev, now, when in zip(after.iloc[:-1], after.iloc[1:], after.index[1:]):
+        if prev < 2 or not any(abs(now - prev * (1 - lim)) <= max(LOCK_TICK, LOCK_BAND * prev) for lim in LOCK_LIMITS):
+            break
+        run.append((when, float(now / prev)))
+    return run if len(run) >= LOCK_MIN_DAYS else []
+
+
 def action_factors(close: pd.DataFrame, actions: pd.DataFrame
                    ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """(factors: dates x symbols, 1 except on a confirmed ex-date; one row per action).
@@ -191,7 +210,8 @@ def action_factors(close: pd.DataFrame, actions: pd.DataFrame
       date swapped   it did so on the date with day and month exchanged (Bc
                      files print some ex-dates month-first: E2E, MCX, VGL)
       demerger       a demerger, priced at the ex-date's own fall (the value
-                     that left with the new company), as Screener does
+                     that left with the new company), as Screener does;
+                     the days it then stays at its lower limit too (locked_moves)
       no move        the price did not move by it -- a duplicate date, or a
                      factor the market did not see
       duplicate      the same action already applied on that session: the Bc
@@ -242,6 +262,8 @@ def action_factors(close: pd.DataFrame, actions: pd.DataFrame
         elif verdict != "no move":
             done.add(key)
             factors.at[day, r.symbol] *= factor
+            for when, lock in locked_moves(s, day) if verdict == "demerger" else ():
+                factors.at[when, r.symbol] *= lock
         elif SMALL_FACTOR <= r.bc_factor < 1:
             small.append((len(rows), r, day, move))
         rows.append({**out, "session": day, "move": move, "verdict": verdict})
@@ -278,7 +300,7 @@ def action_factors(close: pd.DataFrame, actions: pd.DataFrame
         before = float(s[s.index < r.date].dropna().iloc[-1])
         factor = rights_factor(before, r.issue_price, r.ratio_new, r.ratio_held)
         verdict = "no terms" if np.isnan(r.issue_price) else "not in the money"
-        if np.isfinite(factor) and RIGHTS_FLOOR < factor < 1 - STEP_TOL:
+        if np.isfinite(factor) and factor < 1 - STEP_TOL and (factor > RIGHTS_FLOOR or _confirms(move, factor)):
             verdict = "rights"
             factors.at[day, r.symbol] *= factor
         rows.append({**out, "bc_factor": factor, "session": day, "move": move, "verdict": verdict})
@@ -332,6 +354,22 @@ def action_factors(close: pd.DataFrame, actions: pd.DataFrame
 # WYETH's Rs 145 the same day, PATNI 2010, IDFC 2023 (23 events, 2008-2026).
 # Factor C / (C + D) on the ex-date, C its close (since 11 Nov 2026; was (P - D) / P).
 LARGE_DIVIDEND = 0.10
+PREFERENCE_FACE = 10.0        # rupees: every bonus preference share NSE has listed with a ratio has this face value but ZEEL's Re 1
+
+
+def _preference_bonus(actions: pd.DataFrame) -> pd.DataFrame:
+    """One row per (symbol, ex-date) bonus of preference shares: its face value for each share held.
+
+    A payout in paper: SIYSIL gave 4 + 3 preference shares of Rs 10 for each share on 21 Aug 2026, Rs 70 on a price of 647.55
+    (S331). NSE lists the two series as two rows, and each again in its daily file: a ratio counts once. Most are
+    far under LARGE_DIVIDEND (TVSMOTOR 2025 Rs 40 on 3,295) and change nothing.
+    """
+    a = actions[(actions["kind"] == "bonus_preference") & actions["ex_date"].notna() & (actions["symbol"] != "ZEEL")].copy()
+    ratio = a["purpose"].fillna("").str.upper().str.extract(r"(?:NCRPS|RPS|NCPS|PREF[A-Z ]*)\D*(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)")
+    a["amount"] = pd.to_numeric(ratio[0]) / pd.to_numeric(ratio[1]) * PREFERENCE_FACE
+    a["date"] = pd.to_datetime(a["ex_date"]).dt.normalize().astype("datetime64[ns]")
+    a = a[a["amount"] > 0].drop_duplicates(["symbol", "date", "amount"])
+    return a.groupby(["symbol", "date"], as_index=False)["amount"].sum()
 
 
 def _dividends(actions: pd.DataFrame) -> pd.DataFrame:
@@ -349,10 +387,12 @@ def _dividends(actions: pd.DataFrame) -> pd.DataFrame:
     text = actions["purpose"].fillna("").str.upper()
     a = actions[(actions["kind"] == "dividend") & actions["ex_date"].notna()
                 & ~text.str.contains(r"RI?GH?TS?\b|\bRHT")].copy()
-    if a.empty:
+    paper = _preference_bonus(actions)
+    if a.empty and paper.empty:
         return pd.DataFrame(columns=cols)
     a["date"] = pd.to_datetime(a["ex_date"]).dt.normalize().astype("datetime64[ns]")
     a["amount"] = [dividend_amount(t) for t in a["purpose"].fillna("")]
+    a = pd.concat([a[["symbol", "date", "amount"]], paper], ignore_index=True)
     a = a[a["amount"] > 0]
     return (a.groupby(["symbol", "date"], as_index=False)["amount"].max())[cols]
 
@@ -365,7 +405,8 @@ def _dividends(actions: pd.DataFrame) -> pd.DataFrame:
 # theoretical ex-rights price over the last close before the ex-date,
 #     (held x P + new x S) / ((held + new) x P),   S = face value + premium.
 # Only an issue priced under the market moves the price; a factor below
-# RIGHTS_FLOOR is a misread, not a rights issue.
+# RIGHTS_FLOOR is a misread unless the ex-date's fall confirms it (F98: TIL 28:10 at par,
+# 26 Mar 2024, x0.276, and SADHNANIQ 8:1 at par, 18 Feb 2026, x0.270, fell to x0.28 and x0.30).
 RIGHTS_FLOOR = 0.3
 
 

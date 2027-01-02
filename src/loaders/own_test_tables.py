@@ -56,7 +56,15 @@ def share_locks(prev, close, high, low, raw, years, widths) -> tuple[np.ndarray,
 def locks(bars: pd.DataFrame) -> pd.DataFrame:
     """symbol, date, value for every locked day of `bars`: symbol, date, high, low, close (one basis), raw_close."""
     d = bars.sort_values(["symbol", "date"], kind="stable").reset_index(drop=True)
-    prev = d.groupby("symbol", observed=True)["close"].shift().to_numpy("float64")
+    by = d.groupby("symbol", observed=True)
+    prev, printed = (by[c].shift().to_numpy("float64") for c in ("close", "raw_close"))
+    close, raw = d["close"].to_numpy("float64"), d["raw_close"].to_numpy("float64")
+    # The days a share stands at its lower limit straight after a demerger are part of the demerger's fall, so the adjusted close does not move on them
+    # (nse_adjusted.locked_moves); nobody could sell all the same. Such a day, and never the ex-date itself, is read from the close printed the day before.
+    with np.errstate(invalid="ignore", divide="ignore"):
+        taken = (np.abs(close / prev - 1) < 1e-5) & (np.abs(np.log(raw / printed)) > STEP)
+    after = pd.Series(taken).groupby(d["symbol"], observed=True).shift(fill_value=False).to_numpy(bool)
+    prev = np.where(taken & after, printed * close / raw, prev)
     side, whole = np.zeros(len(d), np.int8), np.zeros(len(d), np.int8)
     years = d["date"].dt.year.to_numpy()
     for a, b, widths in BANDS:
