@@ -154,7 +154,7 @@ def no_high_reason(short_history, sessions: int | None = None) -> str:
 
 
 def assess(rank_df: pd.DataFrame, symbols: list[str], rules: Rules = Rules(),
-           sessions: dict[str, int] | None = None, day=None, book=None) -> pd.DataFrame:
+           sessions: dict[str, int] | None = None, day=None, book=None, no_close_of=()) -> pd.DataFrame:
     """One row per holding with its room on each rule and a status. `sessions`: closes in each
     stock's 52-week window, to say how far a recent listing is from having a 52W high.
 
@@ -163,7 +163,8 @@ def assess(rank_df: pd.DataFrame, symbols: list[str], rules: Rules = Rules(),
     cushion means the rule is already broken. Symbols not in the ranking come
     back with status "unknown": no rule can be checked for them.
 
-    A stock with no close on the ranking's session (⏸, `day`) is sold, as the record sells it (S309 L4).
+    A stock with no close on the ranking's session (⏸, `day`) is sold, as the record sells it (S309 L4). `no_close_of`: the
+    holdings without one that the ranking has no row for either (actions.Plan.no_close).
 
     `symbols` are read as holdings: each counts in the places of rule 1 where the keep rules pass it. `book`: the other
     stocks held with them, for a caller that asks about one of a book.
@@ -177,7 +178,8 @@ def assess(rank_df: pd.DataFrame, symbols: list[str], rules: Rules = Rules(),
     rows = []
     for sym in symbols:
         if sym not in by_sym.index:
-            rows.append({"Symbol": sym, "status": UNKNOWN, "why": "not in the ranked universe"})
+            rows.append({"Symbol": sym, "status": SELL, "why": no_close_reason(day)} if sym in no_close_of else
+                        {"Symbol": sym, "status": UNKNOWN, "why": "not in the ranked universe"})
             continue
         r = by_sym.loc[sym]
         # A holding above the buying rule's average passes the record's filters whatever its exit average says (backtester:

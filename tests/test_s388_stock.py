@@ -205,6 +205,18 @@ def test_a_share_that_outgrew_its_list_is_still_held_and_is_sold():
     assert w["rule"].startswith("<b>In the paper portfolio since") and not w["offlist"] and w["rule"].endswith("The portfolio of smaller companies holds it too; it is no longer one of the smaller companies, so it is sold at the close of 31 December.")
 
 
+def test_a_held_share_without_a_close_did_not_leave_its_list():
+    """28 January 2027, rehearsed: a smaller company held, on its list, without a close that day, so without a row in the ranking. The page said it was
+    no longer one of the smaller companies and would be sold in February; it is sold the next day, for the missing close (S458)."""
+    x = {"k": "small", "of": 464, "held": True, "since": "2026-11-02", "bought": [100.0, 12.0], "plan": "sell", "no_close": True}
+    w, r = said(lists=[], left=[x])
+    assert r is None and not w["offlist"] and w["rulehead"] == "One: a share without a close on the day of the check is sold."
+    assert w["rule"].endswith("It had no close on 30 December, the day of the check, and is sold at the close of 31 December.")
+    assert "no longer" not in w["rule"] + w["norules"]
+    w, _ = said(lists=[], left=[x | {"plan": None}], decided=False)
+    assert w["rule"].endswith("It has no place now, as we have no price of 30 December. A share without a close on the day of the check is sold; the next check is on 28 January.")
+
+
 def test_what_could_not_be_read_is_never_said_to_be_so():
     """With no record to read the page said "does not hold it"; with a list missing, "it is on none of our lists"."""
     w, r = said(list__held=False, list__known=False, on=False)

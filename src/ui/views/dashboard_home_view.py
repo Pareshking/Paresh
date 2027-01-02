@@ -1550,9 +1550,9 @@ def gather(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_close: pd.S
     # The labels under each holding and the book by sector read NSE's sector (S226 (A)) from a copy;
     # the plan reads rank_df itself, whose Industry is the sector cap (switched with S198, January 2027).
     shown = display_labels(rank_df, system)
-    a = assess(shown, symbols, rules, day=as_of)
+    from src.ui.model_plan import model_plan, without_a_close
+    a = assess(shown, symbols, rules, day=as_of, no_close_of=without_a_close(symbols, rank_df, adj_close))
     check, fill = next_rebalance(as_of)
-    from src.ui.model_plan import model_plan
     plan = model_plan(book, record, rank_df, adj_close, benchmark_close, system, check)   # the same plan as Actions (S154)
     n_sess = sessions_between(as_of, check)
 

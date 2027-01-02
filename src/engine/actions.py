@@ -29,6 +29,7 @@ class Plan:
     weights: pd.Series = field(default_factory=lambda: pd.Series(dtype=float))
     off_list: dict[str, str] = field(default_factory=dict)   # sells by the list rule: {holding: why} (S198 (e) D6)
     ended: str = ""   # the system ends before the book this plan would buy: no trade, and why (S198 (e) D4)
+    no_close: list[str] = field(default_factory=list)   # sells the ranking has no row for: no close on its session (S458)
 
 
 def off_list_reasons(off: list[str], system: str, day, *, list_name: str, rule: str = "",
@@ -98,7 +99,8 @@ def plan_rebalance(
     """Sells, buys and holds if the rebalance were struck at today's close.
 
     `holdings` not in the ranking cannot be judged and are left out of the
-    plan (the page lists them separately). Weights are the strategy's equal
+    plan (the page lists them separately); model_plan adds the ones the record
+    sells because the ranking's session has no close of them. Weights are the strategy's equal
     weight projected onto the stock and sector caps.
 
     `exit_ema`: the average a holding is kept above, as `buffer_n` is the place it is kept to
