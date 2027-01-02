@@ -8,8 +8,13 @@ and now reports them itself, once per run, in the alert job's words.
 """
 import datetime as dt
 import importlib.util
+import json
+import os
 import pathlib
+import shutil
+import subprocess
 
+import pytest
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -150,3 +155,61 @@ def test_the_scan_and_the_watchdog_agree_on_which_runs_ran(monkeypatch):
              dict(_run(8, conclusion="cancelled"), run_started_at=None), _run(9, conclusion="timed_out")]
     assert [scan.ran(r) for r in cases] == [watchdog_ran(r) for r in cases]
     assert [scan.ran(r) for r in cases] == [True, True, False, False, False, True, True, True, True]
+
+
+def _jobs(*rows):
+    return {"jobs": [{"name": n, "conclusion": c, "steps": [{"name": "s", "conclusion": c}] * steps} for n, c, steps in rows]}
+
+
+REPLACED = _jobs(("pack", "success", 5), ("night", "cancelled", 0))
+TIMED_OUT = _jobs(("pack", "success", 5), ("night", "cancelled", 5))
+
+
+def test_a_run_whose_job_only_waited_its_turn_is_read_past(monkeypatch):
+    """S430: the app pack's `night` runs one at a time, and of those that wait GitHub keeps the newest. The run of one that was replaced ends
+    "cancelled" many minutes after it began, which by the time alone is a timeout: on a usual evening it would have opened the failure issue."""
+    scan = _scan()
+    run = _run(1, conclusion="cancelled", event="workflow_run", by=OWNER, took=900)
+    for jobs, waited in ((_jobs(("pack", "timed_out", 3)), False), (TIMED_OUT, False), (REPLACED, True)):
+        monkeypatch.setattr(scan, "_gh", lambda *a, jobs=jobs, **k: json.dumps(jobs))
+        assert scan.only_waited("o/r", run) is waited
+    assert not scan.only_waited("o/r", _run(2, conclusion="failure", event="workflow_run", by=OWNER))
+    assert not scan.only_waited("o/r", _run(3, conclusion="cancelled", event="workflow_run", by=OWNER, took=30))      # `ran` tells this one without asking
+
+    def refused(*a, **k):
+        raise RuntimeError("HTTP 502")
+    monkeypatch.setattr(scan, "_gh", refused)
+    assert not scan.only_waited("o/r", run)                                 # not known: it stays one that ran, and is told
+
+
+def test_the_scan_takes_the_run_before_one_that_only_waited(monkeypatch):
+    scan = _scan()
+    green = _run(1, conclusion="success", event="workflow_run", by=OWNER, at="2027-01-05T17:20:00Z")
+    waited = _run(2, conclusion="cancelled", event="workflow_run", by=OWNER, at="2027-01-05T17:25:00Z", took=900)
+
+    def gh(*a, **k):
+        if a[1].endswith("workflows?per_page=100"):
+            return json.dumps({"workflows": [{"name": NAME, "id": 7}]})
+        return json.dumps(REPLACED if "/jobs" in a[1] else {"workflow_runs": [waited, green]})
+    monkeypatch.setattr(scan, "_gh", gh)
+    assert [r["id"] for r in scan._runs("o/r", [NAME])] == [1]
+
+
+@pytest.mark.parametrize(("jobs", "took", "told"), [(REPLACED, 900, False), (TIMED_OUT, 900, True), (TIMED_OUT, 60, False), (None, 900, True)])
+def test_the_alert_job_says_nothing_of_a_run_that_only_waited(tmp_path, jobs, took, told):
+    """The gate as it stands in the workflow, with a `gh` that answers with these jobs (None: GitHub does not answer)."""
+    if not (shutil.which("jq") and shutil.which("bash")):
+        pytest.skip("needs bash and jq")
+    wf = yaml.safe_load((ROOT / ".github/workflows/scheduled_failure_alert.yml").read_text(encoding="utf-8"))["jobs"]["alert"]
+    assert wf["env"]["RUN_ID"] == "${{ github.event.workflow_run.id }}"
+    gate = next(s["run"] for s in wf["steps"] if s.get("id") == "gate")
+    (tmp_path / "jobs.json").write_text(json.dumps(jobs))
+    gh = tmp_path / "gh"
+    gh.write_text("#!/bin/bash\nexit 1\n" if jobs is None else f'#!/bin/bash\njq -r "$4" {tmp_path}/jobs.json\n')
+    gh.chmod(0o755)
+    run = _run(1, conclusion="cancelled", took=took)
+    env = {"PATH": f"{tmp_path}:{os.environ['PATH']}", "GITHUB_OUTPUT": str(tmp_path / "out"), "GH_REPO": "o/r", "RUN_ID": "1", "CONCLUSION": "cancelled",
+           "STARTED": run["run_started_at"], "UPDATED": run["updated_at"]}
+    subprocess.run(["bash", "-c", gate], env=env, check=True, capture_output=True, text=True)
+    out = (tmp_path / "out").read_text()
+    assert ("alert=yes" in out) is told and (f"conclusion=cancelled after {took}s" in out) is told

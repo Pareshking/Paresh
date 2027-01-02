@@ -159,6 +159,20 @@ def stopped(repo: str, run: dict) -> bool:
     return any(j.get("conclusion") == "skipped" and j.get("name") != "look" for j in jobs)
 
 
+def only_waited(repo: str, run: dict) -> bool:
+    """A cancelled run none of whose jobs was stopped at work: the one that was cancelled had been waiting its turn, and a newer run took its
+    place (S430: the app pack's `night`, one at a time). However long it waited it says nothing, as a run replaced in the queue does; `ran` tells
+    by the time alone and takes it for a timeout. The alert job's gate asks the same of GitHub."""
+    if run.get("conclusion") != "cancelled" or not unattended(run) or not ran(run):
+        return False
+    try:
+        jobs = json.loads(_gh("api", f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100")).get("jobs", [])
+    except (RuntimeError, ValueError) as exc:
+        print(f"could not read the jobs of run {run['id']}, so it counts as one that ran: {exc}")
+        return False
+    return not any(j.get("steps") and j.get("conclusion") not in ("success", "skipped") for j in jobs)
+
+
 def green_since(runs: list[dict], names: list[str], since: str) -> dict[str, list[dict]]:
     """Every green unattended main run of each watched name created at or after `since`, oldest first.
 
@@ -258,7 +272,7 @@ def _runs(repo: str, names: list[str]) -> list[dict]:
         got = json.loads(_gh("api", f"repos/{repo}/actions/workflows/{ids[name]}/runs"
                                     "?branch=main&status=completed&per_page=30"))
         rows = got.get("workflow_runs", [])
-        runs += [r for r in rows if not stopped(repo, r)] if name in LOOKS_FIRST else rows
+        runs += [r for r in rows if not only_waited(repo, r) and not (name in LOOKS_FIRST and stopped(repo, r))]
     return runs
 
 

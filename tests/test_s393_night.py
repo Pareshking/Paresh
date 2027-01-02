@@ -573,9 +573,17 @@ def job(monkeypatch, bench, tmp_path):
         told = {"key": now[page], "same": True, "unnamed": [], "seconds": 1, "mb": 1, "made": []} | said.get(page, {})
         if told.pop("fails", False):
             return None
+        meanwhile = told.pop("meanwhile", None)
         (work / f"{page}.json").write_bytes(frame.text({"of": told["key"]}))
+        for folder in told["made"]:
+            (work / "made" / folder).mkdir(parents=True, exist_ok=True)
+            (work / "made" / folder / "a.json").write_text(f'"{folder}"')
         (work / f"{page}-0.about").write_text(json.dumps(told))
         now.update(told.pop("then", {}))
+        if meanwhile:
+            with monkeypatch.context() as m:        # the other night is on a machine of its own
+                m.setenv("APP_DISK_MEMO_DIR", str(tmp_path / "another machine"))
+                meanwhile()
         return ""
     monkeypatch.setattr(script, "_child", child)
 
@@ -610,6 +618,109 @@ def test_a_page_that_is_not_certain_is_left_out(job, told):
     said["market"] = told
     left, got = run()
     assert left == 1 and got == {p: k for p, k in now.items() if p != "market"}
+
+
+# ── two nights at once (S430) ─────────────────────────────────────────────────
+
+def _in_r2(bench) -> dict:
+    s = night._fetch("pages", {}, bench)
+    for part in s["list"]["files"]:
+        night._part(s, part)
+    return {p: json.loads(night._part(s, f"{p}.json"))["of"] for p in s["list"]["pages"]}
+
+
+def test_an_older_night_that_ends_last_takes_nothing_from_the_newer_one(job, bench, tmp_path):
+    """1 January 2027: run 53170948523, begun before new data came, put its seven pages over the eight of run 53170992051; the Dashboard was gone."""
+    now, said, _, run = job
+    ours = [*script.PAGES]
+
+    def newer():
+        now.update({p: f"{p}2" for p in script.PAGES})
+        said.clear()
+        assert script.run(tmp_path / "newer", bench, ours, jobs=1) == 0
+        put.append(dict(bench.held))
+    put: list = []
+    said["guide"] = {"meanwhile": newer}
+    left, got = run()
+    assert (left, got) == (0, now) and set(now.values()) == {f"{p}2" for p in script.PAGES}
+    assert bench.held == put[0]                                             # not even written again
+
+
+def test_two_nights_that_each_lack_a_page_make_one_whole_file(job, bench, tmp_path):
+    now, said, _, run = job
+    rows = {"made": ["names-1"]}
+
+    def newer():
+        now["market"] = "market2"
+        said.update(guide={}, sectors={"fails": True}, portfolio={"made": ["book-1"]})
+        assert script.run(tmp_path / "newer", bench, [*script.PAGES], jobs=1) == 1
+        assert "sectors" not in _in_r2(bench)
+        del said["sectors"]
+    said.update(guide={"meanwhile": newer}, watchlist=rows, portfolio=rows)
+    left, got = run()
+    assert (left, got) == (0, now) and now["market"] == "market2" and _in_r2(bench) == now       # every part of both is there, the files of the rows too
+
+
+@pytest.mark.parametrize("else_new", [False, True])
+def test_a_page_overtaken_by_new_data_stays_as_it_was_the_evening_before(job, bench, else_new):
+    """The site then shows that evening until the next night, which the new data starts, and does not make a page of two evenings."""
+    now, said, _, run = job
+    run()
+    before = dict(bench.held)
+    now["market"], said["market"] = "market2", {"same": False}
+    if else_new:
+        now["sectors"] = "sectors2"
+    left, got = run()
+    assert left == 1 and got == {**now, "market": "market1"}
+    assert (bench.held == before) is not else_new
+    said["market"] = {}
+    assert run() == (0, now)
+
+
+def test_a_page_that_failed_is_not_waited_for(job):
+    """Nothing newer is on its way for it, so the site must not stand by the evening before for 45 minutes: it makes the page itself."""
+    now, said, _, run = job
+    run()
+    now.update(market="market2", sectors="sectors2")
+    said["market"] = {"fails": True}
+    assert run() == (1, {p: k for p, k in now.items() if p != "market"})
+
+
+def test_a_night_that_made_nothing_writes_no_empty_file(job, bench, tmp_path):
+    _, said, _, _ = job
+    said.update({p: {"fails": True} for p in script.PAGES})
+    assert script.run(tmp_path / "out", bench, [*script.PAGES], jobs=1) == len(script.PAGES) and not bench.held
+
+
+def test_r2_that_cannot_be_read_the_second_time_is_no_reason_to_lose_what_was_read_before(job, bench, monkeypatch):
+    now, _, _, run = job
+    run()
+    now["market"] = "market2"
+    head, asked = bench.head, []
+
+    def once(key):
+        asked.append(key)
+        if len(asked) == 2:
+            raise OSError("R2 is away")
+        return head(key)
+    monkeypatch.setattr(bench, "head", once)
+    assert run() == (0, now)
+
+
+def test_shares_overtaken_by_new_data_are_left_out(monkeypatch, bench, tmp_path):
+    monkeypatch.setattr(script, "_make", lambda page, work, i, of: {"key": "tonight", "same": i == 0, "codes": 1, "left_out": []})
+    monkeypatch.setattr(script, "names", lambda *_: {script.STOCK: "tonight"})
+    monkeypatch.setattr(script, "stock_file", lambda *_: 1 / 0)
+    assert script._shares(tmp_path, bench, "tonight", 2, tmp_path) == 1 and not bench.held
+
+
+def test_one_night_at_a_time_and_the_one_at_work_is_not_stopped():
+    w = yaml.safe_load((ROOT / ".github" / "workflows" / "app_pack.yml").read_text(encoding="utf-8"))
+    late = w["jobs"]["night"]
+    assert late["concurrency"] == {"group": "newlook-night", "cancel-in-progress": False}
+    assert late["concurrency"]["group"] != w["jobs"]["pack"]["concurrency"]["group"]               # the next pack does not wait for it
+    checkout = next(s for s in late["steps"] if "checkout" in s.get("uses", ""))
+    assert checkout["with"]["ref"] == "main"                                # one that waited makes what is there when it begins, not when it was asked for
 
 
 def test_the_job_runs_after_the_pack_and_cannot_hold_or_fail_it():

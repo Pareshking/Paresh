@@ -111,6 +111,7 @@ jobs:
       RUN_URL: ${{ github.event.workflow_run.html_url }}
       CONCLUSION: ${{ github.event.workflow_run.conclusion }}
       SHA: ${{ github.event.workflow_run.head_sha }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
       STARTED: ${{ github.event.workflow_run.run_started_at }}
       UPDATED: ${{ github.event.workflow_run.updated_at }}
     steps:
@@ -125,7 +126,10 @@ jobs:
           alert=yes
           if [ "${CONCLUSION}" = "cancelled" ]; then
             ran=$(( $(date -d "${UPDATED}" +%s) - $(date -d "${STARTED}" +%s) ))
-            if [ "${ran}" -lt 300 ]; then alert=no; else CONCLUSION="cancelled after ${ran}s (likely its timeout)"; fi
+            # A job that was replaced while it waited its turn never began: it has no steps (the app pack's night, S430).
+            began=$(gh api "repos/${GH_REPO}/actions/runs/${RUN_ID}/jobs?per_page=100" \
+              --jq '[.jobs[] | select(.conclusion != "success" and .conclusion != "skipped" and (.steps | length) > 0)] | length' || echo unknown)
+            if [ "${ran}" -lt 300 ] || [ "${began}" = "0" ]; then alert=no; else CONCLUSION="cancelled after ${ran}s (likely its timeout)"; fi
           fi
           echo "alert=${alert}" >> "$GITHUB_OUTPUT"
           echo "conclusion=${CONCLUSION}" >> "$GITHUB_OUTPUT"
