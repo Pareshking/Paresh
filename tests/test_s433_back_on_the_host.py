@@ -64,6 +64,31 @@ def test_after_a_reload_back_still_knows_the_steps_before():
     assert out == {"first": {"from": "stock", "y": 40}, "heard": [["/~/+/stock?stock=X", {"from": "screener", "y": 90}]]}
 
 
+def test_a_note_the_outer_page_wiped_at_the_reload_is_read_from_this_tab():
+    """The app names its page to the outer page before the frame's script runs, and the answer writes the step anew without our note: after Back and a reload
+    the reader stood at the top of a page with nothing opened (2 January 2027)."""
+    wiped = ("globalThis.sessionStorage = {k: {}, getItem(k) {return this.k[k] ?? null}, setItem(k, v) {this.k[k] = v}};" + _TWO_STEPS + "history.back(); history.replaceState({y: 95, view: {'pick by': 'y'}}, '');"
+             "top_.History.prototype.replaceState({idx: 1}, '', '/stock?stock=X'); top_.performance = {getEntriesByType: () => [{type: HOW}]}; frame('/~/+/stock?stock=X'); console.log(JSON.stringify(history.state))")
+    assert _walk(wiped.replace("HOW", "'reload'")) == {"y": 95, "view": {"pick by": "y"}}
+    assert _walk(wiped.replace("HOW", "'navigate'")) is None                # the same address typed anew is a new visit
+
+
+def _address(case: str):
+    """What stands in the address of the switches that are seen (frame.js, named, asked, bare)."""
+    if NODE is None:
+        pytest.skip("node is not installed")
+    piece = re.search(r"const asked = .*?\n}\n", FRAME, re.S).group(0)
+    done = subprocess.run([NODE, "--input-type=module", "-e", "const S = {plain: [['pick q', 'q'], ['from pick', 'pick']]}; let at; const here = () => new URL(at);" + piece + case], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr[-900:]
+    return json.loads(done.stdout)
+
+
+def test_the_switches_one_sees_stand_in_the_address_and_nothing_else():
+    out = _address("""at = 'https://x.app/sectors?list=small#map'; const a = named({'pick q': 'most', 'fold months': true}).href; at = a; const again = named({'pick q': 'most'}), got = asked(), b = named({}).href;
+      console.log(JSON.stringify({a, again, got, b, same: bare('?list=small&q=most') === bare('?list=small'), other: bare('?list=small&q=most') === bare('?q=most')}))""")
+    assert out == {"a": "https://x.app/sectors?list=small&q=most#map", "again": None, "got": {"pick q": "most"}, "b": "https://x.app/sectors?list=small#map", "same": True, "other": False}
+
+
 def test_another_page_opened_in_the_frame_does_not_take_over_what_belonged_to_the_last_one():
     assert _walk(_TWO_STEPS + "frame('/~/+/guide'); console.log(JSON.stringify({s: history.state}))") == {"s": None}
 

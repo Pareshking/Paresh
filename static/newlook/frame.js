@@ -57,7 +57,7 @@ function scope(whole = () => {}) {
   return {pops, end() {c.abort()}, names: {performance: clock,
     ResizeObserver: Later, IntersectionObserver: watch(IntersectionObserver), MutationObserver: watch(MutationObserver),
     addEventListener: on(window), removeEventListener: off(window),
-    document: new Proxy(document, {get(d, k) {if (its[k]) return its[k]; const v = d[k]; return typeof v === 'function' ? v.bind(d) : v}, set(d, k, v) {d[k] = v; return true}}),
+    document: new Proxy(document, {get(d, k) {if (its[k]) return its[k]; if (k === 'startViewTransition' && S.putting) return; const v = d[k]; return typeof v === 'function' ? v.bind(d) : v}, set(d, k, v) {if (k === 'title') S.title = v; d[k] = v; return true}}),
     matchMedia: q => {const m = matchMedia(q); return {media: q, get matches() {return m.matches}, addEventListener: on(m), removeEventListener: off(m)}},
     setTimeout: (fn, ...a) => setTimeout(alive(fn), ...a), requestAnimationFrame: fn => requestAnimationFrame(alive(fn)),
     setInterval: (fn, ...a) => {const id = setInterval(fn, ...a); signal.addEventListener('abort', () => clearInterval(id)); return id}}};
@@ -148,6 +148,15 @@ function none(html) {state('ld none'); tell(html, {again: true, bad: true}); say
 /* a fault in the page's script: the reader gets the sentence, the server's log the fault */
 function fault(e) {console.error(e); S.life?.end(); none('<b>This page could not be drawn just now.</b> Nothing saved is lost.'); if (S.told !== S.page) {S.told = S.page; S.tellServer?.('fault', `${S.page}: ${e?.message || e}`)}}
 
+/* ---------- the name in the browser's tab ----------
+   Two write it: a page's script (Portfolio: Nifty 1000), and the app at each of its runs, which may end later and knows an address only by its first name ("Stock link").
+   The page's own name stands, here and in the outer page, whose tab it is that the reader sees */
+function titled() {
+  const o = outer(); if (!S.title) return;
+  for (const d of [document, o?.document]) try {if (d && d.title !== S.title) d.title = S.title} catch {}
+}
+const nameOf = page => `${page === 'stock' && here().searchParams.get('stock')?.trim().toUpperCase().slice(0, 20) || S.set.pages[page].title} \u00b7 Paresh Patel`;
+
 /* ---------- the header ---------- */
 function menu() {
   const m = $('#menu'), html = S.set.menu.map(([n, t, a]) => `<li><a href="${a}"${n === S.page ? ' aria-current="page"' : n === 'screener' && S.page === 'stock' ? ' aria-current="true"' : ''}>${t}</a></li>`).join('') +
@@ -182,7 +191,7 @@ function more(d) {
 const dayOf = d => new Date(d + 'T00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'long'});
 async function show(page, key) {
   if (S.lost?.push(key) > 2 && S.lost[1] !== key) S.lost = null;      // the line on a wrong address stands until the reader goes on
-  S.life?.end(); tidy(); Object.assign(S, {page, key, at: null, drawn: '', run: null, life: null, stay: null, search: location.search, shape: shapeFor(page)}); stop();
+  S.life?.end(); tidy(); S.title = nameOf(page); titled(); Object.assign(S, {page, key, base: null, want: null, plain: null, at: null, drawn: '', run: null, life: null, stay: null, search: location.search, shape: shapeFor(page)}); stop();
   try {
     const [p] = await Promise.all([parts(page), S.css]); if (S.key !== key) return;
     S.style.textContent = p.css; S.html = p.html; S.run = p.run; S.body.innerHTML = p.html; step('header');
@@ -206,18 +215,20 @@ function draw() {
   let bad = null; const failed = e => {if (!bad) {bad = e || Error('?'); fault(bad)}};
   try {if (f.data._main != null) $('main').innerHTML = f.data._main; S.queue = S.run(f.data, S.life.names, failed)} catch (e) {failed(e)}
   if (bad) return;
-  menu(); S.drawn = S.key; say(document.title); step('drawn');
+  menu(); S.drawn = S.key; asItCame(); titled(); say(document.title); step('drawn');
   const nopage = () => {const p = document.createElement('b'); p.textContent = `There is no page \u201c${S.lost[0]}\u201d here.`; return p.outerHTML + ' '}, no = S.lost ? nopage() : '';      // said before what else there is to say, never in its place
   if (f.sorry) tell(`${no}<b>Prices could not be read just now.</b> These are the last good figures${f.as_of ? ', of ' + dayOf(f.as_of) : ''}.`, {again: true, bad: true});
   else if (f.busy) {tell(no + (f.busy === 'part' ? 'The rest of this page is still being read.' : `Newer figures are being read. Until they are here, this is the page ${f.as_of ? 'of ' + dayOf(f.as_of) : 'as it was'}.`));
     S.timers.push(setTimeout(tell, 60000, `${no}${f.busy === 'part' ? 'The rest has' : 'Newer figures have'} not come yet.`, {again: true}))}
   else if (no) tell(`${no}The menu at the top leads to the others.`);
   else $('#ld-line').hidden = true;
-  back ? back() : land(); if (!S.queue) whole();
+  if (back) back(); else {putBack(history.state?.view ?? asked()); land()} if (!S.queue) whole();
   arrive()
   bar(); S.timers.push(setTimeout(bar, 1000), setTimeout(bar, 3000));       // again after the app's own messages to that page
 }
-const whole = () => {step('whole'); names(); keepShape()};
+const whole = () => {step('whole'); names(); keepShape(); if (S.want) putBack(S.want); if (!S.stay) settled(); itself()};
+/* all that can come is here: what is still asked for is not on this page any more */
+const settled = () => {if (!S.kept.get(S.key)?.busy) S.want = null};
 /* for who listens: a small sign beside words is no picture of its own, and a table without a name takes the heading it stands under (S422: sixty tables said "table") */
 function names() {
   $$('svg:is(.ic,.ln):not([role],[aria-hidden])').forEach(s => s.setAttribute('aria-hidden', 'true')); const H = $$('main :is(h1,h2,h3,summary b)').reverse();
@@ -233,7 +244,7 @@ function arrive() {
 /* a page's own script goes to the part the address names each time it is drawn; when the frame knows where the reader stood (hold), that goes before,
    until he touches the page */
 let into;
-function intoView(...a) {if (!S.hold || !S.root.contains(this)) into.apply(this, a)}
+function intoView(...a) {if (!(S.hold || S.putting) || !S.root.contains(this)) into.apply(this, a)}
 /* where to stand in a page that has just come: where the reader was (Back, a reload), or the part the address names, its fold open */
 function land() {
   const h = history.state, y = h?.y, id = (() => {try {return decodeURIComponent(location.hash.slice(1))} catch {return ''}})(), part = () => id && document.getElementById(id); if (y == null && !part()) return;
@@ -246,7 +257,7 @@ const toPart = id => () => {const e = document.getElementById(id); if (!e) retur
    scroll bar tells nobody: then the page stands where nobody put it); newer figures that come meanwhile put him there too.
    `later`: he is on his way there already (a tap on a tab), so nothing is done until the page grows */
 function stay(go, later) {
-  const {key} = S, main = $('main'), now = () => {go(); S.put = set ? [scrollY, document.documentElement.scrollHeight] : null}, again = () => {if (S.stay === go && S.drawn === key && !S.hands) now(); else end()}, end = () => {o.disconnect(); if (S.stay === go) {S.stay = null; if (S.drawn === key) mark()}};
+  const {key} = S, main = $('main'), now = () => {if (S.want && Object.keys(S.want).length) putBack(S.want); go(); S.put = set ? [scrollY, document.documentElement.scrollHeight] : null}, again = () => {if (S.stay === go && S.drawn === key && !S.hands) now(); else end()}, end = () => {o.disconnect(); if (S.stay === go) {S.stay = null; if (S.drawn === key) {settled(); mark()}}};
   let tall = main.offsetHeight, set = !!later; const o = new ResizeObserver(() => {if (!later || main.offsetHeight !== tall) {tall = main.offsetHeight; again()}});
   S.hands = false; S.stay = go; S.put = null; o.observe(main); if (later) return void setTimeout(end, 3000);
   now(); requestAnimationFrame(() => {again(); requestAnimationFrame(() => {set = true; again()})});      // the browser itself may move a page just drawn, for a frame or two
@@ -271,14 +282,80 @@ const stand = (y, was) => () => {
 function place() {
   if (!S.stay || S.hands) mark();      // for the page's own script: with a height kept it does not go to the part the address names
   const to = S.stay && !S.hands ? S.stay : stand(scrollY, seen(30));
-  const picks = held('input:is([type=radio],[type=checkbox])', i => i.checked), folds = held('details', d => d.open), figs = held('.figs', b => b.getAttribute('aria-expanded')), focus = held('a[href],button,input,summary,select,textarea,section[tabindex]', e => e === document.activeElement);
+  const was = chosen(true), focus = held('a[href],button,input,summary,select,textarea,section[tabindex]', e => e === document.activeElement);
   return () => {
-    S.queue?.all();
-    picks((i, on) => {if (i.checked !== on && (on || i.type !== 'radio')) {i.checked = on; for (const t of ['input', 'change']) i.dispatchEvent(new Event(t, {bubbles: true}))}});
-    folds((d, open) => {d.open = open}); figs((b, open) => {if (open === 'true') b.click()});
+    putBack(was); S.queue?.all();
     focus((e, had) => {if (had) e.focus({preventScroll: true})});
     stay(to);
   };
+}
+
+/* ---------- what the reader has chosen and opened (S433) ----------
+   One way for all pages; no page does it for itself. It is read from the controls: switches and lists, sliders, the order of a table, marks, folds, opened rows and
+   tables of figures. What is not as it was when the page came is kept with this step of the visit, beside the height (mark), and done again when he comes back to the
+   step, loads the page again, or newer figures take the place of these. Words he typed are kept for the last of the three only, but for a field that searches the page;
+   data-once: a page says of this that it is not kept. His marks on shares are theme.js's, his list stands in the address.
+   The switches one sees when the page comes (S.plain) stand in the address, too, by their own names: who gets the link sees the same. What lies in a fold does not. */
+/* the Screener writes its whole choice into the address itself; the words in Backtest's sentence open boxes that are nobody's place */
+const ITSELF = {screener: ['pick', 'from', 'dial', 'word', 'sort', 'tell'], backtest: []};
+const hear = e => {for (const t of ['input', 'change']) e.dispatchEvent(new Event(t, {bubbles: true})); return true};
+const flat = t => (t || '').trim().replace(/\s+/g, ' ').replace(/[\d.,+\u2212%\u20B9-]+/g, '#').slice(0, 32);
+/* the name of a row, a fold, a button: its own, or that of the share or the part it stands in; its words where a share has no name here (a line of a table that is sorted anew) */
+const called = e => {
+  if (e.id && !/^fig\d/.test(e.id)) return e.id; const row = e.closest('[data-s],[data-k]'), box = row || e.parentElement.closest('[id]');
+  const words = row ? null : e.tagName === 'DETAILS' ? e.querySelector('summary') : e.tagName === 'TABLE' ? null : e.closest('tr,[role=group]') && e;      // a button that stands by itself may say something else once it is pressed
+  return `${row ? row.dataset.s || row.dataset.k : box?.id}/${e.classList[0] || e.tagName}${words ? ' ' + flat(words.textContent) : ''}`;
+};
+const says = (e, a) => e.getAttribute('aria-' + a) === 'true', press = (e, a, v) => says(e, a) !== v && (e.click(), true);
+/* of each kind: [the control, its name, how it stands, what puts it so], in the order in which they are put: a switch draws the rows anew, a row brings its folds */
+const KINDS = {
+  pick: () => $$('main input[type=radio][name]:not([name=list]):checked').map(e => [e, e.name, e.value, v => {const i = $$('main input[type=radio]').find(i => i.name === e.name && i.value === v && !i.disabled); return !!i && (i.checked = true, hear(i))}]),
+  from: () => $$('main select[id]').map(e => [e, e.id, e.value, v => [...e.options].some(o => o.value === v && !o.disabled) && (e.value = v, hear(e))]),
+  dial: () => $$('main input[type=range][id]').map(e => [e, e.id, e.value, v => (e.value = v, hear(e))]),
+  word: typed => $$(typed ? 'main :is(input[type=search],input[type=text],textarea)[id]' : 'main input[type=search][id]').map(e => [e, e.id, e.value, v => (e.value = v, e.matches('[role=combobox]') || hear(e))]),
+  sort: () => $$('main table').filter(t => t.querySelector('th[aria-sort]')).map(t => {const H = $$('th', t), i = H.findIndex(h => /cending/.test(h.getAttribute('aria-sort'))); return [t, called(t), i < 0 ? '' : `${i} ${H[i].getAttribute('aria-sort')}`, v => {const h = H[parseInt(v)]; return !!h && ((h.querySelector('button') || h).click(), true)}]}),
+  tell: () => $$('main button[aria-pressed]:not([id])').map(e => [e, called(e), says(e, 'pressed'), v => press(e, 'pressed', v)]),
+  fold: () => $$('main details').map(e => [e, called(e), e.open, v => (e.open = v, true)]),
+  open: () => $$(ITSELF[S.page] ? 'main .figs' : 'main button[aria-expanded]').map(e => [e, called(e), says(e, 'expanded'), v => press(e, 'expanded', v)])};
+/* every control of a kind; those of one name are told apart by their number */
+const controls = (kind, typed) => {
+  const n = new Map(); if (ITSELF[S.page]?.includes(kind)) return [];
+  return KINDS[kind](typed).filter(([e]) => !e.closest(typed ? 'dialog' : 'dialog,[data-once]')).map(([, s, v, put]) => {const k = `${kind} ${s}`, i = n.get(k) || 0; n.set(k, i + 1); return [i ? `${k} ${i}` : k, v, put]});
+};
+/* what the page's last pictures changed themselves (a list that is filled with them) is no choice of the reader's, as long as he has touched nothing */
+function itself() {if (!S.touched) for (const kind in KINDS) for (const [k, v] of controls(kind, true)) if (!S.given.has(k)) S.base[k] = v}
+/* what is not as the page came; what was asked for and is not here yet is asked for still */
+function chosen(typed) {
+  const b = S.base || {}, out = {...S.want};
+  for (const kind in KINDS) for (const [k, v] of controls(kind, typed)) if (k in b ? b[k] !== v : v) out[k] = v; else delete out[k];
+  return out;
+}
+/* put it so again: round after round, for one thing brings the next. What is not here yet (the rest of the page is still being read, a fold fills itself) stays asked
+   for, until the page has grown (stay). First what is on, then what is off: of some groups one is always on */
+function putBack(want) {
+  S.want = {...want}; if (!Object.keys(want).length) return; Object.keys(want).forEach(k => S.given.add(k)); const had = document.activeElement, tried = {}; S.putting = true;
+  try {
+    for (let n = 0, more = true; more && n < 9; n++) {
+      more = false;
+      for (const kind in KINDS) for (const on of [true, false]) for (const [k, v, put] of controls(kind, true)) {
+        const w = S.want[k]; if (w == null || (w !== false) !== on) continue;
+        if (v === w) delete S.want[k]; else if ((tried[k] = (tried[k] || 0) + 1) < 4 && put(w)) more = true;
+      }
+    }
+  } catch (e) {console.error(e)} finally {S.putting = false}
+  const t = $('#say'); if (t) t.textContent = ''; if (document.activeElement !== had) document.activeElement?.blur?.();
+}
+/* the page has just been drawn: how it stands by itself, and which of its switches are seen */
+function asItCame() {
+  S.want = null; S.given = new Set(); S.touched = false; S.base = Object.fromEntries(Object.keys(KINDS).flatMap(k => controls(k, true)).map(([k, v]) => [k, v]));
+  S.plain = S.page === 'screener' ? [] : $$('main input[type=radio][name]:not([name=list]):checked,main select[id]').filter(e => !e.closest('dialog,[data-once],details:not([open])')).map(e => e.name ? ['pick ' + e.name, e.name] : ['from ' + e.id, e.id]);
+}
+/* what the address says of them; an address without them; the address of what is chosen, or null when it stands there already */
+const asked = () => {const q = here().searchParams; return Object.fromEntries((S.plain || []).filter(([, n]) => q.has(n)).map(([k, n]) => [k, q.get(n)]))};
+const bare = search => {const q = new URLSearchParams(search); S.plain?.forEach(([, n]) => q.delete(n)); return q.toString()};
+function named(view) {
+  const u = here(); let other = false; for (const [k, n] of S.plain || []) {const v = view[k] ?? null; if (u.searchParams.get(n) !== v) {other = true; v == null ? u.searchParams.delete(n) : u.searchParams.set(n, v)}}
+  return other ? u : null;
 }
 
 /* ---------- from page to page ----------
@@ -298,12 +375,14 @@ function bar() {
    replace) keeps what stands there. Back is the outer page's in any case: a frame like this one may not undo a step of the page around it (S433) */
 const native = (w, how) => w.History.prototype[how].bind(w.history);
 function steps(o) {
-  const put = native(window, 'replaceState'), push = native(o, 'pushState'), replace = native(o, 'replaceState'), nl = s => ({u: shown(), s});
+  const put = native(window, 'replaceState'), push = native(o, 'pushState'), replace = native(o, 'replaceState'), nl = s => {const n = {u: shown(), s}; try {sessionStorage.setItem('newlook-step', JSON.stringify(n))} catch {} return n};
   history.pushState = (s, t, u) => {put(s, '', u ?? location.href); push({idx: (o.history.state?.idx ?? 0) + 1, nl: nl(s)}, '', shown())};
   history.replaceState = (s, t, u) => {put(s, '', u ?? location.href); replace({...o.history.state, nl: nl(s)}, '', shown())};
   history.back = () => o.history.back();
   o.history.replaceState = (s, t, u) => {const to = window.__newlook?.shown?.(); return to ? replace({...s, nl: o.history.state?.nl}, '', to) : replace(s, t, u)};
-  const had = o.history.state?.nl; if (had?.u === shown() && history.state?.y == null) put(had.s, '', location.href);      // after a reload
+  /* after a reload. The app names its page to the outer one before this runs, and that page's answer wipes the note off the step: then the copy in this tab counts */
+  let had = o.history.state?.nl; if (!had && o.performance?.getEntriesByType('navigation')[0]?.type === 'reload') try {had = JSON.parse(sessionStorage.getItem('newlook-step'))} catch {}
+  if (had?.u === shown()) put(had.s, '', location.href);
 }
 /* a step the outer page took, back or forward: the frame takes the address and what was kept with it, and hears of it as of a step of its own */
 function moved(e) {
@@ -315,7 +394,9 @@ function moved(e) {
    him there is the frame's work alone (land, stay): the browser would do it as well, Firefox softly, so that its way and the jump here added up. The
    browsers keep that wish with each address, and Safari begins afresh with every tap on a tab (an address with a part of its own): so it is told here too */
 const alone = () => {history.scrollRestoration = 'manual'};
-const mark = () => {try {alone(); history.replaceState({...history.state, y: scrollY, at: {y: scrollY, seen: seen(12)}}, '')} catch {}};
+const mark = () => {try {alone(); const view = chosen(), u = named(view); history.replaceState({...history.state, y: scrollY, at: {y: scrollY, seen: seen(12)}, view}, '', u || location.href); if (u) S.search = location.search} catch {}};
+/* soon after the last touch, and when he rests; not while the frame itself is bringing him to his place */
+const markSoon = () => {clearTimeout(S.rest); S.rest = setTimeout(() => {if (S.drawn && S.drawn === S.key && (!S.stay || S.hands)) mark()}, 150)};
 const link = e => {const a = e.target.closest?.('a[href]'); return a && S.root.contains(a) && (!a.target || a.target === '_self') && !a.hasAttribute('download') ? a : null};
 function clicked(e) {
   S.hold = false; S.hands = true; const a = link(e); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -323,7 +404,9 @@ function clicked(e) {
   /* a share's page while it is still today's: straight to its own address there, or Back would run into a redirect */
   if (page === 'stock' && !S.set.pages.stock && word(u) === 'stock') {e.preventDefault(); mark(); u.pathname = folder(u.pathname) + 'screener'; location.href = u; return}
   if (!page || !S.set.pages[page] || S.stale || u.searchParams.has('look')) return;
-  if (u.hash && u.pathname === location.pathname && u.search === location.search) return void (S.drawn && stay(toPart(decodeURIComponent(u.hash.slice(1))), true));     // a part of this page: the browser's own work, held while the page grows
+  /* this page again, or a part of it: the switches stay as they are. A part is the browser's own work, held while the page grows */
+  const same = u.pathname === location.pathname && bare(u.search) === bare(location.search) && !S.plain?.some(([, n]) => u.searchParams.has(n)); if (same) u.search = location.search;
+  if (u.hash && u.pathname === location.pathname && u.search === location.search) {if (a.href !== u.href) {e.preventDefault(); location.hash = u.hash} return void (S.drawn && stay(toPart(decodeURIComponent(u.hash.slice(1))), true))}
   e.preventDefault(); mark(); S.search = location.search; if (u.href !== location.href) history.pushState({newlook: 1, from: S.page}, '', u); bar();
   if (keyOf(u) === S.key) return again(u.hash);
   S.came = keyOf(u); show(page, keyOf(u)); S.telling = true; dispatchEvent(new PopStateEvent('popstate', {state: history.state})); S.telling = false;
@@ -337,7 +420,7 @@ function popped(e) {
   if (!S.set.pages[page] || u.searchParams.has('look')) {e.stopImmediatePropagation(); location.reload(); return}
   if (key !== S.key) {bar(); show(page, key); return}
   /* a page that keeps steps of its own (the Screener's filters: a key in each) reads the address itself */
-  bar(); e.stopImmediatePropagation(); if (location.search !== S.search && history.state?.key == null) again(u.hash); S.life?.pops.forEach(f => f(e));
+  bar(); e.stopImmediatePropagation(); if (bare(location.search) !== bare(S.search) && history.state?.key == null) again(u.hash); else {S.search = location.search; markSoon()} S.life?.pops.forEach(f => f(e));      // a step inside the page undoes no switch: the address takes them as they stand
 }
 const soon = e => {const a = link(e), u = a && new URL(a.href), p = u && inside(u) && pageOf(u); if (p && S.set.pages[p]) parts(p).catch(() => {})};
 
@@ -360,7 +443,11 @@ function frame(c) {
     const o1 = outer(); if (o1) steps(o1); if (o1?.location.hash && !location.hash && o1.location.pathname === location.pathname.slice(4)) history.replaceState(history.state, '', location.pathname + location.search + o1.location.hash);
     S.own = history.scrollRestoration; alone();
     into = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = intoView; S.ears = new AbortController(); const o = {signal: S.ears.signal};
-    addEventListener('click', clicked, o); addEventListener('popstate', popped, {...o, capture: true}); o1?.addEventListener('popstate', moved, o); let rest; addEventListener('scroll', () => {if (S.stay && S.put && Math.abs(scrollY - S.put[0]) > 2 && document.documentElement.scrollHeight === S.put[1]) S.hands = true; clearTimeout(rest); rest = setTimeout(() => {if (S.drawn && S.drawn === S.key && !S.stay) mark()}, 150)}, {...o, passive: true});     // a reload brings the reader back to where he rested
+    addEventListener('click', clicked, o); addEventListener('popstate', popped, {...o, capture: true}); o1?.addEventListener('popstate', moved, o); addEventListener('scroll', () => {if (S.stay && S.put && Math.abs(scrollY - S.put[0]) > 2 && document.documentElement.scrollHeight === S.put[1]) S.hands = true; markSoon()}, {...o, passive: true});     // a reload brings the reader back to where he rested
+    for (const t of ['change', 'input', 'click', 'toggle']) addEventListener(t, e => {if (e.isTrusted && t !== 'toggle') S.touched = true; markSoon()}, {...o, passive: true, capture: true});
+    addEventListener('pagehide', () => {if (S.drawn && S.drawn === S.key && (!S.stay || S.hands)) mark()}, o);
+    const head = new MutationObserver(titled); for (const d of [document, o1?.document]) try {const t = d?.querySelector('title'); if (t) head.observe(t, {childList: true, characterData: true, subtree: true})} catch {}
+    o.signal.addEventListener('abort', () => head.disconnect());
     for (const t of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(t, () => {S.hands = true; S.hold = false}, {...o, passive: true});
     for (const t of ['pointerover', 'touchstart', 'focusin']) addEventListener(t, soon, {...o, passive: true});
     addEventListener('change', () => setTimeout(names, 400), {...o, passive: true});       // another list is another set of tables: they want their names too
