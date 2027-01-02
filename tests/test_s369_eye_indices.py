@@ -66,12 +66,12 @@ def test_small_beside_large_over_ten_years_stands_at_the_top():
 def test_the_spans_are_named_and_a_dash_says_why():
     piece = "const P={},put=(k,t)=>{P[k]=t},LG=[['3'],['5'],['10']];(" + cut("indices", "()=>{const F=HELD.long?.from", ",\n ()=>{const k=REC") + ")();const out=(P.spanfoot||'').replace(/<[^>]*>/g,'');"
     f = {"3": "2024-01-01", "5": "2021-12-31", "10": "2016-12-30"}
-    case = {"HELD": {"long": {"from": f}}, "BY": {"t": {"f": "2021-10"}, "m": {"f": "2021-05"}, "a": {"f": "2012"}}, "AGO1": "2026-12-01",
+    case = {"HELD": {"long": {"from": f}}, "BY": {"t": {"f": "2021-10"}, "m": {"f": "2021-05"}, "a": {"f": "2012"}}, "AGO1": "2026-12-01", "AGO3": "2026-10-01",
             "SIX": [{"n": "Nifty 50", "k": "a", "lg": [1, 2, 3]}, {"n": "Nifty Total Market", "k": "t", "lg": [1, 2, None]}, {"n": "Microcap 250", "k": "m", "lg": [1, 2, None]}]}
     got = said(piece, [case, {**case, "SIX": case["SIX"][:1]}, {**case, "HELD": {}}], NUM + "const full=d=>d,mthOf=d=>d,theN=n=>'the '+n;")
-    assert got == ["1M from 2026-12-01, 3Y from 2024-01-01, 5Y from 2021-12-31 and 10Y from 2016-12-30. A dash: not public yet. The Nifty Total Market began in 2021-10 and the Microcap 250 in 2021-05; "
+    assert got == ["1M from 2026-12-01, 3M from 2026-10-01, 3Y from 2024-01-01, 5Y from 2021-12-31 and 10Y from 2016-12-30. A dash: not public yet. The Nifty Total Market began in 2021-10 and the Microcap 250 in 2021-05; "
                    "the exchange’s count back before that is not shown. Each size, year by year",
-                   "1M from 2026-12-01, 3Y from 2024-01-01, 5Y from 2021-12-31 and 10Y from 2016-12-30. Each size, year by year", ""]
+                   "1M from 2026-12-01, 3M from 2026-10-01, 3Y from 2024-01-01, 5Y from 2021-12-31 and 10Y from 2016-12-30. Each size, year by year", ""]
     assert 'id="spans"' in HTML and HTML.count("Y a year</span>") == 3 and "['10','ten years']" in JS
 
 
@@ -172,3 +172,9 @@ def test_the_picture_of_six_follows_the_index_chosen_beside_it():
 def test_the_sentence_says_the_figures_of_its_table():
     """"15% for the Smallcap 250" over a table with −15.5% (figures, row 15)."""
     assert "Math.abs(F.same[k]).toFixed(1)" in JS and "the other exchange’s index: not here" in JS and "' of them for each year; no costs or dividends.'" in JS
+
+
+def test_the_index_of_medicine_makers_is_not_the_sector_healthcare_and_the_tab_says_where_it_leads():
+    """"Pharma (medicines)" here stood against "Healthcare" on Sectors, and a tab said "Price" for the part that asks whether an index is dear."""
+    assert "(medicines)'" not in JS.replace(".replace(' (medicines)','')", "") and "nifty_pharma:'medicine makers only'" in JS and JS.count("'Nifty Pharma'") == 2
+    assert '<span class="wide">Dear or cheap</span><span class="slim">Dear?</span>' in HTML
