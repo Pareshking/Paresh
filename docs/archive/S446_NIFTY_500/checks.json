@@ -1,0 +1,184 @@
+{
+ "made": "2027-01-02 10:47:12 IST",
+ "the_750": {
+  "months": {
+   "2026-01": {
+    "published_as": "backfill",
+    "published": -0.002123,
+    "same_code": -0.002123,
+    "the_pages_path": -0.002123,
+    "difference": 0.0
+   },
+   "2026-02": {
+    "published_as": "backfill",
+    "published": 0.006951,
+    "same_code": 0.006951,
+    "the_pages_path": 0.006951,
+    "difference": 0.0
+   },
+   "2026-03": {
+    "published_as": "backfill",
+    "published": -0.098934,
+    "same_code": -0.098934,
+    "the_pages_path": -0.098934,
+    "difference": 0.0
+   },
+   "2026-04": {
+    "published_as": "backfill",
+    "published": 0.18778,
+    "same_code": 0.18778,
+    "the_pages_path": 0.18778,
+    "difference": 0.0
+   },
+   "2026-05": {
+    "published_as": "backfill",
+    "published": 0.11775,
+    "same_code": 0.11775,
+    "the_pages_path": 0.11775,
+    "difference": 0.0
+   },
+   "2026-06": {
+    "published_as": "backfill",
+    "published": 0.067578,
+    "same_code": 0.067578,
+    "the_pages_path": 0.067578,
+    "difference": 0.0
+   },
+   "2026-07": {
+    "published_as": "backfill",
+    "published": -0.021417,
+    "same_code": -0.021417,
+    "the_pages_path": -0.021417,
+    "difference": 0.0
+   },
+   "2026-08": {
+    "published_as": "backfill",
+    "published": 0.147919,
+    "same_code": 0.147919,
+    "the_pages_path": 0.147919,
+    "difference": 0.0
+   },
+   "2026-09": {
+    "published_as": "backfill",
+    "published": 0.001663,
+    "same_code": 0.001663,
+    "the_pages_path": 0.001663,
+    "difference": 0.0
+   },
+   "2026-10": {
+    "published_as": "recorded",
+    "published": -0.042507,
+    "same_code": -0.040215,
+    "the_pages_path": -0.040215,
+    "difference": 0.002292
+   },
+   "2026-11": {
+    "published_as": "recorded",
+    "published": 0.084681,
+    "same_code": 0.084681,
+    "the_pages_path": 0.084681,
+    "difference": 0.0
+   },
+   "2026-12": {
+    "published_as": "recorded",
+    "published": -0.011099,
+    "same_code": -0.011099,
+    "the_pages_path": -0.011099,
+    "difference": 0.0
+   }
+  },
+  "stored_portfolios": {
+   "2026-10-01": {
+    "stored": 20,
+    "only_stored": [],
+    "only_worked_out": [],
+    "largest_weight_gap_points": 0.0
+   },
+   "2026-11-02": {
+    "stored": 20,
+    "only_stored": [],
+    "only_worked_out": [],
+    "largest_weight_gap_points": 0.0
+   },
+   "2026-12-01": {
+    "stored": 20,
+    "only_stored": [],
+    "only_worked_out": [],
+    "largest_weight_gap_points": 0.0
+   }
+  },
+  "january_2027": {
+   "before_the_trades": 20,
+   "only_in_the_plan": [],
+   "only_worked_out": [],
+   "places_that_differ": {},
+   "largest_weight_gap_to_the_pages_points": 0.0
+  }
+ },
+ "the_nifty_500s_january_portfolio": {
+  "the list's leavers since October 2021 only, as the 750's frame": {
+   "bought_at": "2026-12-31",
+   "in_both": 20,
+   "only_here": [],
+   "only_in_january_2027_json": [],
+   "largest_weight_gap_points": 0.0,
+   "earlier_months_with_other_shares": {
+    "2026-01-01": [
+     "EICHERMOT",
+     "UPL"
+    ]
+   },
+   "months_that_differ_here_and_there": {
+    "2026-01": [
+     0.009592,
+     0.014346
+    ],
+    "2026-02": [
+     0.00801,
+     0.00911
+    ]
+   }
+  },
+  "the list's leavers of 2026 only": {
+   "bought_at": "2026-12-31",
+   "in_both": 20,
+   "only_here": [],
+   "only_in_january_2027_json": [],
+   "largest_weight_gap_points": 0.0,
+   "earlier_months_with_other_shares": {
+    "2026-01-01": [
+     "EICHERMOT",
+     "UPL"
+    ]
+   },
+   "months_that_differ_here_and_there": {
+    "2026-01": [
+     0.009592,
+     0.014346
+    ],
+    "2026-02": [
+     0.00801,
+     0.00911
+    ]
+   }
+  },
+  "the 750's shares in the frame too, only the Nifty 500's may be held": {
+   "bought_at": "2026-12-31",
+   "in_both": 20,
+   "only_here": [],
+   "only_in_january_2027_json": [],
+   "largest_weight_gap_points": 0.0,
+   "earlier_months_with_other_shares": {},
+   "months_that_differ_here_and_there": {}
+  },
+  "no price after 31 December 2026 read": {
+   "bought_at": "2026-12-31",
+   "in_both": 20,
+   "only_here": [],
+   "only_in_january_2027_json": [],
+   "largest_weight_gap_points": 0.0,
+   "earlier_months_with_other_shares": {},
+   "months_that_differ_here_and_there": {}
+  }
+ }
+}
