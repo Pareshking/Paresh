@@ -2954,19 +2954,98 @@ index b16fb44e..efd215ac 100644
      short = names.shorts(every_name)
      out["names"] = {s: [n, short[s]] for s, n in sorted(every_name.items())}
      out["rule"] = todays_rule(day)
+diff --git a/src/newlook/figures/stock.py b/src/newlook/figures/stock.py
+index f025a16f..8b0d976f 100644
+--- a/src/newlook/figures/stock.py
++++ b/src/newlook/figures/stock.py
+@@ -27,7 +27,7 @@ from src.engine.metrics import drawdown
+ from src.loaders import owner_kinds, price_limits, result_parts, results_days, results_told, share_counts
+ from src.newlook.figures import dashboard, screener, watchlist
+ from src.newlook.lib import changes, company, everybody, kept as keeping, names, night, paid, past_prices, price_to_profit, profits, record, rule_numbers, share_past, shares, stock_past, stock_words, systems, version
+-from src.newlook.lib.book_figures import iso, last_close
++from src.newlook.lib.book_figures import iso, last_close, waiting
+ from src.newlook.lib.shares import num, shown
+ 
+ SHORT = screener.SHORT
+@@ -347,13 +347,16 @@ def place(g: Ground, s: str) -> dict:
+ 
+ def outgrown(g: Ground, s: str, decided: bool) -> list[dict]:
+     """The lists whose record holds the share though it is not ranked in them any more: a smaller company that has come into the Nifty 1000, or one that left
+-    its index. The rule looks only at its own list, so it sells such a share at the next check."""
++    its index. The rule looks only at its own list, so it sells such a share at the next check. And one on its list that has no row in the ranking,
++    for it had no close that day (S458)."""
++    from src.ui.model_plan import without_a_close
+     out = []
+     for k, y in g.have.items():
+         if s in g.order[SHORT[k]] or (book := screener.book_of(y)) is None or s not in set(book["Symbol"]):
+             continue
+         b = y.series.table.set_index("Symbol").loc[s]
+-        out.append({"k": SHORT[k], "of": len(y.ranking), "held": True, "since": iso(b["Entry Date"]), "bought": [num(b["Entry Price"], 2), shown(b["Return since Entry %"])], "plan": _planned(y, s) if decided else None})
++        out.append({"k": SHORT[k], "of": len(y.ranking), "held": True, "since": iso(b["Entry Date"]), "bought": [num(b["Entry Price"], 2), shown(b["Return since Entry %"])], "plan": _planned(y, s) if decided else None,
++                    "no_close": bool(without_a_close([s], y.ranking, y.deep)), "waits": _waits(y, s)})
+     return out
+ 
+ 
+@@ -1110,7 +1113,13 @@ def _at_check(y: systems.System, s: str, x: dict, decided: bool) -> None:
+     c, high = float(t["CMP"]), pd.to_numeric(t.get("52W High"), errors="coerce")
+     e5, e2 = ((c / (1 + float(t[k]) / 100)) if pd.notna(t.get(k)) else None for k in ("% 50 EMA", "% 200 EMA"))
+     x["at"] = {"high": shown(y.rules.high_pct * high, 2) if high == high else None, "averages": shown(min(v for v in (e5, e2) if v), 2) if e5 or e2 else None, "e50": shown(e5, 2), "e200": shown(e2, 2)}
+-    x["buffer"], x["plan"] = int(y.rules.buffer_n), _planned(y, s) if decided else None
++    x["buffer"], x["plan"], x["waits"] = int(y.rules.buffer_n), _planned(y, s) if decided else None, _waits(y, s)
++
++
++def _waits(y: systems.System, s: str) -> str | None:
++    """The day on which the portfolio was to sell the share and could not, where that sale still waits (S390)."""
++    w = waiting(y)
++    return w["d"] if w and s in w["locked"] else None
+ 
+ 
+ def _planned(y: systems.System, s: str) -> str | None:
 diff --git a/src/newlook/figures/watchlist.py b/src/newlook/figures/watchlist.py
-index fa322a18..25ecd821 100644
+index fa322a18..f52e2bbe 100644
 --- a/src/newlook/figures/watchlist.py
 +++ b/src/newlook/figures/watchlist.py
-@@ -154,7 +154,7 @@ def plans(lists: dict[str, systems.System | None]) -> tuple[dict[str, list], dic
-                     why.append(["place", int(q)])
+@@ -16,7 +16,7 @@ from src.core import once
+ from src.core.logger import logger
+ from src.newlook.figures import dashboard
+ from src.newlook.lib import changes, everybody, listed, packed, past_prices, pieces, rule_numbers, systems, version
+-from src.newlook.lib.book_figures import iso, to_show
++from src.newlook.lib.book_figures import iso, to_show, waiting
+ from src.newlook.lib.everybody import LISTS, ORDER
+ from src.newlook.lib.kept import Kept
+ 
+@@ -123,8 +123,9 @@ def quiet(closes: pd.DataFrame, mark: float = MARK) -> dict:
+ 
+ def plans(lists: dict[str, systems.System | None]) -> tuple[dict[str, list], dict]:
+     """({code: [its row for each paper list it is on]}, the rules in numbers), as the plan on Actions has them (src/ui/model_plan.py).
+-    A row: [which list, 1 if it leaves at the next check at the prices of today, why, the close below which it leaves, its place among those that
+-    pass]. Why: ["high", % below] · ["average"] · ["place", n] · ["off", where it is now] · ["close"], no close that day."""
++    A row: [which list, 1 if it leaves at the next check at the prices of today (2: its sale of the last check still waits, S390), why, the close below which it leaves, its place among those that
++    pass]. Why: ["high", % below] · ["average"] · ["place", n] · ["off", where it is now] · ["close"], no close that day ·
++    ["waits", the day it was to be sold]."""
+     out: dict[str, list] = {}
+     rules: dict = {}
+     for i, name in enumerate(LISTS):
+@@ -135,7 +136,7 @@ def plans(lists: dict[str, systems.System | None]) -> tuple[dict[str, list], dic
+         if getattr(y, "unread", None) or getattr(y, "emptied", None):       # what it holds is not known, or it holds no share
+             continue
+         rank = y.ranking.drop_duplicates("Symbol").set_index("Symbol")
+-        off = dict(y.plan.off_list or {})
++        off, late = dict(y.plan.off_list or {}), waiting(y) if y.plan.locked else {}
+         for a in y.assessed.to_dict("records"):
+             s, why, line = a["Symbol"], [], None
+             if s in rank.index and a["status"] != "unknown":
+@@ -155,7 +156,9 @@ def plans(lists: dict[str, systems.System | None]) -> tuple[dict[str, list], dic
              if s in off:
                  why.append(["off", "nifty_1000" if "Nifty 1000" in off[s] and not off[s].startswith("not in") else off[s]])
--            leaves = s in y.plan.sells
-+            leaves = s in y.plan.sells or bool(why) and s in y.plan.locked       # one whose sale of the last check still waits leaves at the next one at the latest (S390)
-             if leaves and not why:
+             leaves = s in y.plan.sells
+-            if leaves and not why:
++            if late and s in late["locked"]:
++                leaves, why = 2, [["waits", late["d"]]]
++            elif leaves and not why:
                  why.append(["close"])
              q = a.get("Qualified rank")
+             out.setdefault(s, []).append([i, int(leaves), why, None if line is None else to_show(line), None if q is None or pd.isna(q) else int(q)])
 diff --git a/src/newlook/lib/book_figures.py b/src/newlook/lib/book_figures.py
 index ecfaca2b..8a791b52 100644
 --- a/src/newlook/lib/book_figures.py
@@ -3133,15 +3212,28 @@ index 295e7922..bcdb27bd 100644
      return out
  
 diff --git a/src/newlook/lib/stock_words.py b/src/newlook/lib/stock_words.py
-index bd023a81..fbda137c 100644
+index bd023a81..9c0ed012 100644
 --- a/src/newlook/lib/stock_words.py
 +++ b/src/newlook/lib/stock_words.py
-@@ -400,6 +400,12 @@ def _goes(x: dict, f: SimpleNamespace) -> str:
+@@ -395,11 +395,25 @@ def _sold_now(sold: list[dict], day_: str, held: bool = False) -> str:
+     return out
+ 
+ 
++# a sale that waits (S390), in the words of Actions
++FIRST_ABOVE = "It closed at its lowest allowed price; at its first close above that it is sold"
++
++
+ def _goes(x: dict, f: SimpleNamespace) -> str:
+     """When a share is sold that is not on the list of its portfolio any more."""
++    if x.get("waits"):
++        return f"it was to be sold on {day(x['waits'])}. {FIRST_ABOVE}"
      return f"it is sold at the close of {day(f.fill)}" if x["plan"] == "sell" else f"it is sold at the next check, on {day(f.check)}"
  
  
 +def _shut(x: dict, f: SimpleNamespace) -> str:
 +    """Why a held share is sold that the ranking has no row for: no close of the day (src/ui/model_plan.py, without_a_close; S458)."""
++    if x.get("waits"):
++        return f"It was to be sold on {day(x['waits'])}. {FIRST_ABOVE}."
 +    return f"It had no close on {day(f.day)}, the day of the check, and is sold at the close of {day(f.fill)}." if x["plan"] == "sell" else \
 +        f"It has no place now, as we have no price of {day(f.day)}. A share without a close on the day of the check is sold; the next check is on {day(f.check)}."
 +
@@ -3149,12 +3241,14 @@ index bd023a81..fbda137c 100644
  def _mute(f: SimpleNamespace) -> bool:
      """A listed share without a close of the day: it has no place that day, whatever its last price says, and on a check day it is sold for that."""
      return f.price["last"] != f.day and f.who["kind"] != "gone"
-@@ -408,12 +414,19 @@ def _mute(f: SimpleNamespace) -> bool:
+@@ -408,12 +422,21 @@ def _mute(f: SimpleNamespace) -> bool:
  def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C901, PLR0912, PLR0915 - one line on the page, each branch a state of the share
      p, check, sold = f.price, day(f.check), _sold_now(f.sold, f.day)
      at_next = f"it is sold at the close of {day(f.fill)}" if any(x["plan"] == "sell" for x in [*f.lists, *f.left]) else "it is sold at the next check" if f.left else "if it still is at the next check, it is sold"
 -    w["goes"], w["offlist"] = at_next, bool(f.left) and not any(x["held"] for x in f.lists)
 +    shut = bool(f.left) and bool(f.left[0].get("no_close"))      # held, on its list, without a row in the ranking because it had no close that day
++    if any(x.get("waits") for x in [*f.lists, *f.left]):
++        at_next = "it is sold at its first close above its lowest allowed price"
 +    w["goes"], w["offlist"] = at_next, bool(f.left) and not shut and not any(x["held"] for x in f.lists)
 +    if not f.lists and shut:
 +        x = f.left[0]
@@ -3171,6 +3265,26 @@ index bd023a81..fbda137c 100644
          return None
      if not f.lists and f.unread and f.who["kind"] != "gone":
          w["rule"] = f"<b>Whether a paper portfolio holds it is not known just now:</b> {number(len(f.unread))} of our four could not be read, and {n} may be in {'it' if len(f.unread) == 1 else 'one of them'}."
+@@ -440,7 +463,9 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
+     if one["held"]:
+         head = _held(one, f.day)
+         crossed = [v for k, v in lines if c < v]
+-        if at_check == "sell":
++        if one.get("waits"):
++            tail = f"It was to be sold on {day(one['waits'])}. {FIRST_ABOVE}."
++        elif at_check == "sell":
+             tail = f"{'It had no close on ' + day(f.day) + ', the day of the check,' if _mute(f) else 'It did not pass the check of ' + day(f.day)} and is sold at the close of {day(f.fill)}."
+         elif crossed and not f.decided:
+             tail = f"At {price(c)} it is below its selling limit of <b>{line(crossed[0])}.</b> If it still is at the next check, on {check}, it is sold."
+@@ -452,7 +477,7 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
+                             f"It is sold if it is past {nth(one['buffer'])} place at the next check, on {check}; {place}." if sells else
+                             (f"It is sold if it is {near} at the next check, on {check}. " if near else "") + f"Past {nth(one['buffer'])} place it is sold too, but only {ranked(one)} shares are counted now, so that limit sells none; {place}.")
+         more = [x for x in f.lists if x["held"] and x is not one]
+-        w["rule"] = head + tail + "".join(f"{_too(x, f.day, one)}{', and sells it' + (' too' if at_check == 'sell' else f' at the close of {day(f.fill)}') if f.decided and x['plan'] == 'sell' else ''}." for x in more) + \
++        w["rule"] = head + tail + "".join(f"{_too(x, f.day, one)}{', and sells it' + (' too' if at_check == 'sell' else f' at the close of {day(f.fill)}') if f.decided and x['plan'] == 'sell' else ', and sells it at its first close above its lowest allowed price' if x.get('waits') else ''}." for x in more) + \
+             "".join(f" {ITS[x['k']]} holds it too; it is no longer {LEFT[x['k']]}, so {_goes(x, f)}." for x in f.left) + (" " + _sold_now(f.sold, f.day, True)).rstrip()
+     elif f.left:
+         x = f.left[0]
 diff --git a/src/newlook/lib/systems.py b/src/newlook/lib/systems.py
 index 0de84274..ce07201b 100644
 --- a/src/newlook/lib/systems.py
@@ -3527,6 +3641,24 @@ index 1b2c3286..de693c37 100644
  }
  /* the words over a table that goes on to the right stand only while it does: its width, and what fills it later, decide */
  /* ================= the page ================= */
+diff --git a/static/newlook/pages/watchlist/page.js b/static/newlook/pages/watchlist/page.js
+index caee8008..49dcb6db 100644
+--- a/static/newlook/pages/watchlist/page.js
++++ b/static/newlook/pages/watchlist/page.js
+@@ -84,10 +84,11 @@ const knows=(c,k=span)=>vals(c,k).length>0,has=()=>list.map(x=>x.c),seen=(k=span
+ const TONIGHT=D.check===D.to,RN=D.rn,D50=RN.buy+'-day average',D200=RN.keep+'-day average',HALF=D.rules.averages===2?`its ${D200}`:`its ${D50}`;
+ function plan(c){const z=sh(c);if(!z.plan.length)return NOLIST.length&&!z.out&&!z.none?{t:`Whether it is in the paper portfolio of ${and(NOLIST)} is not known today.`}:null;
+   const why=p=>p[2].map(([w,n])=>w==='high'?`${Math.round(n)}% below the high (the rule sells past ${D.rules.below_high}%)`:w==='average'?`below ${HALF}`:w==='place'?`${ord(n)} of the shares the rule counts (the last kept is the ${ord(D.rules.place)})`:w==='off'?n==='nifty_1000'?'it belongs to the Nifty 1000 now, and is picked from there':safe(n):'no close to judge it by'),
+-    go=z.plan.filter(p=>p[1]),stay=z.plan.filter(p=>!p[1]),of=a=>and(a.map(p=>LISTS[p[0]])),lists=a=>a.length>1?`the paper portfolios of ${of(a)}`:`the paper portfolio of ${of(a)}`,/* two portfolios with two reasons: each says its own (S446) */each=a=>{const W=a.map(p=>why(p).join('; '));return new Set(W).size===1?cap(W[0]):a.map((p,i)=>`${i?'in':'In'} that of ${LISTS[p[0]]}: ${W[i]}`).join('; ')},ours=a=>a.length>1?'these portfolios':'this portfolio',O=[];
++    go=z.plan.filter(p=>p[1]===1),late=z.plan.filter(p=>p[1]===2)/* its sale of the last check still waits (S390) */,stay=z.plan.filter(p=>!p[1]),of=a=>and(a.map(p=>LISTS[p[0]])),lists=a=>a.length>1?`the paper portfolios of ${of(a)}`:`the paper portfolio of ${of(a)}`,/* two portfolios with two reasons: each says its own (S446) */each=a=>{const W=a.map(p=>why(p).join('; '));return new Set(W).size===1?cap(W[0]):a.map((p,i)=>`${i?'in':'In'} that of ${LISTS[p[0]]}: ${W[i]}`).join('; ')},ours=a=>a.length>1?'these portfolios':'this portfolio',O=[];
+   if(go.length)O.push(`<b>In ${lists(go)}: it leaves.</b> ${each(go)}. ${TONIGHT?`That was the check of ${longDay(D.check)}: it is sold there at the close of ${longDay(D.fill)}.`:`At these prices it leaves ${ours(go)} at the check on ${longDay(D.check)}.`}${z.stuck?' While it is stuck, a sale may not go through.':''}`);
++  if(late.length)O.push(`<b>In ${lists(late)}: it leaves.</b> It was to be sold on ${longDay(late[0][2][0][1])}. It closed at its lowest allowed price; at its first close above that it is sold.`);
+   if(stay.length){const line=Math.max(...stay.map(p=>p[3]||0)),room=(1-line/z.close)*100;O.push(`<b>In ${lists(stay)}: ${TONIGHT?`it passed the check of ${longDay(D.check)} and stays.`:'it stays if prices hold.'}</b>${line?` It leaves if on ${TONIGHT?`the next check day, ${longDay(D.after)},`:'a check day'} it closes below ${rs(Math.round(line))} (${Math.round(room)}% lower${room<NEAR*100?', close':''}) or is past ${ord(D.rules.place)} place.`:''}${z.close<z.e200&&z.close>=z.e50?` It is below its ${D200}; its ${RN.buy}-day one keeps it.`:''}`)}
+-  return{past:go.length?1:0,t:O.join(' ')}}
++  return{past:go.length||late.length?1:0,t:O.join(' ')}}
+ /* a high that is about to leave the year: the distance shrinks although the price stands still */
+ function oldHigh(c){const z=sh(c);if(!z.high2||z.close>=z.high[0])return'';const t=iso(new Date(+dt(D.to)+15*864e5)),a=ago(z.high[1],D.to),n=Math.round((1-z.close/z.high2)*100),o=Math.round((1-z.close/z.high[0])*100);return o-n<3?'':`Its high is ${a>=365?'a year':'nearly a year'} old. If the price stood still, the ${o}% would shrink to about ${n}% by ${longDay(t)}: the high drops out, the share has not moved.`}
+ const due=c=>{const z=sh(c);if(NOCAL)return['not known','the calendar is missing today'];if(z.next.length)return[z.next.slice(0,2).map(([d,w])=>`${cap(w)}, ${day(d,{wd:1,y:1})}`).join('; '),''];return[OLD?`Nothing announced by ${longDay(OLD)}.`:'Nothing announced.',z.lastq?`A year before, its results came on ${full(z.lastq)}.`:'']};
 diff --git a/tests/test_let_winners_run.py b/tests/test_let_winners_run.py
 index 72a4b526..7a82ddf2 100644
 --- a/tests/test_let_winners_run.py
@@ -3745,6 +3877,19 @@ index b30741a7..1bc34bb4 100644
      for flow in (ROOT / ".github" / "workflows").glob("*.yml"):
          text = flow.read_text(encoding="utf-8")
          if flow.name != "app_pack.yml" and "newlook" in text:   # its job `night` makes the figures, after the pack is out (tests/test_s393_night.py)
+diff --git a/tests/test_s388_small_pages.py b/tests/test_s388_small_pages.py
+index 23478112..17972673 100644
+--- a/tests/test_s388_small_pages.py
++++ b/tests/test_s388_small_pages.py
+@@ -164,7 +164,7 @@ def test_quiet_weeks_are_a_chance_not_a_draw():
+ def _list(rows, sells, off=(), n=90, exit_ema=200):
+     rank = pd.DataFrame(rows)
+     seen = rank[["Symbol"]].assign(**{"status": "clear", "EMA ok": rank["ok"], "Qualified rank": rank["q"]})
+-    return NS(rules=NS(buffer_n=n, high_pct=.8, exit_ema=exit_ema), ranking=rank, assessed=seen, plan=NS(sells=list(sells), off_list=dict(off)))
++    return NS(rules=NS(buffer_n=n, high_pct=.8, exit_ema=exit_ema), ranking=rank, assessed=seen, plan=NS(sells=list(sells), off_list=dict(off), locked=[]))
+ 
+ 
+ def test_the_plan_of_a_paper_list_says_why_and_at_which_price():
 diff --git a/tests/test_s388_stock.py b/tests/test_s388_stock.py
 index 1e72e85c..b1985cd3 100644
 --- a/tests/test_s388_stock.py
@@ -4402,10 +4547,10 @@ index 00000000..93ee3922
 +    assert told(still, px.index) == [*(f"{s} still waits" for s in bought), f"{sold[0]} still locked", f"{sold[1]} still locked"]
 diff --git a/tests/test_s390_pages.py b/tests/test_s390_pages.py
 new file mode 100644
-index 00000000..62d974ac
+index 00000000..fccfe415
 --- /dev/null
 +++ b/tests/test_s390_pages.py
-@@ -0,0 +1,188 @@
+@@ -0,0 +1,237 @@
 +"""S390 on the pages: who waits after a check, and for which sale. A later evening's sale is no check of its own, no share that waits is named for the
 +next check, and while nobody waits the pages get nothing new (src/newlook/lib/book_figures.py, lib/record.py, figures/, src/ui/model_plan.py)."""
 +from __future__ import annotations
@@ -4420,10 +4565,12 @@ index 00000000..62d974ac
 +from src.engine.actions import Plan
 +from src.newlook.figures import actions, guide, portfolio
 +from src.newlook.lib import book_figures as bf, record, version
++from src.newlook.pages import STATIC
 +from src.ui import model_plan as mp
 +from tests.test_s458_a_holding_without_a_close import _row
 +from tests.test_s390_buy_after_sale import FEB, after, bench, covered, february, plain, px, rows, run  # noqa: F401 - its made-up market
 +
++PAGES = STATIC / "pages"
 +T = pd.Timestamp
 +OPEN = T("2027-02-10")
 +
@@ -4575,6 +4722,53 @@ index 00000000..62d974ac
 +    for y in (on("2027-02-25", [(february[0][0], "L", FEB, "2027-03-10")]), on("2027-02-11")):
 +        plan, asked = planned(monkeypatch, y)
 +        assert asked["held"] == list(y.book["Symbol"]) and plan.locked == []
++
++
++LATE = "It was to be sold on 29 January. It closed at its lowest allowed price; at its first close above that it is sold."
++
++
++def test_the_watchlist_says_of_a_share_whose_sale_waits_since_when(on, february):  # noqa: F811
++    """It said "at these prices it leaves at the check on 25 February": it can go on any evening."""
++    from src.newlook.figures import watchlist
++    locked = february[0][0]
++    y = on("2027-02-09")
++    other = next(s for s in y.book["Symbol"] if s != locked)
++    row = {"CMP": 100.0, "52W High": 110.0, "% 50 EMA": 5.0, "% 200 EMA": 25.0}
++    y = NS(**{**vars(y), "rules": NS(buffer_n=90, high_pct=.8, exit_ema=200), "ranking": pd.DataFrame([{**row, "Symbol": locked, "52W High": 160.0}, {**row, "Symbol": other}]),
++              "assessed": pd.DataFrame([{"Symbol": s, "status": "clear", "EMA ok": True, "Qualified rank": 7.0} for s in (locked, other)]), "plan": NS(sells=[], off_list={}, locked=[locked])})
++    got, _ = watchlist.plans({"total_market": y})
++    assert got[locked][0][1:3] == [2, [["waits", "2027-01-29"]]] and got[other][0][1:3] == [0, []]
++    js = (PAGES / "watchlist" / "page.js").read_text(encoding="utf-8")
++    assert "p[1]===1" in js and "p[1]===2" in js and "It was to be sold on ${longDay(late[0][2][0][1])}. It closed at its lowest allowed price; at its first close above that it is sold." in js
++
++
++def test_the_stock_page_says_it_too(on, february):  # noqa: F811
++    from src.newlook.figures import stock
++    from tests.test_s388_stock import said, share
++    locked, y = february[0][0], on("2027-02-09")
++    assert stock._waits(y, locked) == "2027-01-29" and stock._waits(y, february[1][-1]) is None and stock._waits(on("2027-02-11"), locked) is None
++    w, _ = said(list__waits="2027-01-29")
++    assert w["rule"].endswith(LATE) and "next check" not in w["rule"] and w["goes"] == "it is sold at its first close above its lowest allowed price"
++    left = {"k": "small", "of": 464, "held": True, "since": "2026-11-02", "bought": [100.0, 12.0], "plan": None, "waits": "2027-01-29"}
++    w, _ = said(lists=[], left=[left], decided=False)
++    assert w["rule"].endswith("It is no longer one of the smaller companies, so it was" + LATE[6:])
++    w, _ = said(lists=[], left=[left | {"no_close": True}], decided=False)
++    assert w["rule"].endswith("+12%.</b> " + LATE) and "no longer" not in w["rule"]
++    two = [share().lists[0] | {"plan": None}, share().lists[0] | {"k": "n1000", "of": 1000, "since": "2026-12-01", "plan": None, "waits": "2027-01-29"}]
++    w, _ = said(lists=two)
++    assert w["rule"].endswith("The Nifty 1000 portfolio holds it too, and sells it at its first close above its lowest allowed price.")
++
++
++def test_a_share_without_a_close_reaches_the_stock_page_as_one(monkeypatch):
++    """S458 had the words and no page gave them the fact: a held share without a row was "no longer one of the smaller companies" all the same."""
++    from src.newlook.figures import screener, stock
++    day = T("2027-01-28")
++    deep = pd.DataFrame({"KEPT": [1.0, 1.0], "SHUT": [1.0, float("nan")]}, index=[T("2027-01-27"), day])
++    table = pd.DataFrame({"Symbol": ["SHUT", "LEFT"], "Entry Date": [T("2026-11-02")] * 2, "Entry Price": 100.0, "Return since Entry %": 12.0})
++    y = NS(ranking=pd.DataFrame({"Symbol": ["KEPT"]}), deep=deep, series=NS(table=table), record=None, as_of=day, system="nano", plan=NS(sells=["SHUT", "LEFT"], buys=[]))
++    monkeypatch.setattr(screener, "book_of", lambda y: table)
++    g = NS(have={"smaller_companies": y}, order={"small": ["KEPT"]})
++    assert [stock.outgrown(g, s, True)[0]["no_close"] for s in ("SHUT", "LEFT")] == [True, False]
 +
 +
 +def test_the_line_on_the_rule_comes_with_its_first_check():

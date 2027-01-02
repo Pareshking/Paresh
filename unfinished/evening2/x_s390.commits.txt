@@ -1,3 +1,4 @@
+baa594ed A share whose sale waits is not told to leave at the next check; one without a close reaches the stock page as that (S390, S458)
 fd0c34d5 Merge claude/a-left-month: a held share without a close is named in the plan, the two that wait for a sale stay out (S390, S458)
 c7599abb The monthly notices check is called in the form the workflow test reads; an empty box is the default (S197)
 b2d7a3f4 Changelog and the January rehearsal's page: what the other branch's merge needs, whose score was used (S458)
