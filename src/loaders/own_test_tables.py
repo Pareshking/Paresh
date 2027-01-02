@@ -40,7 +40,7 @@ from src.core.config import CRORE, DATA_DIR, NSE_LONG_BASE_URL
 FILE = "own_test_tables.parquet"
 R2_DATASET = "prices/own_test_tables"
 OPENS_FILE, OPENS_DATASET = "own_test_opens.parquet", "prices/own_test_opens"
-OPENS_DECIMALS = 5                                      # a thousandth of one per cent of the price: a tick is more
+OPENS_DECIMALS = 4                                      # within 0.005% of the price, one way as often as the other; a fifth decimal makes 25 MB of 16
 ASK_AGAIN_S = 600                                       # so often the page asks whether the opens are there, until they are
 # From, to, and the widths of the bands in per cent (S349: where locked closes pile up, period by period).
 BANDS = (("1990-01-01", "1998-07-01", (7, 8, 10)), ("1998-07-01", "2001-07-01", (8, 10, 12, 16)),
