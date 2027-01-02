@@ -52,10 +52,48 @@ index 44e3dd21..5aff8a88 100644
  # ── does a lead last ──────────────────────────────────────────────────────────
  
  PARTS = (("2010 to mid-2015", "2010-01-01", "2015-06-30"), ("mid-2015 to 2020", "2015-07-01", "2020-12-31"), ("since 2021", "2021-01-01", "2100-01-01"))
+diff --git a/static/newlook/pages/indices/page.js b/static/newlook/pages/indices/page.js
+index e557865d..e6793b55 100644
+--- a/static/newlook/pages/indices/page.js
++++ b/static/newlook/pages/indices/page.js
+@@ -121,7 +121,7 @@ const MID=HELD.mid||{},side=v=>Math.sign(Math.round(v)),UP={'-1':'fell',0:'stood
+  const S1='the middle small one',S2='the middle micro one',two=a==null&&b==null?'':a==null?`${S2} ${ofOne(WON,b)}`:b==null?`${S1} ${ofOne(WON,a)}`:side(a)!==side(b)?`${S1} ${ofOne(WON,a)}, ${S2} ${ofOne(WON,b)}`:Math.round(a)===Math.round(b)?`${S1} and ${S2} both ${ofOne(WON,a)}`:`${S1} ${ofOne(WON,a)}, ${S2} ${Math.abs(Math.round(b))}%`;
+  $('#ownmid').textContent=two?`Own a few shares? In a year ${two}. `:''}
+ /* a whole year's profit by the exchange's count: twelve months, and since September 2024 */
+-{const GR={'-1':'shrank',0:'stood still',1:'grew'},[a,b]=HELD.yp||[],B0=HELD.records.base,n=B0?Math.round((dt(NOW)-dt(B0))/864e5/30.44)/* whole months between the two days, as Market counts them: the names of the months alone made 28 of 27 (S415) */:0,t=a==null||b==null?'':`By the exchange’s count a whole year’s profit ${ofOne(GR,a)} in twelve months, and ${side(a)&&side(a)===side(b)?`about ${Math.abs(Math.round(b))}%`:ofOne(GR,b)} in the ${n} months since ${mthOf(B0)}`;document.querySelectorAll('.yp').forEach(e=>e.innerHTML=t&&`${t} (<a href="market#profit">Market</a>).`)}
++{const GR={'-1':'shrank',0:'stood still',1:'grew'},[a,b]=HELD.yp||[],B0=HELD.records.base,n=B0?Math.round((dt(NOW)-dt(B0))/864e5/30.44)/* whole months between the two days, as Market counts them: the names of the months alone made 28 of 27 (S415) */:0,t=a==null||b==null?'':`By the exchange’s count a whole year’s profit of the Nifty Total Market ${ofOne(GR,a)} in twelve months, and ${side(a)&&side(a)===side(b)?`about ${Math.abs(Math.round(b))}%`:ofOne(GR,b)} in the ${n} months since ${mthOf(B0)}`;document.querySelectorAll('.yp').forEach(e=>e.innerHTML=t&&`${t} (<a href="market#profit">Market</a>).`)}
+ function openSize(b,n){const W=HELD.weights?.[n],s=SIX.find(x=>x.n===n),z=s.y,u=useOf(s.k),r=BY[s.k],[v0,a]=HELD.size[n],v=r.gone?[...v0.slice(0,-1),null]:v0,own=['ten_month_average','average_200_days','one_year_high'],t=['Average of ten months','200-day average','One-year high'];
+   b.innerHTML=`<div><h3>Its last twelve months</h3><figure class="viz"></figure></div><div><h3>Its figures</h3>${facts([r.gone?['Close of '+dNow,'not in yet','its line ends the day before']:null,...own.map((k,i)=>[t[i],lev(z.now.pct_from[k]),`on ${longDay(AGO1)} ${p1(z.month_ago.pct_from[k],'%')}`]),
+    ['Price to profit',r.pe==null?NA:tm(s.k,r.pe)+' times',u?`usually ${tm(s.k,u[0])} to ${tm(s.k,u[1])}`:'no usual range'],['Price to book',r.pb==null?NA:fx(r.pb,2,' times'),'dividend yield '+fx(r.dy,2,'%')],
+@@ -290,11 +290,12 @@ part('c-profit',()=>{const R=SIX.map(s=>({...s,e:E[s.n].all[LQ]})),tp=r=>({h:r.n
+  bars($('#c-profit'),R,{read:'Read each index',label:'Growth of profit without other income, '+qn(QE[LQ])+' on a year before, six indices',nw:128,pw:104,rh:phone.matches?58:50,tail:46,name:r=>r.n,v:r=>[r.e[1],r.e[0]],color:(r,k)=>k?dim(r):INK,open:(r,k)=>k===1,fig:(r,k)=>p0(r.e[1-k],'%'),tip:i=>tp(R[i]),first:1,rest:tp(R.find(r=>r.m)),how:phone.matches?'filled: the middle company. Open, blue: all together.':'filled bar: the middle company of the index. Open, blue: all its companies added together.',table:{head:['Index','Profit, all together','Middle company','Sales, all together','Middle company','Counted'],rows:R.map(r=>[r.n,p0(r.e[0],'%'),p0(r.e[1],'%'),p0(r.e[2],'%'),p0(r.e[3],'%'),`${r.e[4]} of ${r.e[5]}`])}})});
+ let q3='Total Market',what=0,who='all';$('#which3').innerHTML=Object.keys(E).map(n=>`<option${n===q3?' selected':''}>${n}</option>`).join('');
+ const chipsOf=(id,n,a)=>$(id).insertAdjacentHTML('beforeend',a.map(([k,t],i)=>`<label><input type="radio" name="${n}" value="${k}"${i?'':' checked'}><span>${t}</span></label>`).join(''));chipsOf('#what','what',[[0,'Profit'],[2,'Sales']]);chipsOf('#who','who',[['all','All companies'],['ex','Without finance']]);
+-function drawQ(){const R=QE.map((d,i)=>({d,e:E[q3][who][i]})),m=MK,vals=R.flatMap(r=>r.e?[r.e[what],r.e[what+1]]:[]),mx=Math.max(20,...vals)*1.06,mn=Math.min(what?0:-8,...vals)*1.25;const tp=r=>({h:qn(r.d),r:r.e?[[INK,p0(r.e[what+1],'%'),'the middle company','sq'],[m,p0(r.e[what],'%'),'all together','sq ho mk'],[null,`${r.e[4]}${who==='all'?' of '+r.e[5]:''}`,'counted']]:[[null,'no count','its members are known for the last quarter only']]});
+- frame($('#c-quart'),{n:R.length,read:'Read quarter by quarter',label:`${q3}: growth of ${what?'sales':'profit'} on the same quarter a year before`,tip:i=>tp(R[i]),how:'filled bar: the middle company. Open, blue: all companies of the index added together. Each quarter by its last month; each index on its own scale.',table:{head:['Quarter','Profit, all together','Middle company','Sales, all together','Middle company','Counted'],rows:[...R].reverse().map(r=>[qn(r.d),...(r.e?[...[0,1,2,3].map(k=>p0(r.e[k],'%')),r.e[4]]:[NA,NA,NA,NA,NA])])},
++function drawQ(){const R=QE.map((d,i)=>({d,e:E[q3][who][i]})),m=MK,vals=R.flatMap(r=>r.e?[r.e[what],r.e[what+1]]:[]),mx=Math.max(20,...vals)*1.06,mn=Math.min(what?0:-8,...vals)*1.25;/* the sentence on oil and metals tells of one picture of these 32: the profit of all companies of the Nifty Total Market. Under the others it goes (I1) */$('#quarters .why').hidden=q3!=='Total Market'||what>0||who!=='all';
++ const of=what?'sales':'profit',ex=who==='ex',known=R.filter(r=>r.e).length,tp=r=>({h:qn(r.d)+(r.e?' on a year before':''),r:r.e?[[INK,p0(r.e[what+1],'%'),of+' of the middle company','sq'],[m,p0(r.e[what],'%'),of+' of all added together','sq ho mk'],[null,`${r.e[4]} of ${r.e[5]}`,`companies${ex?' outside finance':''} counted`]]:[[null,'no count','we do not know which companies were in it then']]});
++ frame($('#c-quart'),{n:R.length,read:'Read quarter by quarter',label:`${q3}${ex?' without its financial companies':''}: growth of ${of} on the same quarter a year before`,tip:i=>tp(R[i]),how:`filled bar: the middle company. Open, blue: all companies of the index added together.${ex?' Banks, lenders and insurers are left out of both.':''} Each quarter by its last month; each index on its own scale.${known<R.length?` We know which companies were in the ${theN(q3).slice(4)} for the last ${known<2?'quarter':num(known)+' quarters'} only, so the others stay empty.`:''}`,table:{head:['Quarter','Profit, all together','Middle company','Sales, all together','Middle company','Counted'],rows:[...R].reverse().map(r=>[qn(r.d),...(r.e?[...[0,1,2,3].map(k=>p0(r.e[k],'%')),r.e[4]]:[NA,NA,NA,NA,NA])])},
+   draw(w,g){const h=phone.matches?270:320,t0=20,bot=h-42,c=(w-2*g-34)/R.length,x=i=>g+34+c*(i+.5),y=X(mn,mx,bot,t0),bw=Math.min(30,c*.4),st=mx>60?20:10;let s='';for(let q=Math.ceil(mn/st)*st;q<=mx;q+=st)s+=(q?H(g+34,w-g,y(q),'grid'):'')+T(g,y(q)+5,p0(q)||'0');R.forEach((r,i)=>{if(r.e)[0,1].forEach(k=>{const v=r.e[what+1-k],vv=v;s+=box(x(i)+(k?1:-bw-1),Math.min(y(0),y(vv)),bw,Math.abs(y(vv)-y(0)),k?m:INK,k)+(w>640?T(x(i)+(k?1+bw/2:-1-bw/2),v<0?y(vv)+15:y(vv)-6,p0(v),k?'':'n','middle',`style="${HALO(3)}"`):'')});
+     const q=r.d;s+=T(x(i),h-22,MON[+q.slice(5,7)-1].slice(0,3),'','middle')+(i===0||q.slice(5,7)==='03'?T(x(i),h-5,q.slice(0,4),'n','middle'):'')});s+=H(g+34,w-g,y(0),'base');return{h,svg:s+'<g class="cur"></g>',x,top:t0,bot,cur:i=>around(x(i)-c/2+1,t0-14,c-2,bot-t0+34)}}})}
+-late('c-quart',drawQ);$('#which3').addEventListener('change',e=>{q3=e.target.value;change(drawQ,'Now showing '+q3)});$('#what').addEventListener('change',e=>{what=+e.target.value;change(drawQ,'Now showing '+(what?'sales':'profit'))});$('#who').addEventListener('change',e=>{who=e.target.value;change(drawQ,'Changed')});
++late('c-quart',drawQ);$('#which3').addEventListener('change',e=>{q3=e.target.value;change(drawQ,'Now showing '+q3)});$('#what').addEventListener('change',e=>{what=+e.target.value;change(drawQ,'Now showing '+(what?'sales':'profit'))});$('#who').addEventListener('change',e=>{who=e.target.value;change(drawQ,who==='ex'?'Now showing the companies outside finance':'Now showing all companies')});
+ 
+ /* ---------- 24 style indices ---------- */
+ /* it opens with the short list on a computer too: beside all of them its words ended 500 px above the picture (S422) */let all24=false;const I4=(S('I4')||[]).map(r=>({...r,n:nm(r.index)})),FOUR=['alpha50','200momentum30','200quality30','500value50'];
 diff --git a/static/newlook/pages/sectors/page.css b/static/newlook/pages/sectors/page.css
-index 7a612531..f1b1a8d5 100644
+index 7a612531..97f4ff43 100644
 --- a/static/newlook/pages/sectors/page.css
 +++ b/static/newlook/pages/sectors/page.css
+@@ -59,7 +59,7 @@
+ .bigf b{font-size:var(--f-hero);font-weight:var(--w-big);font-stretch:88%;letter-spacing:-.016em;white-space:nowrap}.bigf span{font-size:var(--f-lead);color:var(--ink2)}
+ #bw{min-block-size:calc(3*1.45em)}
+ /* ---- the long list ---- */
+-.long{--lw:100%;block-size:min(42rem,78vh);overflow:auto;border:1px solid var(--hair);border-radius:var(--r-box);overscroll-behavior-x:contain}
++.long{--lw:100%;max-block-size:min(42rem,78vh);/* a group of a few companies leaves no empty box (S1) */overflow:auto;border:1px solid var(--hair);border-radius:var(--r-box);overscroll-behavior-x:contain}
+ .ll{border-collapse:separate;border-spacing:0;inline-size:100%}
+ .ll th,.ll td{text-align:end;padding:.1rem .6rem 0;border-block-end:1px solid var(--hair);white-space:nowrap;block-size:2.75rem;font-weight:var(--w-text)}
+ .ll button{border:0;background:none;font:inherit;color:inherit;cursor:pointer;min-block-size:2.75rem;padding:0;text-align:inherit}
 @@ -132,13 +132,17 @@
  .lhead{display:flex;flex-wrap:wrap;gap:var(--s3) var(--s5);align-items:center;justify-content:space-between}
  .ask2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s3) var(--s5);align-items:center;margin-block-start:var(--s4)}
@@ -148,7 +186,7 @@ index 6f7c2eba..1d2bc292 100644
    <symbol id="i-care" viewBox="0 0 20 20"><path d="M10 2.6 18.4 17H1.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 7.8v4.4M10 14.2v.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
    <symbol id="i-down" viewBox="0 0 20 20"><path d="M10 3v13M4.5 10.8 10 16.3l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 diff --git a/static/newlook/pages/sectors/page.js b/static/newlook/pages/sectors/page.js
-index e09e00d1..76623de0 100644
+index e09e00d1..69c7dbd0 100644
 --- a/static/newlook/pages/sectors/page.js
 +++ b/static/newlook/pages/sectors/page.js
 @@ -79,7 +79,7 @@ let lv='sector',q='strong';const nameOf=(k,l=lv)=>l==='sector'?SEC[k]:IND[k]||k,
@@ -160,7 +198,7 @@ index e09e00d1..76623de0 100644
  const K=ranked('sector').sort((a,b)=>(G.sector[b].sp[6]?.[0]??0)-(G.sector[a].sp[6]?.[0]??0)),SX=k=>G.sector[k];
  /* without the lists of members nobody knows who was in a sector six months ago: no lead, no year, only what stands today */
  const LEADS=K.some(k=>SX(k).sp[6]);if(!LEADS){q='most';$('#q input[value=most]').checked=true;$('#pick').closest('.choose').hidden=true;['strong','fell'].forEach(v=>$(`#q input[value=${v}]`).disabled=true)}
-@@ -103,11 +103,20 @@ part('map',()=>{const n=K.length,up=K.filter(k=>SX(k).sp[6]?.[1]>=.05),sh=k=>SX(
+@@ -103,23 +103,32 @@ part('map',()=>{const n=K.length,up=K.filter(k=>SX(k).sp[6]?.[1]>=.05),sh=k=>SX(
   const odd=K.filter(k=>SX(k).sp[6]&&SX(k).p6!=null&&SX(k).sp[6][0]>SX(k).p6+5&&SX(k).sp[1]?.[0]<=-.5).sort((a,b)=>SX(b).sp[6][0]-SX(b).p6-SX(a).sp[6][0]+SX(a).p6)[0],m=odd&&Math.abs(Math.round(SX(odd).sp[1][0]));
   put('good',odd?`<b>A sector can move right without a good month:</b> a bad old month drops out of the six. <button type="button" class="wordpick" data-pick="${amp(odd)}">${SEC[odd]}</button> did, though ${m} point${m===1?'':'s'} behind in the last month.`:'')});
  
@@ -183,6 +221,29 @@ index e09e00d1..76623de0 100644
  const PLACES={},follow=[];
  function drawMap(){const f=$('#c-map'),o={n:K.length,near:true,read:'Read the map sector by sector',label:K.length+' sectors: to the right those ahead of the middle of all 750 over six months, higher up those with more companies above their own 200-day average',rest:mapTip(pick),tip:i=>mapTip(K[i]),
    how:`the full square is a sector now, larger with more companies; the small hollow one is where the sector you pick stood on ${longDay(M1)}. ${and(most3.map((k,i)=>i?low(SEC[k]):SEC[k]))} moved most since then. Right of the line: ahead of the middle one of all 750. Higher up: more of its companies stand above their own 200-day average. Two that would lie on one spot stand side by side.`,
+   table:{head:['Sector','Six months, points','On '+day(M1),'Its middle company','Above their average','On '+day(M1)],rows:K.map(k=>[SEC[k],pt0(SX(k).sp[6][0]),pt0(SX(k).p6),pcs(SX(k).sp[6][1]),SX(k).up[0].join(' of '),SX(k).up[1].join(' of ')])},
+   draw(w,g){const s=w<520,L=w>900,h=s?472:L?580:500,L0=g+(s?0:2),R0=w-g-2,top=26,bot=h-42,at=K.flatMap(k=>[SX(k).sp[6][0],SX(k).p6??0]),lo=Math.min(-19.5,Math.min(...at)-3),hi=Math.max(s?26:27,Math.max(...at)+3),x=X(lo,hi,L0,R0),/* after a fall most sectors stand near the base line: it is set higher then, so that their names find room under it and not on the scale (7 April 2025, 23 March 2026) */low9=K.filter(k=>of100(SX(k).up[0])<14).length,y=X(low9>2?-13:low9?-6:0,Math.max(80,...K.map(k=>of100(SX(k).up[0])+4),...K.map(k=>of100(SX(k).up[1])+4)),bot,top),z=s?2:L?4.2:2.9,big=L?';font-size:var(--f-plain)':'';let v='';
+    [[0],[25,'25'],[50,'half'],[75]].forEach(([q,t])=>v+=H(L0,R0,y(q),q?'grid':'base')+(t?T(L0,y(q)-5,t,'','start',`style="${HALO(3)}"`):''));
+-   const a38=of100(ALL.above[0]);v+=`<line x1="${(R0-(s?92:150)).toFixed(1)}" x2="${R0}" y1="${y(a38).toFixed(1)}" y2="${y(a38).toFixed(1)}" style="stroke:var(--ink2);stroke-width:1.75"/>`+T(R0,y(a38)+17,`all 750: ${a38}`,'','end');
++   const a38=of100(ALL.above[0]);v+=`<line x1="${(R0-(s?92:150)).toFixed(1)}" x2="${R0}" y1="${y(a38).toFixed(1)}" y2="${y(a38).toFixed(1)}" style="stroke:var(--ink2);stroke-width:1.75"/>`;
+    v+=VL(x(0),top-6,bot,'stroke:var(--ink);stroke-width:1.5')+T(x(0)-8,14,'\u2190 behind','n','end')+T(x(0)+8,14,'ahead \u2192','n');
+    Array.from({length:41},(_,i)=>(i-20)*(hi-lo>62?10:5)).filter(q=>q>lo+3&&q<hi-5).forEach(q=>v+=T(x(q),bot+18,q?p0(q):'0','','middle'));v+=T(R0,bot+36,s?'points against the middle of all 750':'points against the middle one of all 750, six months','','end');
+    const P=K.map(k=>{const o=SX(k);return{k,X:x(o.sp[6][0]),Y:y(of100(o.up[0])),X0:x(o.p6),Y0:y(of100(o.up[1])),s:Math.sqrt(o.n)*z}}),me=p=>p.k===pick,/* two sectors on one spot would hide each other: they are set side by side, each by half the way */pair=[];P.forEach((p,i)=>P.slice(i+1).forEach(q=>{const m=Math.min(p.s,q.s);if(Math.abs(p.X-q.X)<m*.5&&Math.abs(p.Y-q.Y)<m*.5){const d=((p.s+q.s)/2+2-Math.abs(p.X-q.X))/2,l=p.X<=q.X?p:q,r=l===p?q:p;l.X-=d;r.X+=d;pair.push([l.k,r.k])}}));const M=P.filter(me),way=(p,c,t)=>`<path d="M${p.X0.toFixed(1)} ${p.Y0.toFixed(1)}L${p.X.toFixed(1)} ${p.Y.toFixed(1)}" style="stroke:${c};stroke-width:${t}"/>`;
+    M.forEach(p=>v+=way(p,SE,L?3.5:2.5));M.forEach(p=>v+=hol(p.X0,p.Y0,L?11:8,SE,L?11:8));[...P].sort((a,b)=>b.s-a.s).forEach(p=>v+=sq(p.X,p.Y,+p.s.toFixed(1),me(p)?SE:SF));{const p=P.find(me),q=p.s+6;v+=around(p.X-q/2,p.Y-q/2,q,q)}
+-   const bx=[],soft=[],lh=L?17:15,hit=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];P.forEach(p=>bx.push(...Array(3).fill([p.X-p.s/2-2,p.Y-p.s/2-1,p.X+p.s/2+2,p.Y+p.s/2+1])));M.forEach(p=>{bx.push([p.X0-6,p.Y0-6,p.X0+6,p.Y0+6]);for(let i=1;i<9;i++){const X1=p.X0+(p.X-p.X0)*i/9,Y1=p.Y0+(p.Y-p.Y0)*i/9;soft.push([X1-1,Y1-1,X1+1,Y1+1])}});bx.push([R0-(s?92:150),y(a38)-3,R0,y(a38)+20],[L0,y(50)-18,L0+30,y(50)],[L0,y(25)-18,L0+20,y(25)],[L0,y(0)-18,L0+36,y(0)]);
++   const bx=[],soft=[],lh=L?17:15,hit=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];P.forEach(p=>bx.push(...Array(3).fill([p.X-p.s/2-2,p.Y-p.s/2-1,p.X+p.s/2+2,p.Y+p.s/2+1])));M.forEach(p=>{bx.push([p.X0-6,p.Y0-6,p.X0+6,p.Y0+6]);for(let i=1;i<9;i++){const X1=p.X0+(p.X-p.X0)*i/9,Y1=p.Y0+(p.Y-p.Y0)*i/9;soft.push([X1-1,Y1-1,X1+1,Y1+1])}});/* the scale's own words weigh as much as a square: Household goods stood on them at 360 to 412 px */[[R0-(s?92:150),y(a38)-3,R0,y(a38)+20],[L0,y(50)-18,L0+30,y(50)],[L0,y(25)-18,L0+20,y(25)],[L0,y(0)-18,L0+36,y(0)]].forEach(b=>bx.push(b,b,b));
+    /* names: each takes the cheapest of its places, then all are gone over again, so that a later name can move an earlier one */
+    const marks=[...P.map(p=>[p.X-p.s/2,p.Y-p.s/2,p.X+p.s/2,p.Y+p.s/2]),...M.map(p=>[p.X0-4,p.Y0-4,p.X0+4,p.Y0+4])],names=[],name=(n,X1,Y1,sz,bold)=>names.push({n,X1,Y1,sz,bold}),slim=w<350,wide=(n,b)=>5+n.length*((slim?5.5:s?6.4:L?7.8:6.9)+(b?1:0)),p1st=P.find(me);name(SEC[p1st.k]+', now',p1st.X,p1st.Y,p1st.s+6,1);name(day(M1),p1st.X0,p1st.Y0,L?11:8,1);P.filter(p=>!me(p)).sort((a,b)=>b.s-a.s).forEach(p=>name(SEC[p.k],p.X,p.Y,p.s));
+    const key=w+pick;if(PLACES[key])names.forEach((q,i)=>q.at=PLACES[key][i]);else{
+@@ -129,7 +138,7 @@ function drawMap(){const f=$('#c-map'),o={n:K.length,near:true,read:'Read the ma
+    [names,[...names].reverse(),[...names].sort((a,b)=>a.Y1-b.Y1)].forEach(o=>{const at=new Map();for(let r=0;r<5;r++)(r%2?[...o].reverse():o).forEach(q=>{let bs=1e9,g=null;q.c.forEach(c=>{if(c.e>=bs-1e-9)return;const e=c.e+over(c,q,at)*(12+r*16);if(e<bs-1e-9){bs=e;g=c}});at.set(q,g)});const all=names.reduce((t,q)=>t+at.get(q).e+over(at.get(q),q,at)*60,0);if(all<low){low=all;win=at}});names.forEach(q=>q.at=win.get(q));PLACES[key]=names.map(q=>q.at)}
+    /* a name that had to stand nearer to another square gets a thin line to its own */
+    names.forEach(q=>{if(!q.at.far)return;const b=q.at.b,h=q.sz/2,near=(v,l,t)=>Math.max(l,Math.min(t,v)),X2=near(q.X1,b[0]+3,b[2]-3),Y2=q.Y1>b[3]?b[3]-1:q.Y1<b[1]?b[1]+1:(b[1]+b[3])/2;v+=`<line x1="${X2.toFixed(1)}" y1="${Y2.toFixed(1)}" x2="${near(X2,q.X1-h,q.X1+h).toFixed(1)}" y2="${near(Y2,q.Y1-h,q.Y1+h).toFixed(1)}" style="stroke:var(--ink);stroke-width:1"/>`});
+-   /* the word of the base line goes to its other end when a name had to stand on it (7 April 2025) */const on0=names.some(q=>hit(q.at.b,[L0,y(0)-17,L0+32,y(0)-2]));v+=T(on0?R0:L0,y(0)-5,'none','',on0?'end':'start',`style="${HALO(3)}"`);
++   /* the word of the base line goes to its other end when a name had to stand on it (7 April 2025) *//* and the word of the market's own line stands over it when a name had to stand under it (Oil and gas, 360 px) */const q38=y(a38),on38=[q38+4,q38-18].map(t=>[...names.map(q=>q.at.b),...marks].filter(b=>hit(b,[R0-86,t,R0,t+14])).length);v+=T(R0,on38[1]<on38[0]?q38-6:q38+17,`all 750: ${a38}`,'','end',`style="${HALO(3)}"`);const on0=names.some(q=>hit(q.at.b,[L0,y(0)-17,L0+32,y(0)-2]));v+=T(on0?R0:L0,y(0)-5,'none','',on0?'end':'start',`style="${HALO(3)}"`);
+    /* the words of the upper line are cut short when names had to stand on them (3 June 2024, 390 px) */const y75=y(75),on75=names.some(q=>hit(q.at.b,s?[L0,y75-18,L0+104,y75+18]:[L0,y75-18,L0+(L?300:262),y75]));v+=(s&&!on75?T(L0,y75+15,'their average','','start',`style="${HALO(3)}"`):'')+T(L0,y75-5,on75?'75 of 100':s?'75 of 100 above':'75 of 100 companies above their own average','','start',`style="${HALO(3)}"`);
+    names.forEach(q=>v+=T(q.at.X2,q.at.Y2+5,q.n,q.bold?'v':'n',q.at.a,`style="${HALO(3.5)}${slim?';font-stretch:84%':big}"`));
+    return{h,svg:v+'<g class="cur"></g>',pts:(()=>{/* a touch on a name answers for that sector too: three places along each name stand beside the marks */const lb=P.map(p=>names.find(q=>q.X1===p.X&&q.Y1===p.Y&&q.n.startsWith(SEC[p.k]))?.at.b||[p.X,p.Y,p.X,p.Y]),at=f=>lb.map(b=>[b[0]+(b[2]-b[0])*f,(b[1]+b[3])/2]);return[...P.map(p=>[p.X,p.Y]),...at(.15),...at(.5),...at(.85)]})(),cur:i=>{const p=P[i];return way(p,SE,L?3.5:2.5)+hol(p.X0,p.Y0,L?12:9,SE,L?12:9)+around(p.X-p.s/2-3,p.Y-p.s/2-3,p.s+6,p.s+6)}}}};
 @@ -146,21 +155,24 @@ $('#pick').addEventListener('change',e=>choose(e.target.value));document.addEven
  
  /* ---------- the list: four questions, sectors or industries, every row opens ---------- */
@@ -240,8 +301,12 @@ index e09e00d1..76623de0 100644
  /* a share on the list: a round dot, because a bar is the whole list (theme.css, marks) */
  const mark20=x=>TW.has(x)?'<i class="on20" title="on the list"></i><span class="vh">on the list: </span>':'';
  /* on a phone what is not first asked stands in folds; on a computer it is all open */
-@@ -198,11 +210,12 @@ function openRow(b,k,l){const o=G[l][k],n=nameOf(k,l),ik=ixOf(k,l),ix=ik&&HELD.i
-  b.dataset.src='S1 S2 S3';const few=o.n<10?`<p class="fine full"><b>Only ${num(o.n)} ${one?'company':'companies'}:</b> ${one?'one company is no middle':'one of them moves the middle'}, so this group is shown and not ranked.</p>`:'';
+@@ -195,14 +207,15 @@ const sect=(t,html,cls='')=>phone.matches?`<details class="qa ${cls}"><summary><
+ const priced=o=>{const v=o.pe;if(!v)return null;const w=x=>Math.round(x),end='Sectors always differ: a low figure alone does not mean cheap.',wide=v[2]==null||v[2]/v[1]>3;
+  return['Price to profit',wide?'not sure':`about ${w(v[0])} times`,`${wide?'':'for its middle company, without other income. '}We count few companies, so it may be anywhere ${v[2]==null?`from ${w(v[1])} times up`:`from ${w(v[1])} to ${w(v[2])} times`}${wide?' for its middle company, without other income':''}. ${end}`]};
+ function openRow(b,k,l){const o=G[l][k],n=nameOf(k,l),ik=ixOf(k,l),ix=ik&&HELD.ix[ik],best=o.sy.slice(0,10),young=ix&&ix[5]==null,kinds=l==='sector'?Object.keys(G.industry).filter(i=>PAR[i]===k):[],its=l==='sector'?Object.entries(HELD.ix).filter(([,v])=>v[9]===k):[],ph=phone.matches,one=o.n===1;
+- b.dataset.src='S1 S2 S3';const few=o.n<10?`<p class="fine full"><b>Only ${num(o.n)} ${one?'company':'companies'}:</b> ${one?'one company is no middle':'one of them moves the middle'}, so this group is shown and not ranked.</p>`:'';
++ b.dataset.src='S1 S2 S3';const few=o.n<10?`<p class="fine full"><b>Only ${num(o.n)} ${one?'company':'companies'}:</b> ${one?'one company is no middle':'one of them moves the middle'}, so this group is shown and not ranked.${o.yl?'':o.ln?' No line over twelve months: that takes five companies a year ago.':' No lines over time: they take five companies on their first day.'}</p>`:'';
   const month=facts([!o.sp[6]?['Six-month lead',NA,LEADS?'none of its companies was in the list six months ago':'not here yet']:o.p6==null?['Six-month lead',pt0(o.sp[6][0]),'points; a month ago there was none']:pt0(o.p6)===pt0(o.sp[6][0])?['Six-month lead',pt0(o.sp[6][0]),'points, as a month ago']:['Six-month lead',`${pt0(o.p6)} to ${pt0(o.sp[6][0])}`,'points'],o.up[1][1]&&o.up[0][1]?['Above their 200-day average',`${o.up[1][0]} of ${o.up[1][1]} to ${o.up[0][0]} of ${o.up[0][1]}`,o.up[0][1]<o.n?`(${num(o.n-o.up[0][1])} ${o.n-o.up[0][1]===1?'is':'are'} too new to have one)`:'']:null,['In the best 50 of the 750',o.b50[1]===o.b50[0]?`${o.b50[0]||'none'}`:`${o.b50[1]} to ${o.b50[0]}`,o.b50[1]===o.b50[0]?o.b50[0]?`compan${o.b50[0]===1?'y':'ies'}, as a month ago`:'of its companies, as a month ago':`compan${o.b50[0]===1?'y':'ies'}`],['Place of its middle share',`${ord(Math.round(o.mp[1]))} to ${ord(Math.round(o.mp[0]))}`,'of 750'],o.mo?['Its whole value in the month',pcs(o.mo[0]),any(o)?level(o.mo[0])?movers(o)+' added most':o.mo[0]>0?'lifted most by '+movers(o):movers(o)+' rose all the same':'none of its companies rose']:null,
     o.py?o.py[1]<10?['Profit, a year’s sum',`${o.py[2]} of ${o.py[3]}`,'earned more; the companies in the list a year ago']:['Profit, a year’s sum',`${p0(o.py[0],'%')||'0%'}`,`the middle one of the ${o.py[1]} in the list a year ago that had a profit then; ${o.py[2]} of ${o.py[3]} earned more`]:null,priced(o)]);
 - const ten=`<table class="tbl num ten"><thead><tr><td></td><th scope="col">Place</th><th scope="col">${day(M1)}</th><th scope="col">3 months</th></tr></thead><tbody>${best.map(x=>`<tr><th scope="row">${mark20(x)}${shareLink(x,amp(co(x)))}</th><td>${SH[x][0]}</td><td class="q2">${SH[x][1]}</td><td class="q2">${pcs(SH[x][5])}</td></tr>`).join('')}</tbody></table><p class="fine">Place: rank among all 750 by steady rises over 1 to 12 months; 1 is the strongest.${best.some(x=>TW.has(x))?' <i class="on20"></i> On the list, on paper.':''}</p>`;
@@ -440,7 +505,25 @@ index e09e00d1..76623de0 100644
  /* too young */
  part('youngt',()=>{const Y=Object.values(HELD.ix).filter(v=>v[5]==null).sort((a,b)=>a[1]<b[1]?-1:1);const nI=Object.keys(HELD.ix).length;put('young',`${nI?`${Y.length} of the exchange’s ${nI} sector indices are younger than twelve months.`:'The exchange’s sector indices are not here yet.'} What “lead”, “breadth” and “place” mean here.`);
   $('#youngt').innerHTML=`<table class="tbl num"><thead><tr><td></td><th scope="col">First day</th><th scope="col">Since then</th></tr></thead><tbody>${Y.map(v=>`<tr><th scope="row">${amp(v[0])}</th><td class="q2">${day(v[1],{y:1})}</td><td>${pcs(v[7])}</td></tr>`).join('')}</tbody></table>`});
-@@ -388,13 +402,13 @@ const LATE=(()=>{if(FIGURES._busy)return 0;let n=0,to=step(NOWT.slice(0,10),NOWT
+@@ -377,10 +391,13 @@ part('youngt',()=>{const Y=Object.values(HELD.ix).filter(v=>v[5]==null).sort((a,
+ const place=()=>{const f=$('#first'),m=$('#map'),l=$('#listbox');phone.matches?l.after(m):m.after(l)};place();phone.addEventListener('change',()=>{place();drawMap();list()});
+ const toRow=()=>{const h=hashId();if(!/^[si]-/.test(h))return;const l=h[0]==='s'?'sector':'industry',k=Object.keys(rows[l]).find(k=>rows[l][k].id===h);if(!k)return;if(lv!==l||rows[l][k].hidden||G[l][k].n<10&&!more[l]){lv=l;if(G[l][k].n<10)more[l]=true;$(`#lv input[value=${l}]`).checked=true;list()}rows[l][k].open=true};
+ addEventListener('hashchange',toRow);
+-/* a link inside a row leaves its place behind, so that Back brings the list, the open row and the height back */
+-document.addEventListener('click',e=>{const a=e.target.closest('.in a[href^="#i-"],.in a[href^="#s-"]');if(a)try{history.replaceState({...history.state,row:{lv,id:a.closest('.se').id,y:scrollY}},'')}catch{}},true);
+-addEventListener('popstate',e=>{const b=e.state?.row;if(!b)return;const k=Object.keys(rows[b.lv]).find(k=>rows[b.lv][k].id===b.id);if(!k)return;if(lv!==b.lv||!rows[b.lv][k].isConnected){lv=b.lv;if(G[lv][k].n<10)more[lv]=true;$(`#lv input[value=${lv}]`).checked=true;list()}rows[lv][k].open=true;const go=()=>scrollTo({top:b.y,behavior:'instant'});go();requestAnimationFrame(()=>requestAnimationFrame(go))});
+-part('c-map',()=>{drawMap();tellAll()});list();toRow();
++/* a link inside a row leaves its place behind, so that Back brings the list, its question, the open row with its folds and the height back: also from another page (a share's), when this one is drawn anew */
++document.addEventListener('click',e=>{const a=e.target.closest('.se .in a[href]'),r=a?.closest('.se');if(a)try{history.replaceState({...history.state,row:{lv,q,id:r.id,y:scrollY,folds:$$('details',r).map(d=>d.open)}},'')}catch{}},true);
++const backTo=b=>{const k=b&&rows[b.lv]&&Object.keys(rows[b.lv]).find(k=>rows[b.lv][k].id===b.id);if(!k)return 0;if(lv!==b.lv||b.q&&q!==b.q||!rows[b.lv][k].isConnected){lv=b.lv;q=b.q||q;if(G[lv][k].n<10)more[lv]=true;$(`#lv input[value=${lv}]`).checked=$(`#q input[value=${q}]`).checked=true;list()}const r=rows[lv][k],in_=()=>$$('details',r).forEach((d,i)=>{if(b.folds?.[i])d.open=true});r.open=true;$$('details',r).length?in_():r.addEventListener('toggle',in_,{once:true});return 1};
++addEventListener('popstate',e=>{const b=e.state?.row;if(!backTo(b))return;const go=()=>scrollTo({top:b.y,behavior:'instant'});go();requestAnimationFrame(()=>requestAnimationFrame(go))});
++part('c-map',()=>{drawMap();tellAll()});list();toRow();backTo(history.state?.row);
++/* another question, the other list or the row shut: the place left behind no longer holds */
++const leave=e=>{const s=history.state;if(s?.row&&(e.type==='change'||e.target.id===s.row.id&&!e.target.open))try{history.replaceState({...s,row:null},'')}catch{}};['q','lv'].forEach(i=>$('#'+i).addEventListener('change',leave));$('#rows').addEventListener('toggle',leave,true);
+ /* ---------- the words of the day: every other sentence that hangs on a figure or a date ---------- */
+ const step=(d,n)=>iso(new Date(+dt(d)+n*864e5)),isDay=d=>{const w=dt(d).getUTCDay();return w>0&&w<6&&!HELD.shut.includes(d)},NOWT=new Date(Date.now()+198e5).toISOString().slice(0,16);
+ /* late is judged by the reader's hour, as on Market: a day's closes are due by nine the next morning, Indian time */
+@@ -388,13 +405,13 @@ const LATE=(()=>{if(FIGURES._busy)return 0;let n=0,to=step(NOWT.slice(0,10),NOWT
  const smalls=a=>and(a.map(k=>low(SEC[k]))),mthOf=s=>MON[+s.slice(5,7)-1]+' '+s.slice(0,4);
  const sayAll=[
   ()=>{put('asof',`${day(NOW,{wd:1})}<span class="wide"> ${NOW.slice(0,4)}${LATE?`, ${num(LATE)} trading day${LATE>1?'s':''} late`:''}</span>`);if(LATE){const a=$('#asof');a.classList.add('old');a.insertAdjacentHTML('afterbegin',ico('care'))}},
@@ -499,19 +582,22 @@ index 7c4e2ea3..4f0f4747 100644
  def test_the_rows_of_falls_and_rises_carry_their_counts():
 diff --git a/tests/test_s437_sectors.py b/tests/test_s437_sectors.py
 new file mode 100644
-index 00000000..92cb1d39
+index 00000000..d5d7e21f
 --- /dev/null
 +++ b/tests/test_s437_sectors.py
-@@ -0,0 +1,129 @@
-+"""S437 to S439 on Sectors: figures of two spans stand as figures, a reading says what it counts, and nothing stands out by a fixed rule. And the finds of 2 January 2027
+@@ -0,0 +1,215 @@
++"""S437 to S442 on Sectors: figures of two spans stand as figures, a reading says what it counts, and nothing stands out by a fixed rule. And the finds of 2 January 2027
 +on that page. Each test fails on the code of that morning."""
 +from __future__ import annotations
 +
 +import re
 +from pathlib import Path
 +
++import numpy as np
++import pandas as pd
 +import pytest
 +
++from src.newlook.lib import sector_counts as sc
 +from tests.test_s388_second_reader import cut, said
 +
 +PAGE = Path(__file__).resolve().parents[1] / "static" / "newlook" / "pages" / "sectors"
@@ -632,3 +718,86 @@ index 00000000..92cb1d39
 +    got = said(js, [{}])[0]
 +    assert got[0].startswith("Less than a year on the exchange") and "-15%" in got[0] and got[1] == [-15, "A", True, "sum of A"]
 +    assert "is not drawn" in got[2] and got[3] == [2.5, None, False, "sum of null"]
++
++
++def test_back_from_a_share_brings_the_list_its_question_and_the_open_row_back():
++    """Industries by Largest, Banks open, a share pressed in it, Back: the list was sectors by strength again, every row shut, the height kept: one stood at Construction."""
++    piece = cut("sectors", "const backTo=", "addEventListener('popstate'")
++    js = """let lv='sector',q='strong',drawn=0;const more={},radio={},$=s=>radio[s]??={checked:false},list=()=>{drawn++;r.isConnected=true},ear={},det=[{open:false},{open:false}],r={id:'i-banks',isConnected:false,open:false,has:[],addEventListener(k,f){ear[k]=f}},
++$$=(s,e)=>e.has,rows={sector:{H:{id:'s-h',isConnected:true}},industry:{Banks:r}},G={industry:{Banks:{n:31}},sector:{H:{n:67}}};""" + piece + """
++const there=backTo(CASE.b);r.has=det;ear.toggle?.();const out=[there,lv,q,drawn,r.open,det.map(d=>d.open)];"""
++    row = {"lv": "industry", "q": "one", "id": "i-banks", "y": 2664, "folds": [False, True]}
++    assert said(js, [{"b": row}, {"b": None}, {"b": {**row, "id": "i-gone"}}]) == [[1, "industry", "one", 1, True, [False, True]], [0, "sector", "strong", 0, False, [False, False]], [0, "sector", "strong", 0, False, [False, False]]]
++    assert "closest('.se .in a[href]')" in JS and "backTo(history.state?.row);" in JS
++
++
++def test_a_small_group_says_why_it_has_no_line_and_leaves_no_empty_box():
++    piece = "const out=(" + cut("sectors", "o.n<10?`<p class=\"fine full\">", ";\n const month") + ").replace(/<[^>]*>/g,'');"
++    got = said(piece, [{"o": {"n": 4}}, {"o": {"n": 4, "ln": [1]}}, {"o": {"n": 6, "ln": [1], "yl": [1]}}, {"o": {"n": 12}}], "const one=false;")
++    assert got[0].endswith("is shown and not ranked. No lines over time: they take five companies on their first day.") and got[1].endswith("No line over twelve months: that takes five companies a year ago.")
++    assert got[2].endswith("is shown and not ranked.") and got[3] == ""
++    assert ".long{--lw:100%;max-block-size:" in CSS
++
++
++def test_the_words_of_the_maps_scale_weigh_as_much_as_a_square():
++    """Household goods stood on "25" at 390 px and on "all 750: 38" at 360 and 412, Oil and gas at 360."""
++    assert ".forEach(b=>bx.push(b,b,b));" in JS and "on38[1]<on38[0]?q38-6:q38+17" in JS
++
++
++# ── a day or a span that every row repeats stands once (S437, the owner's second word) ───────────────────────────────
++
++def test_the_reading_of_the_map_names_the_day_once():
++    """"(+14 on 1 Dec)", "(47 of 67 on 1 Dec)" in two rows of one reading."""
++    js = cut("sectors", "const mapTip=", "\n") + "const r=mapTip('H'),out=[r.h,...r.r.map(q=>q[1]+' | '+q[2])];"
++    before = "const SEC={H:'Healthcare'},M1='1 Dec',day=s=>s,SE='',pt0=v=>'+'+Math.round(v),ptw=v=>'+'+Math.round(v)+' points',pcs=v=>'+'+v+'%',against=v=>'ahead of the middle of all 750',SX=()=>CASE.o;"
++    o = {"sp": {"6": [19.1, 10.5]}, "p6": 14.2, "up": [[50, 67], [47, 67]]}
++    a, b = said(js, [{"o": o}, {"o": {**o, "p6": None, "up": [[50, 67], [0, 0]]}}], before)
++    assert a == ["Healthcare (in brackets: 1 Dec)", "+19 points (+14) | ahead of the middle of all 750 over six months", "50 of 67 (47 of 67) | companies above their 200-day average", "+10.5% | its middle company over six months"]
++    assert b[1].startswith("+19 points |") and b[2].startswith("50 of 67 |")
++
++
++def test_indices_that_all_began_on_one_day_say_it_once_in_the_head():
++    js = cut("sectors", "const since=v=>", ";/* a day every row") + ";const out=[same,same?since(its[0][1]):its.map(q=>since(q[1]))];"
++    got = said(js, [{"its": [["a", ["A", "2026-06-15"]], ["b", ["B", "2026-06-15"]]]}, {"its": [["a", ["A", "2012-02-21"]], ["b", ["B", "2026-06-15"]]]}, {"its": [["a", ["A", "2026-06-15"]]]}], "const OLDEST='2012-02-21',day=s=>s;")
++    assert got == [[True, "2026-06-15"], [False, ["2012 or before", "2026-06-15"]], [False, ["2026-06-15"]]]
++
++
++def test_a_share_without_a_place_a_month_ago_is_new():
++    assert "${SH[x][1]??'new'}" in JS and "[day(M1),x=>SH[x][1],v=>v,1,()=>'new']" in JS and "s[1]==null?'new: it had none'" in JS
++
++
++# ── S441: the years ───────────────────────────────────────────────────────────
++
++def test_what_the_sector_explained_year_by_year_is_counted_and_2026_is_in_it():
++    """"In the years since 2011 it was between 3 and 24 of 100, usually 14" was typed: the range had luck taken out and the middle had not (11), and 2026, over since 31 December, was missing."""
++    assert "usually 14" not in HTML + JS
++    days = pd.bdate_range("2011-12-30", "2014-12-31")
++    rng = np.random.default_rng(1)
++    who = [f"S{i}" for i in range(60)]
++    group = {s: "abc"[i % 3] for i, s in enumerate(who)}
++    pull = {2012: 0.0, 2013: 60.0, 2014: 25.0}         # how far the groups stand apart, year by year
++    rows, last = [], pd.Series(100.0, index=who)
++    for d in days:
++        if d.year in pull:
++            last = last * (1 + pd.Series([((i % 3) - 1) * pull[d.year] / 26000 + rng.normal(0, .004) for i in range(60)], index=who))
++        rows.append(last)
++    px = pd.DataFrame(rows, index=days)
++    members = lambda d: set(who)  # noqa: E731
++    got = sc.explained_by_year(sc.Moves(px), members, group, first=2012)
++    by_hand = {}
++    for y in pull:
++        a, b = px[px.index.year < y].iloc[-1], px[px.index.year == y].iloc[-1]
++        v = np.log(b / a)
++        g = v.groupby(v.index.map(group))
++        r2 = 1 - sum(((q - q.mean()) ** 2).sum() for _, q in g) / ((v - v.mean()) ** 2).sum()
++        by_hand[y] = (1 - (1 - r2) * 59 / 57) * 100
++    assert (got["first"], got["last"]) == (2012, 2014)
++    assert [got[k] for k in ("low", "middle", "high")] == pytest.approx([min(by_hand.values()), sorted(by_hand.values())[1], max(by_hand.values())], abs=.1)
++    assert sc.explained_by_year(sc.Moves(px[:"2014-12-30"]), members, group, first=2012) is None      # the third year is not over: two are no range
++
++
++def test_the_years_are_told_from_the_figures():
++    js = "const put=(k,t)=>said.push(t),said=[],$=()=>({});" + cut("sectors", "const y=HELD.years,each=", "$('#eachp').hidden") + "const out=said;"
++    a, b = said(js, [{"HELD": {"years": {"first": 2011, "last": 2027, "low": 3.0, "middle": 10.85, "high": 24.1}}}, {"HELD": {}}])
++    assert a == ["In the years 2011 to 2027, counted with the Nifty 500, it was between 3 and 24 of 100, the middle year 11.", "In the years 2011 to 2027, counted with the Nifty 500, the sector explained between 3 and 24 of 100, the middle year 11."]
++    assert b == ["", ""]

@@ -1,3 +1,105 @@
+diff --git a/docs/archive/S434_OWN_TEST_STATISTICS.md b/docs/archive/S434_OWN_TEST_STATISTICS.md
+new file mode 100644
+index 00000000..5cbe7d80
+--- /dev/null
++++ b/docs/archive/S434_OWN_TEST_STATISTICS.md
+@@ -0,0 +1,96 @@
++# S434: a reader's own test gets its statistics (2 January 2027)
++
++The reader changes a setting on Backtest, presses Apply, and until now saw seven figures, one line and "nobody can say how much of the gap is luck".
++Now the Result answers how sure it is, how rough the ride was, how long falls lasted, and in which years and months it was ahead. Nothing live changed.
++
++## What the Result holds now
++
++1. One sentence that answers: "Yours was ahead in 22 of 100 reshuffled pasts: not clear." 90 or more, or 10 or fewer, is clear; 9 to 11 and 89 to 91 is "just at the
++   line"; 40 to 60 is "a coin toss". A single run is never called "better": that word needs five buying days and double costs (the page's own rule).
++2. One small picture: the gap in points a year against today's rule and against the Nifty 500, the past as it was (a dot), 90 of 100 reshuffled pasts (a bar), no gap (an
++   upright line).
++3. The short table, with one new row: the Sharpe ratio, no interest taken off.
++4. Seven folds; each heading is a question with its answer beside it: what ₹1 lakh became; how sure it is; how rough the ride was; held for one, three or five years; how deep
++   it fell and how long; in which years it was ahead; in which months.
++
++The pictures in the folds are the page's own (fallPic, yearsPic, monthsPic, rollPic, leadPic in page.js). They took their lines from the page; now they get them as an argument.
++The markup of all 112 pictures of the page (28 figures, both sets of rules, 390 and 1440 px) is the same as before, letter for letter but for one `.26` that reads `0.26`.
++
++The sentence says "reshuffled pasts" and not "replays": that is the page's word since S385 and its explanation stands there ("What are reshuffled pasts, and what is clear?");
++"replay" is already the site's word for the months worked out afterwards on Portfolio.
++
++## Where it is counted
++
++`src/engine/owntest/measures.py`, on the server, from the daily closes of the run. Definitions are those of the page (`counts.facts`, `counts.Verdicts`), so today's rule has one
++figure in both places. 10,000 pasts from pieces of 12 months, wrapped round, a fixed seed, the same pieces for both lines. With fewer than 60 months there is no replay: the pieces
++would be the whole past over and over.
++
++**One decision of the plan was changed.** The plan took the months of today's rule from `data/backtest_page.json` when all months are tested. `run_one` now always runs today's
++rule on the same prices as the test and keeps that run. Reason: find W2 of the press round. The two columns came from two programs and two days' prices, so a test that changed no
++trade stood beside a slightly different "today's rule". It costs up to half a second once per set of months, and 1 to 2 seconds where another list has to be read for it.
++
++## Seconds and size of one result, before and after
++
++Measured by `own_test.run_one` on this machine, other work running beside it, one after the other (the first one reads the prices).
++
++| Test | Before | After |
++|---|---|---|
++| 25 shares (reads the prices first) | 6.0 s, 6.4 kB | 7.4 s, 22.7 kB |
++| place 40, 20% below the highest price ever, 3 sectors, no average | 0.7 s, 6.5 kB | 0.8 s, 22.8 kB |
++| place 40, sold 20% below the highest price ever | 0.8 s, 6.4 kB | 1.0 s, 22.8 kB |
++| from January 2022 | 1.1 s, 3.3 kB | 1.1 s, 7.4 kB |
++| Nifty Midcap 150 (another list) | 4.6 s, 5.6 kB | 3.3 s, 11.4 kB |
++| 12 trading days earlier | 3.8 s, 6.5 kB | 5.9 s, 22.8 kB |
++| a review every 10 days | 7.3 s, 6.4 kB | 7.3 s, 22.7 kB |
++
++Packed (zlib), as it travels: 2.8 kB before, 8.7 kB after. The site keeps 40 results: 0.9 MB instead of 0.3 MB. Twelve of the new 16 kB are the month ends with seven figures
++instead of four decimals (today's rule too) and the monthly depth of the falls.
++
++## The statistics: whose they are, what they answer, built or refused
++
++| Statistic | The reader's question | Source | Built or refused, and why |
++|---|---|---|---|
++| Share of reshuffled pasts in which yours was ahead, whole years in one piece | Was it skill or luck? | The page's own (S385); block bootstrap as in Ledoit and Wolf 2008 | **Built**, against today's rule and against the index, before 2010 and since apart |
++| Range of the gap a year (5th to 95th of 100) | How far could the gap have gone the other way? | the same draw | **Built**, as the small picture |
++| How often the Sharpe ratio was the higher one | Was it better for its swings, or only higher? | Ledoit and Wolf 2008 test the difference of two Sharpe ratios by a time series bootstrap, because the older formula fails with heavy tails and months that hang together | **Built** in the plain form: "in 43 of 100". No studentized interval: a second range beside the first would be read as another verdict |
++| What is left after the number of tries: 1 − (1 − p)^N | I have tried twelve. What is the best of them worth? | Harvey and Liu 2015, equation 4; Arnott, Harvey and Markowitz 2019, "Keep Track of What Is Tried" | **Built**: "in up to K of 100". "Up to", because tries that are alike count as fewer (Harvey and Liu: correlation "effectively reduces the number of independent tests") |
++| Deflated Sharpe ratio | the same | Bailey and López de Prado 2014 | **Refused.** It needs the spread of the Sharpe ratios of all tries and the number of independent ones (their equations 1 and 2). A reader's browser keeps which mixes he tried, not their lines. Its result is one probability near 100, which reads like "right 97%", a phrase the owner removed on 30 December |
++| Haircut Sharpe ratio (Bonferroni, Holm, BHY) | By how much must I lower the ratio? | Harvey and Liu 2015; Harvey, Liu and Zhu 2016 (a new factor needs a t-statistic above 3.0) | **Refused** as a figure: three methods, three answers. Its idea is in the row above |
++| Probability of backtest overfitting (CSCV) | Would the best of my tries have stayed above the middle one? | Bailey, Borwein, López de Prado and Zhu 2017 | **Refused.** It needs the returns of every try side by side; a reader has run one, or a handful |
++| Sharpe ratio, no interest taken off | How much return for its swing? | The page's own; practice | **Built**, named on the page's table of measures too. No ± beside it (removed on 30 December) |
++| Sharpe ratio after 6.5% interest | And against a deposit? | `config.RISK_FREE_RATE` | **Built** as a second row and called an assumption: overnight rates are on file only since June 2016 |
++| Sortino ratio, swing in a year, beta | Does it swing down as much as up, and with the market? | The page's own | **Built** |
++| Held for 1, 3 and 5 years: middle, worst, best, made money, ahead | What would I have lived through? | Practice; Arnott and others warn of the few real samples | **Built**, as counts ("287", under "of 319, 295 and 271 starts"), with the line that only nine stretches of three years do not overlap |
++| Falls with dates, days down and back up, days below a high, worst month, worst 12 months | How long would I have waited? | Practice | **Built** |
++| Today's rule with as much in cash | Is the calm ride only cash? | Own | **Built**: a constant share in cash leaves the Sharpe ratio as it is and lowers the fall. Said in the note and in the fold when more than today's rule was in cash |
++| Spread over choices nobody reports ("nonstandard errors") | Would another tester have found the same? | Menkveld and others 2024: 164 teams, same data, same questions, large differences; Soebhag, Van Vliet and Verwijmeren 2024: for factor portfolios this spread is larger than the standard error | **Partly.** The Result already says how far another buying day alone moved today's rule (25.5% to 28.2% a year). The same test on other days comes as a button (item 9) |
++| Timing luck of the buying day | The same | Zarattini and Pagani 2025 (a monthly US momentum portfolio, 1991 to 2024): about 3.5 points a year between the best and the worst day | As above; our 2.7 points are of that size |
++| Decay after it is known | Will it last? | McLean and Pontiff 2016: 97 predictors lost 26% out of sample and 58% after publication | **Not new.** The page says "a little under half of the past lead stays". Not repeated per test: no figure of ours stands behind it for a single mix |
++| Another program would give another figure | Is the program right? | Yin and others 2026: the same strategies through five engines; mostly under 0.75 points, up to 3.7 with many orders | **Answered by the change above** (one program, one set of prices), and by the second counts below |
++| One grade from 0 to 100 | Just tell me | Santoni, Jouanne and Scullin 2026 (MinervaScore) | **Refused.** Its own authors found no relation to what came afterwards (rank correlation 0.013) |
++| Audit of the whole search on data without any signal | Could my search find "something" in noise? | Nikolopoulos 2026 | **Refused here**: hundreds of runs. The page shows our own version (random shares with the same filters) |
++| Sharpe ratio with serial dependence and skew | Is the ratio itself sure? | López de Prado, Lipton and Zoonekynd 2025/2026, "How to Use the Sharpe Ratio" | **Not used**: abstract only. The pieces of a year keep the months that hang together, and the heavy tails |
++
++### What was opened
++
++- Read in full text: Bailey and López de Prado, *The Deflated Sharpe Ratio* (2014, author's copy); López de Prado and Bailey, *The False Strategy Theorem* (2021); Bailey, Borwein, López de
++  Prado and Zhu, *The Probability of Backtest Overfitting* (author's copy); Harvey and Liu, *Backtesting* (2015); Arnott, Harvey and Markowitz, *A Backtesting Protocol in the Era of
++  Machine Learning* (2019); McLean and Pontiff (2016, the journal's text); O'Connor, on the power of tests of the Sharpe ratio (Econ Journal Watch, March 2024: with returns as they are such a
++  test seldom has the power to say "no difference", so "not clear" here never means "equal"); Yin and others (arXiv 2603.20319).
++  "Read" means: the passages used here were looked up in the text, not every page.
++- **Only the abstract could be opened:** Ledoit and Wolf 2008 (the university's server answered 503), Harvey, Liu and Zhu 2016 (403), Menkveld and others 2024 (503), Soebhag and others 2024,
++  Nikolopoulos 2026, Santoni and others 2026.
++- **Not opened at all:** López de Prado, Lipton and Zoonekynd (403; known from a search result), Zarattini and Pagani 2025 (known from a summary on Quantpedia), Walter, Weber and Weiss on
++  portfolio sorts (403).
++
++## Every figure by a second way
++
++- `tests/test_s434_measures.py`: planted lines; the swings and ratios by the `statistics` module, the spans by products of simple changes, the falls by a walk from day to day, the years and the
++  worst months by plain products, the replays by the page's own `counts.pieces` month by month (equal) and by a loop with another draw (within 3 of 100).
++- The swing, ratios and beta of today's rule from the months in `data/backtest_page.json` against the page's own table of measures: equal to two decimals.
++- Four real tests (the owner's own mix, 12 days earlier, Nifty Midcap 150, 25 shares): 548 to 1,210 figures each, once more by plain loops over the daily lines and 4,000 reshuffled pasts from
++  another generator; none differed. For the owner's mix: ahead in 22 (loop 23.4) of 100, range −7.0 to 2.6 (−6.9 to 2.6), Sharpe ratio higher in 43 (44.2).
++- Found on the way and mended: a check on another day of the month fills its first order in June 1999, so its line stood one month beside the others in the picture.
++- The two places differ in one thing: the page dates its falls by weeks (the low of March 2009 on the 13th), the Result by days (the 9th). The depths are the same.
++
++Planted cases in the tests: two identical runs, a clearly better one, one like the rule, three years only, mostly cash, another list, only the cost, only the tax, an answer from before S434.
 diff --git a/src/engine/owntest/__init__.py b/src/engine/owntest/__init__.py
 index cc4c89eb..b3d5389c 100644
 --- a/src/engine/owntest/__init__.py
@@ -10,6 +112,172 @@ index cc4c89eb..b3d5389c 100644
  
  Nothing here is read by the ranking, the live record or a practice book: they run backtester.run_backtest, which this package leaves
  as it is and is checked against (tests/test_own_test_engine.py).
+diff --git a/src/engine/owntest/measures.py b/src/engine/owntest/measures.py
+new file mode 100644
+index 00000000..cdc622ac
+--- /dev/null
++++ b/src/engine/owntest/measures.py
+@@ -0,0 +1,160 @@
++"""What one run was worth beside today's rule and beside the index, and how sure that is (S434).
++
++    one(line, index)                 a line by itself: its swings, its spans of 1, 3 and 5 years, its falls, its worst months, its years
++    replays(a, b)                    two lines over the same months: in how many of 100 put-together pasts the first was ahead, and by how much
++    beside(line, other)              the same whole, before 2010 and since, and in how many spans the first was ahead
++    with_cash(line, part)            a line with so much of its money in cash on every day: the yardstick for a run that waited much
++
++Every definition is the page's own (counts.facts, counts.Verdicts): the swings of months times the root of twelve, the Sharpe ratio with no interest taken off,
++pieces of twelve months from anywhere, wrapped round. So today's rule has one figure here and on the page. Nothing is run or read here; a figure that cannot be had is
++None. Which statistics were built, which were not, and whose they are: docs/archive/S434_OWN_TEST_STATISTICS.md.
++"""
++from __future__ import annotations
++
++import numpy as np
++import pandas as pd
++
++from src.core.config import RISK_FREE_RATE
++from src.engine.metrics import drawdown
++from src.engine.owntest.counts import BEFORE, r1
++from src.engine.owntest.results import a_year, calendar_years, day, monthly, pct
++
++SPANS = (1, 3, 5)               # years
++REPLAYS = 10_000
++SEED = 1
++PIECE = 12                      # months of one piece
++LEAST = 60                      # with fewer months the pieces are the whole past over and over, and a replay says nothing
++DEEPEST = 5                     # falls told one by one
++FALL = 20.0                     # a fall that counts, % (the page's own line)
++
++
++# ── a line by itself ──────────────────────────────────────────────────────────
++
++def swings(m: pd.Series, x: pd.Series) -> dict:
++    """The swing of a year %, the Sharpe and the Sortino ratio with no interest taken off, how far it moves with the index, and [the Sharpe
++    ratio when the site's assumed interest is taken off, that interest % a year (config.RISK_FREE_RATE)]. From log returns a month."""
++    r, ix = np.expm1(m.to_numpy()), np.expm1(x.to_numpy())
++    swing, down = r.std(ddof=0) * 12 ** .5, np.sqrt((np.minimum(r, 0) ** 2).mean()) * 12 ** .5
++    part = lambda a, b: pct(a / b) if b > 1e-12 else None
++    return dict(swing=pct(100 * swing), sharpe=part(r.mean() * 12, swing), sortino=part(r.mean() * 12, down),
++                beta=part(np.cov(r, ix)[0, 1], ix.var(ddof=1)) if len(r) > 1 else None, less=[part(r.mean() * 12 - RISK_FREE_RATE, swing), pct(100 * RISK_FREE_RATE, 2)])
++
++
++def spans(m: pd.Series, *others: pd.Series) -> list[list]:
++    """For 1, 3 and 5 years, over every start at a month's end: [years, starts, the middle, the worst, the best % a year, how many gained, how many were ahead of
++    each of `others`]. A length the run does not reach is left out."""
++    sums = lambda v: np.r_[0, np.cumsum(v.to_numpy())]
++    own, rest, out = sums(m), [sums(v) for v in others], []
++    for y in SPANS:
++        k = 12 * y
++        if len(m) < k:
++            break
++        over = lambda c, k=k: c[k:] - c[:-k]
++        g = 100 * np.expm1(over(own) / y)
++        out.append([y, len(g), pct(np.median(g)), pct(g.min()), pct(g.max()), int((g > 1e-9).sum()), *(int((over(own) > over(c) + 1e-12).sum()) for c in rest)])
++    return out
++
++
++def falls(line: pd.Series) -> list[list]:
++    """Every fall by daily closes: [the day of the high, the lowest day, the day it was whole again or None, how deep %, days down, days back up], the deepest
++    first. The days are those of the calendar; of a fall that is not over, `days back up` is None."""
++    v, t, out, at, n = line.to_numpy(), line.index, [], 0, len(line)
++    for i in range(1, n + 1):
++        if i < n and v[i] < v[at]:
++            continue
++        if i - at > 1:
++            low, back = at + int(np.argmin(v[at:i])), t[i] if i < n else None
++            out.append([day(t[at]), day(t[low]), None if back is None else day(back), pct(100 * (v[low] / v[at] - 1)), (t[low] - t[at]).days,
++                        None if back is None else (back - t[low]).days])
++        at = i
++    return sorted(out, key=lambda r: r[3])
++
++
++def longest(f: list[list], end: str) -> list | None:
++    """Of all falls the one that lasted longest, from the high to the day it was whole again, or to `end`: [the day of the high, the day it was whole or None, days]."""
++    lasted = lambda r: (pd.Timestamp(r[2] or end) - pd.Timestamp(r[0])).days
++    far = max(f, key=lasted, default=None)
++    return far and [far[0], far[2], lasted(far)]
++
++
++def below(line: pd.Series) -> dict:
++    """Under its highest close so far: on how many of 100 days; and by the lowest close of each week, as the page counts it: in how many of 100 weeks by 20% or more, the
++    middle and the average depth %."""
++    d = 100 * drawdown(line)
++    w = d.resample("W-FRI").min().dropna()
++    return dict(days=pct(100 * float((d < -1e-9).mean())), deep=pct(100 * float((w.map(r1) <= -FALL).mean())), middle=pct(w.median()), average=pct(w.mean()))
++
++
++def worst(m: pd.Series) -> dict:
++    """The worst month, and the worst twelve months in a row: [the first month, the last one, %]."""
++    i = int(np.argmin(m.to_numpy()))
++    year = None
++    if len(m) >= 12:
++        s = m.rolling(12).sum()
++        j = int(np.nanargmin(s.to_numpy()))
++        year = [str(m.index[j - 11]), str(m.index[j]), pct(100 * np.expm1(s.iloc[j]))]
++    return dict(month=[str(m.index[i]), pct(100 * np.expm1(m.iloc[i]))], year=year)
++
++
++def one(line: pd.Series, index: pd.Series) -> dict:
++    """All of it for a line of daily closes, the index on the same days beside it. `low`: how far under its high the lowest close of each month stood, one decimal, for
++    the picture; `from`: the first month of it."""
++    m, x = monthly(line), monthly(index)
++    f, d = falls(line), 100 * drawdown(line)
++    low = d.groupby(d.index.to_period("M")).min().reindex(m.index)
++    return dict(**swings(m, x), spans=spans(m, x), falls=f[:DEEPEST], many=sum(r1(r[3]) <= -FALL for r in f), long=longest(f, day(line.index[-1])), below=below(line), worst=worst(m), low=[r1(v) for v in low],
++                years=[[y, n, got] for y, n, got, _ in calendar_years(m, x)], **{"from": str(m.index[0])})
++
++
++# ── two lines over the same months ────────────────────────────────────────────
++
++def replays(a, b, many: int = REPLAYS, seed: int = SEED) -> dict | None:
++    """The past cut into pieces of twelve months and put together again by chance, the same pieces for both (counts.pieces; the sums of every piece are made once,
++    so ten thousand pasts take no time). a, b: log returns a month. Gives:
++    ahead   in how many of 100 the first had grown more
++    gap     by how many points a year it was ahead in the past as it was
++    low, high   9 of 10 replays lie between these points a year
++    sharpe  in how many of 100 its Sharpe ratio was the higher one
++    luck    were the two truly equal, in how many of 100 a lead like this one or a larger one would come by chance
++    None when the months are too few; {"same": True} when the two are one and the same."""
++    a, b = np.asarray(a, float), np.asarray(b, float)
++    n = len(a)
++    if n < LEAST:
++        return None
++    if np.abs(a - b).max() < 1e-9:
++        return {"same": True}
++    s = np.random.default_rng(seed).integers(0, n, (many, n // PIECE + 1))      # the draw of counts.pieces
++    rest = n % PIECE
++
++    def total(v: np.ndarray) -> np.ndarray:
++        c = np.r_[0, np.cumsum(np.r_[v, v[:PIECE]])]
++        whole, short = c[PIECE:n + PIECE] - c[:n], c[rest:n + rest] - c[:n]
++        return whole[s[:, :-1]].sum(1) + short[s[:, -1]]
++
++    ga, gb, ra, rb = total(a) / n, total(b) / n, np.expm1(a), np.expm1(b)
++    ratio = lambda r: (lambda mean: mean / np.sqrt(np.maximum(total(r * r) / n - mean ** 2, 1e-18)))(total(r) / n)
++    grown, real = lambda g: 100 * np.expm1(12 * g), float((a - b).mean())
++    gap = grown(ga) - grown(gb)
++    low, high = np.percentile(gap, (5, 95))
++    return dict(ahead=round(100 * float((ga > gb).mean())), gap=pct(grown(a.mean()) - grown(b.mean())), low=pct(low), high=pct(high),
++                sharpe=round(100 * float((ratio(ra) > ratio(rb)).mean())), luck=round(100 * float((ga - gb - real >= real).mean()), 2))
++
++
++def together(a: pd.Series, b: pd.Series) -> tuple[pd.Series, pd.Series]:
++    """Two lines' months, those both have: a check on another day of the month can begin a month sooner."""
++    both = a.index.intersection(b.index)
++    return a[both], b[both]
++
++
++def beside(line: pd.Series, other: pd.Series) -> dict:
++    """One line against another: the replays of all months, of those before 2010 and of those since, and [years, in how many spans it was ahead, of how many]."""
++    a, b = together(monthly(line), monthly(other))
++    cut = pd.Period(BEFORE[1], "M")
++    part = lambda who: (lambda d: d and {k: d[k] for k in ("same", "ahead", "gap") if k in d})(replays(a[who], b[who]))
++    return dict(all=replays(a, b), before=part(a.index <= cut), since=part(a.index > cut), spans=[[r[0], r[6], r[1]] for r in spans(a, b)])
++
++
++def with_cash(line: pd.Series, part: float) -> dict:
++    """% a year and the deepest fall of `line` when `part` of its money (0 to 1) had lain in cash on every day, at no interest."""
++    g = (1 + (1 - part) * line.pct_change().fillna(0.0)).cumprod()
++    return dict(y=pct(a_year(g)), fall=pct(100 * float(drawdown(g).min())))
 diff --git a/src/engine/owntest/results.py b/src/engine/owntest/results.py
 index 9df9d953..72d7c29a 100644
 --- a/src/engine/owntest/results.py
@@ -134,7 +402,7 @@ index 38e246af..bd5da3d0 100644
  
  def _panel(key: str, held: dict[str, Any]) -> Any:
 diff --git a/static/newlook/pages/backtest/page.css b/static/newlook/pages/backtest/page.css
-index 8ee3be0c..40996202 100644
+index 8ee3be0c..515dd46b 100644
 --- a/static/newlook/pages/backtest/page.css
 +++ b/static/newlook/pages/backtest/page.css
 @@ -278,6 +278,10 @@ html:has(#sheet[open]){overflow:hidden;scrollbar-gutter:stable}
@@ -144,12 +412,12 @@ index 8ee3be0c..40996202 100644
 +.own #o-range{margin-block:var(--s3) var(--s4)}
 +/* the folds of a result (S434) */
 +.own .folds{margin-block-start:var(--s4)}.own .qa>div.one1{gap:var(--s4)}.own .qa .h4{margin-block:var(--s2) -.6rem}.own .qa .otab{margin-block-start:0}.own .qa .otab td small,.own .qa .tbl th small{display:block;font-size:var(--f-small);font-weight:var(--w-text);color:var(--ink2);line-height:1.2}
-+.own .tbl .grp th{font-weight:var(--w-strong);padding-block:.7rem .2rem;text-align:start;padding-inline-start:0}.own .tbl thead th{white-space:normal;vertical-align:bottom}.own .tbl.spans thead th:not(:first-child),.own .tbl.spans td,.own .tbl.spans tbody th{white-space:nowrap}.own .qa .oh{margin-block:0 -.9rem}.own .qa .odds2{margin-block-start:0}.own .qa .h4.gap{margin-block-start:0}
++.own .tbl .grp th{font-weight:var(--w-strong);padding-block:.7rem .2rem;text-align:start;padding-inline-start:0}.own .tbl thead th{white-space:normal;vertical-align:bottom}.own .tbl.spans thead th:not(:first-child),.own .tbl.spans td,.own .tbl.spans tbody tr:not(.grp) th{white-space:nowrap}.own .tbl.spans td{padding-inline-start:.3rem}.own .qa .oh{margin-block:0 -.9rem}.own .qa .odds2{margin-block-start:0}.own .qa .h4.gap{margin-block-start:0}
  .own .sure{margin-block-start:.4rem}.own .odds2{max-inline-size:44rem}
  .osave{margin-block-start:var(--s5);padding:.9rem 1rem .6rem;border:1.5px solid var(--ink);border-radius:var(--r-panel)}
  .oform{display:flex;gap:.6rem;margin-block-start:.4rem;flex:1;min-inline-size:0}.oform .field{flex:1;min-inline-size:0}.own .oform .field input{inline-size:100%}.oform .btn{inline-size:auto;min-block-size:2.75rem;padding-inline:1.1rem}
 diff --git a/static/newlook/pages/backtest/page.js b/static/newlook/pages/backtest/page.js
-index 2ddf0ddc..ff96fcd5 100644
+index 2ddf0ddc..e1b48aca 100644
 --- a/static/newlook/pages/backtest/page.js
 +++ b/static/newlook/pages/backtest/page.js
 @@ -190,6 +190,11 @@ const solid=(pts,s='')=>`<path class="blue" ${s} d="${pathOf(pts)}"/>`;
@@ -395,19 +663,19 @@ index 2ddf0ddc..ff96fcd5 100644
 +  /* 2. how sure: each part of the years by itself, the ratio, what is left after the number of tries */
 +  {const two=(D,t)=>D&&(D.before||D.since)&&!D.before?.same&&!D.since?.same?`<p class="oh">${t}</p><div class="odds2">${D.before?odd(Q.b<=126?'All months':'Before 2010',D.before.ahead,D.before.gap):''}${D.since?odd(a>=126?'All months':'Since 2010',D.since.ahead,D.since.gap):''}</div>`:'',real=A&&!A.same&&Q.kind!=='cost';
 +   const ans=!I&&!A?'Too short to say: under five years':A?.same?`The same trades as ${TODAY}${I?`; ahead of the Nifty 500 in ${I.ahead} of 100 reshuffled pasts`:''}`:own&&real?`Ahead of today’s rule in ${A.ahead} of 100 reshuffled pasts, of the Nifty 500 in ${I.ahead}`:`Ahead of the Nifty 500 in ${I.ahead} of 100 reshuffled pasts`;
-+   const k=real&&A.gap>0&&counts(Q)?byLuck(A.luck,nth):null,tries=k==null?'':`<p>${nth>1?`You have tried ${num(nth)} changes. Were none of them truly better than today’s rule, the best would still look as good as this one in ${of100(k)} of 100 such histories.`:`Were it truly no better than today’s rule, a lead like this one would still come by luck in ${of100(A.luck)} of 100.`}</p>`;
++   const k=real&&A.gap>0&&counts(Q)?byLuck(A.luck,nth):null,tries=k==null?'':`<p>${nth>1?`You have tried ${num(nth)} changes. Were none of them truly better than today’s rule, the best would still look as good as this one in up to ${of100(k)} of 100.`:`Were it truly no better than today’s rule, a lead like this one would still come by luck in ${of100(A.luck)} of 100.`}</p>`;
 +   const ratio=I?`<p>Its Sharpe ratio was the higher one ${real?`in ${A.sharpe} of 100 against today’s rule and `:''}in ${I.sharpe} of 100 against the Nifty 500.</p>`:'';
 +   F.push(fold('sure','How sure is it?',ans,(Q.odds||!real?'':two(B,'Ahead of today’s rule in'))+(own?luck(Q,nth).replace(CLEAR,''):'')+tries+two(Y.sure,'Ahead of the Nifty 500 in')+ratio+CLEAR))}
 +  /* 3. the swings */
 +  F.push(fold('ride','How rough was the ride?','Sharpe ratio '+vs(s=>rat(s.sharpe)),tab([three('Swing in a year',s=>per(s.swing)),three('Sharpe ratio',s=>rat(s.sharpe)),three('Sortino ratio',s=>rat(s.sortino)),
 +    three(`Sharpe ratio after ${dot1(S.less[1])}% interest`,s=>rat(s.less[0])),three('Moves when the Nifty 500 moves 1% (beta)',s=>s===X?'1%':rat(s.beta)+'%')])+`<p class="fine">Sharpe ratio: the average return divided by the swing. Sortino ratio: the same by the swings downward only. The higher, the more return for the same swing. No interest is taken off; the ${dot1(S.less[1])}% a year in one row is an assumption.${Y.cash>=1&&own?` Money in cash does not swing: yours held ${p0(Y.cash)} in cash, today’s rule ${p0(g.live.cash)}.${B?.cash?` Today’s rule with as much in cash all the time made ${per(B.cash.y)} a year, and its deepest fall was ${fal(B.cash.fall)}.`:''}`:''}</p>`));
 +  /* 4. held for years */
-+  if(S.spans.length){const Z=S.spans,H3=Z.map(z=>z[0]===1?'1 year':z[0]+' years'),K=own?[['yours',S],['today’s rule',L],['Nifty 500',X]]:[['today’s rule',L],['Nifty 500',X]],row=(f,only)=>K.filter(([,s],i)=>!only||only(s,i)).map(([w,s])=>[cap(w),...Z.map((_,i)=>s.spans[i]?f(s.spans[i],s):NA)]),m=Z.find(z=>z[0]===3)||Z.at(-1);
-+   F.push(fold('spans','Held for one, three or five years?',`${cap(num(m[0]))} ${m[0]===1?'year':'years'}: ${per(m[2])} a year in the middle, ${neg(+f1(m[3]))} at worst`,(me.length>13?'<h3 class="h4">The last twelve months, at each month’s end</h3>'+pic1('spans'):'')+figs(['% a year, from every month’s end',...H3],[['In the middle'],...row(z=>per0(z[2])),['At worst'],...row(z=>per0(z[3])),['At best'],...row(z=>per0(z[4])),['Starts that made money'],...row(z=>`${z[5]} of ${z[1]}`),['Starts ahead of the Nifty 500'],...row(z=>`${z[6]} of ${z[1]}`,s=>s!==X),...(own&&B?[['Starts ahead of today’s rule'],['Yours',...Z.map((_,i)=>B.spans[i]?`${B.spans[i][1]} of ${B.spans[i][2]}`:NA)]]:[])],'spans')+`<p class="fine">These stretches overlap: ${YM(n)} hold only ${num(Math.floor(n/12/m[0]))} ${m[0]===1?'single years':`stretches of ${num(m[0])} years`} that do not.</p>`));
++  if(S.spans.length){const Z=S.spans,NS=and(Z.map(z=>z[1])),H3=Z.map(z=>z[0]===1?'1 year':z[0]+' years'),K=own?[['yours',S],['today’s rule',L],['Nifty 500',X]]:[['today’s rule',L],['Nifty 500',X]],row=(f,only)=>K.filter(([,s],i)=>!only||only(s,i)).map(([w,s])=>[cap(w),...Z.map((_,i)=>s.spans[i]?f(s.spans[i],s):NA)]),m=Z.find(z=>z[0]===3)||Z.at(-1);
++   F.push(fold('spans','Held for one, three or five years?',`${cap(num(m[0]))} ${m[0]===1?'year':'years'}: ${per(m[2])} a year in the middle, ${neg(+f1(m[3]))} at worst`,(me.length>13?'<h3 class="h4">The last twelve months, at each month’s end</h3>'+pic1('spans'):'')+figs(['% a year, from every month’s end',...H3],[['In the middle'],...row(z=>per0(z[2])),['At worst'],...row(z=>per0(z[3])),['At best'],...row(z=>per0(z[4])),[`Made money, of ${NS} starts`],...row(z=>z[5]),[`Ahead of the Nifty 500, of ${NS}`],...row(z=>z[6],s=>s!==X),...(own&&B?[[`Ahead of today’s rule, of ${NS}`],['Yours',...Z.map((_,i)=>B.spans[i]?.[1]??NA)]]:[])],'spans')+`<p class="fine">These stretches overlap: ${YM(n)} hold only ${num(Math.floor(n/12/m[0]))} ${m[0]===1?'single years':`stretches of ${num(m[0])} years`} that do not.</p>`));
 +   P.spans=h=>{const r=chg(me,12),x=chg(xm,12),E=r.map((_,i)=>isoM(a+12+i));inSheet(h,rollPic({n:r.length,read:'Read the last twelve months at each month’s end',label:`Change over the last twelve months, read at each month’s end: ${who} and the Nifty 500`,tip:i=>({h:'Twelve months to '+mon(E[i]),r:[[C,pc(r[i]),who,key],[BL,pc(x[i]),'Nifty 500','thin']]}),how:'above the line a holder of twelve months had gained, below it lost.'},{...q0,ends:E,a:r,b:x,hi:20,lo:-10}))}}
 +  /* 5. the falls */
 +  {const low=S.low.slice(-n),xl=X.low.slice(-n),f=S.falls[0],end=f&&(f[2]?`whole again on ${DL(f[2])}`:'not whole yet');
-+   F.push(fold('falls','How deep did it fall, and how long?',f?`${fal(f[3])} at the deepest, ${end}; below a high on ${Math.round(S.below.days)} of 100 days`:'It never closed below a high',pic1('falls')+(S.falls.length?`<h3 class="h4">${S.falls.length>1?`The ${num(S.falls.length)} deepest`:'The only one'}</h3>`+figs(['From the high to the lowest day','Lost','Days down','Days back up'],S.falls.map(r=>[`${DL(r[0])} to ${DL(r[1])}<br><small>${r[2]?'whole again on '+DL(r[2]):'not whole yet'}</small>`,fal(r[3]),r[4].toLocaleString('en-IN'),r[5]==null?NA:r[5].toLocaleString('en-IN')])):'')+'<h3 class="h4">Beside the others</h3>'+tab([three('Falls of 20% or more',s=>s.many),three('Longest time below a high',s=>s.long?daysW(s.long[2])+(s.long[1]?'':', not over'):NA),three('Days of 100 below a high',s=>Math.round(s.below.days)),three('Days of 100 at 20% or more below it',s=>Math.round(s.below.deep)),three('Depth in the middle',s=>fal(s.below.middle)),three('Depth on average',s=>fal(s.below.average)),three('Worst month',s=>`${neg(+f1(s.worst.month[1]))}<small>${mon(s.worst.month[0])}</small>`),...(S.worst.year?[three('Worst twelve months',s=>`${neg(+f1(s.worst.year[2]))}<small>to ${mon(s.worst.year[1])}</small>`)]:[])])));
++   F.push(fold('falls','How deep did it fall, and how long?',f?`${fal(f[3])} at the deepest, ${end}; below a high on ${Math.round(S.below.days)} of 100 days`:'It never closed below a high',pic1('falls')+(S.falls.length?`<h3 class="h4">${S.falls.length>1?`The ${num(S.falls.length)} deepest`:'The only one'}</h3>`+figs(['From the high to the lowest day','Lost','Days down','Days back up'],S.falls.map(r=>[`${DL(r[0])} to ${DL(r[1])}<br><small>${r[2]?'whole again on '+DL(r[2]):'not whole yet'}</small>`,fal(r[3]),r[4].toLocaleString('en-IN'),r[5]==null?NA:r[5].toLocaleString('en-IN')])):'')+'<h3 class="h4">Beside the others</h3>'+tab([three('Falls of 20% or more',s=>s.many),three('Longest time below a high',s=>s.long?daysW(s.long[2])+(s.long[1]?'':', not over'):NA),three('Days of 100 below a high',s=>Math.round(s.below.days)),three('Weeks of 100 at 20% or more below it',s=>Math.round(s.below.deep)),three('Middle depth, by each week’s lowest close',s=>fal(s.below.middle)),three('Average depth, by each week’s lowest close',s=>fal(s.below.average)),three('Worst month',s=>`${neg(+f1(s.worst.month[1]))}<small>${mon(s.worst.month[0])}</small>`),...(S.worst.year?[three('Worst twelve months',s=>`${neg(+f1(s.worst.year[2]))}<small>to ${mon(s.worst.year[1])}</small>`)]:[])])));
 +   P.falls=h=>inSheet(h,fallPic({n,read:'Read the depth month by month',label:`How far below the last high, at the lowest close of each month: ${who} and the Nifty 500`,tip:i=>({h:cap(mon(isoM(a+i+1))),r:[[C,neg(low[i]),who,key],[BL,neg(xl[i]),'Nifty 500','thin']]}),how:'0% is a new high; the deeper, the more was lost since. The lowest close of each month.'},{...q0,a:low,b:xl,t,lo:Math.min(-12,Math.min(...low,...xl)*1.1),notes:(N,p)=>f&&f[3]<-10?(late=>N(f[1],Math.min(...low)*1.04,p0(f[3])+' lost','',late?'end':'start',late?-8:8))(ms(f[1])>q0.t0+(q0.t1-q0.t0)*(p?.6:.8)):''}))}
 +  /* 6. the years, 7. the months */
 +  {const W1=S.years.map(([y,k,v],i)=>({y,v,l:L.years.find(r=>r[0]===y)?.[2],x:X.years.find(r=>r[0]===y)?.[2],whole:k===12&&(y!==LASTY||D.whole)})).filter(r=>r.x!=null&&r.y>=+isoM(a+1).slice(0,4)),H=W1.filter(r=>r.whole),up=(f,g)=>H.filter(r=>r[f]-r[g]>.05).length,nm=r=>r.y+(r.whole?'':', part');
@@ -457,3 +725,418 @@ index 440471b9..9d4b1eed 100644
 +    for first, last in (("const fallPic=", "const N=(d,v,t"), ("const yearsPic=", "Yr.forEach((y,i)=>{const b="), ("function theStart()", "const a=[],b=[]"), ("tf('#c-ord'", "const L=(k,o,col"),
 +                        ("const rollPic=", "return{h:246"), ("function theBuys()", "const ten=n-")):
          assert "hal(" not in piece(first, last), first
+diff --git a/tests/test_s434_measures.py b/tests/test_s434_measures.py
+new file mode 100644
+index 00000000..d172926a
+--- /dev/null
++++ b/tests/test_s434_measures.py
+@@ -0,0 +1,242 @@
++"""S434: what one run was worth beside today's rule and the index, and how sure that is. Planted lines whose answer is known, and every figure once more by
++a second way: a plain loop, the statistics module, the page's own file."""
++from __future__ import annotations
++
++import json
++import statistics
++from pathlib import Path
++
++import numpy as np
++import pandas as pd
++import pytest
++
++from src.engine.owntest import counts, measures
++from src.engine.owntest.results import monthly
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def days(first="1999-06-30", last="2026-12-31") -> pd.DatetimeIndex:
++    return pd.bdate_range(first, last)
++
++
++def line(seed: int, drift: float, noise: float = 0.01, first="1999-06-30", last="2026-12-31", base: pd.Series | None = None) -> pd.Series:
++    """Daily closes from 1.0: `drift` a day on average, with noise of its own, on top of `base` if there is one."""
++    t = days(first, last)
++    r = np.random.default_rng(seed).normal(0, noise, len(t))
++    r = r - r.mean() + drift + (0 if base is None else np.log(base.reindex(t)).diff().fillna(0).to_numpy())
++    r[0] = 0
++    return pd.Series(np.exp(np.cumsum(r)), index=t)
++
++
++def ends(x: pd.Series) -> list[float]:
++    """1 at the start, then the last close of each month: what the page draws."""
++    return [1.0, *np.exp(np.cumsum(monthly(x).to_numpy())).tolist()]
++
++
++INDEX = line(1, 0.0004)
++LIVE = line(2, 0.0004, 0.004, base=INDEX)
++BETTER = line(3, 0.0006, 0.002, base=LIVE)
++ALIKE = line(4, 0.00001, 0.004, base=LIVE)
++
++
++# ── the planted cases ─────────────────────────────────────────────────────────
++
++def test_two_identical_runs_are_said_to_be_the_same():
++    assert measures.replays(monthly(LIVE), monthly(LIVE)) == {"same": True}
++    got = measures.beside(LIVE, LIVE)
++    assert got["all"] == got["before"] == got["since"] == {"same": True} and all(ahead == 0 for _, ahead, _ in got["spans"])
++
++
++def test_a_clearly_better_run_is_ahead_in_nearly_all():
++    got = measures.beside(BETTER, LIVE)
++    assert got["all"]["ahead"] >= 99 and got["before"]["ahead"] >= 95 and got["since"]["ahead"] >= 95
++    assert 0 < got["all"]["low"] < got["all"]["gap"] < got["all"]["high"] and got["all"]["luck"] < 1
++    turned = measures.beside(LIVE, BETTER)["all"]
++    assert turned["ahead"] <= 1 and turned["gap"] == pytest.approx(-got["all"]["gap"], abs=1e-4) and turned["luck"] > 99
++
++
++def test_a_run_like_the_other_is_a_toss():
++    got = measures.beside(ALIKE, LIVE)["all"]
++    assert 15 < got["ahead"] < 85 and got["low"] < 0 < got["high"] and 15 < got["luck"] < 85
++
++
++def test_three_years_only_are_too_short_to_be_replayed():
++    a, b = (x["2023-11-30":] for x in (BETTER, LIVE))
++    got, own = measures.beside(a, b), measures.one(a, INDEX["2023-11-30":])
++    assert got["all"] is None and got["before"] is None and got["since"] is None
++    assert [r[0] for r in own["spans"]] == [1, 3] and [r[0] for r in got["spans"]] == [1, 3] and own["falls"]
++
++
++def test_cash_does_not_pass_as_skill():
++    """Half of the money in cash: half the swing, and the same Sharpe ratio; so it is never the better one for its cash alone."""
++    half = (1 + .5 * LIVE.pct_change().fillna(0)).cumprod()
++    a, b = measures.one(half, INDEX), measures.one(LIVE, INDEX)
++    assert a["swing"] == pytest.approx(b["swing"] / 2, rel=.03) and a["sharpe"] == pytest.approx(b["sharpe"], abs=.03) and a["beta"] == pytest.approx(b["beta"] / 2, rel=.03)
++    told = measures.with_cash(LIVE, .5)
++    assert told["y"] == pytest.approx(100 * (half.iloc[-1] ** (365.25 / (half.index[-1] - half.index[0]).days) - 1), abs=1e-3) and told["fall"] == pytest.approx(100 * (half / half.cummax() - 1).min(), abs=1e-3)
++    assert measures.with_cash(LIVE, 0)["fall"] == pytest.approx(b["falls"][0][3], abs=1e-3)
++
++
++def test_another_list_begins_later_and_is_set_beside_the_same_months():
++    """A list from April 2016 has no month before 2010, and a check on another day begins a month sooner: only the months both have count."""
++    late = BETTER["2016-03-31":]
++    got = measures.beside(late, LIVE["2016-03-31":])
++    assert got["before"] is None and got["since"]["ahead"] == got["all"]["ahead"]
++    early = BETTER["1999-06-10":] if BETTER.index[0] < pd.Timestamp("1999-06-10") else pd.concat([pd.Series([1.0], index=[pd.Timestamp("1999-06-15")]), BETTER * 1.01])
++    assert len(monthly(early)) == len(monthly(LIVE)) + 1
++    assert measures.beside(early, LIVE)["all"]["gap"] == pytest.approx(measures.beside(BETTER, LIVE)["all"]["gap"], abs=.1)
++
++
++# ── every figure by a second way ──────────────────────────────────────────────
++
++def simple(x: pd.Series) -> list[float]:
++    """Changes month by month from the last close of each month, in a plain loop."""
++    ends = {}
++    for d, v in x.items():
++        ends[d.year, d.month] = v
++    v = list(ends.values())
++    return [b / a - 1 for a, b in zip(v, v[1:], strict=False)]
++
++
++def test_the_swings_by_the_statistics_module():
++    r, x = simple(BETTER), simple(INDEX)
++    got = measures.one(BETTER, INDEX)
++    swing = statistics.pstdev(r) * 12 ** .5
++    down = (sum(min(v, 0) ** 2 for v in r) / len(r)) ** .5 * 12 ** .5
++    mean = statistics.fmean(r) * 12
++    assert got["swing"] == pytest.approx(100 * swing, abs=1e-3) and got["sharpe"] == pytest.approx(mean / swing, abs=1e-3) and got["sortino"] == pytest.approx(mean / down, abs=1e-3)
++    assert got["beta"] == pytest.approx(statistics.covariance(r, x) / statistics.variance(x), abs=1e-3)
++    from src.core.config import RISK_FREE_RATE
++    assert got["less"] == [pytest.approx((mean - RISK_FREE_RATE) / swing, abs=1e-3), 100 * RISK_FREE_RATE]
++
++
++def test_the_spans_by_products():
++    r, x = simple(BETTER), simple(INDEX)
++    for years, n, middle, worst, best, gained, ahead in measures.one(BETTER, INDEX)["spans"]:
++        k, prod = 12 * years, lambda v: float(np.prod([1 + q for q in v]))
++        a = [prod(r[i:i + k]) for i in range(len(r) - k + 1)]
++        b = [prod(x[i:i + k]) for i in range(len(r) - k + 1)]
++        y = sorted(100 * (v ** (1 / years) - 1) for v in a)
++        assert (n, gained, ahead) == (len(a), sum(v > 1 for v in a), sum(p > q for p, q in zip(a, b, strict=True)))
++        assert (middle, worst, best) == (pytest.approx(statistics.median(y), abs=1e-3), pytest.approx(y[0], abs=1e-3), pytest.approx(y[-1], abs=1e-3))
++
++
++def test_the_falls_by_a_walk_from_day_to_day():
++    got = measures.one(LIVE, INDEX)
++    high, at, low, low_at, seen = -1.0, None, 9.0, None, []
++    for d, v in LIVE.items():
++        if v >= high:
++            if at is not None and low < high:
++                seen.append((low / high - 1, at, low_at, d))
++            high, at, low = v, d, v
++        elif v < low:
++            low, low_at = v, d
++    if low < high:
++        seen.append((low / high - 1, at, low_at, None))
++    seen.sort()
++    for row, (pct, a, b, c) in zip(got["falls"], seen, strict=False):
++        assert row[:3] == [str(a.date()), str(b.date()), None if c is None else str(c.date())] and row[3] == pytest.approx(100 * pct, abs=1e-3)
++        assert row[4:] == [(b - a).days, None if c is None else (c - b).days]
++    assert got["many"] == sum(round(100 * p, 1) <= -20 for p, *_ in seen)
++    lasted = [((c or LIVE.index[-1]) - a).days for _, a, _, c in seen]
++    assert got["long"][2] == max(lasted)
++    top, daily, weeks = 0.0, [], {}
++    for d, v in LIVE.items():
++        top = max(top, v)
++        daily.append(100 * (v / top - 1))
++        key = (d + pd.Timedelta(days=(4 - d.weekday()) % 7)).date()
++        weeks[key] = min(weeks.get(key, 0.0), daily[-1])
++    deep, share = list(weeks.values()), lambda v: 100 * sum(v) / len(v)
++    assert got["below"] == {"days": pytest.approx(share([v < 0 for v in daily]), abs=1e-3), "deep": pytest.approx(share([round(v, 1) <= -20 for v in deep]), abs=.2),
++                            "middle": pytest.approx(statistics.median(deep), abs=1e-3), "average": pytest.approx(statistics.fmean(deep), abs=1e-3)}
++    assert min(got["low"]) == pytest.approx(got["falls"][0][3], abs=.06) and len(got["low"]) == len(monthly(LIVE))
++
++
++def test_the_worst_months_and_the_years():
++    got, r, m = measures.one(LIVE, INDEX), simple(LIVE), monthly(LIVE)
++    assert got["worst"]["month"] == [str(m.index[r.index(min(r))]), pytest.approx(100 * min(r), abs=1e-3)]
++    twelve = [float(np.prod([1 + v for v in r[i:i + 12]])) - 1 for i in range(len(r) - 11)]
++    i = twelve.index(min(twelve))
++    assert got["worst"]["year"] == [str(m.index[i]), str(m.index[i + 11]), pytest.approx(100 * twelve[i], abs=1e-3)]
++    for y, n, pct in got["years"]:
++        here = [v for v, p in zip(r, m.index, strict=True) if p.year == y]
++        assert n == len(here) and pct == pytest.approx(100 * (float(np.prod([1 + v for v in here])) - 1), abs=1e-3)
++
++
++def test_the_replays_are_those_of_the_page_and_of_a_plain_loop():
++    """The page's own pieces (counts.pieces), month by month instead of by sums; and a loop that knows nothing of either, with a draw of its own."""
++    a, b = monthly(ALIKE).to_numpy(), monthly(LIVE).to_numpy()
++    got, n = measures.replays(a, b), len(a)
++    i = counts.pieces(n, measures.REPLAYS, np.random.default_rng(measures.SEED))
++    ga, gb = a[i].mean(1), b[i].mean(1)
++    gap = 100 * (np.exp(12 * ga) - np.exp(12 * gb))
++    assert got["ahead"] == round(100 * (ga > gb).mean()) and (got["low"], got["high"]) == tuple(pytest.approx(v, abs=1e-3) for v in np.percentile(gap, (5, 95)))
++    ratio = lambda r: r[i].mean(1) / r[i].std(1)
++    assert got["sharpe"] == round(100 * (ratio(np.expm1(a)) > ratio(np.expm1(b))).mean())
++    rng, ahead = np.random.default_rng(99), 0
++    for _ in range(3000):
++        when = []
++        while len(when) < n:
++            s = int(rng.integers(0, n))
++            when += [(s + j) % n for j in range(12)]
++        when = when[:n]
++        ahead += sum(a[j] - b[j] for j in when) > 0
++    assert got["ahead"] == pytest.approx(100 * ahead / 3000, abs=3)
++
++
++def test_todays_rule_has_one_figure_here_and_on_the_page():
++    """From the months the page's file holds of it: the same swing, ratios and move with the index as its own table of measures."""
++    made = json.loads((ROOT / "data/backtest_page.json").read_text(encoding="utf-8"))
++    own, ix = made["own"]["sets"][0]["me"], made["ixme"]
++    when = pd.period_range("1999-07", periods=len(own) - 1, freq="M")
++    got = measures.swings(*(pd.Series(np.diff(np.log(v)), index=when) for v in (own, ix)))
++    told = [row[0] for row in made["R"]["jan"]["meas"][:4]]
++    assert [got["swing"], got["sharpe"], got["sortino"], got["beta"]] == [pytest.approx(v, abs=.011) for v in told]
++
++
++# ── the run as the site makes it ──────────────────────────────────────────────
++
++@pytest.fixture
++def site(monkeypatch):
++    """run_one with planted lines in the place of the engine's: what it ran is written down."""
++    from types import SimpleNamespace
++
++    from src.engine.owntest import files, results
++    from src.newlook import own_test
++    lines, ran = {"1": (LIVE, 2.0), "1~shares_25": (BETTER, 14.0), "1~shares_30": (LIVE, 1.0), "1~list_mid150": (BETTER["2016-03-31":], 2.0), "1~from_201": (LIVE["2016-03-31":], 2.0)}, []
++
++    def own_run(p, t, level, **_):
++        ran.append(t.text)
++        x, cash = lines[t.text]
++        none = {k: None for k in ("after_tax", "lakh_after_tax", "sold_a_year", "shares_held", "fewest_held", "won", "days_held", "waits", "idle", "first", "before_2010", "since_2010",
++                                  "index_after_tax")}
++        ix = INDEX.reindex(x.index)
++        return none | dict(a_year=1.0, lakh=1.0, index_a_year=1.0, index_lakh=1.0, fall={"pct": -1.0}, index_fall={"pct": -1.0}, last="2026-12-31", months=330, cash=cash, years=[], month_ends=ends(x),
++                           index_month_ends=ends(ix), line=x, index=ix)
++    monkeypatch.setattr(files, "panel", lambda key: SimpleNamespace(lock=True))
++    monkeypatch.setattr(files, "level", lambda name: INDEX)
++    monkeypatch.setattr(results, "own_run", own_run)
++    held: dict = {}
++    return SimpleNamespace(run=lambda text: own_test.run_one(text, "2026-12-31", lambda part: None, held), ran=ran)
++
++
++def test_the_live_rules_are_run_beside_every_test_and_only_once(site):
++    one = site.run("1~shares_25")
++    assert site.ran == ["1~shares_25", "1"] and one["live"]["me"][-1] != one["yours"]["me"][-1] and "ix" not in one["live"]
++    assert one["beside"]["all"]["ahead"] >= 99 and one["yours"]["sure"]["all"]["ahead"] >= 99
++    assert one["beside"]["cash"] == measures.with_cash(LIVE, .12)
++    two = site.run("1~shares_30")
++    assert site.ran == ["1~shares_25", "1", "1~shares_30"] and two["beside"]["all"] == {"same": True} and two["beside"]["cash"] is None
++    json.dumps([one, two], allow_nan=False)
++
++
++def test_a_test_of_the_rule_itself_is_set_beside_the_index_only(site):
++    got = site.run("1")
++    assert site.ran == ["1"] and got["beside"] is None and got["yours"]["sure"]["all"]["ahead"] is not None and got["live"]["y"] == got["yours"]["y"]
++
++
++def test_another_list_has_the_live_rules_over_its_own_months(site):
++    got = site.run("1~list_mid150")
++    assert sorted(site.ran) == ["1~from_201", "1~list_mid150"] and got["beside"]["before"] is None and got["beside"]["since"]["ahead"] >= 90
++    assert got["yours"]["st"]["from"] == got["live"]["st"]["from"] == "2016-04"
+diff --git a/tests/test_s434_page.py b/tests/test_s434_page.py
+new file mode 100644
+index 00000000..dc4fc1e1
+--- /dev/null
++++ b/tests/test_s434_page.py
+@@ -0,0 +1,161 @@
++"""S434: what the Result of a reader's own test says of planted runs: the sentence that answers, the small picture, the table and the folds. The sentences are
++the page's own, run in node over what the server's own measures make of the planted lines."""
++from __future__ import annotations
++
++import json
++import re
++
++import numpy as np
++import pytest
++
++from src.engine.owntest import measures
++from tests.test_s388_backtest_page import SCRIPT, WHOLE, own_words
++from tests.test_s434_measures import ALIKE, BETTER, INDEX, LIVE, ends
++
++FOLDS = ["What did ₹1 lakh become?", "How sure is it?", "How rough was the ride?", "Held for one, three or five years?", "How deep did it fall, and how long?", "In which years was it ahead?", "And in which months?"]
++
++
++@pytest.fixture(scope="module")
++def whole() -> dict:
++    return WHOLE
++
++
++def one(x, cash=2.0) -> dict:
++    ix = INDEX.reindex(x.index)
++    f = lambda v: {"y": round(100 * (float(v.iloc[-1] / v.iloc[0]) ** (365.25 / (v.index[-1] - v.index[0]).days) - 1), 4), "t": 9.0, "fall": {"pct": round(100 * float((v / v.cummax() - 1).min()), 4)}, "l": float(v.iloc[-1]), "me": ends(v),
++                   "st": measures.one(v, ix)}
++    return {**f(x), "ah": [3, 5], "tr": 40, "cash": cash, "n": 20.0, "few": 20, "won": 50, "days": 90, "waits": {"known": False}, "ix": f(ix), "sure": measures.beside(x, ix)}
++
++
++def answer(x, live=LIVE, cash=2.0) -> dict:
++    """As run_one sends it."""
++    yours, rule = one(x, cash), one(live)
++    return json.loads(json.dumps({"yours": yours, "live": {k: v for k, v in rule.items() if k != "ix"},
++                                  "beside": {**measures.beside(x, live), "cash": measures.with_cash(live, (cash - 2) / 100) if cash > 2 else None}}))
++
++
++# what the sentences need beside the pieces own_words() takes: the table, the luck of it, the folds
++LINE = lambda name: re.search(rf"^const {name}=.*$", SCRIPT, flags=re.M)[0]
++BITS = "\n".join((*map(LINE, ("esc", "pm", "odd", "CLEAR")), SCRIPT[SCRIPT.index("const ABS=NA"):SCRIPT.index("function headline(R)")],
++                  SCRIPT[SCRIPT.index("/* what one run tells beside"):SCRIPT.index("function ownResult()")]))
++MIX = {"set": None, "ch": {"ever": "20", "sectors": "3"}}
++
++
++def said(whole, got: dict, d: dict | None = None, nth: int = 1) -> dict:
++    """The sentence, the notes, the table, and the folds with the rows of the small picture (None for an older answer)."""
++    d = d or MIX
++    got = own_words(whole, f"(()=>{{const d={json.dumps(d)},R=solve(d,{json.dumps(got)}),E=more(R,{nth});return{{kind:R.kind,head:headline(R),notes:notes(d,R),table:table(R,R.kind==='live'?null:[R.you]),folds:E&&E[0],small:E&&E[2],luck:luck(R,{nth}),sh:[R.you,R.live,R.ix].map(q=>[q.sh,sharpeOf(q.me)])}}}})()", BITS)
++    for k in ("folds", "table"):
++        assert got[k] is None or not re.search(r"NaN|undefined|null|\[object", got[k]), re.search(r".{80}(NaN|undefined|null|\[object)", got[k])
++    return got
++
++
++def heads(html: str) -> list[tuple[str, str]]:
++    return re.findall(r"<summary><b>(.*?)</b><span>(.*?)</span></summary>", html)
++
++
++def test_two_identical_runs(whole):
++    got = said(whole, answer(LIVE))
++    assert got["head"][0] == "The same as today’s rule." and "touched no trade" in got["head"][1]
++    assert [r[0] for r in got["small"]] == ["the Nifty 500"] and "The same trades as today’s rule" in dict(heads(got["folds"]))["How sure is it?"]
++
++
++def test_a_clearly_better_run_is_never_called_better(whole):
++    """One run on one buying day: the page's “Better, on paper” needs five days and double costs."""
++    got = said(whole, answer(BETTER), nth=12)
++    n = answer(BETTER)["beside"]["all"]["ahead"]
++    assert got["head"][0] == f"Yours was ahead in {n} of 100 reshuffled pasts: clearly ahead." and "run once, on one buying day and at one cost" in got["head"][1]
++    assert not re.search(r"Better, on paper|>Better", " ".join(got["head"]) + got["folds"].split("What are reshuffled pasts")[0])
++    assert "You have tried twelve changes. Were none of them truly better than today’s rule" in got["folds"]
++    assert [r[0] for r in got["small"]] == ["today’s rule", "the Nifty 500"] and got["small"][0][4] > 0
++
++
++def test_a_run_like_the_rule_is_a_coin_toss_or_not_clear(whole):
++    a = answer(ALIKE)
++    got = said(whole, a)
++    n = a["beside"]["all"]["ahead"]
++    assert got["head"][0] == f"Yours was ahead in {n} of 100 reshuffled pasts: {'a coin toss' if 40 <= n <= 60 else 'not clear'}."
++    assert [q for q, _ in heads(got["folds"])] == FOLDS
++
++
++@pytest.mark.parametrize("n,word", [(3, "clearly behind"), (10, "just at the line"), (22, "not clear"), (40, "a coin toss"), (60, "a coin toss"), (61, "not clear"), (90, "just at the line"), (96, "clearly ahead")])
++def test_the_word_for_how_often_it_was_ahead(whole, n, word):
++    a = answer(ALIKE)
++    a["beside"]["all"]["ahead"] = n
++    assert said(whole, a)["head"][0] == f"Yours was ahead in {n} of 100 reshuffled pasts: {word}."
++
++
++def test_three_years_only_say_that_they_are_too_short(whole):
++    a = answer(*(x["2023-11-30":] for x in (BETTER, LIVE)))
++    got = said(whole, a, {"set": None, "ch": {"ever": "20", "sectors": "3", "from": "293"}})
++    assert "run once, on one past and one buying day" in got["head"][1] and got["small"] == []
++    told = dict(heads(got["folds"]))
++    assert told["How sure is it?"] == "Too short to say: under five years" and told["Held for one, three or five years?"].startswith("Three years: ")
++    assert any("Under five years: too short" in t for t in got["notes"]) and "5 years" not in got["folds"] and "Made money, of 26 and 2 starts" in got["folds"]
++
++
++def test_mostly_cash_is_set_beside_the_rule_with_as_much_cash(whole):
++    half = (1 + .4 * LIVE.pct_change().fillna(0)).cumprod()
++    a = answer(half, cash=60.0)
++    got, told = said(whole, a), a["beside"]["cash"]
++    note = next(t for t in got["notes"] if "stayed in cash" in t)
++    assert "Much of this result is cash. Today’s rule with as much in cash all the time: " in note and f"{told['y']:.1f}% a year" in note and f"deepest fall −{abs(told['fall']):.1f}%" in note
++    assert "Money in cash does not swing: yours held 60% in cash, today’s rule 2%." in got["folds"]
++
++
++def test_another_list_has_no_part_before_2010(whole):
++    a = answer(*(x["2016-03-31":] for x in (BETTER, LIVE)))
++    got = said(whole, a, {"set": None, "ch": {"list": "mid150", "ever": "20"}})
++    sure = got["folds"].split("How sure is it?")[1].split("How rough was the ride?")[0]
++    assert "All months" in sure and '<span class="nm">Before 2010</span>' not in sure and '<span class="nm">Since 2010</span>' not in sure
++
++
++def test_an_older_answer_keeps_the_old_words(whole):
++    """Kept by the tab from before S434: no block, no fault, and the sentence, the table and the words on luck that stood there."""
++    a = answer(BETTER)
++    for k in ("yours", "live"):
++        a[k].pop("st"), a[k].pop("sure", None)
++    a["yours"]["ix"].pop("st")
++    a.pop("beside")
++    got = said(whole, a)
++    assert got["folds"] is None and got["small"] is None and got["head"][0] in ("Higher, on paper.", "About the same, on paper.") and "What luck could do" in got["luck"]
++    assert "Sharpe ratio, no interest taken off" in got["table"]
++    page = SCRIPT[SCRIPT.index("function ownResult()"):SCRIPT.index("let PICS=")]
++    assert "What ₹1 lakh became</h3><figure class=\"viz\" id=\"o-line\"></figure>" in page and "else grow($('#o-line')" in page
++
++
++def test_only_the_cost_or_the_tax_is_another(whole):
++    cost = said(whole, answer(LIVE * np.exp(-np.linspace(0, .1, len(LIVE)))), {"set": None, "ch": {"cost": "0.6"}})
++    assert cost["kind"] == "cost" and [r[0] for r in cost["small"]] == ["the Nifty 500"] and "That is arithmetic" in cost["folds"] and "Ahead of today’s rule in" not in cost["folds"]
++    a = answer(LIVE)
++    a["yours"]["t"] = 12.0
++    tax = said(whole, a, {"set": None, "ch": {"taxs": "0"}})
++    assert tax["head"][0] == "The same as today’s rule." and "Only what is left after tax differs: 12.0% a year instead of 9.0%." in tax["head"][1]
++
++
++def test_the_ratio_is_the_same_by_the_page_and_by_the_server(whole):
++    """The page works it out from the month ends for a run without the block; the server from the daily line."""
++    for kept, made in said(whole, answer(BETTER))["sh"]:
++        assert kept == pytest.approx(made, abs=.005)
++
++
++def test_a_check_on_another_day_begins_in_the_same_month_as_the_others(whole):
++    """It fills its first order in June 1999, a month of its own: the lines stood one month apart in the picture."""
++    lines = own_words(whole, "[since1([1,2,4,8],'1999-06',0),since1([1,2,4,8],'1999-07',0),since1([1,2,4,8],undefined,0),isoM(0),mIdx('1999-07'),isoM(126)]")
++    assert lines == [[1, 2, 4], [1, 2, 4, 8], [1, 2, 4, 8], "1999-06", 1, "2009-12"]
++
++
++def test_what_is_gone_for_good_stays_gone():
++    """Approved on 30 December 2026: the words that went, among them a whole count said as “every”."""
++    folds = SCRIPT[SCRIPT.index("/* THE FOLDS OF A RESULT (S434)"):SCRIPT.index("function ownResult()")]
++    assert not re.search(r"right 5\d%|[Ee]very (3-year|three-year)|±|since 2012|you should|worth buying", folds)
++
++
++def test_the_page_names_the_ratio_too():
++    assert "['Sharpe ratio: average return divided by swing, no interest taken off',2],['Sortino ratio: the same by the swings downward only, no interest taken off',2]" in SCRIPT
++
++
++def test_a_picture_has_one_version():
++    """The fall, the years, the months, the last twelve months and the lead are drawn by one function each, for the page and for the sheet."""
++    for name, host in (("fallPic", "#c-fall"), ("yearsPic", "#c-years"), ("monthsPic", "#c-mgrid"), ("rollPic", "#c-roll"), ("leadPic", "#c-lead")):
++        assert SCRIPT.count(f"const {name}=") == 1 and f"tf('{host}',{name}(" in SCRIPT and re.search(rf"inSheet\(h2?,{name}\(", SCRIPT), name

@@ -1,1 +1,7 @@
+505b233b Screener: the ring of a share one holds stays as it was and stands beside the first word of the name (S437)
+7d2a6059 Screener: the last word of a flagged name keeps its underline
+be189462 Screener: 'No shares that you hold' without its comma
+3d4b8453 Watchlist: the pressed span button stays in its place, spans and words kept together; Screener: ring and spans drawn plain
+30a1ef9e Screener: smaller finds (S2, S7, S10, S12, S17 to S19), the ring on the map has its word; Stock: 'a year before' said once, chips by year stand still
+7d38daa2 Screener and Watchlist: a span or day of all rows stands once in the head, the mark of 'I hold it' has its words, readings and links; Back after a change of list
 a3fb6dd4 Stock page: spans as figures, readings that say what they count, the selling rule's words, links, and a week's money no longer told as one day's

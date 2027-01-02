@@ -1,1 +1,2 @@
+8855e22e S441, S442 Sectors: what the sector explained is counted year by year to 2026; a repeated day stands once; Back brings the open row back
 6666e45e S437, S438, S439 Sectors: figures of two spans as figures, readings that say what they count, nothing bold by a fixed rule

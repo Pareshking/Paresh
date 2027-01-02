@@ -1,2 +1,5 @@
+c3a4a8dd S441: the Guide says the year of the first live day
+c1ed881c Actions and Dashboard: what is typed and not kept is said, what one opened stays open (A3, A4, A6 and two small finds); S441 for the limits
+eab8186a S437 to S442 on Dashboard, Actions and Guide, and the finds D2, D3, D4, D6, A1, A2, A5
 f08a309b S438: the test of a sale's reason reads the record's own words
 684bb1c9 S438: Dashboard, Actions and Guide tell the rule for selling in its order, and say what is so now before when it is decided

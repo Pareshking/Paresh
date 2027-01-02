@@ -1,0 +1,2 @@
+79350433 S434: own test's statistics, tests and the record
+d926cc04 S434: a reader's own test gets its statistics, server and sheet (tests follow)

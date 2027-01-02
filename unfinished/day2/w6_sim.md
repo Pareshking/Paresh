@@ -11,3 +11,12 @@ S437, S438, S439 (commit 6666e45e, tests/test_s437_sectors.py, 14 tests)
   the frame missing at the start in all nine. Left: c-deep starts at the deepest fall, which the line above it names.
 - finds S1, S2, S3, S4 mended with it.
 - older tests changed because the order asks for the new sentence: test_s415_second_look_h2 (the year of a sector), test_s422_markets ("a year later" is now "a year after that day").
+S437 second word of the owner (10:09), S441, S442 and the finds on Sectors (commit 8855e22e, tests in the same file, 22 in all)
+- a day repeated in every row, 3 places: the map's reading ("on 1 Dec" twice), the reading of price and profit, the indices of a sector that began on one day (Consumer Services). A share without a place a month ago: "new" (ten highest places, the table of all, an opened share).
+  Left: "since 19 Nov 2020", "since 15 Jun 2026" under indices that began on different days: each its own.
+- S441: 1 typed sentence, twice in page.html: "In the years since 2011 between 3 and 24 of 100, usually 14". Counted again year by year with the held file: 3 to 24 is with luck taken out, 14 is without; the middle year with luck taken out is 11; 2026 was missing.
+  Now from the figures (sector_counts.explained_by_year). First point of a year's picture "1 Jan 2026 to 1 Jan 2026" is "1 Jan 2026, where the year starts". With the clock in January 2028: all years move on, nothing wrong found.
+- S442: 5 kinds of links (share, indices#all, portfolio#sectors, market, finer kinds), each pressed at 390 and 1440, all land right. No word without a link found.
+- finds: S5/F1 mended for this page (back.js: list, question, row, folds, height, also after a reload); the rest of F1 (folds of the other parts) belongs to frame.js. S6: 18 picks at 390, 412, 360 clear; at 320 two still touch "all 750" (Oil and gas, Technology). Second list S1 (empty box), S2 (no word about the missing lines) mended.
+- press lists: 005 "Close of Fri 1 Jan: CANNOT PRESS" at 390 is the tool's: a real touch opens the part (small.js). The other signs are the open suggestion list, links that leave, close buttons.
+- pictures: press/w6_sim/final_sectors_390.png, final_sectors_1440.png
