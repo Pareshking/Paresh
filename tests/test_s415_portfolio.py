@@ -73,7 +73,7 @@ def test_the_smallest_sum_in_whole_shares():
 def test_a_list_of_which_half_is_hardly_traded_says_so():
     assert bf.hardly_traded({"A": 2.0, "B": 9.9, "C": 10.0, "D": None}) == [2, 3]
     assert bf.hardly_traded({"A": 2.0, "B": 90.0, "C": 40.0}) is None and bf.hardly_traded({"A": None}) is None
-    got = said(cut("portfolio", "const thinLine=", ",lakh1=") + ";const out=[thinLine({thin:[13,20]}),thinLine({thin:[20,20]}),thinLine({thin:null})].map(t=>t.replace(/<[^>]+>/g,''));", [{}])[0]
+    got = said(cut("portfolio", "const thinLine=", ",lakh1=") + ";const out=[thinLine({thin:[13,20]}),thinLine({thin:[20,20]}),thinLine({thin:null})].map(t=>t.replace(/<[^>]+>/g,''));", [dict(RU=dict(thin=bf.THIN))])[0]
     assert got == ["These shares trade little: 13 of the 20 less than ₹10 Cr on a usual day. They may not be bought or sold at the price shown.",
                    "These shares trade little: each of the 20 less than ₹10 Cr on a usual day. They may not be bought or sold at the price shown.", ""]
     assert "${lateBox()}${thinLine(y)}" in PAGE

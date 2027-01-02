@@ -63,7 +63,7 @@ def test_no_count_and_no_day_of_the_drawing_is_left_in_the_words():
 def test_the_rules_of_the_live_months_are_named_by_the_day_the_count_goes_to():
     """Counted to November the live months followed the old rules; from January on the same sentence would have been wrong."""
     piece = "const NEWDAY='2026-12-31';const out=`" + cut("portfolio", "${B.all_months<95?", "`)}`:`<h2") + "`;"
-    got = said(piece, [dict(B=dict(all_months=61.4, live_to="2026-11-30")), dict(B=dict(all_months=97, live_to="2027-01-29"))])
+    got = said(piece, [dict(RESTS="", B=dict(all_months=61.4, live_to="2026-11-30")), dict(RESTS="", B=dict(all_months=97, live_to="2027-01-29"))])
     assert got[0] == ", which chance alone can do. Both by the rules until December 2026."
     assert got[1] == ", which chance alone seldom does. The live months to December 2026 and all worked-out ones by the rules of that time, those since then by the new ones."
 

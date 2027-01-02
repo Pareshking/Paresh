@@ -18,4 +18,4 @@ def test_every_link_to_a_part_of_the_page_has_its_part():
 def test_no_words_send_the_reader_elsewhere_without_a_link():
     for gone in ("see Record", "The buttons above lead", "under Figures", "the falls below", "the line above.'", "stands in the table of months", "calendar years above", "as on the Dashboard. A"):
         assert gone not in PAGE, gone
-    assert 'href="./#list"' in PAGE and "closest('.asfigs')" in PAGE and "the order on the Dashboard</a>" in PAGE
+    assert 'href="./#list"' in PAGE and "closest('.asfigs')" in PAGE and "the ranking on the Dashboard</a>" in PAGE

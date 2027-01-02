@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 from src.core import once
-from src.core.config import DEFAULT_SECTOR_CAP
+from src.core.config import CRORE, DEFAULT_SECTOR_CAP
 from src.core.logger import logger
 from src.engine.track_record import SHADOWS
 from src.newlook.figures import dashboard
@@ -55,6 +55,37 @@ def before(day: pd.Timestamp | None = None) -> dict | None:
     """The record's rule on the years before it: its months and years, its deepest fall, January's lists left alone, lists drawn by chance beside
     it. None while the Sunday job's file is missing or old."""
     return past_prices.counted("record_rule", day)
+
+
+def rule_figures(check) -> dict:
+    """What the page says of the rules in figures, from the settings the record runs on: {n: shares, part: % a share is bought with, top: % it may grow to,
+    back: the months whose check sets every share back to `part`, old: the selling rules until December 2026, since: what began with the ranking of a day
+    before that ({reset: no more back to `part` every month, closes: from how many closes an average counts, high: days of the one-year high, members: only
+    the index's own companies are scored}), floor: [₹ crore a smaller company had to be worth, and has to be now], thin: ₹ crore a day under which a share
+    is hardly traded, link: trading days over which shares are held against one another, n1000: [NSE's notice of its Nifty 1000, its first day in the daily file]}."""
+    from src.engine import extra_universe, nifty1000_backfill, ultra_nano
+    from src.engine.backtester import EMA_MIN_PRINTS
+    from src.engine.track_record import LATER_SIGNAL, RECORD_CONFIG, live_config_at
+    now, old = live_config_at(check), live_config_at(pd.Timestamp(LATER_SIGNAL) - pd.Timedelta(days=1))
+    return {"n": int(now["top_n"]), "part": round(now["buy_size"] * 100), "top": round(now["hold_cap"] * 100), "back": [int(m) for m in now["weight_reset_months"]],
+            "old": {"place": int(old["buffer_n"]), "price": round((1 - old["high_pct"]) * 100), "average": int(old["ema_period"])},
+            "since": {"reset": RECORD_CONFIG["hold_cap_from"], "members": RECORD_CONFIG["members_only_scoring_from"], "average": RECORD_CONFIG["ema_warmup_from"],
+                      "high": RECORD_CONFIG["high_rule_from"], "closes": int(EMA_MIN_PRINTS), "days": 365},
+            "floor": [round(extra_universe.FLOOR_RUPEES / CRORE), round(ultra_nano.BUY_FLOOR_CR)], "thin": bf.THIN, "link": 90,
+            "n1000": ["2026-11-12", nifty1000_backfill.FIRST_PUBLISHED]}
+
+
+def on_backtest() -> dict | None:
+    """What the Backtest page prints where a reader takes it for the same as a figure of this page: {fall: its last deep fall in %, low: the week it ended,
+    years: {year: its result in %}}. There the rule from January 2027 chooses from the Nifty 500, and a fall is counted by week ends; here it is the rule
+    until December 2026 on the 750, by days. None without its file."""
+    try:
+        whole = past_prices._held(past_prices.TESTED)
+        last = whole["R"]["jan"]["lastfall"]
+        return {"fall": number(last["pct"]), "low": last["low"], "years": {str(r[0]): number(r[2]) for r in whole["years"] if r[1] == 12}}
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+        logger.warning("Portfolio: the figures of Backtest could not be read (%s); the page does not name them.", type(exc).__name__)
+        return None
 
 
 def practice(equity: pd.Series | None = None) -> dict:
@@ -142,8 +173,8 @@ def years(rows: list[dict], before: dict | None) -> list[dict]:
     """Every calendar year, oldest first, the worked-out years before the record with it: {y, a the list, b its index, x points, n months, worked:
     how many of them were worked out afterwards, live: how many are not, far: still running, parts: the same two figures over each kind of a year that
     holds both}. A year's figure is its months multiplied, never added, from the figures before they are rounded; None where a month of it has none.
-    2026 is nine months worked out and three live (S441): the same list, its rules until December 2026 and costs on both sides, and its January begins
-    with the first purchase, at the close of the 1st."""
+    2026 is nine months worked out and three live (S441): the same portfolio, costs and rules for selling on both sides (what the ranking of 30 November changed:
+    `rule_figures`), and its January begins with the first purchase, at the close of the 1st."""
     def chain(v: list) -> float | None:
         return None if not v or any(x is None or pd.isna(x) for x in v) else (float(np.prod([1 + x / 100 for x in v])) - 1) * 100
     whole = {r[0]: r for r in (before or {}).get("years") or []}
@@ -218,12 +249,17 @@ def high_of(px: pd.DataFrame, s: str, day) -> float | None:
     return number((v.iloc[-1] / v.iloc[year_window_start(v.index, len(v) - 1):].max() - 1) * 100, 4) if len(v) else None
 
 
+def counted_from(prices: pd.DataFrame, day: pd.Timestamp, months: int) -> pd.Timestamp:
+    """The close from which a span of so many months to `day` is counted."""
+    return prices.index[prices.index <= day - pd.DateOffset(months=months)][-1]
+
+
 def strength(label: pd.Series, prices: pd.DataFrame, pool, day: pd.Timestamp) -> list[list]:
     """[NSE's sector, points over six months, points over the last month, companies]: its middle company less the middle one of all, among
     the members of the day the count begins."""
     out: dict[str, list] = {}
     for months in (6, 1):
-        a = prices.index[prices.index <= day - pd.DateOffset(months=months)][-1]
+        a = counted_from(prices, day, months)
         moved = bf.average_share(prices, pool(a), a, day)
         by = moved.groupby(label.reindex(moved.index))
         for k, v in (by.median() - moved.median()).items():
@@ -371,7 +407,8 @@ def make(site: Any) -> dict:
         return known[s]
     check, fill = next_rebalance(day)
     out: dict[str, Any] = {"as_of": iso(day), "check": [iso(check), iso(fill)], "days": {**dashboard.calendar(day), "new_rules": None}, "next": iso(next_rebalance(pd.Timestamp(fill) + pd.Timedelta(days=1))[0]), "rules": {
-        "place": tm.rules.buffer_n, "price": round((1 - tm.rules.high_pct) * 100), "average": tm.rules.exit_ema, "sector": round(DEFAULT_SECTOR_CAP * 100)},
+        "place": tm.rules.buffer_n, "price": round((1 - tm.rules.high_pct) * 100), "average": tm.rules.exit_ema, "sector": round(DEFAULT_SECTOR_CAP * 100), **rule_figures(check)},
+        "elsewhere": on_backtest(),
         "cost": number(float(RECORD_CONFIG["cost_bps"]) / 100, 2), "tax": number(after_tax.ST_RATE * 100), "before": before(day), "practice": practice(None if tm.unread or not len(tm.book) else tm.series.equity)}
     if tm.unread or not len(tm.book) or not tm.record.get("live_meta"):
         # the page says so, and keeps the way to the two other lists (S411)
@@ -429,7 +466,8 @@ def make(site: Any) -> dict:
     if len(held_by):
         cap *= 1 - tm.ranking["Symbol"].map(held_by).fillna(0).to_numpy() / 100
     whole = cap.groupby(tm.ranking["Industry"]).sum() / cap.sum() * 100
-    out["sectors"] = {"weight": {names.sector(k): number(v) for k, v in whole.items()}, "outside": int(len(held_by) > 0), "strength": [[names.sector(r[0]), *r[1:]] for r in strength(pd.Series(fetch_sector_map()), prices, pool, day)]}
+    out["sectors"] = {"weight": {names.sector(k): number(v) for k, v in whole.items()}, "outside": int(len(held_by) > 0), "strength": [[names.sector(r[0]), *r[1:]] for r in strength(pd.Series(fetch_sector_map()), prices, pool, day)],
+                      "since": [iso(counted_from(prices, day, m)) for m in (6, 1)]}
 
     # beside others
     ends = {k: index.close[k].dropna() for _, k in OTHERS if k in index.close}
@@ -437,7 +475,7 @@ def make(site: Any) -> dict:
         all(v in index.close and grown(index.close[v].dropna(), start, day) is not None for v in SIZE_INDEX.values()) else None          # a part without its index would be left out of it
     moved = bf.average_share(prices, pool(start), start, day)
     out["others"] = sorted((r for r in ([n, number(grown(ends[k], start, day)), "m" if k == MARKET else "i"] for n, k in OTHERS if k in ends) if r[1] is not None), key=lambda r: -r[1]) + [
-        ["A mix of indices in the list\u2019s own sizes", number(mix), "i"], ["The average share of the 750", number(moved.mean()), "i"], ["The list", number(own), "y"]]
+        ["A mix of indices in its own sizes", number(mix), "i"], ["The average share of the 750", number(moved.mean()), "i"], ["The portfolio", number(own), "y"]]
     out["others"] = sorted((r for r in out["others"] if r[1] is not None), key=lambda r: -r[1])
     if fell:
         a, b = pd.Timestamp(fell["from"]), pd.Timestamp(fell["low"])
