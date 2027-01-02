@@ -298,7 +298,7 @@ def make(site: Any) -> dict:
     was = {old: now for old, now in [*book.old_codes.items(), *book.old_names] if now in ours}      # what one of the 750 was called before
     short = names.shorts(named)
     cfg, before = live_config_at(day), track_record.TRACK_RECORD_CONFIG      # the numbers of the rule in the page's sentences (S447); before: until December 2026
-    told = {"buy": BUY_EMA, "part": round(float(cfg.get("buy_size") or cfg["stock_cap"]) * 100), "cap": round(float(cfg["sector_cap"]) * 100), "cost": number(float(cfg["cost_bps"]) / 200, 2), "thin": bf.THIN,
+    told = {"buy": BUY_EMA, "part": round(float(cfg.get("buy_size") or cfg["stock_cap"]) * 100), "cap": round(float(cfg["sector_cap"]) * 100), "cost": float(cfg["cost_bps"]) / 200, "thin": bf.THIN,
             "old": {"place": int(before["buffer_n"]), "price": round((1 - float(before["high_pct"])) * 100), "average": int(before["ema_period"])}}
     return {"as_of": iso(day), "F": {"as_of": iso(day), "rules": {"place": lead.rules.buffer_n, "price": round((1 - lead.rules.high_pct) * 100), "average": lead.rules.exit_ema, "need": HIGH_SESSIONS, **told},
                                      "reset": [int(m) for m in live_config_at(day).get("weight_reset_months") or ()], "calendar": dashboard.calendar(day), "lists": lists, "limited": limit_trades.limited(limits, sorted(named)), "all": every, "was": was, "nick": {n: c for n, c in listed.NICK if c in ours}, "beside": other_lists(read, full) if every else {}, "past": past_checks(day), "names": {s: [n, short[s]] for s, n in sorted(named.items())}}}
