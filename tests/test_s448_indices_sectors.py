@@ -126,9 +126,16 @@ def test_the_large_are_counted_not_excepted():
     assert got == [start + w for w in ("seven of ten, usually by 2 points.", "none of ten.", "one of ten.")]
 
 
-def test_a_lead_within_the_error_of_the_estimate_says_nothing():
+def test_an_estimate_of_the_dividends_is_named_where_one_is_left():
+    """The Value 50 stood at 22.4% a year with dividends from its yield; the exchange's own level says 19.6% (S461). No lead hangs on an estimate now;
+    where the exchange gives no level, the page names the index and how far the estimate has been off."""
     js = JS["indices"]
-    assert "const UNSURE=.2;" in js and "lead_points_a_year<=UNSURE" in js and "by a tenth of a point" not in js and "${UNSURE} points a year above the exchange’s own count" in js
+    assert "UNSURE" not in js and "says nothing. " not in js
+    piece = "const P={},put=(k,t)=>{P[k]=t},BY={},nm=s=>s,sureOnes=()=>[];(" + cut("indices", "()=>{const I=HELD.clever;if(!I.length)return;const past", ",\n ()=>{const all=Object.entries(HELD.cal)") + ")();const out=P.young1;"
+    own = lambda *e: [{"key": n, "index": n, "lead_points_a_year": 1, "ahead_by_price": True, "estimated": n in e} for n in ("A", "B", "C", "D", "E")]  # noqa: E731
+    got = said(piece, [{"HELD": {"clever": own(*e), "waits": {}}} for e in ("", "B", "ABCD")], WORDS)
+    start, end = "Style indices with at least five years of public life. Dividends are as the exchange itself counts them. ", ": there they are our estimate from the published yield, which has been up to three points a year too high. "
+    assert got == [start, start + "Not so for B" + end, start + "Not so for 4 of them" + end]
 
 
 def test_what_was_typed_or_half_true_on_indices_is_gone():

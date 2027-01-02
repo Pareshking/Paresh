@@ -61,6 +61,104 @@ def test_a_level_that_leaves_the_price_index_is_refused():
         sync.check(level, price)
 
 
+# ── the style indices of the Indices page (S461) ──────────────────────────────
+
+def _store():
+    from src.engine.indices_page import frames
+    from src.loaders import nse_indices
+    return frames(nse_indices.read_compact(), nse_indices.groups())
+
+
+def test_every_style_index_of_the_page_has_the_exchanges_own_level_from_its_first_public_day():
+    from src.newlook.lib import index_counts as ic
+    ix, held = _store(), tr.read_styles()
+    wanted = sync.styles_wanted(ix.close, ix.names, ix.groups)
+    own = pd.concat([held, tr.read()], axis=1, sort=True)
+    rows = {r["key"]: r for r in ic.clever(ix.close, ix.dy, ix.names, [k for k, g in ix.groups.items() if g == "Strategy" and k in ix.close], "nifty_500",
+                                           ix.close.index[-1], ix.close.index[0], own=own)}
+    missing = [k for k, first in wanted.items() if k not in held or held[k].first_valid_index() != first]
+    # an index comes of age on a day of its own: until the next run it is estimated, and the page says so
+    assert set(missing) <= {k for k in wanted if (ix.close.index[-1] - wanted[k]).days / 365.25 < 5.05}, missing
+    assert set(rows) <= set(wanted) and not [k for k, r in rows.items() if r["estimated"] and k not in missing]
+    for k in set(wanted) - set(missing):
+        sync.check(held[[k]], ix.close[[k]], {k: k})
+    # the exchange's own history page, read 2 Jan 2027, and what its level says of the two dates beside the estimate's 22.4%
+    v = held["nifty500_value_50"]
+    a, b = pd.Timestamp("2018-10-24"), pd.Timestamp("2027-01-01")
+    years = (b - a).days / 365.25
+    assert ((v[b] / v[a]) ** (1 / years) - 1) * 100 == pytest.approx(19.6, abs=.05)
+    guess = ic.with_dividends(ix.close["nifty500_value_50"][:b], ix.dy["nifty500_value_50"])
+    assert ((guess[b] / guess[a]) ** (1 / years) - 1) * 100 == pytest.approx(22.4, abs=.05)
+
+
+def test_the_exchanges_own_level_stands_before_the_estimate():
+    from src.newlook.lib import index_counts as ic
+    days = pd.bdate_range("2012-02-21", "2027-01-01")
+    close = pd.DataFrame({"m": np.linspace(100, 300, len(days)), "s": np.linspace(100, 300, len(days))}, index=days)
+    close.loc[:days[9], "s"] = np.nan
+    dy = pd.DataFrame({"m": 1., "s": 6.}, index=days)
+    grew = pd.Series(1.01 ** ((days - days[0]).days / 365), index=days)           # both were paid 1% a year, whatever the yield says
+    own = pd.DataFrame({"m": close.m * grew, "s": close.s * grew})
+    ask = lambda own: ic.clever(close, dy, {}, ["s"], "m", days[-1], days[0], own=own)[0]  # noqa: E731
+    told, guess, late, old = ask(own), ask(None), ask(own[:-10]), ask(own[:-40])
+    assert (told["lead_points_a_year"], told["estimated"]) == (pytest.approx(0, abs=.02), False) and guess["lead_points_a_year"] > 4.5 and guess["estimated"]
+    assert late["lead_points_a_year"] == pytest.approx(0, abs=.02) and not late["estimated"]        # a file ten days behind is still the better witness
+    assert old["estimated"] and old["lead_points_a_year"] == guess["lead_points_a_year"]
+    assert ask(own[["m"]])["estimated"] and ask(own[["s"]])["estimated"]                              # either side missing is an estimate
+    later = own.assign(s=own.s.where(own.index > days[40]))
+    assert ask(later)["estimated"]                                                                    # not from its first public day: not its own record
+
+
+def test_a_missing_or_broken_file_of_styles_leaves_the_estimate(tmp_path, caplog):
+    assert tr.read_styles(tmp_path / "none.csv").empty
+    (tmp_path / "broken.csv").write_text("date,a\n2026-01-01,abc\n")
+    assert tr.read_styles(tmp_path / "broken.csv").empty
+    (tmp_path / "good.csv").write_text("date,a,b\n2026-01-01,5.10,\n2026-01-02,5.20,7.00\n")
+    assert tr.read_styles(tmp_path / "good.csv").b.dropna().tolist() == [7.0]
+
+
+def _styles(monkeypatch, answers, held=None, last="2027-01-01"):
+    days = pd.bdate_range("2015-01-01", last)
+    close = pd.DataFrame({"old": 100., "a": 100., "b": 100., "young": 100., "gone": 100., "size": 100.}, index=days) * np.linspace(1, 2, len(days))[:, None]
+    for k, first in (("a", "2018-01-01"), ("b", "2019-01-01"), ("young", "2024-01-01"), ("gone", "2016-01-01"), ("size", "2016-01-01")):
+        close.loc[:pd.Timestamp(first) - pd.Timedelta(days=1), k] = np.nan
+    close.loc["2024-01-01":, "gone"] = np.nan
+    names, groups, asked = {k: k for k in close}, dict.fromkeys(close, "Strategy") | {"size": "Broad market"}, []
+
+    def ask(web, name, start, end):
+        asked.append((name, start))
+        x = answers.get(name, 1.0)
+        if isinstance(x, Exception):
+            raise x
+        return (close[name.lower()].dropna() * np.linspace(1, 1 + .1 * x, close[name.lower()].notna().sum())).round(2)[start:]
+    monkeypatch.setattr(sync, "ask", ask)
+    out, wrong = sync.styles(None, pd.DataFrame(dtype=float) if held is None else held, close, names, groups)
+    return out, wrong, asked, close
+
+
+def test_the_styles_are_those_with_years_of_public_life_and_each_keeps_the_days_it_has(monkeypatch):
+    out, wrong, asked, close = _styles(monkeypatch, {})
+    assert [n for n, _ in asked] == ["A", "B"] and not wrong                     # not older than the file, not young, not ended, not a size
+    assert out.a.first_valid_index() == pd.Timestamp("2018-01-01") and out.b.first_valid_index() == pd.Timestamp("2019-01-01")
+    held = out[["a"]].iloc[:-5]
+    more, wrong, asked, _ = _styles(monkeypatch, {}, held)                        # the next night: the last days of the one, all days of the new one
+    assert dict(asked) == {"A": held.index[-1] - pd.Timedelta(days=sync.OVERLAP), "B": pd.Timestamp("2019-01-01")} and not wrong
+    pd.testing.assert_frame_equal(more, out, check_freq=False)
+
+
+def test_one_style_that_is_refused_or_changed_keeps_what_it_has_and_the_others_go_on(monkeypatch):
+    import requests
+    out, *_ = _styles(monkeypatch, {})
+    held = out.iloc[:-5]
+    more, wrong, *_ = _styles(monkeypatch, {"A": 2.0}, held)                     # another figure for days held: never written over
+    assert len(wrong) == 1 and wrong[0].startswith("a: ") and more.a.dropna().equals(held.a.dropna()) and more.b.dropna().equals(out.b.dropna())
+    more, wrong, *_ = _styles(monkeypatch, {"A": requests.HTTPError("403")}, held)
+    assert len(wrong) == 1 and more.a.dropna().equals(held.a.dropna()) and more.b.dropna().equals(out.b.dropna())
+    monkeypatch.setattr(sync, "REFUSALS", 1)
+    _, wrong, asked, _ = _styles(monkeypatch, {"A": requests.HTTPError("403")}, held)
+    assert [n for n, _ in asked] == ["A"] and len(wrong) == 2                     # refused: the rest is not asked
+
+
 def _text(f):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", "".join(p for p in bv.section_lead(f) if isinstance(p, str))))
 
