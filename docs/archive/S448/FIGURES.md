@@ -3,7 +3,7 @@
 The user, 2 January, 11:03: "We don't need to compare page with drawing approved, but to check what page is showing vs data". Account A's pages. Counted by programs written for this, without the site's code;
 all rows of a table, not a sample. The sentences beside the code stand in the other files of this folder.
 
-**Result: no figure of these eight pages is wrong** (one count on the Data page took in a share outside the lists: 15 locked shares, 14 are ranked; mended). What differed at first was a difference in the count, and is explained below.
+**Result: no figure of these eleven pages is wrong** (one count on the Data page took in a share outside the lists: 15 locked shares, 14 are ranked; mended). What differed at first was a difference in the count, and is explained below.
 
 ## Screener, all columns
 | Column | Shares | Against | Differ |
@@ -105,3 +105,10 @@ Not counted again: the line of the Nifty 500 with the members of the time (about
 
 Not counted again on these three pages: how often fallen shares come back, the five gaps, held for five years, the 100 strongest, sectors' price to profit and yearly profit, the years of style indices, the blind lists. These come from studies with files of their own.
 
+## Added at 12:30, from the last round of sentences
+| Where | What the page says | Counted again | Result |
+|---|---|---|---|
+| Dashboard, "When is the trend worth most?" | the rule's lead over the Nifty 500 after months above and below its 200-day average: +1.4 and −0.1 points a month since 2010, +0.9 and +1.2 since December 2021 | +1.36, −0.11, +0.85, +1.16 (the average written out by hand, 204 and 61 months) | equal |
+| The same | no difference by this reading is certain: each lead has an error of 0.3 to 0.6 points a month | by the spread of the months | the page leaves the last two without a verdict |
+| Dashboard and Backtest | a lead of 5 points a year stands clear of luck after about 65 years | 63.7, to the nearest five: 65 | equal |
+| Dashboard, "Is it a bargain?" | in 2007 and 2008 shares near their highs fell more often than those far below | **not counted again**: its source is the count of December 2026 (`docs/archive/S350_PANEL_2026-12-28/`) | open, S436 |
