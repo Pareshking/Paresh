@@ -41,7 +41,7 @@ def test_a_rise_too_small_to_print_is_still_a_rise():
 def test_two_lists_of_one_month_carry_their_days():
     got = said(cut("portfolio", "const lab3=", "\n") + "\nconst L=lab3(D),out=[L.map(x=>x.replace(/\\u00a0/g,' ')),L.map(lab1).map(x=>x.replace(/\\u00a0/g,' '))];",
                [dict(D=["2026-10-01", "2026-12-01", "2026-12-31", "2027-01-29"])], WORDS)
-    assert got == [[["Oct", "1 Dec", "31 Dec", "Jan \u201927"], ["O", "1 D", "31 D", "J"]]]          # the first list of another year names it (S441)
+    assert got == [[["Oct", "1 Dec", "31 Dec", "Jan \u201927"], ["O", "1", "31", "J"]]]          # the first list of another year names it (S441); on the phone the month stands once under its days (monthOnce)
 
 
 def test_the_random_lists_say_to_which_day_they_reach():

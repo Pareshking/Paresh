@@ -69,10 +69,10 @@ def test_the_shorter_average_is_told_beside_the_share_that_it_keeps():
 # ── S438: every figure of a reading has its words ─────────────────────────────
 
 def test_the_reading_of_a_day_says_points_and_of_how_many_days():
-    piece = "const L=rows,lead=(i,k)=>L[i][k===5?4:5];const o={" + cut("portfolio", "    tip:i=>({h:day(L[i][0]", "    how:'one bar is one trading day") + "};const t=o.tip(0),out=[t.h,...t.r.map(r=>r[1]+' '+r[2])];"
+    piece = "const L=rows,F={last:{over:[4,20]}},lead=(i,k)=>L[i][k===4?4:5];const o={" + cut("portfolio", "    tip:i=>({h:day(L[i][0]", "    how:'one bar is one trading day") + "};const t=o.tip(0),out=[t.h,...t.r.map(r=>r[1]+' '+r[2])];"
     got = said(piece, [dict(rows=[["Fri", -.5, -.1, -.4, -4.2, None]]), dict(rows=[["Mon", 2.0, 0, 2.0, 1, -3]]), dict(rows=[["Tue", .1, .1, .01, None, None]])], SMALL)
-    assert got == [["Fri: 0.4 points behind", "-0.5% the portfolio", "-0.1% the market", "-4.2 points over 5 days"],
-                   ["Mon: 2.0 points ahead", "+2.0% the portfolio", "0.0% the market", "+1.0 points over 5 days", "-3.0 points over 20 days"],
+    assert got == [["Fri: 0.4 points behind", "-0.5% the portfolio", "-0.1% the market", "-4.2 points over 4 days"],
+                   ["Mon: 2.0 points ahead", "+2.0% the portfolio", "0.0% the market", "+1.0 points over 4 days", "-3.0 points over 20 days"],
                    ["Tue: level", "+0.1% the portfolio", "+0.1% the market"]]
 
 

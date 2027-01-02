@@ -13,7 +13,7 @@ from tests.test_s388_second_reader import PAGES, cut, said
 PAGE = (PAGES / "portfolio/page.js").read_text(encoding="utf-8")
 CSS = (PAGES / "portfolio/page.css").read_text(encoding="utf-8")
 DAYS = pd.to_datetime(["2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05"])
-ROW = ("const NA='-',MKN='|',pc=v=>v==null?NA:(v>0?'+':'')+v.toFixed(1)+'%',flat=v=>Math.abs(v).toFixed(1),MN=s=>s.slice(5,7),DY=d=>d,longDay=d=>d,END='2027-01-04';")
+ROW = ("const NA='-',FIRSTDAY=CASE.first||false,DAY1='the first day',pc=v=>v==null?NA:(v>0?'+':'')+v.toFixed(1)+'%',flat=v=>Math.abs(v).toFixed(1),MN=s=>s.slice(5,7),DY=d=>d,longDay=d=>d,END='2027-01-04';")
 
 
 def a_list(*worth: float) -> NS:
@@ -31,9 +31,11 @@ def test_where_a_younger_list_stands_is_counted_from_its_own_days():
 
 def test_the_card_of_every_list_has_the_same_three_figures():
     piece = cut("portfolio", "const nowRow=", "const now3=") + ";const out=nowRow(L,m,h).replace(/<\\/div>/g,'; ').replace(/<[^>]+>/g,' ').replace(/ +/g,' ').trim();"
-    got = said(piece, [dict(L=["2027-01-04", -.5, None], m=["2027-01", "running", 1.2, -.4], h=["2026-12-09", -7.9]), dict(L=None, m=["2026-12", "live", 1.2, -.4], h=["2026-12-31", 0])], ROW)
-    assert got == ["2027-01-04 -0.5% |- ; 01 so far +1.2% |-0.4% ; Below its high of 2026-12-09 7.9% ;", "2027-01-04 - ; 12 +1.2% |-0.4% ; At its high 0.0% ;"]
-    assert "${y.high&&run?nowRow(y.last,run,y.high):''}</article>" in PAGE and "Every trade, and the files to check them with, are shown there alone too." in PAGE
+    got = said(piece, [dict(L=["2027-01-04", -.5, None], m=["2027-01", "running", 1.2, -.4], h=["2026-12-09", -7.9]), dict(L=None, m=["2026-12", "live", 1.2, -.4], h=["2026-12-31", 0]),
+                       dict(first=True, L=["2027-01-04", -.5, -.1], m=["2027-01", "running", -.5, -.1], h=["2026-12-09", -7.9])], ROW)
+    assert got == ["2027-01-04 -0.5% market - ; 01 so far +1.2% market -0.4% ; Below its high 7.9% the high: 2026-12-09 ;", "2027-01-04 - ; 12 +1.2% market -0.4% ; At its high 0.0% ;",
+                   "the first day -0.5% market -0.1% ; Below its high 7.9% the high: 2026-12-09 ;"]          # the day and the month are one: once (S436)
+    assert "${y.high&&run?nowRow(y.last,run,y.high,INDEXED(id,y)?'index':'market'):''}</article>" in PAGE and "Every trade, and the files to check them with, are shown there alone too." in PAGE
 
 
 def test_the_younger_lists_rest_on_their_newest_month():
