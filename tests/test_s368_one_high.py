@@ -68,6 +68,17 @@ def test_the_table_counted_once():
 
 # ── carried on with the closes since ──────────────────────────────────────────
 
+def test_a_share_back_after_its_resolution_is_counted_from_its_return(week):
+    """S331: MBECL and DOLPHIN stood over a year without a trade and came back with far fewer shares. NSE printed 379.75 for MBECL on 27 April 2010, one
+    share then being 0.01172 today: over 32,000. Its high since September 2026 is no highest ever, and the page names the month it came back."""
+    t = pd.read_csv(job.KNOWN, parse_dates=["day", "since", "to"], index_col="symbol")
+    back = {"MBECL": "2026-09", "DOLPHIN": "2023-08"}
+    assert {s: f"{t.at[s, 'since']:%Y-%m}" for s in back} == back and not t.loc[list(back), "whole"].any()
+    week({s: {**t.loc[s], "whole": bool(t.at[s, "whole"]), "sure": bool(t.at[s, "sure"]), "to": pd.NaT} for s in back}, to=T("2026-12-31"))
+    got = cb.carried(T("2026-12-31"), pd.DataFrame({s: float(t.at[s, "last"]) for s in back}, index=DAYS))
+    assert got["why"].to_dict() == back and got.at["MBECL", "high"] == 503.85
+
+
 def test_the_week_s_count_is_carried_on(week):
     px = pd.DataFrame({"KEPT": line(400, "2025-03-03"), "ROSE": line(450, "2026-12-30"), "SPLIT": line(400, "2025-03-03"), "PART": line(400, "2025-03-03"),
                        "YOUNG": line(400, "2025-03-03"), "STEP": line(400, "2025-03-03"), "FAR": line(400, "2025-03-03"), "NOTIN": line(400, "2025-03-03")})

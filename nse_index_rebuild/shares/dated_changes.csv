@@ -2090,6 +2090,8 @@ LAKSHVILAS,2010-01-05,97778770,2009-03-31,drop,,"the index file's count is not c
 LAKSHVILAS,2010-01-29,97618705,2010-01-05,drop,,"the bank's report counts 97,508,796 shares on 31 March 2010; the index file's 97,618,705 is not confirmed"
 LGBBROSLTD,2006-11-17,84139034,2006-03-31,bse_announcement,BSE notice 20061117-26,"+ 5,532,714; running total in the notice, which gives the day of listing but no allotment day"
 LGBBROSLTD,2007-03-31,84139034,2006-03-31,drop,,the change is dated above from the BSE notices
+LGBBROSLTD,2007-11-12,78481034,2007-09-24,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2008/L_G_BALAKRISHNAN_%26_BROS_LTD-500250-MARCH-2008.PDF,"- 5,658,000 (the company's own shares in a trust, cancelled), court order of 12 November 2007"
+LGBBROSLTD,2008-03-31,78481034,2007-03-31,drop,,the change is dated above
 LLOYDMETAL,2007-03-31,21258258,2006-03-31,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/LLOYDS_METALS_&_ENERGY_LTD-512455-MARCH-2007.PDF,"+ 5,000,000 in the year; the report has 16,258,258 at 31 March 2006"
 LMW,2004-02-04,1236925,2004-02-03,bse_announcement,BSE notice 20040422-7,"+ 17,752; allotment day and running total in the notice"
 LMW,2004-03-31,1236925,2003-03-31,drop,,the change is dated above from the BSE notices
@@ -2338,6 +2340,10 @@ MPHASIS,2006-03-03,160805544,2005-12-30,bse_announcement,BSE notice 20060303-16,
 MPHASIS,2006-03-16,160966662,2006-03-03,bse_announcement,BSE notice 20060316-4,"+ 161,118; running total in the notice, which gives the day of listing but no allotment day"
 MPHASIS,2006-03-31,161025360,2005-11-11,drop,,the change is dated above from the BSE notices
 MROTEK,2007-03-31,20741528,2006-03-31,bse_announcement,BSE notice 20070424-9,"+ 311,400; running total in the notice; the day is that of the next dated count"
+MROTEK,2007-10-17,18985974,2007-03-31,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2008/MRO_TEK_REALTY_LTD-532376-MARCH-2008.PDF,"- 1,755,554 (bought back), completed 17 October 2007"
+MROTEK,2008-03-31,18985974,2007-03-31,drop,,the change is dated above
+MROTEK,2010-02-24,18684602,2009-03-31,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2010/MRO_TEK_REALTY_LTD-532376-MARCH-2010.PDF,"- 301,372 (bought back), completed 24 February 2010"
+MROTEK,2010-03-31,18684602,2009-03-31,drop,,the change is dated above
 MRPL,2003-03-30,1394701748,2003-03-29,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/MANGALORE_REFINERY_&_PETROCHEMICALS_LTD-500109-MARCH-2003.PDF,"+ 600,000,000 to ONGC"
 MRPL,2003-03-31,1750706300,2003-03-30,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/MANGALORE_REFINERY_&_PETROCHEMICALS_LTD-500109-MARCH-2003.PDF,"+ 356,004,552 (lenders), approved at the meeting of 28 March 2003"
 MUKANDLTD,2004-03-31,73114130,2004-01-08,yearly_table,"BSE announcement of 2003-12-23, scrip 500460",
@@ -2961,8 +2967,15 @@ SKUMARSYNF,2007-05-23,201375947,2007-05-22,bse_announcement,BSE notice 20070611-
 SKUMARSYNF,2007-08-13,202164368,2007-08-12,bse_announcement,BSE notice 20070827-10,"+ 788,421; allotment day and running total in the notice"
 SKUMARSYNF,2008-02-22,210048578,2008-02-21,bse_announcement,BSE notice 20080409-9,"+ 7,884,210; allotment day and running total in the notice"
 SKUMARSYNF,2008-03-31,210048578,2007-03-31,drop,,the change is dated above from the BSE notices
-SKUMARSYNF,2008-08-01,215348578,2008-03-31,bse_announcement,BSE notice 20080801-19,"+ 5,300,000; running total in the notice, which gives the day of listing but no allotment day"
-SKUMARSYNF,2009-03-31,223391438,2008-08-01,yearly_table,yearly figure held before; BSE notices to 2008-08-01,the rest of the change after the last notice
+SKUMARSYNF,2008-04-16,215348578,2008-04-15,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2009/S_KUMAR_NATIONWIDE_LTD-514304-MARCH-2009.PDF,"+ 5,300,000 (two promoter companies), allotted 16 April 2008"
+SKUMARSYNF,2008-09-30,223391438,2008-09-29,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2009/S_KUMAR_NATIONWIDE_LTD-514304-MARCH-2009.PDF,"+ 8,042,860 (six promoter companies), allotted 30 September 2008; not yet listed in January 2010"
+SKUMARSYNF,2009-03-31,223391438,2008-03-31,drop,,the change is dated above
+SKUMARSYNF,2009-04-01,236513838,2009-03-31,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2009/S_KUMAR_NATIONWIDE_LTD-514304-MARCH-2009.PDF,"+ 13,122,400 (debentures converted), allotted 1 April 2009"
+SKUMARSYNF,2010-01-05,215348578,2009-03-31,drop,,"NSE's file counts the listed shares only: 8,042,860 of 2008 waited for an order of 7 August 2009 to be listed"
+SKUMARSYNF,2010-02-26,236513838,2010-01-29,drop,,the change is dated above
+SMARTLINK,2001-04-11,6000970,2001-03-31,yearly_table,"yearly figure of March 2002, taken back over the split of 4 March 2002","+ 1,429,750 (the public issue): the share lists on 11 April 2001, and 30,004,850 / 5 = 6,000,970"
+SMARTLINK,2002-03-04,30004850,2002-03-04,split_or_bonus,yearly figure of March 2002,"Rs 10 to Rs 2 on the count before, which had left out the public issue"
+SMARTLINK,2002-03-31,30004850,2001-03-31,drop,,the change is dated above
 SOBHA,2009-07-03,98063868,2009-07-02,bse_announcement,"BSE announcement of 2009-07-03, scrip 532784","72,901,733 + 25,162,135"
 SOBHA,2010-01-05,98063868,2009-03-31,drop,,the change is dated above
 SOUTHBANK,2004-10-12,47677920,2004-10-11,bse_announcement,"BSE announcement of 2004-10-12, scrip 532218","35,758,440 + 11,919,480"
@@ -3414,7 +3427,7 @@ UTTAMSTL,2002-02-09,67037373,2001-11-09,dated_report,https://www.bseindia.com/HI
 UTTAMSTL,2002-03-31,67037373,2001-11-09,drop,,the change is dated above
 UTTAMSTL,2007-03-29,105290597,2007-03-28,bse_announcement,"BSE notice 20071227-16, scrip 513216","+ 21,857,924 (depositary receipts), allotted 29 March 2007"
 UTTAMSTL,2007-03-31,105290597,2006-03-31,drop,,the change is dated above
-UTTAMSTL,2008-04-28,109337360,2007-03-31,bse_announcement,BSE notice 20080428-14,"+ 3,859,043; running total in the notice, which gives the day of listing but no allotment day"
+UTTAMSTL,2008-04-28,109337360,2007-03-31,drop,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2009/UTTAM_GALVA_STEELS_LTD-513216-MARCH-2009.PDF,"the notice's running total leaves out shares not yet listed: the reports give 113,973,443 on 31 March 2008 and on 31 March 2009"
 VALUEIND,2008-03-17,39313359,2008-03-16,bse_announcement,BSE announcement of 2008-03-17,the shares issued are the difference (+0.00000); 33175000 to 39313359
 VALUEIND,2008-03-31,39313359,2007-03-31,drop,,the change is dated above
 VARUNSHIP,2004-12-03,77578109,2004-12-02,bse_announcement,BSE notice 20041213-6,"+ 5,054,927 (rights, fully paid); 31,206,664 more were half paid and count from their last call"

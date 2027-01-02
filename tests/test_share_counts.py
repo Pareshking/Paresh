@@ -154,6 +154,21 @@ def test_the_dated_changes_are_in_the_committed_counts():
     assert c["DCHL", "2007-03-13"] == 236943665 and ("DCHL", "2006-03-31") not in c.index     # F96: the yearly table was wrong
 
 
+def test_the_doubtful_counts_are_those_of_the_companies_own_reports():
+    """S331: falls and doubles no document explained, each now read in the company's annual report."""
+    c = pd.read_csv(HERE / "counts.csv", parse_dates=["from", "not_before"])
+
+    def at(t, day):
+        return c[(c.ticker == t) & (c["from"] <= day)].shares.iloc[-1]
+    assert at("SKUMARSYNF", "2008-04-16") == 215348578 and at("SKUMARSYNF", "2008-09-30") == 223391438
+    assert at("SKUMARSYNF", "2009-04-01") == at("SKUMARSYNF", "2010-01-05") == 236513838     # NSE's file of January counted the listed shares only
+    assert at("UTTAMSTL", "2008-03-31") == at("UTTAMSTL", "2009-03-31") == 113973443         # a notice's total of listed shares had cut it to 109,337,360
+    assert at("LGBBROSLTD", "2007-11-09") == 84139034 and at("LGBBROSLTD", "2007-11-12") == 78481034     # its own shares, cancelled by court order
+    assert at("MROTEK", "2007-10-17") == 18985974 and at("MROTEK", "2010-02-24") == 18684602             # two rounds bought back
+    assert at("SMARTLINK", "2001-04-11") * 5 == at("SMARTLINK", "2002-03-04") == 30004850                # the public issue was left out for a year
+    assert at("JKLAKSHMI", "2006-03-31") == 49756162 and at("DCHL", "2010-01-05") == 242222784 and at("SAKHTISUG", "2009-12-31") == 34833635
+
+
 def test_a_split_multiplies_the_shares_in_issue_that_day():
     """Counts the review of 27 December found wrong: lots allotted before the split left out, or cancelled shares left in."""
     c = pd.read_csv(HERE / "counts.csv").set_index(["ticker", "from"]).shares
