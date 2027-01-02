@@ -57,7 +57,7 @@ const draw=(pts,c,w=2.25)=>`<path class="line" d="${pathOf(pts)}" style="stroke:
 const area=(pts,y0,c,p)=>`<path d="${pathOf([[pts[0][0],y0],...pts,[pts.at(-1)[0],y0]])}Z" style="fill:color-mix(in srgb,${C[c]} ${p}%,transparent)"/>`;
 /* the years under a dated line */
 const years=(t0,t1,x,h,w)=>{let s='';const a=new Date(t0).getUTCFullYear(),b=new Date(t1).getUTCFullYear(),px=(x(t1)-x(t0))/(b-a||1),st=[1,2,3,5,10].find(k=>k*px>=46)||10;
-  for(let q=a+1;q<=b;q++)if((b-q)%st===0){const X=x(Date.UTC(q,0,1));if(X>w-20)continue;s+=VL(X,h-24,h-19,'stroke:var(--ink2);stroke-width:1')+T(X,h-6,q,'ax num','middle')}return s};
+  for(let q=a+1;q<=b;q++)if((b-q)%st===0){const X=x(Date.UTC(q,0,1));if(X>w-20)continue;s+=VL(X,h-24,h-19,'stroke:var(--ink2);stroke-width:1')+T(Math.max(X,18),h-6,q,'ax num','middle')}return s};
 /* ---------- a chart with dates along x. s: [{k column, n name, c colour, w width, f format, e end label}] ---------- */
 /* "20 to 30%", and "70% or more" */
 const pct1=t=>/ or more$/.test(t)?String(t).replace(/ or more$/,'% or more'):t+'%';
