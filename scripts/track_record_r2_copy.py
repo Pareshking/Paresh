@@ -24,6 +24,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # was left out (S236, site audit 28 Nov); until then the run warns that it is not in the checkout.
 LEDGER_FILES = ("data/track_record.json", "data/track_record_1000.json", "data/track_record_nano.json",
                 "data/track_record_combined.json", "data/track_record_500.json")
+# The Nifty 500's record begins by hand, after the user's yes (S446): until then no warning each night. Take this out with
+# its first write.
+NOT_BEGUN = ("data/track_record_500.json",)
 DATASET_ROOT = "record/ledger"
 
 
@@ -60,7 +63,10 @@ def run(reader, publish, files=LEDGER_FILES, root: Path = ROOT, check_only: bool
     for rel in files:
         path = root / rel
         if not path.exists():
-            print(f"::warning::{rel} is not in the checkout; nothing to copy.")
+            if rel in NOT_BEGUN:
+                print(f"{rel}: this record has not begun; nothing to copy.")
+            else:
+                print(f"::warning::{rel} is not in the checkout; nothing to copy.")
             continue
         want, ds = sha(path.read_bytes()), dataset_of(rel)
         have = r2_sha(reader, ds)
