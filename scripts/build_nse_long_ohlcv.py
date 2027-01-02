@@ -89,15 +89,15 @@ def read_all(reader, days: list[date], keep: list[str], workers: int) -> tuple[p
     return rows, sorted(set(days) - set(rows["date"].dt.date))
 
 
-def open_pack(reader, old: Path, days: list[date], raw: dict[pd.Timestamp, int], new: Path, workers: int,
-              again: bool = False) -> tuple[Path, pd.DataFrame, dict]:
+def open_pack(reader, old: Path, days: list[date], raw: dict[pd.Timestamp, int], new: Path, workers: int
+              ) -> tuple[Path, pd.DataFrame, dict]:
     """(the open pack to use, NSE's rows of the sessions the raw pack lacks, how many sessions were read from R2).
 
-    `old`: the open pack of the run before, if there is one. A session of the raw pack (`raw`, pack_marks) it does not know, or read beside other
-    rows, is read for its open and the pack written again to `new`. The newer sessions are read anyway for their rows, each night, until the raw
-    pack has them (Saturday), so they are not kept."""
+    `old`: the open pack of the run before; without one every session is read. A session of the raw pack (`raw`, pack_marks) it does not know, or
+    read beside other rows, is read for its open and the pack written again to `new`. The newer sessions are read anyway for their rows, each
+    night, until the raw pack has them (Saturday), so they are not kept."""
     known: dict[pd.Timestamp, int] = {}
-    if old.exists() and not again:
+    if old.exists():
         d = pd.read_parquet(old, columns=["date", "bars"]).drop_duplicates()
         known = {pd.Timestamp(t): int(v) for t, v in zip(d["date"], d["bars"], strict=True)}
     lacking, todo = to_read(days, raw, known)
@@ -180,7 +180,7 @@ def run(args) -> dict:
     notes = json.loads((npx.DIR / "notes.json").read_text(encoding="utf-8"))
     names = set(pq.read_table(raw_pack, columns=["symbol"])["symbol"].unique().to_pylist())
     args.out.mkdir(parents=True, exist_ok=True)
-    opens, fresh, read = open_pack(reader, args.opens, days, marks, args.out / nse_ohlcv.OPEN_PACK_FILE, args.workers, args.again)
+    opens, fresh, read = open_pack(reader, args.opens, days, marks, args.out / nse_ohlcv.OPEN_PACK_FILE, args.workers)
     names |= set(fresh["symbol"])
     renames = {**auto_renames({n for n in names if n}), **(notes.get("renames") or {})}
     _, symbols = job.wanted_symbols(notes, renames)
@@ -206,7 +206,6 @@ def main(argv=None) -> int:
     ap.add_argument("--pack", type=Path, required=True, help="the folder of nse_raw_pack.parquet and nse_actions_pack.parquet")
     ap.add_argument("--bse", type=Path, required=True, help="BSE's table (bse_daily.parquet)")
     ap.add_argument("--opens", type=Path, default=Path("opens") / nse_ohlcv.OPEN_PACK_FILE, help="the open pack of the run before")
-    ap.add_argument("--again", action="store_true", help="read the open of every session from R2 again")
     ap.add_argument("--out", type=Path, default=Path("data_cache/nse_ohlcv"))
     ap.add_argument("--workers", type=int, default=16)
     args = ap.parse_args(argv)

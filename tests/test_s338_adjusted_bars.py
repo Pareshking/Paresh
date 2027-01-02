@@ -247,6 +247,11 @@ def test_the_guard_refuses_closes_that_moved_on_while_the_file_was_made(night):
     assert "3 names" in guard.problems(night.new, night.site)[0]
 
 
+def test_the_guard_refuses_a_stock_nobody_published(night):
+    night.closes.drop(columns="SPLT").to_parquet(night.site / guard.CLOSE_FILE)
+    assert "stocks the published closes do not have: SPLT" in guard.problems(night.new, night.site)[0]
+
+
 def test_the_guard_refuses_a_file_that_is_not_whole(night):
     def found(bars, repeats=night.repeats):
         return " / ".join(guard.problems(_written(night.tmp / "x", bars, repeats), night.site, night.new))
@@ -260,6 +265,11 @@ def test_the_guard_refuses_a_file_that_is_not_whole(night):
     assert "1 names: OLDN: 7 closes" in found(bars, {})                            # an old ticker the report does not tell of
     assert "the last file 7 to 2016-01-12" in found(bars[bars["date"] < DAYS[5]])
     assert "the columns are" in found(bars.assign(more=1.0))
+    last = json.loads((night.new / no.REPORT_FILE).read_text())
+    for what in ("rows", "tickers"):                                               # a hundredth fewer may be a rename that was joined
+        for more, word in ((1.005, ""), (1.02, "the last file")):
+            (night.tmp / no.REPORT_FILE).write_text(json.dumps({**last, what: last[what] * more}))
+            assert word in " / ".join(got := guard.problems(night.new, night.site, night.tmp)) and bool(got) == bool(word), (what, more)
 
 
 def test_the_guard_refuses_what_is_not_there(night):
@@ -297,8 +307,8 @@ def packs(tmp_path, monkeypatch):
         rows[rows["date"] < DAYS[n]].drop(columns="open").to_parquet(raw, index=False)
         return b.pack_marks(raw)
 
-    def ask(r2, marks, old="none.parquet", new="new.parquet", n=5, **k):
-        return b.open_pack(r2, tmp_path / old, [d.date() for d in DAYS[:n]], marks, tmp_path / new, 2, **k)
+    def ask(r2, marks, old="none.parquet", new="new.parquet", n=5):
+        return b.open_pack(r2, tmp_path / old, [d.date() for d in DAYS[:n]], marks, tmp_path / new, 2)
     return SimpleNamespace(rows=rows, have=have, ask=ask, tmp=tmp_path)
 
 
@@ -330,9 +340,6 @@ def test_a_session_revised_since_is_read_again(packs):
     assert r2.asked == [str(DAYS[1].date())]
     kept = pd.read_parquet(use).set_index(["symbol", "date"])["open"]
     assert kept["OTHR", DAYS[1]] == 99.0 and kept["OTHR", DAYS[2]] == B[2] * 0.99 and len(kept) == 15
-    r2 = _R2(later)
-    packs.ask(r2, packs.have(5, later), old="n2.parquet", new="n3.parquet", again=True)
-    assert len(r2.asked) == 5
 
 
 def test_a_session_r2_does_not_give_stops_the_run_and_what_was_read_is_kept(packs):
@@ -474,12 +481,15 @@ def test_nothing_goes_out_before_the_guard_and_the_report_goes_last(flow):
         at("nse_ohlcv/nse_long_ohlcv.parquet")
     assert build < keep < check < out == len(steps) - 1
     assert runs[check].index("gh release download") < runs[check].index("check_long_ohlcv.py") and "set -euo pipefail" in runs[check]
+    assert "--dir fresh --pattern nse_long_close.parquet" in runs[check] and "--site fresh --last last" in runs[check]
     assert runs[out].index("nse_long_ohlcv.parquet") < runs[out].index("nse_long_ohlcv_report.json") and "!cancelled()" in steps[keep]["if"]
     assert all("continue-on-error" not in s for s in steps) and "if" not in steps[0]
     assert {s["if"] for s in steps[2:] if s is not steps[keep]} == {"steps.look.outputs.new == 'yes'"}
     names = re.findall(r"upload data-latest (\S+)", "\n".join(runs))
     assert [n.rsplit("/", 1)[1] for n in names] == [no.OPEN_PACK_FILE, no.OHLCV_FILE, no.REPORT_FILE]          # and nothing of the price job's
     assert "r2_publish" not in "\n".join(runs)
+    fetch = steps[at("get opens")]                                                       # opens=yes by hand: the kept opens are left, so all are read
+    assert fetch["env"] == {"AGAIN": "${{ inputs.opens }}"} and '"$AGAIN" != "yes" ]; then' in fetch["run"]
 
 
 def test_a_run_with_nothing_new_ends_at_once(tmp_path, capsys):

@@ -97,3 +97,6 @@ Its own steps for this file go out of `claude/a-one-file` (line numbers of `c00d
 - `KEEP_BAR` in `src/loaders/nse_history.py` and its use in `scripts/nse_history_audit.py`: the raw pack then stays without opens. `read_history` keeps its `keep` from here.
 - `src/loaders/nse_ohlcv.py`: this version stays; from the branch come back `EARLY_FILE` and `join`, which the years before 2010 use. When `notes.json` names each `share_factor` itself, as there, `SHARE_CORRECTIONS` can go.
 - `tests/test_s338_adjusted_bars.py`: this version stays; the branch's tests of the years before 2010 and of `join` go into a file of their own.
+
+Tried on 3 January in a copy: the merge stops in three files of code, `scripts/nse_history_audit.py`, `src/loaders/nse_ohlcv.py` and `tests/test_s338_adjusted_bars.py`. With this version of all three, this
+job's tests and the price job's pass, but for one: it fails as long as the steps above are still in `nse_long_prices.yml`, so they cannot be forgotten. `nse_early_prices.yml` was not tried.

@@ -62,5 +62,6 @@ def test_every_workflow_that_holds_r2_keys_and_commits_sets_the_switch():
 
 def test_no_page_or_check_workflow_turns_the_pack_off():
     for p, text in _workflows():
-        if ap.OFF_ENV in text and p.name != "own_test_tables.yml":          # that one makes a file of nse_long_prices.yml again, so from what that job reads
+        # these two make nse_long_prices.yml's prices again, so from what that job reads
+        if ap.OFF_ENV in text and p.name not in ("own_test_tables.yml", "nse_long_ohlcv.yml"):
             assert re.search(r"git (add|commit)", text), f"{p.name} commits nothing; it should read what pages read"
