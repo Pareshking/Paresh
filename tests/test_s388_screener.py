@@ -152,3 +152,24 @@ def test_a_share_that_left_the_list_is_counted_where_it_is_now():
     have = {"total_market": y(["A", "B"], ["A"]), "nifty_1000": y(["A", "B", "C"], ["B", "C"]), "smaller_companies": y(["D", "E"], ["D", "C", "Z", "B"])}
     assert screener.moved_away(have) == {"small": {"tm": 1, "n1000": 1, "": 1}}
     assert "+AWAY()+LEFT()" in JS and "M.sold" in JS
+
+
+# ── what was left of the blind check (2 January 2027, S436) ───────────────────────────────────────────────────────────
+
+def test_an_arrow_in_the_headline_stands_only_where_a_choice_opens():
+    """ "All 750⌄ shares⌄, strongest first⌄": three equal arrows did three things, and the one at 750 led to the foot of the page."""
+    from tests.test_s388_second_reader import cut, said
+    say = ("const S={sort:'place',dir:1,f:{},w:null},C={place:{w:['strongest first','weakest first'],d:1}},nk=String,pl=(n,a,b)=>n===1?a:b,wished=()=>false,phrase=()=>['shares'],M={},"
+           "e={classList:{add(){},remove(){}},dataset:{},scrollHeight:0,clientHeight:9},$=()=>e,L={k,N:n},FIT=Array(n);document.title='';\n"
+           + cut("screener", "const arrow=t=>", "\nfunction phrase(") + "\n" + cut("screener", "const orderWords=", "\n/* one quiet line under the headline")
+           + "\nheadline();const out=e.innerHTML;")
+    for h, leads in zip(said(say, [dict(k="tm", n=750), dict(k="small", n=468)]), (["750"], ["468", "smaller companies"])):
+        pressed = re.findall(r'<(?:span|em) class="(?:mk )?w"([^>]*)>(.*?)</(?:span|em)>(?=[ ,.]|$|</)', h)
+        foot = [re.sub(r"<[^>]*>", "", b) for a, b in pressed if 'data-do="lists"' in a]
+        assert foot == leads and not any("wa" in b for a, b in pressed if 'data-do="lists"' in a)
+        assert h.count('<i class="wa"></i>') == h.count("data-g=") > 0
+
+
+def test_the_place_says_of_how_many_on_the_phone_too():
+    assert "${UNDER&&k==='place'?`<small class=\"mkw\">of ${nk(L.N)}</small>`:''}" in JS
+    assert "a name for its page<span>," in JS and "a row for more" in JS

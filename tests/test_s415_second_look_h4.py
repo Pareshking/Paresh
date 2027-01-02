@@ -119,7 +119,7 @@ def test_no_day_is_the_first_this_high_where_the_highest_close_is_older_than_the
     got = stock.price(NS(all=NS(day=day, index=p), rupees=pd.DataFrame(), highs={"AAA": ever}), "AAA", p)
     assert got["first"] == ("2012-03-01" if told else "2026-12-31")
     words = said(whole_life=False, day="2026-12-31", **{f"price__{k}": got[k] for k in ("close", "last", "from", "first", "top", "hi")})[0]
-    assert ("first" in words["h1a"] + words["s1"] or "No higher than in March 2012, dividends not counted." in words["h1a"]) == told
+    assert ("first" in words["h1a"] + words["s1"] or "No higher now than in March 2012, dividends not counted." in words["h1a"]) == told
     f = share([quarter(ENDS[-1], 2.0)], px=got["px"], d0=got["from"], ath=[*got["top"], None], hi=got["hi"], first=got["first"])
     drawn = " ".join(page(f, "span='all';life();return seen('c-life',1280).texts.map(t=>t.t)"))
     assert ("first this high" in drawn) == told and "1 Jan 2008" not in drawn
@@ -244,7 +244,7 @@ def test_the_profit_of_a_quarter_is_the_one_of_the_picture_and_the_compared_one_
     h6, s6, tip = told(4.404, 4.404, 3.2)
     assert "counted" not in s6 + str(tip)
     q = [quarter(e, 4.2, 3.2, x=900.0) for e in ENDS[:-1]] + [quarter(ENDS[-1], 9.68, 8.68, x=905.0, told=1, alt={"ex": 8.76, "x": 905.5})]
-    assert page(share(q), "stepsC();return PIC['c-steps'].cap").endswith("both are counted by our file here: \u20b98.76 for each share, by its own filing \u20b98.68.")
+    assert page(share(q), "stepsC();return PIC['c-steps'].how").endswith("both are counted by our file here: \u20b98.76 for each share, by its own filing \u20b98.68.")
 
 
 # ── the largest move after a result (row 15) ──────────────────────────────────

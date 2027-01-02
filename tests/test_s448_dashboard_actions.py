@@ -170,3 +170,55 @@ def test_a_share_without_a_price_is_told_as_the_rule_has_it():
     got = assess(table, ["QUIET", "B"], rules_at(pd.Timestamp("2027-01-28")), day=pd.Timestamp("2027-01-01")).set_index("Symbol")["status"]
     assert "its last close counts" not in text("actions") and "if it has none on the day of the check either, it is sold." in text("actions")
     assert got["B"] != "sell" and got["QUIET"] == "sell"
+
+
+# ── what was left of the blind check (2 January 2027, S436): the words that came then ────────────────────────────────
+
+def test_the_five_momentum_indices_have_their_names():
+    """The fold said "five of NSE's momentum indices" and named one. The names stand in the order of the keys the strip is drawn from."""
+    from src.newlook.lib.book_figures import MOMENTUM
+    named = re.findall(r"'([^']+)'", re.search(r"^const FIVE=\[(.*)\];$", text("dashboard"), re.M)[1])
+    short = [re.sub(r"[^a-z0-9]", "", n.lower().replace("momentum quality", "mq").replace("momentum", "mom").replace("nifty total", "total").replace("nifty midcap", "midcap")
+                    .replace("nifty smallcap", "smallcap")) for n in named]
+    assert short == [k.replace("_", "") for k in MOMENTUM]
+    assert "the dark tick is the Nifty 500 Momentum 50" in text("dashboard")
+
+
+@pytest.mark.parametrize("total,costs", [(-.45, -.04), (3.8, -.15), (-13.1, -.2)])
+def test_the_month_has_a_step_of_its_own_at_the_height_of_the_last_one(total, costs):
+    """"the month", "−0.5%" and "costs" stood round two small dashes, and the month's stood a little under the last step: it was drawn from the rounded figure."""
+    R = [[f"S{i}", (total - costs) / 20, (total - costs) / 20 * i, (total - costs) / 20 * (i + 1)] for i in range(20)] + [["COSTS", costs, total - costs, total]]
+    drawn = cut("dashboard", "draw(w,g){const sm=w<560,h=sm?336:404", "}});\n}\n\n/* ---------- the 20 as beads")
+    say = ("const T=(x,y,t)=>`[${t}|${x.toFixed(1)}|${y.toFixed(1)}]`,H=()=>'',HALO=()=>'',ring=()=>'',co=s=>({z:s}),pp=q=>q.toFixed(2),n=R.length,N=20,tot=+R.at(-1)[3].toFixed(1),"
+           "best=R.slice(0,3),O={" + drawn + "}};const out=[320,390,677].map(w=>O.draw(w,w<560?16:0).svg);")
+    for svg in said(say, [dict(R=R)])[0]:
+        words = {t: (float(x), float(y)) for t, x, y in re.findall(r"\[([^|\[\]]*)\|([-\d.]+)\|([-\d.]+)\]", svg)}
+        figure = next(v for k, v in words.items() if k.endswith("%"))
+        x1, x2, y = map(float, re.search(r'<line x1="([\d.]+)" x2="([\d.]+)" y1="([\d.]+)" y2="[\d.]+" style="stroke:var\(--yours\)', svg).groups())
+        bars = re.findall(r'<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"', svg)
+        costs_x, costs_foot = max((float(a) + float(c), float(b) + float(d)) for a, b, c, d in bars)
+        assert costs_x <= x1 < x2 and abs(costs_foot - y) < 3                  # the month's line begins where the costs end, at their foot
+        assert words["the month"][1] < figure[1] < words["costs"][1]            # over the figure; the costs under their own step, left of both
+        assert words["costs"][0] < x1 < figure[0]
+
+
+def test_the_places_are_weighed_as_the_rule_weighs_them():
+    """Sigma Advanced: "can fall 1.9%" and "nearest to the 90th place", without a word why 6 places are less than that."""
+    from src.engine.exit_watch import RANK_SCALE
+    from src.engine.track_record import live_config_at
+    cfg = live_config_at(pd.Timestamp("2027-01-28"))
+    assert pytest.approx(1 - cfg["high_pct"]) == RANK_SCALE                       # all the places are weighed as the whole fall to the price line
+    line = cut("actions", "const nearest=", "\nconst lookPart=") + "\nconst out=nearest()" + PLAIN + ";"
+    before = "const say=t=>t,un=v=>v.toFixed(1)+'%',least=un,nm=c=>c,RULE={place:90,price:20};"
+    assert said(line, [dict(NEAR=[dict(c="A", p=84, n="place", room=1.94)]), dict(NEAR=[dict(c="B", p=89, n="place", room=5.0)]), dict(NEAR=[dict(c="C", p=4, n="price", room=3.0)])], before) == [
+        "Nearest to: 90 places are weighed like a fall of 20%. So the 6 places A has left count as 1.3%, less than the 1.9% it can fall.",
+        "Nearest to: 90 places are weighed like a fall of 20%. So the 1 place B has left count as 0.2%, less than the 5.0% it can fall.",
+        "Nearest to: 90 places are weighed like a fall of 20%."]
+
+
+def test_delivery_only_says_what_it_is_and_only_where_a_share_is_named_so():
+    line = cut("actions", "const limited=", "\nconst planHeld=") + "\nconst out=limited()" + PLAIN + ";"
+    before = "const nm=c=>c,lim=c=>/^L/.test(c),PLAN={out:[]};"
+    assert said(line, [dict(NEAR=[dict(c="L1"), dict(c="A")], LOW=dict(c="L1")), dict(NEAR=[dict(c="A"), dict(c="B"), dict(c="L9")], LOW=None)], before) == [
+        "Delivery only: L1 can be bought and sold, but what is bought must be taken, and not sold again on the same day. Delivery only, in the Guide", ""]
+    assert "['delivery'" in text("guide")

@@ -245,7 +245,7 @@ def test_the_day_of_listing_is_the_exchanges_where_our_closes_begin_later(monkey
 def test_a_purchase_of_before_the_record_is_not_told_as_one_made_then():
     """Laurus: "has held it since 1 June 2026, from 1,388: +95%", of a record that is live since October 2026."""
     w, _ = said(list__since="2026-06-01", list__afterwards=True)
-    assert "</b>, from \u20b91,542: +45%, bought in a month that was worked out afterwards. " in w["rule"] and "afterwards" not in said()[0]["rule"]
+    assert "</b>, from \u20b91,542: +45%, bought before the live record began: that month was worked out afterwards. " in w["rule"] and "afterwards" not in said()[0]["rule"]
 
 
 def test_the_room_to_the_line_is_not_told_as_the_most_that_can_be_lost():

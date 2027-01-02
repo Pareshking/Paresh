@@ -158,9 +158,13 @@ function titled() {
 const nameOf = page => `${page === 'stock' && here().searchParams.get('stock')?.trim().toUpperCase().slice(0, 20) || S.set.pages[page].title} \u00b7 Paresh Patel`;
 
 /* ---------- the header ---------- */
+/* what each page holds, in at most five words: under its name where the menu opens on a phone; the row of a wide screen has the names alone */
+const HOLDS = {dashboard: 'the day on one page', actions: 'what the rule would trade', screener: 'every share, strongest first', portfolio: 'the shares held on paper', market: 'how most shares are doing',
+  indices: 'groups of shares compared', sectors: 'which industries do better', watchlist: 'your own shares', backtest: 'the rule in past years', data: 'prices checked, faults told', guide: 'words and rules explained'};
+const entry = (name, holds) => `<span style="white-space:normal;line-height:1.25">${name}${holds ? `<small class="slim"><br><span style="display:inline-block;padding-block:.15rem .45rem;font-weight:var(--w-text)">${holds}</span></small>` : ''}</span>`;      // a box of its own: the line under this page's name stops at the name
 function menu() {
-  const m = $('#menu'), html = S.set.menu.map(([n, t, a]) => `<li><a href="${a}"${n === S.page ? ' aria-current="page"' : n === 'screener' && S.page === 'stock' ? ' aria-current="true"' : ''}>${t}</a></li>`).join('') +
-    `<li class="to-find"><a href="${S.page === 'screener' ? '' : 'screener'}#find">Find a share</a></li>`;       // behind the button only: the row on a wide screen has the Screener
+  const m = $('#menu'), html = S.set.menu.map(([n, t, a]) => `<li><a href="${a}"${n === S.page ? ' aria-current="page"' : n === 'screener' && S.page === 'stock' ? ' aria-current="true"' : ''}>${entry(t, HOLDS[n])}</a></li>`).join('') +
+    `<li class="to-find"><a href="${S.page === 'screener' ? '' : 'screener'}#find">${entry('Find a share', 'by name or code')}</a></li>`;       // behind the button only: the row on a wide screen has the Screener
   if (m && m.innerHTML !== html) m.innerHTML = html;
 }
 /* its form (the menu in a row, or behind a button) is settled by the theme before the page's script runs, so that it does not change when the page comes */

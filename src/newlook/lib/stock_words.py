@@ -229,7 +229,7 @@ def _price(w: dict, f: SimpleNamespace, n: str) -> None:       # noqa: C901, PLR
         w["h1"] = f"We have no price of {em} for {day(f.day)}. <span>Its last: {price(p['close'])}, on {day(p['last'], pd.Timestamp(p['last']).year != pd.Timestamp(f.day).year)}.</span>"
         w["band"] = f"<b>No price on {day(f.day)}.</b> Every price, change and line here is of {day(p['last'])} or before."
         w["asof"] = short_day(p["last"])
-    w["intro"] = (field + was + worth + ordinary).strip()
+    w["intro"] = (worth + ordinary + field + was).strip()
     # `ever`, as the Screener has it: None, the highest close ever is certain; "2008-01", our closes of it begin then; "step", it rests on our own measure
     # of an action after it; "day", our records do not agree on it
     ever, c = p.get("ever"), p["close"]
@@ -272,7 +272,7 @@ def _price(w: dict, f: SimpleNamespace, n: str) -> None:       # noqa: C901, PLR
         w["l1"] = (f"{f'Since {day(then, True)}, its nearest price of a year ago, the' if early else 'The'} Nifty Total Market {moved(y[3])}. " if y[3] is not None else "") + ("" if deep else (f"{whose} never closed higher{' in a year' if doubt else since_}.") if high else f"{whose} stands {below} below its {best}.")
         long_ago = old and not high and pd.Timestamp(p["first"]) < pd.Timestamp(f.day) - pd.DateOffset(years=3)
         w["l1"] = w["l1"].strip()
-        w["h1a"] = ("At its highest since it was listed." if life else f"At its {name}{since_}.") if high else f"No higher than in {month(p['first'])}, dividends not counted." if long_ago else f"{below} below its {best}."
+        w["h1a"] = ("At its highest since it was listed." if life else f"At its {name}{since_}.") if high else f"No higher now than in {month(p['first'])}, dividends not counted." if long_ago else f"{below} below its {best}."
         w["s1"] = ("" if high else whole + (f"on {day(top[1], True)}" if pd.Timestamp(top[1]) > pd.Timestamp(f.day) - pd.DateOffset(years=1) else f"in {month(top[1])}") + begin + ". ") + \
             (f"It stands {below} under it." if long_ago else f"{now_} price was first reached in {month(p['first'])}." if old and not high else "")
         w["s1"] = (w["s1"].strip() + unsure).strip() if unsure else w["s1"]
@@ -340,7 +340,7 @@ def _held(x: dict, day_: str) -> str:
     if x["since"] == day_:
         return _t(x) + f"<b>bought it at the close of {day(day_)}</b>" + (f", at {entry(x['bought'][0])}. " if x.get("bought") else ". ")
     return _t(x) + f"<b>has held it since {day(x['since'], pd.Timestamp(x['since']).year != pd.Timestamp(day_).year)}</b>" + \
-        (f", from {entry(x['bought'][0])}: {'level' if round(gain) == 0 else sg(gain)}" if gain is not None else "") + (", bought in a month that was worked out afterwards. " if x.get("afterwards") else ". ")
+        (f", from {entry(x['bought'][0])}: {'level' if round(gain) == 0 else sg(gain)}" if gain is not None else "") + (", bought before the live record began: that month was worked out afterwards. " if x.get("afterwards") else ". ")
 
 
 def rule_of(f: SimpleNamespace) -> dict:
@@ -729,12 +729,13 @@ def _paid(w: dict, f: SimpleNamespace, n: str) -> None:
     lender = w["lender"] or e["times_kind"] is not None
     t = e["times"] if lender else e["timesx"]
     filed = e["times"]
+    apart = not lender and filed is not None and times(filed) != times(t) if t is not None else False      # the Screener's figure is another one
     if t is not None:
         w["k3"], w["n3"] = f"{times(t)} a year\u2019s profit", round(t, 1)
         if x.get("t"):
             gp, ge, gt = x["g"]
             two = x["when"] != "a year"
-            w["l3"] = f"{cap(x['ago'])} {x['t'][0]}. {about}".strip()
+            w["l3"] = ("Without other income. " if apart else "") + f"{cap(x['ago'])} {x['t'][0]}. {about}".strip()
             # "the rest" of the price's move only where the price went the profit's way and further
             rest = f", and yet the price {moved(gp)}." if ge * gp < 0 and abs(ge) >= 1 else f". The rest is a {'higher' if gt > 0 else 'lower'} price for that profit." if abs(ge) >= 1 and abs(gp) - abs(ge) > 3 else f", and the price {moved(gp)}."
             w["h8"] = f"Over {x['when']} it earns " + ("about the same" if abs(ge) < 1 else f"{pc(ge)} {'more' if ge > 0 else 'less'}") + rest
@@ -746,7 +747,7 @@ def _paid(w: dict, f: SimpleNamespace, n: str) -> None:
         w["s8"] += "" if lender else two_counts(f, t)
         w["h8b"] = f"{cap(middle_of(f.sector, 'company'))} costs {times(mid)}." if mid else f"Now {times(t)}."
         w["small"] = "Other income is a lender\u2019s or a holding company\u2019s business: the profit is as filed, and its price to profit is the same as on the Screener." if lender else \
-            OTHER + (f" With it, {n} costs {times(filed)}, its price to profit on the Screener{other_part(e)}." if filed is not None else "")
+            OTHER + (f" With it, {n} costs {'' if apart else 'about the same, '}{times(filed)}, its price to profit on the Screener{other_part(e)}." if filed is not None else "")
         return
     why = e["times_wo"] if e["times_wo"] and not lender else str(e["times_why"] or "")
     if e["times_wo"] and not lender:
