@@ -47,8 +47,8 @@ def off_list_reasons(off: list[str], system: str, day, *, list_name: str, rule: 
     when = f"from {pd.Timestamp(day).day} {pd.Timestamp(day):%b %Y}"
     if system == xu.SYSTEM_750:
         return {s: f"not in Nifty Total Market {when}" for s in off}
-    if system == xu.SYSTEM_1000:
-        return {s: f"not in the Nifty 1000 {when}" for s in off}
+    if system in (xu.SYSTEM_1000, xu.SYSTEM_500):
+        return {s: f"not in the {xu.SYSTEM_NAMES[system]} {when}" for s in off}
     if system != xu.SYSTEM_NANO:
         return {s: f"not in the {list_name} {when}" for s in off}
     if rule == "ultra_nano":

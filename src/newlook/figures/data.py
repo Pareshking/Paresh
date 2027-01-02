@@ -330,7 +330,7 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
     ours = all_.ranked[[s for s in all_.ranked.columns if s in group]].reindex(sessions[sessions >= pd.Timestamp(SINCE) - pd.Timedelta(days=70)])
     here = set(ours.columns[ours.loc[day].notna()]) if day in ours.index else set()
     shut = [iso(d) for d in pd.date_range(day - pd.Timedelta(days=20), day + pd.Timedelta(days=130)) if d.weekday() < 5 and not_a_session(d.date())]
-    d: dict[str, Any] = {"to": iso(day), "sizes": [sum(v == g for v in group.values()) for g in range(3)], "in": sum(s in here for s in group), "missing": [s for s in group if s not in here],
+    d: dict[str, Any] = {"to": iso(day), "sizes": [sum(v == g for v in group.values()) for g in range(len(ORDER))], "in": sum(s in here for s in group), "missing": [s for s in group if s not in here],
                          "hol": shut, "part": int(first), "of": [0 if lists[k] is None else len(lists[k].ranking) for k in ORDER], "last10": [iso(x) for x in sessions[-10:]]}
     if first:
         return {"as_of": iso(day), "D": d, "_with": {"NAMES": pieces.table("names", all_.names)}}

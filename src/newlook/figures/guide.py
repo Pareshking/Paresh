@@ -45,7 +45,7 @@ def kept() -> tuple[dict, bool] | None:
 
 
 def figures(site: Any) -> dict:
-    """`site.show`, when there is one, puts the page before a reader who has no figures yet, while the other two lists are read and the past
+    """`site.show`, when there is one, puts the page before a reader who has no figures yet, while the other lists are read and the past
     is counted."""
     return pieces.figures(KEPT, lambda: make(site), lambda: make(site, first=True), getattr(site, "show", None))
 
@@ -249,8 +249,8 @@ def live_line(y: systems.System, market: pd.Series) -> list[list]:
 
 
 def every_listed(others: list, ranked: dict[str, set]) -> int | None:
-    """How many shares are listed: those of the three rankings and the others. None without one of these, or without the exchange's list."""
-    return len(others) + len(set.union(*ranked.values())) if len(ranked) == 3 and others else None
+    """How many shares are listed: those of the rankings and the others. None without one of these, or without the exchange's list."""
+    return len(others) + len(set.union(*ranked.values())) if ranked.keys() >= set(everybody.OWN_SHARES) and others else None
 
 
 def fell_together(y: systems.System, line: list[list], index: pd.Series) -> dict | None:
@@ -346,14 +346,15 @@ def two_indices(market: pd.Series, broad: pd.Series) -> dict | None:
 
 
 def make(site: Any, first: bool = False) -> dict:
-    """`first`: without the other two lists, and without what of the past takes long to count."""
+    """`first`: without the other lists, and without what of the past takes long to count."""
     from src.engine.index_universe import index_history
     from src.engine.systems import membership_for
     from src.loaders import benchmark_store, former_members
     from src.ui.lw_chart import LW_VERSION
 
     lists, day, _, market = everybody.of_the_day(site, "the Guide", first)
-    tm, n1000, small = (lists[k] for k in everybody.LISTS)
+    tm, n1000, small = (lists[k] for k in everybody.OWN_SHARES)
+    n500 = lists["nifty_500"]
     rule = rule_numbers.rule_figures(day)
     co, off = companies(tm, rule["parts"])
     if off > 1e-6:
@@ -389,8 +390,9 @@ def make(site: Any, first: bool = False) -> dict:
         "low": low_price(tm.ranking), "rule": rule, "lw": LW_VERSION, "sizes": sizes(tm, small), "twice": two_places(tm, co),
         "two": len(set(tm.book["Symbol"]) & set(n1000.book["Symbol"])) if n1000 is not None else None, "smaller": len(small.ranking) if small is not None else None,
         "of1000": len(n1000.ranking) if n1000 is not None else None,
+        "of500": len(n500.ranking) if n500 is not None else None, "two500": len(set(tm.book["Symbol"]) & set(n500.book["Symbol"])) if n500 is not None else None,
         "three": {"ranked": len(set.union(*ranked.values())), "only": len(ranked["nifty_1000"] - ranked["total_market"] - ranked["smaller_companies"]),
-                  "both": len(ranked["total_market"] & ranked["smaller_companies"])} if len(ranked) == 3 else None,
+                  "both": len(ranked["total_market"] & ranked["smaller_companies"])} if ranked.keys() >= set(everybody.OWN_SHARES) else None,
         "usual3": [middle(traded.get(k)) for k in everybody.LISTS],
         "dots": None if not dots else {"filled": round(dots[0]["of_100"]), "under": [m["under"] for m in dots], "months": dots[0]["months"],
                                        **by_year(dots), "since": guide_counts.SINCE,

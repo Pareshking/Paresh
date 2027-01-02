@@ -104,7 +104,8 @@ import sys, os
 seen = []
 sys.addaudithook(lambda e, a: seen.append(os.path.basename(os.fspath(a[0]))) if e == "open" and isinstance(a[0], (str, os.PathLike)) else None)
 from src.newlook.lib import systems
-assert len(systems.state()[1]) == len(systems.RECORD) and all(systems.state()[1])
+had = dict(zip(systems.RECORD, systems.state()[1], strict=True))
+assert [f for f, state in had.items() if state is None] in ([], ["track_record_500.json"])          # the Nifty 500's record begins later (S446)
 print([f for f in systems.RECORD if f in seen], "benchmarks.csv" in seen)
 """], cwd=ROOT, capture_output=True, text=True, timeout=120)
     assert out.stdout.strip().splitlines()[-1:] == ["[] True"], out.stdout + out.stderr[-1500:]

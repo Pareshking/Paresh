@@ -159,7 +159,7 @@ def test_no_page_has_an_index_table_of_its_own():
     for page in ("dashboard", "portfolio", "actions"):
         text = (ROOT / "src" / "newlook" / "figures" / f"{page}.py").read_text(encoding="utf-8")
         assert "yardstick.of(" in text and '"nifty_1000": (' not in text and not re.search(r"\bINDEX\[", text), page          # SIZE_INDEX, the index of each size, is no yardstick
-    assert portfolio.YOUNG == ("smaller_companies", "nifty_1000")
+    assert portfolio.YOUNG == ("smaller_companies", "nifty_1000", "nifty_500")
 
 
 # ── a close that has not come ─────────────────────────────────────────────────

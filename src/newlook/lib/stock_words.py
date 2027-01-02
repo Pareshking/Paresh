@@ -20,10 +20,10 @@ from src.ui.formats import ordinal as nth
 RS, CR = "\u20b9", "\u00a0Cr"
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
-IN = {"tm": "the paper portfolio", "n1000": "the Nifty 1000 paper portfolio", "small": "the paper portfolio of smaller companies"}        # the one a sentence begins with
-ITS = {"tm": "The Total Market portfolio", "n1000": "The Nifty 1000 portfolio", "small": "The portfolio of smaller companies"}      # another one beside it
-LEFT = {"tm": "in the Nifty Total Market", "n1000": "in the Nifty 1000", "small": "one of the smaller companies"}
-OF = {"tm": "of all {n}", "n1000": "of the Nifty 1000", "small": "of all {n} smaller companies"}
+IN = {"tm": "the paper portfolio", "n1000": "the Nifty 1000 paper portfolio", "small": "the paper portfolio of smaller companies", "n500": "the Nifty 500 paper portfolio"}        # the one a sentence begins with
+ITS = {"tm": "The Total Market portfolio", "n1000": "The Nifty 1000 portfolio", "small": "The portfolio of smaller companies", "n500": "The Nifty 500 portfolio"}      # another one beside it
+LEFT = {"tm": "in the Nifty Total Market", "n1000": "in the Nifty 1000", "small": "one of the smaller companies", "n500": "in the Nifty 500"}
+OF = {"tm": "of all {n}", "n1000": "of the Nifty 1000", "small": "of all {n} smaller companies", "n500": "of the Nifty 500"}
 # the exchange's own size indices in plain words, as on Actions
 SIZE = {"Midcap 150": "Middle-sized (Midcap 150)", "Smallcap 250": "Small (Smallcap 250)", "Microcap 250": "Micro (Microcap 250)"}
 # a sector's name before "company"; the others stand behind it: "the middle company of everyday goods"
@@ -209,8 +209,8 @@ def _price(w: dict, f: SimpleNamespace, n: str) -> None:       # noqa: C901, PLR
     if p is None:
         gone = kind == "gone"
         w["h1"] = f"{em}: <span>{'it is no longer listed on the NSE.' if gone else 'we have no price of it.'}</span>"
-        w["intro"] = (field + was + (" It is listed on the NSE, but in none of our three groups of companies, and we read the prices of those." if not gone else "")).strip()
-        w.update(k1="No price here", l1="We read the prices of our three groups of companies.", h1a="We have no price of it, so no picture stands here.", s1="", spanall="All", h3="")
+        w["intro"] = (field + was + (" It is listed on the NSE, but in none of our four groups of companies, and we read the prices of those." if not gone else "")).strip()
+        w.update(k1="No price here", l1="We read the prices of our four groups of companies.", h1a="We have no price of it, so no picture stands here.", s1="", spanall="All", h3="")
         return
     ordinary = f" In the last year half of its days moved less than {p['ordinary']:.1f}%." if p["ordinary"] else ""
     today = p["last"] == f.day
@@ -403,11 +403,11 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
     if not f.lists and f.left:
         x = f.left[0]
         w["rule"] = _held(x, f.day) + f"It is no longer {LEFT[x['k']]}, so {_goes(x, f)}."
-        w["norules"] = f"The rules look only at our three groups of companies. It is no longer {LEFT[x['k']]}, so {_goes(x, f)}."
+        w["norules"] = f"The rules look only at our four groups of companies. It is no longer {LEFT[x['k']]}, so {_goes(x, f)}."
         w["rulehead"] = "One: it is no longer in its index, so it is sold."
         return None
     if not f.lists and f.unread and f.who["kind"] != "gone":
-        w["rule"] = f"<b>Whether a paper portfolio holds it is not known just now:</b> {number(len(f.unread))} of our three could not be read, and {n} may be in {'it' if len(f.unread) == 1 else 'one of them'}."
+        w["rule"] = f"<b>Whether a paper portfolio holds it is not known just now:</b> {number(len(f.unread))} of our four could not be read, and {n} may be in {'it' if len(f.unread) == 1 else 'one of them'}."
         w["norules"] = "The portfolio it may be in could not be read just now, so its rules are not shown."
         w["rulehead"] = "Not known just now."
         return None
@@ -416,8 +416,8 @@ def _rule(w: dict, f: SimpleNamespace, n: str) -> dict | None:       # noqa: C90
         w["norules"], w["rulehead"] = "The rules look only at shares with a place; it has none yet.", "None looks at it yet."
         return None
     if not f.lists:
-        w["rule"] = (sold + "It cannot be bought again:" if sold else "<b>Not in the paper portfolio, and it cannot be bought:</b>") + (" it is no longer traded on the NSE." if f.who["kind"] == "gone" else f" {n} is in none of our three groups of companies.")
-        w["norules"], w["rulehead"] = "The rules look only at our three groups of companies; it is in none.", "None looks at it."
+        w["rule"] = (sold + "It cannot be bought again:" if sold else "<b>Not in the paper portfolio, and it cannot be bought:</b>") + (" it is no longer traded on the NSE." if f.who["kind"] == "gone" else f" {n} is in none of our four groups of companies.")
+        w["norules"], w["rulehead"] = "The rules look only at our four groups of companies; it is in none.", "None looks at it."
         return None
     one = next((x for x in f.lists if x["held"]), f.lists[0])
     r, c, R = one["at"], p["close"], rule_of(f)
@@ -546,7 +546,7 @@ def _no_quarters(w: dict, f: SimpleNamespace) -> None:
     y, on, x = f.d["y"], f.lists or f.young, getattr(f, "filed", None)
     if f.later or f.next_result:
         _when(w, f, None)
-    w.update(k2="No results here", l2="We have none of it yet." if on else "We do not have any of it." if f.unread else "We read the results of our three groups of companies.",
+    w.update(k2="No results here", l2="We have none of it yet." if on else "We do not have any of it." if f.unread else "We read the results of our four groups of companies.",
              h6="We have no results of it.", s6="Sales, profit and what stays of each \u20b9100 stand here once we read them.", res="We do not have it", agwhat="Nothing: we have no results of it")
     if y:
         w.update(k2="No quarters here", l2="We have its yearly accounts, not its quarters.", h6="We have its years, not its quarters.", s6="What stays of each \u20b9100 it sells stands here once we have its last four quarters.",
@@ -586,9 +586,9 @@ def _place(w: dict, f: SimpleNamespace) -> None:
         w["notranked"], w["madehead"] = f"It has no score and no rank yet: {_young(f.young)}", "Not ranked yet."
         return
     if not f.lists:
-        out = " We rank only the companies of our three groups, so it has no score and no rank." + (f" Its price {'and its results here are' if f.d['q'] else 'here is'} its own." if f.price else "")
-        w["h5"], w["s5"] = "It has no place: it is in none of our three groups of companies.", out.strip()
-        w["notranked"], w["madehead"] = "It is in none of our three groups of companies, so it has no score and no rank.", "Not ranked."
+        out = " We rank only the companies of our four groups, so it has no score and no rank." + (f" Its price {'and its results here are' if f.d['q'] else 'here is'} its own." if f.price else "")
+        w["h5"], w["s5"] = "It has no place: it is in none of our four groups of companies.", out.strip()
+        w["notranked"], w["madehead"] = "It is in none of our four groups of companies, so it has no score and no rank.", "Not ranked."
         return
     one, sec, k = f.lists[0], f.d["sec"], f.lists[0]["k"]
     in_sec = f"{nth(sec[2])} of {sec[1]} in {f.sector.lower()}, where {'none passes' if not sec[3] else '1 passes' if sec[3] == 1 else str(sec[3]) + ' pass'}" if f.sector else "we do not have its sector"
@@ -1109,7 +1109,7 @@ def _owners(w: dict, f: SimpleNamespace) -> None:       # noqa: C901, PLR0912 - 
 def _no_usual_day(f: SimpleNamespace) -> str:
     """Why nothing is said of a usual day: that is the middle of the last 20 trading days, and needs ten in which it was traded (lib/shares.usual_day)."""
     if f.traded is None:
-        return "What is traded on a day: we do not have it." if f.lists or f.young or f.unread else "What is traded on a day: we have it for our three groups of companies."
+        return "What is traded on a day: we do not have it." if f.lists or f.young or f.unread else "What is traded on a day: we have it for our four groups of companies."
     n = "no trading day" if not f.traded else f"{number(f.traded)} trading day{'s' if f.traded != 1 else ''}"
     return f"What is traded on a usual day needs ten trading days with a trade; it has had {n}{'' if f.young else ' in the last twenty'}."
 

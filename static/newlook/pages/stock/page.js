@@ -509,7 +509,7 @@ function twoProfits(){
 /* the list a share outside the 750 stands in: every way out takes it along, to the plan, the Screener, the menu. ?list= says from which list one came, when it stands there too */
 {const l=listAsked();if(l)listHold(l)}
 const LISTIN=()=>{const L=META.lists||{},l=listAsked();return l in L?l:L.tm?'':L.small?'small':L.n1000?'n1000':''};
-const LISTQ={'':'',n1000:'?list=nifty1000',small:'?list=small'},DASHQ={'':'',n1000:'?list=nifty_1000',small:'?list=smaller_companies'};
+const LISTQ={'':'',n1000:'?list=nifty1000',n500:'?list=nifty500',small:'?list=small'},DASHQ={'':'',n1000:'?list=nifty_1000',n500:'?list=nifty_500',small:'?list=smaller_companies'};
 /* the row of its sector on Sectors: that page opens it by its name there */
 const SECID={healthcare:'healthcare',automobiles:'automobile-and-auto-components','consumer services':'consumer-services',property:'realty',textiles:'textiles','oil and gas':'oil-gas-consumable-fuels',services:'services',technology:'information-technology','everyday goods':'fast-moving-consumer-goods','household goods':'consumer-durables',finance:'financial-services','capital goods':'capital-goods',chemicals:'chemicals',telecom:'telecommunication',power:'power','metals and mining':'metals-mining','building materials':'construction-materials',construction:'construction',media:'media-entertainment-publication','forest products':'forest-materials',diversified:'diversified',utilities:'utilities'};
 function wayOut(){
