@@ -420,7 +420,7 @@ def _not_older(new: pd.DataFrame, stored: pd.DataFrame | None, day: str) -> pd.D
 def say(told: pd.DataFrame) -> None:
     got = told["years"].notna()
     print(f"{len(told)} companies asked for: {int(got.sum())} with yearly accounts, {int((~got).sum())} with a line why not")
-    for why, n in told.loc[~got, "why_not"].str.replace(r"(?<=under ).*|(?<=that of ).*|'.*|(?<=taken: ).*", "...", regex=True).value_counts().items():
+    for why, n in told.loc[~got, "why_not"].str.replace(r"(?<=under ).*|(?<=that of ).*|(?<=be read: ).*|(?<=taken: ).*", "...", regex=True).value_counts().items():
         print(f"  {n:5d} {why}")
     for r in told[got & (told["note"] != "")].head(30).itertuples():
         print(f"  {r.code}: {r.note}")
