@@ -149,3 +149,10 @@ def test_a_portfolio_whose_figures_cannot_be_made_does_not_stop_the_page_of_the_
     assert portfolio.young_lists(read, day, NS(close=levels), lambda k: None) == {k: None if k == "nifty_500" else {"months": []} for k in portfolio.YOUNG}
     monkeypatch.setattr(portfolio, "young", lambda *a: {"months": []})
     assert portfolio.young_lists(read, day, NS(close=levels.drop(columns="nifty_500")), lambda k: None) == {k: None if k == "nifty_500" else {"months": []} for k in portfolio.YOUNG}
+
+
+def test_a_list_without_its_index_is_left_out_of_the_dashboard():
+    """The file of NSE's index closes without the Nifty 500: KeyError, and the Dashboard was down for every list."""
+    lists = {"total_market": 1, "nifty_1000": 2, "nifty_500": 3, "smaller_companies": 4}
+    closes = pd.DataFrame(columns=["nifty_total_market", "nifty_microcap_250", "nifty_500"])
+    assert dashboard.with_index(lists, closes) == lists and dashboard.with_index(lists, closes.drop(columns="nifty_500")) == {k: v for k, v in lists.items() if k != "nifty_500"}
