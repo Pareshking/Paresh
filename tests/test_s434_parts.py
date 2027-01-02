@@ -117,22 +117,26 @@ def test_each_row_by_the_prices_themselves():
 
 
 def test_the_trades_of_the_last_test_are_at_hand_and_others_are_run(monkeypatch):
-    ran, held = [], {"list": "nifty_500", "panel": panel(), "trades": ("1~shares_30", "2023-08-31", {"codes": ["A"], "rows": []})}
+    ran, held = [], {"list": "nifty_500", "panel": panel(), "at_hand": ("1~shares_30", "2023-08-31", {"trades": {"codes": ["A"], "rows": []}})}
     monkeypatch.setattr(parts, "trades", lambda p, t, *a: ran.append(t.text) or {"codes": ["B"], "rows": []})
     monkeypatch.setattr("src.engine.owntest.files.level", lambda *_: index())
     monkeypatch.setattr(own_test, "called", lambda codes: [c + "!" for c in codes])
     ask = lambda text, last="2023-08-31": own_test.part_of("trades", text, last, lambda *_: None, held)
     assert ask("1~shares_30") == {"part": "trades", "codes": ["A"], "rows": [], "names": ["A!"]} and ran == []
     assert ask("1~shares_25")["names"] == ["B!"] and ask("1~shares_30", "2023-09-29")["names"] == ["B!"] and ran == ["1~shares_25", "1~shares_30"]
-    assert own_test.later(st.read("1~review_d1").rules) == {"costs": None, "trades": 1}
+    assert own_test.later(st.read("1~review_d1").rules) == {"costs": None, "trades": 1, "sectors": 1}
 
 
 def test_a_test_leaves_its_trades_with_the_prices(monkeypatch):
     monkeypatch.setattr("src.engine.owntest.files.level", lambda *_: index())
     held, text = {"list": "nifty_500", "panel": panel()}, st.make({"from": str(FIRST), "to": str(LAST + 1), "place": "30"}).text
     got = own_test.run_one(text, "2023-08-31", lambda *_: None, held)
-    assert held["trades"][:2] == (text, "2023-08-31") and len([r for r in held["trades"][2]["rows"] if r[2]]) == got["yours"]["one"]["n"]
+    assert held["at_hand"][:2] == (text, "2023-08-31") and len([r for r in held["at_hand"][2]["trades"]["rows"] if r[2]]) == got["yours"]["one"]["n"]
     assert got["more"]["trades"] == 1 and "rows" not in json.dumps(got)
+    monkeypatch.setattr(parts, "sectors", lambda *_: pytest.fail("the two runs were at hand"))
+    told = own_test.part_of("sectors", text, "2023-08-31", lambda *_: None, held)
+    assert told["yours"]["cash"][0] == pytest.approx(got["yours"]["cash"], abs=.06) and told["live"]["cash"][0] == pytest.approx(got["live"]["cash"], abs=.06)
+    assert set(told["live"]) == {"cash", "all", "years"} and len(told["live"]["cash"]) == 3
 
 
 TRADES = {"part": "trades", "codes": ["AAA", "BBB"], "names": ["Alpha, \"A\"", "Beta <b>"], "why": ["both", "place"], "rule": {"place": 90, "far": 20.0, "average": 200},
@@ -154,6 +158,88 @@ def test_the_list_is_short_grows_and_finds_a_name():
     assert found.count("<tr>") == 2 and "1 found" in found and "No share of this test by that name." in none
     assert file[0] == ["T"] and len(file) == 63 and len(file[1]) == len(file[2]) == 13 and file[2][6] == "held" and file[2][9] == ""
     assert file[3][:3] == ['Alpha, "A"', "AAA", "2022-11-09"] and file[3][6:8] == ["2023-02-17", "20% below its high and below its 200-day average"]
+
+
+# ── where the money was ───────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("changes", [{}, {"stop": "15"}, {"place": "20", "filter": "all"}, {"sector": "s2", "shares": "10"}])
+def test_every_day_s_money_is_in_cash_or_in_a_sector(changes):
+    """Once more by the trades alone: what a share is worth of the account is its part when the book was made, moved by its own price over the move of the whole."""
+    p, t = panel(), made(early="off", **changes)
+    a = ac.run(p, t.rules, books=True)
+    got, day, px = parts.lay(p, a), {}, p.frame.ffill()
+    for k, (r, units, cash, *_) in enumerate(a.books):
+        for d in px.index[r:a.books[k + 1][0] if k + 1 < len(a.books) else p.dates.searchsorted(a.line.index[-1]) + 1]:
+            worth = {j: u * px.iat[px.index.get_loc(d), j] for j, u in units.items()}
+            whole, by = cash + sum(worth.values()), {"": cash}
+            for j, w in worth.items():
+                s = p.sector_map(p.dates[r])[str(p.cols[j])]
+                by[s] = by.get(s, 0) + w
+            day[d] = {s: 100 * w / whole for s, w in by.items()}
+    all_ = pd.DataFrame(day).T.fillna(0)
+    assert list(all_.index) == list(a.line.index) and np.allclose(all_[""], 100 * a.cash, atol=1e-6)
+    month = all_[all_.index.strftime("%Y-%m") >= got["first"]]
+    month = month.groupby(month.index.strftime("%Y-%m")).mean()
+    assert got["cash"][0] == pytest.approx(all_[""].mean(), abs=.06) and np.allclose(got["cash"][3], month[""], atol=.51)
+    for s, avg, most, when, *months in (*got["rows"], *got["more"]):
+        assert avg == pytest.approx(all_[s].mean(), abs=.06) and most == pytest.approx(month[s].max(), abs=.51) and month[s][when] == pytest.approx(month[s].max())
+        assert not months or np.allclose(months[0], month[s], atol=.51)
+    assert len(got["cash"][3]) == len(results.monthly(a.line)) == len(got["rest"]) and got["cash"][0] + sum(r[1] for r in (*got["rows"], *got["more"])) == pytest.approx(100, abs=1)
+    assert [y[0] for y in got["years"]] == sorted({int(m[:4]) for m in month.index}) and all(y[3] >= 0 for y in got["years"])
+
+
+def test_the_cash_is_that_of_an_average_day_not_of_the_reviews():
+    """A stop sells between two reviews: no review sees what then lies in cash, and the page would pass it off as the rules' own work."""
+    p, t = panel(), made(early="off", stop="8")
+    a = ac.run(p, t.rules)
+    own, seen = results.own_run(p, t, index()), 100 * np.mean([q["cash"] for q in a.reviews])
+    assert own["cash"] == pytest.approx(100 * a.cash.mean(), abs=1e-3) and own["cash"] > seen + .5 and own["fewest_held"] == a.many.min() < 20
+    assert ((a.cash >= 0) & (a.cash <= 1)).all() and len(a.cash) == len(a.line) == len(a.many)
+
+
+def test_shares_without_a_sector_stand_together():
+    p = panel()
+    p.sectors, p._before = {c: f"Unlabelled · {c}" for c in p.cols}, []
+    got = parts.sectors(p, made(early="off"))
+    assert [r[0] for r in got["rows"]] == ["Unlabelled"] and got["more"] == [] and set(got["rest"]) == {0}
+
+
+M12, FIN, CAP_ = [0] * 11 + [60], "Financial Services", "Capital Goods"
+LAY = {"first": "2009-01", "cash": [15.2, 60.0, "2009-12", M12], "rows": [[FIN, 30.0, 41.0, "2009-03", [40] * 12], [CAP_, 24.0, 35.0, "2009-02", [30] * 12]], "more": [["Unlabelled", 1.0, 4.0, "2009-05"], ["Power", 29.8, 30.0, "2009-06"]],
+       "rest": [30] * 12, "years": [[2009, 15.2, FIN, 30.0]]}
+LAY_LIVE = {"cash": [1.8, 89.0, "2008-11"], "all": {FIN: 20.0, CAP_: 29.0, "Power": 45.0, "Realty": 4.2}, "years": [[2009, 1.4]]}
+
+
+def test_the_words_of_the_sectors():
+    run = answer(BETTER, cash=15.0)
+    a, b = words("sectors", {"part": "sectors", "yours": LAY, "live": LAY_LIVE}, run=run)
+    assert a == "Most in Finance and Capital goods; 15% in cash on an average day"
+    assert "<b>On an average day 15% of yours lay in cash, of today’s rule 2%.</b>" in b and "60% in December\u00a02009." in b
+    cash = run["beside"]["cash"]
+    assert f"Today’s rule with as much in cash all the time made {cash['y']:.1f}% a year" in b and "better" not in b
+    assert "more in Finance (30%, not 20%) and less in Power (30%, not 45%)" in b and "Smaller ones together" in b and "<th scope=\"row\">2009</th><td>15%</td><td>1%</td><td>Finance 30%</td>" in b
+    # the sectors only today's rule had stand with the small ones
+    assert "<td>1%</td><td>4%</td><td>–</td>" in b.split("Smaller ones together")[1]
+
+
+def test_the_sectors_of_today_s_rule_alone_and_of_nothing_but_cash():
+    a, b = words("sectors", {"part": "sectors", "live": LAY}, "{set:null,ch:{}}", answer(LIVE))
+    assert "15% of the money lay in cash.</b>" in b and "ours" not in a + b and "Beside" not in b and "<h3 class=\"h4\">Month by month</h3>" in b
+    empty = {"first": "2009-01", "cash": [100.0, 100.0, "2009-01", [100] * 12], "rows": [], "more": [], "rest": [0] * 12, "years": [[2009, 100.0, None, 0.0]]}
+    a, b = words("sectors", {"part": "sectors", "yours": empty, "live": LAY_LIVE})
+    assert a == "100% in cash on an average day" and "less in Power (0%, not 45%)" in b and "it had more in" not in b
+    same = {"cash": LAY["cash"][:3], "all": {r[0]: r[1] for r in (*LAY["rows"], *LAY["more"])}, "years": [[2009, 15.2]]}
+    assert "By sector it was all but the same as today’s rule." in words("sectors", {"part": "sectors", "yours": LAY, "live": same})[1]
+
+
+def test_the_picture_of_the_money_has_a_strip_for_each():
+    o, tip, svg = page("[DREW.s.label,DREW.s.tip(11),DREW.s.draw(350,0).svg]", f"""const D1={{set:null,ch:{{ever:'20'}}}},G1={json.dumps({**answer(BETTER), "text": "1~x", "more": {"sectors": 1}})};
+        LATER.sectors.p(solve(D1,G1),{json.dumps({"yours": LAY, "live": LAY_LIVE})})({{id:'s'}});""")
+    assert "In cash 15% on average, Finance 30% on average, Capital goods 24% on average, The two others together 31% on average" in o
+    assert tip["h"] == "Dec\u00a02009" and [r[1:3] for r in tip["r"]] == [["60%", "in cash"], ["40%", "Finance"], ["30%", "Capital goods"]]
+    assert svg.count('class="st"') == svg.count('class="base"') == 4 and "30%, today’s rule 20%" in svg and "31%, today’s rule 49%" in svg and "NaN" not in svg
+    # one bar a month that has any: the cash only in the last
+    assert svg.split("<path")[1].split('"')[1].count("M") == 1 and svg.split("<path")[2].split('"')[1].count("M") == 12
 
 
 # ── on the bench, and the way there and back ──────────────────────────────────

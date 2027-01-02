@@ -173,7 +173,7 @@ def own_run(p: Panel, test: Test, level: pd.Series, *, end=None, beat=None, rows
     tell = None if beat is None else (lambda part: beat(part / (2 if r.amount else 1)))
     p.beat = None if tell is None else (lambda: tell(0.0))      # the scoring of 6,900 reviews comes before the first of them is traded
     try:
-        a = ac.run(p, r, end=end, beat=tell)
+        a = ac.run(p, r, end=end, beat=tell, books=lines)
     finally:
         p.beat = None
     taxed = a.taxed
@@ -187,7 +187,6 @@ def own_run(p: Panel, test: Test, level: pd.Series, *, end=None, beat=None, rows
     span = (line.index[-1] - line.index[0]).days / 365.25
     sales = after_sales(p, a, level)
     part = lambda s, lo, hi: pct(a_year_months(s[lo:hi])) if len(s[lo:hi]) >= 12 else None
-    held = [q["held"] for q in a.reviews]
     out = dict(
         test=test.text, key=test.key, idle=list(test.idle), first=day(line.index[0]), last=day(line.index[-1]), months=len(m), revision=getattr(p, "revision", None),
         a_year=pct(a_year(line)), after_tax=pct(a_year(taxed)), index_a_year=pct(a_year(ix)),
@@ -201,7 +200,7 @@ def own_run(p: Panel, test: Test, level: pd.Series, *, end=None, beat=None, rows
         middle_result=pct(100 * np.median([t.result for t in sold])) if sold else None,
         days_held=pct(np.median([(p.dates[t.sold] - p.dates[t.bought]).days for t in sold]), 0) if sold else None,
         single=single_sales(p, sold),
-        shares_held=pct(np.mean(held)), fewest_held=int(min(held)), cash=pct(100 * np.mean([q["cash"] for q in a.reviews])), waits=waits(a),
+        shares_held=pct(a.many.mean()), fewest_held=int(a.many.min()), cash=pct(100 * a.cash.mean()), waits=waits(a),       # on an average day, not at the reviews: a stop leaves cash between them
         why={k: sum(t.why == k for t in sold) for k in ac.WHY if any(t.why == k for t in sold)}, after_a_sale=by_rule(sales))
     if r.amount:
         out["amount"] = dict(start=r.amount, end=pct(r.amount * line.iloc[-1], 0), end_after_tax=pct(r.amount * taxed.iloc[-1], 0), too_dear=a.whole.get("too_dear", 0))
