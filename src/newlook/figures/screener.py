@@ -245,6 +245,7 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
     large = all_.changed[(all_.changed["kind"] == "dividend") & (all_.changed["status"] == "ok") & (all_.changed["date"] > day - pd.DateOffset(years=1)) & (all_.changed["date"] <= day)]
     paid = {back.get(s, s): iso(d) for s, d in zip(large["code"], large["date"])}            # the fall of that day stands in our closes, as Data says (its first fault)
     delivery = {back.get(s, s) for s, v in sh.nse["series"].items() if v in listed.FOR_DELIVERY}
+    groups = group_too(result_parts.read(version.held(result_parts.FILE)))
     there = px.notna().to_numpy()                # of each share's closes the first, the last and how many
     spans = {s: (px.index[a], px.index[len(px) - 1 - z], int(n)) for s, a, z, n in zip(px.columns, there.argmax(axis=0), there[::-1].argmax(axis=0), there.sum(axis=0)) if n}
     for s, t in of.items():
@@ -258,7 +259,7 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
         fails = [w for w, ok in (("high", t["Near 52W High"]), ("average", t["Above 50 EMA"])) if not bool(ok)]
         gone = [k for d, k in inputs.parted.get(s, ()) if d > day - SPLITS]
         full = s in main
-        b = dict(m, s=s, n=sh.name(s), sec=short[s], size=shares.size_of(t.get("Indices")), below=below, close=num(t["CMP"], 2), value=num(t["Market Cap (Cr)"], 0),
+        b = dict(m, s=s, alone=int(not m["grp"] and any((c, pd.Timestamp(m["tq"] or end)) in groups for c in {s, sh.new_code.get(s, s)})), n=sh.name(s), sec=short[s], size=shares.size_of(t.get("Indices")), below=below, close=num(t["CMP"], 2), value=num(t["Market Cap (Cr)"], 0),
                  **{f"c{k}": shown(ret[k]) for k in MONTHS}, **{f"vs{k}": None if ret[k] is None else shown(ret[k] - mk[k]) for k in (1, 3, 6, 12)},
                  **{f"ahead{k}": None if ret[k] is None or mk[k] != mk[k] else int(ret[k] > mk[k]) for k in (1, 6, 12)}, traded=a_day(usual.get(s)), busy=int(t["Volume"] == "High"),
                  high=None if young else high.get(s), low=None if young else low.get(s), yn=shares.since_first(p) if young else "", passes=int(not fails), fails=fails,
@@ -293,6 +294,11 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
     if mix.why:
         logger.info("New look: Best mix is not on the Screener (%s).", mix.why)
     return out, {"end": end, "ix": {str(k): num(v) for k, v in ix.items()}, "edge": edge, "fine": fine, "spark": ends, "filed": filed, "grew": [sum(a >= 20 and b >= 20 for a, b in grew.values()), len(grew)]}
+
+
+def group_too(filed: pd.DataFrame | None) -> set[tuple[str, pd.Timestamp]]:
+    """(share, quarter) of every quarter of which the whole group's accounts are filed: where ours are of the company alone, the opened row says so."""
+    return set() if filed is None else set(filed.loc[filed["group"].astype(bool), ["symbol", "quarter_end"]].itertuples(index=False, name=None))
 
 
 def a_day(crore) -> float | int | None:

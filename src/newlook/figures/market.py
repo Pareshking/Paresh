@@ -33,7 +33,7 @@ NSE = {"150 middle-sized": "Midcap 150", "250 small": "Smallcap 250", "250 micro
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "breadth_history.csv", "momentum_health.csv", "nsdl_fpi_daily.csv", "nse_dii.csv",
          "results_calendar.csv", "results_calendar_meta.json", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "reference/screener_quarters.csv", "reference/nse_result_parts.csv",
          "reference/nse_classification.csv", "reference/nse/holidays.csv", "gold.csv", "fear_bonds_cash.csv", "at_limit_study.json", "strong_by_size.csv", "momentum_health_750.csv",
-         "qualified_now.json", "reference/nse/index_weights.csv")
+         "qualified_now.json", "reference/nse/index_weights.csv", "reference/nse/index_total_return.csv")
 CALENDAR_OLD = 5            # days the calendar of results may be behind
 STUDY_OLD = 45              # days the weekly count of stuck shares may be behind
 PE_SINCE = pd.Timestamp("2021-04-01")       # from here NSE counts the profits of whole groups; before, of the parent companies alone
@@ -365,7 +365,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     from src.engine.index_universe import ever_members, index_history
     from src.engine.pit_breadth import load as breadth
     from src.engine.pit_breadth import member_mask
-    from src.loaders import benchmark_store, former_members, other_prices, price_limits
+    from src.loaders import benchmark_store, former_members, index_total_return, other_prices, price_limits
     from src.loaders.nse_classification import fetch_sector_map
     from src.ui.indices_data import frames
 
@@ -525,7 +525,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
 
     # gold, bonds and cash beside the shares; what became of shares stuck at their lowest price allowed (S389). None where the file is not there or old
     prices = {k: other_prices.series(k, day) for k in ("gold", "bonds", "cash")}
-    out["beside"] = beside_shares.figures(broad, until(index.dy.get(BROAD), day), record, day, **prices, months=list(then.values())) if len(broad) else None
+    out["beside"] = beside_shares.figures(broad, until(index.dy.get(BROAD), day), record, day, **prices, months=list(then.values()),
+                                            own=index_total_return.read()[BROAD]) if len(broad) else None
     stuck = price_limits.study()
     out["stuck"] = stuck if stuck and pd.Timestamp(stuck["to"]) >= day - pd.Timedelta(days=STUDY_OLD) else None
     out["deep"] = [[*r, ((out["stuck"] or {}).get("worst_day") or {}).get("of_100", {}).get(r[0])] for r in out["deep"]]

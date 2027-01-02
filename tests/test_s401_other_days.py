@@ -72,7 +72,7 @@ def test_a_count_that_ends_in_a_five_is_a_whole_number():
     D = dict(dots=dict(v={"of": 750, "middle": -22.6, "usual_middle": -18, "lo": -30, "hi": -8, "as_far_on_pct_of_days": 30, "since": "2021-10"}),
              above200=None, lows=lows, fear=None, ways12=dict(middle_share_pct=None), breadth_to="2026-12-27")
     piece = cut("dashboard", "const oneDay=", "\nfunction usual(v,on){") + cut("dashboard", "\nfunction usual(v,on){", "/* ---------- sizes:") + f";usual({{asOf:'2026-12-27'}},null);const out=T.usualOne{PLAIN};"
-    assert said(piece, [dict(D=D)], stubs)[0].startswith("Today 45 of the 750 shares are at a one-year low, against 15 on a usual day")
+    assert said(piece, [dict(D=D)], stubs)[0].startswith("Today 45 of the 750 shares are at or within 0.1% of their one-year low, against 15 on a usual day")
 
 
 # ── the same prices at another hour ───────────────────────────────────────────

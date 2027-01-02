@@ -539,6 +539,7 @@ function render(){
   const w={...Wd(),...twoProfits()},d=D(),add=(k,t)=>w[k]=[w[k],t].filter(Boolean).join(' '),y=d.per.at(-1),fell=d.px.length?1-d.px.at(-1)[1]/d.hi[0]:0;
   /* why it moved: said at the price. What is not checked: at the first picture of its results. A share that doubled in a year, in the index of 750 the count was made for: what became of such shares */
   if(!(U.get('stock')||'').trim())w.intro='No share was named, so here stands the one in first place today. Name another in <a href="screener#find">the search of the Screener</a>. '+(w.intro||'');
+  /* its quarters are of the company alone and its group files accounts too: said before the first figure of its profit (S461) */if(w.alone)w.l2=[w.alone,w.l2].filter(Boolean).join(' ');
   add('s1',WHY+(d.px.length?' and do not know why it moved.':'.'));add('s11',PLEDGED);{if(all100(HUNDRED[co]))add('s2',w.taxed);const k=all100(HUNDRED[co])?'s2':d.q.length?'s6':MONEY[co]?'s9':'';if(k)add(k,CHECKED)}
   if(y?.[0]===12&&y[2]>=100&&META.twice){const T_={up:[META.twice.up[0],0,META.twice.up[1]],fell:[META.twice.fell[0],0,META.twice.fell[1]],since:META.since},n=v=>Math.round(v);w.twice=`Of 100 shares that had doubled in a year, ${n(T_.up[0])} stood higher a year later, of all shares ${n(T_.up[2])}. ${n(T_.fell[0])>=n(T_.fell[2])?'But':'And only'} ${n(T_.fell[0])} once fell 30% from a later high, of all ${n(T_.fell[2])}. <small>Nifty 500 since ${T_.since}.</small>`}
   

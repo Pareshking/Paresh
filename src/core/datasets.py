@@ -273,6 +273,13 @@ DATASETS: tuple[Dataset, ...] = (
     Dataset("data/reference/nse/index_weights.csv", "Weights inside the indices", "date", WEEKLY, "nse_reference_sync.yml",
             "scripts/collect_index_weights.py", lag=45, readers="Dashboard, Indices, Market, Portfolio, Actions",
             why="the index company’s sheets of each month’s end, put there in the first days of the next"),
+    # The exchange's levels with dividends, a step that may fail without a red run. A month behind, Indices and Market estimate the dividends again,
+    # which was 2.8 points a year too high for one index (S461). The longest time without a session is five days.
+    Dataset("data/reference/nse/index_total_return.csv", "Indices with dividends", "date", WEEKLY, "nse_reference_sync.yml",
+            "scripts/sync_index_total_return.py", lag=10, readers="Backtest, Indices, Market",
+            why="read each day from the index company’s own page"),
+    Dataset("data/reference/nse/index_total_return_styles.csv", "Style indices with dividends", "date", WEEKLY, "nse_reference_sync.yml",
+            "scripts/sync_index_total_return.py", lag=10, readers="Indices", why="read each day from the index company’s own page"),
     # Owners: every company files within 21 days of a quarter's end, and few do between two such times.
     Dataset("data/reference/nse/founders.csv", "Founders’ parts", "filed", WEEKLY, "nse_reference_sync.yml",
             "scripts/collect_founders_part.py", lag=100, readers="Sectors, Portfolio",

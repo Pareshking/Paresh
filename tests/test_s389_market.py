@@ -34,6 +34,18 @@ def test_one_sum_monthly_sums_and_one_payment_a_year():
     assert whole.iloc[-1] == pytest.approx(1.02 ** 19, rel=.01)
 
 
+def test_the_index_with_dividends_is_the_exchanges_own():
+    """The estimate from the yield said 79.9 lakh on 1 January 2027, the exchange's own level 78.2: with it gold is about level, and the page said it was not (S461)."""
+    level, gold, dy = pd.Series(100., index=DAYS), line(100, 500), pd.Series([2.], index=[T("2012-02-21")])
+    own = pd.Series(1.01 ** ((DAYS - DAYS[0]).days / 365), index=DAYS)
+    ask = lambda own: (f := b.figures(level, dy, None, DAYS[-1], gold, NONE, NONE, own=own)) and (f["with_dividends"], f["estimated"])  # noqa: E731
+    paid = pytest.approx(sum(own.iloc[-1] / own[f"{y}"].iloc[0] for y in range(2008, 2027)), abs=.06)
+    assert ask(own) == (paid, False) and ask(own[:-5])[0] == pytest.approx(ask(own)[0], abs=.06) and ask(own[:-5])[1] is False
+    assert ask(None)[1] is True and ask(None)[0] > ask(own)[0] + 1 and ask(own["2012":]) == ask(None)
+    js = (PAGE / "page.js").read_text(encoding="utf-8")
+    assert "Once dividends are counted${GB.estimated?' (an estimate)':''} the Nifty 500" in js
+
+
 def test_missing_and_old_prices():
     broad = line(100, 400)
     assert b.figures(broad, None, None, DAYS[-1], NONE, NONE, NONE) is None and b.figures(broad, None, None, DAYS[-1], line(1, 2)[:"2026-12-10"], NONE, NONE) is None

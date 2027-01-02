@@ -180,6 +180,7 @@ def words(f: SimpleNamespace) -> tuple[dict, dict | None]:
     _place(w, f)
     _earns(w, f)
     _paid(w, f, n)
+    _whose(w, f)
     _money(w, f)
     _owners(w, f)
     _sold(w, f)
@@ -782,6 +783,16 @@ def _paid(w: dict, f: SimpleNamespace, n: str) -> None:
                  s8=f"We have {number(row)} quarter{'s' if row != 1 else ''} in a row. Once there are four, its price to profit stands here.")
     else:
         w.update(k3="Not shown", l3=f"{cap(why or 'we do not have it')}.", h8="What is paid for it cannot be said.", s8=f"{cap(why or 'we do not have it')}.")
+
+
+def _whose(w: dict, f: SimpleNamespace) -> None:
+    """Our quarters are of the company alone and its group files accounts too (Foseco: 55 times a year's profit, 38 by the group's as filed): said under the
+    first figure of its profit, and in fewer words under its price to profit (S461). Until then only the table at the page's foot said it (`agwhat`)."""
+    if not getattr(f, "group_too", False):
+        return
+    w["alone"] = "Of the company alone, without its group."
+    if w.get("n3") or w["k3"] == "No profit to compare" or "As filed: " in w["l3"]:
+        w["l3"] = "Of the company alone" + (", w" + w["l3"][1:] if w["l3"].startswith("Without other income") else ". " + w["l3"])
 
 
 # ── money in and out, loans ───────────────────────────────────────────────────

@@ -30,6 +30,8 @@ const short3=t=>t.replace(new RegExp(MON.join('|'),'g'),m=>m.slice(0,3));/* Janu
 const inYears=(a,f)=>{const g=new Map;a.forEach(s=>g.set(YR4(s),[...(g.get(YR4(s))||[]),s]));return[...g].map(([y,L])=>list3(L.map(f))+' '+y).join(', ')};
 /* the first purchase, with its year as soon as another January has come */
 const aged=(d,t)=>YR4(d)===YR4(END)?t:t+' '+YR4(d),FIRST=F.first?aged(F.first,longDay(F.first)):'';
+/* the year of the first purchase begins on that day, not at the close before it as on Market: −0.8% here, −0.6% there for 2026 (S461) */
+const FROMDAY=F.first&&M0[0]&&YR4(F.first)===YR4(M0[0][0])?` ${YR4(F.first)} counts from the close of ${longDay(F.first)}, the day of the first purchase.`:'';
 const soFar=RUN?' so far':'',inMonth=LAST?MN(LAST[0]):'',MONTH=inMonth+soFar;
 /* the rules in figures (rule_figures of src/newlook/figures/portfolio.py), and the check that comes next (or was made at today's close). What changed in them, and when, is told by the Guide: guide#changed (S453) */
 const RU=F.rules,MY4=s=>MN(s)+' '+YR4(s),RESET=`A share that has grown is cut back: in ${list3(RU.back.map(m=>MON[m-1]))} each is set to ${RU.part}% of the money again, and at the other checks none may pass ${RU.top}%.`;
@@ -360,7 +362,7 @@ const stripCut=w=>!B||w>=760?0:[0,14,26,38].find(c=>12*stripRoom(w,c).P>=37)??38
 function strip(id,label){const cut=stripCut($('#'+id).clientWidth),D=SM.filter(o=>mi(o.m)-I0>=cut),n=D.length,I=D.map(o=>mi(o.m)-I0);
   fr(id,{n,near:true,read:'Read the strip month by month',label,
     tip:i=>{const o=D[i];return{h:M3(+o.m.slice(5)-1)+' '+o.m.slice(0,4)+(o.run?', to the '+ord(dt(END).getUTCDate()):'')+': '+(+pt(o.x)===0?'level':pt(o.x)+' points '+(o.x>0?'ahead':'behind')),r:[[YO,sg(o.a),'the portfolio','ful'],[MK,sg(o.b),IX,'ful']]}},
-    how:'one column is one month: orange, the portfolio was ahead of the Nifty Total Market by so many points; blue, behind.'+(YEARS.length?' Under each year: the portfolio, then the index, the months multiplied, never added.':'')+(WORST?` Shaded: ${WORST.y}, the worst year.`:'')+(cut?` There is room from ${MNY(D[0].m)} on.`:'')+' All in figures: <a class="inl" href="#months">the table of months</a>.',
+    how:'one column is one month: orange, the portfolio was ahead of the Nifty Total Market by so many points; blue, behind.'+(YEARS.length?' Under each year: the portfolio, then the index, the months multiplied, never added.'+FROMDAY:'')+(WORST?` Shaded: ${WORST.y}, the worst year.`:'')+(cut?` There is room from ${MNY(D[0].m)} on.`:'')+' All in figures: <a class="inl" href="#months">the table of months</a>.',
     draw(w,g){const R=stripRoom(w,cut),{sm,L,P}=R,bw=Math.min(P*(P<8?.88:.76),28),X=i=>R.x(i)+P/2,NR=(t,r)=>t>r?NARROW:'',Z=w-L;
       const top=sm?6:8,ph=sm?142:140,yy=top+ph,bot=yy+(sm?57:50),up=hi_(15.5,D.map(o=>o.x+.3)),y=v=>top+ph*(up-v)/(up+hi_(14.5,D.map(o=>.3-o.x)));let s='';
       const S=YEARS.map((r,j)=>{const i=Math.max(cut,mi(r.y+'-01')-I0),last=j===YEARS.length-1;return{r,i,x0:R.x(i),x1:last&&R.tail?R.x(i)+R.least:R.x(i+r.n)}}).filter(q=>mi(q.r.y+'-12')-I0>=cut);
@@ -581,7 +583,7 @@ function years(){
   const R=YS6,n=R.length;if(!n)return;
   fr('c-years',{n,near:true,read:`Read the ${num(n)} years`,label:R.map(r=>`${yearName(r)}: the portfolio ${sg(r.a)}, the Nifty Total Market ${sg(r.b)}`).join('; ')+'.',
     tip:i=>{const r=R[i];return{h:yearName(r),r:[[YO,sg(r.a),'the portfolio','ful'],[MK,sg(r.b),IX,'ful']]}},
-    how:'orange, the portfolio; blue, the Nifty Total Market.'+(WORST?` Shaded: ${WORST.y}, the worst year.`:''),
+    how:'orange, the portfolio; blue, the Nifty Total Market.'+FROMDAY+(WORST?` Shaded: ${WORST.y}, the worst year.`:''),
     table:{head:['Year','The portfolio',IX,'Points ahead'],rows:R.map(r=>[yearName(r),sg(r.a),sg(r.b),r.x==null?NA:sp(r.x)]).reverse()},
     draw(w,g){const sm=w<620,V=R.flatMap(r=>[r.a,r.b]).filter(v=>v!=null),l=sm?n<4?50:g:48/* on the phone the figures of the lines stand over the picture, but not over two or three wide bars */,cw=(w-l-g)/n,tight=cw<128,h=sm?300:370,t=8,b=30,lab=tight?40:24,lo=Math.min(0,...V),hi=Math.max(10,...V),y=v=>t+lab+(h-t-b-2*lab)*(hi-v)/((hi-lo)||1),x=i=>l+cw*(i+.5),bw=Math.min(84,cw*(sm?.38:.36));let s='';
       if(WORST)s+=`<rect class="softbox" x="${(x(R.indexOf(WORST))-cw/2+2).toFixed(1)}" y="0" width="${(cw-4).toFixed(1)}" height="${h}" rx="4"/>`;
@@ -632,7 +634,7 @@ function monthly(){
     :`<table class="mg">${cp}<thead><tr><td></td>${M.map(m=>`<th scope="col">${M3(m)}</th>`).join('')}<th scope="col" class="sum">Year</th></tr></thead><tbody>${YY.map(y=>`<tr><th scope="row">${y.y}${kind(y)?`<small>${kind(y)}</small>`:''}</th>${M.map(m=>cell(y,m+1)).join('')}${sumOf(y)}</tr>`).join('')}</tbody></table>`;
   const tint=see==='x'?[['o','ahead of the market'],['b','behind it']]:[[see==='a'?'o':'b','a gain'],['g','a loss']],two=YY.find(y=>y.n<12&&!y.far);
   $('#mkey').innerHTML=tint.map(t=>`<li><i class="mk ${t[0]}"></i>${t[1]}</li>`).join('');
-  host.insertAdjacentHTML('beforeend',`<p class="fine how"><b>How to read it:</b> the deeper the colour, the larger the month. A year is its months multiplied, never added${ph&&two?`; ${two.y} has ${num(two.n)} months only`:''}.${see==='x'?' The year’s difference is that of its two totals. All is rounded once, so a difference can lie 0.1 beside the two printed figures.':''}${ours?' Costs are in.':''}</p>`);
+  host.insertAdjacentHTML('beforeend',`<p class="fine how"><b>How to read it:</b> the deeper the colour, the larger the month. A year is its months multiplied, never added${ph&&two?`; ${two.y} has ${num(two.n)} months only`:''}.${FROMDAY}${see==='x'?' The year’s difference is that of its two totals. All is rounded once, so a difference can lie 0.1 beside the two printed figures.':''}${ours?' Costs are in.':''}</p>`);
 }
 /* ================= tables ================= */
 const tb=(id,head,rows,t=[])=>{$('#'+id).innerHTML=`<thead><tr>${head.map((h,i)=>`<th scope="col"${t.includes(i-1)?' class="t"':''}>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody>`},tr=(h,c,t=[],k='')=>`<tr${k?` class="${k}"`:''}><th scope="row">${h}</th>${c.map((v,i)=>`<td${t.includes(i)?' class="t"':''}>${v}</td>`).join('')}</tr>`;

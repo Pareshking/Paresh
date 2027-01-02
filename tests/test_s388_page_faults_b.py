@@ -35,10 +35,10 @@ def strong_or_weak(breadth_to: str) -> list[str]:
 def test_a_breadth_file_a_day_late_is_not_told_as_today():
     """breadth_history.csv: 106 new lows on 30 December 2026, 26 on the 31st."""
     head, lows, no, everything = strong_or_weak("2026-12-30")
-    assert lows == "On 30 December 106 of the 750 shares were at a one-year low, against 13 on a usual day: that many or more came on about one day in 15."
+    assert lows == "On 30 December 106 of the 750 shares were at or within 0.1% of their one-year low, against 13 on a usual day: that many or more came on about one day in 15."
     assert head == "Only a part of this is known today." and "the averages and the lows: 30 December" in no.replace("\u00a0", " ")
     head, lows, no, everything = strong_or_weak("2026-12-31")
-    assert head == "Many shares are weak." and lows.startswith("Today 106 of the 750 shares are at a one-year low") and "30 Dec" not in everything
+    assert head == "Many shares are weak." and lows.startswith("Today 106 of the 750 shares are at or within 0.1% of their one-year low") and "30 Dec" not in everything
 
 
 # ── Dashboard: growth nobody knows, and a list of one or two shares ───────────

@@ -79,7 +79,7 @@ participation on Market (called Breadth until 21 Nov), and the book's own moment
 - **Not checked.**
   - Indices other than the Nifty 50 and Nifty 500 against a second source (niftyindices.com refuses this machine).
   - Total return. NSE's TRI is unreachable from here and from GitHub's runners. (Not so since 27 Dec 2026: niftyindices.com answers its own page's
-    full headers, from here; `scripts/sync_index_total_return.py`, used by the Backtest only so far.)
+    full headers, from here; `scripts/sync_index_total_return.py`, used by the Backtest, and since S461 by Indices and Market.)
   - Launch dates against NSE's press releases, except Nifty200 Momentum 30.
 
 ## Decided (owner, 21 Nov 2026: "yes with your recommendation")

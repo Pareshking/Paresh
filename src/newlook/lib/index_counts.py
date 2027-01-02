@@ -261,29 +261,50 @@ def longest_waits(close: pd.DataFrame, names: dict, keys: list[str], against: st
 # ── the clever ones since their first day, with dividends ─────────────────────
 
 def with_dividends(close: pd.Series, dy: pd.Series) -> pd.Series:
-    """The level of an index with the dividends its published yield says, put back in as they come: an estimate."""
+    """The level of an index with the dividends its published yield says, put back in as they come: an estimate, and too high for an index that picks
+    what has just paid much. The yield is the past year's dividends of today's companies, those paid before they came in too: for the Value 50 of the
+    500 it said 5.3% a year in 2020 to 2023, and the index was paid 2.4% (S461)."""
     s = close.dropna()
     paid = dy.reindex(s.index).ffill().fillna(0).shift(1).fillna(0) / 100
     days = pd.Series(s.index, index=s.index).diff().dt.days.fillna(0)
     return (s.pct_change().fillna(0) + paid * days / 365).add(1).cumprod()
 
 
-def clever(close: pd.DataFrame, dy: pd.DataFrame, names: dict, keys: list[str], against: str, day: pd.Timestamp, file_first: pd.Timestamp, years: float = 5) -> list[dict]:
+OWN_LATE = 31           # days the exchange's own level may be behind
+
+
+def own_level(own: pd.Series | None, close: pd.Series) -> pd.Series | None:
+    """The exchange's own level with dividends from the first day of `close` to its last; the newest days it does not have yet move as the price did.
+    None where it has none from that first day, or none of the last month: then the dividends have to be estimated."""
+    s = pd.Series(dtype=float) if own is None else own.reindex(close.index).dropna()
+    if s.empty or s.index[0] != close.index[0] or s.index[-1] < close.index[-1] - pd.Timedelta(days=OWN_LATE):
+        return None
+    late = close[s.index[-1]:]
+    return pd.concat([s, late.iloc[1:] / late.iloc[0] * s.iloc[-1]])
+
+
+def clever(close: pd.DataFrame, dy: pd.DataFrame, names: dict, keys: list[str], against: str, day: pd.Timestamp, file_first: pd.Timestamp, years: float = 5,
+           own: pd.DataFrame | None = None) -> list[dict]:
     """The styles whose first public day is known and `years` past: a year's gain with dividends beside `against`, by price, and how many years the
-    difference would need to rule out luck (19 in 20)."""
-    b, tb, rows = close[against], with_dividends(close[against], dy[against]), []
+    difference would need to rule out luck (19 in 20). With dividends: the exchange's own levels (`own`, one column per index), and for an index that
+    it has none of, the estimate from the yield (`estimated`)."""
+    own = pd.DataFrame() if own is None else own
+    b, rows = close[against], []
+    told = own_level(own.get(against), b.dropna())
+    tb = with_dividends(b, dy[against]) if told is None else told
     for k in keys:
         s = close[k].dropna()
         if s.empty or s.index[0] <= file_first or (life := (day - s.index[0]).days / 365.25) < years or s.index[-1] != day:
             continue
         first = s.index[0]
-        rate = lambda x, first=first, life=life: ((x[day] / x[first]) ** (1 / life) - 1) * 100  # noqa: E731
-        q = with_dividends(s, dy[k])
+        rate = lambda x, first=first, life=life: ((x[day] / x.asof(first)) ** (1 / life) - 1) * 100  # noqa: E731
+        its = own_level(own.get(k), s)
+        q = with_dividends(s, dy[k]) if its is None else its
         gap_ = (np.log(q).resample("ME").last().diff() - np.log(tb[first:]).resample("ME").last().diff()).dropna()
         mean = gap_.mean() * 12
         need = (1.96 * gap_.std(ddof=0) * 12 ** .5 / mean) ** 2 if mean else np.inf
         rows.append({"index": names.get(k, k), "key": k, "first_public_day": iso(first), "years": number(life), "with_dividends": number(rate(q)), "nifty500_with_dividends": number(rate(tb)),
-                     "lead_points_a_year": number(rate(q) - rate(tb)), "price": number(rate(s)), "nifty500_price": number(rate(b)), "lead_exact": rate(q) - rate(tb), "ahead_by_price": bool(rate(s) > rate(b)),
+                     "lead_points_a_year": number(rate(q) - rate(tb)), "price": number(rate(s)), "nifty500_price": number(rate(b)), "lead_exact": rate(q) - rate(tb), "ahead_by_price": bool(rate(s) > rate(b)), "estimated": its is None or told is None,
                      "years_needed_to_rule_out_luck": None if not need < 200 else int(round(need))})
     rows.sort(key=lambda r: -r.pop("lead_exact"))
     return rows

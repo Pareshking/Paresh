@@ -38,7 +38,7 @@ OUT_OF_SCALE = 100          # a year's profit near nil gives a price of thousand
 NOT_HELD = ()              # S389: the funds of each index come once a month from the exchange's own list (scripts/build_index_funds.py)
 FUNDS_OLD, BUSY = 45, 10    # days the monthly list of funds may be behind; ₹ crore traded in one fund on a usual day
 FILES = ("reference/nse/holidays.csv", "nse_indices_history.parquet", "nse_indices_recent.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "results_calendar.csv", "results_calendar_meta.json", "results_days.csv",
-         "reference/screener_quarters.csv", "reference/nse_result_parts.csv", "reference/nse_classification.csv", "reference/nse_index_groups.csv", "reference/nse/index_weights.csv", "reference/nse/index_total_return.csv", "index_funds.json", "share_changes.csv")
+         "reference/screener_quarters.csv", "reference/nse_result_parts.csv", "reference/nse_classification.csv", "reference/nse_index_groups.csv", "reference/nse/index_weights.csv", "reference/nse/index_total_return.csv", "reference/nse/index_total_return_styles.csv", "index_funds.json", "share_changes.csv")
 WEIGHTS_OLD = 62            # days a month end's weights are shown: the next sheet comes in the first days of a month
 
 
@@ -201,7 +201,7 @@ def _shares(px: pd.DataFrame, broad: pd.Series, close: pd.DataFrame, histories: 
 def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to bottom
     from src.engine.index_universe import ever_members, index_history
     from src.engine.membership import members_on
-    from src.loaders import benchmark_store, former_members, index_weights, results_days
+    from src.loaders import benchmark_store, former_members, index_total_return, index_weights, results_days
     from src.loaders.nse_classification import fetch_sector_map
     from src.newlook.figures.market import results_ahead, shut
     from src.ui.indices_data import frames
@@ -260,7 +260,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["calm"] = {"market": ic.fell_less(close, MARKET), "broad": ic.fell_less(close, BROAD)}
     out["lag"], out["cal"] = ic.behind(close, names, weeks), ic.by_year(close)
     out["waits"] = ic.longest_waits(close, names, styles, BROAD, day)
-    out["clever"] = ic.clever(close, ix.dy, names, styles, BROAD, day, days_all[0])
+    out["clever"] = ic.clever(close, ix.dy, names, styles, BROAD, day, days_all[0], own=pd.concat([index_total_return.read_styles(), index_total_return.read()], axis=1, sort=True))
     pick = [k for k in of("Strategy", "Theme", "Sector")]
     out["best"] = {str(n): [r for r in ic.best_then_next(close, names, pick, BROAD, n) if r["led"] < told_from(day)] for n in (3, 5, 10)}
 

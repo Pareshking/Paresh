@@ -1,6 +1,7 @@
 """NSE's index levels with every dividend put back in (its total return index), beside the price index on the Backtest.
 
-data/reference/nse/index_total_return.csv, written by scripts/sync_index_total_return.py (daily, nse_reference_sync.yml).
+data/reference/nse/index_total_return.csv, and index_total_return_styles.csv for the style indices of the Indices page (S461), each
+from its first public day. Both are written by scripts/sync_index_total_return.py (daily, nse_reference_sync.yml).
 """
 from __future__ import annotations
 
@@ -11,6 +12,8 @@ import pandas as pd
 from src.core.logger import read_failed
 
 FILE = Path(__file__).resolve().parents[2] / "data" / "reference" / "nse" / "index_total_return.csv"
+
+STYLES_FILE = FILE.with_name("index_total_return_styles.csv")
 
 # The Backtest's universes (backtest_page.UNIVERSE_INDEX) and the name NSE's site answers to.
 INDICES: dict[str, str] = {
@@ -29,6 +32,18 @@ def read(path: Path = FILE) -> pd.DataFrame:
     except (OSError, ValueError, KeyError) as exc:
         read_failed(path, exc, "the index with dividends is not shown")
         return pd.DataFrame(columns=list(INDICES), index=pd.DatetimeIndex([], name="date"), dtype=float)
+    return f
+
+
+def read_styles(path: Path = STYLES_FILE) -> pd.DataFrame:
+    """One column per style index, by date, blank before its first public day; empty when the file is missing or broken: the page then estimates."""
+    try:
+        f = pd.read_csv(path, parse_dates=["date"]).set_index("date").sort_index()
+        if not isinstance(f.index, pd.DatetimeIndex) or f.index.has_duplicates or any(f[k].dtype.kind not in "fi" for k in f):
+            raise ValueError("not the expected columns")
+    except (OSError, ValueError, KeyError) as exc:
+        read_failed(path, exc, "the dividends of the style indices are estimated from their yield")
+        return pd.DataFrame(index=pd.DatetimeIndex([], name="date"), dtype=float)
     return f
 
 
