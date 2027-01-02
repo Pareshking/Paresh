@@ -125,3 +125,22 @@ def test_the_sheet_of_one_s_own_test_keeps_its_button_in_sight():
 def test_what_is_no_table_gives_way_by_itself(name, rule):
     """Figures side by side, lists in columns and squares were as wide as the tables: they stand below each other or break."""
     assert rule in _below(_page(name, "css"), 12.2)
+
+
+# ---------- 4. the Dashboard on a wide screen with large letters ----------
+def test_the_marks_of_the_scale_of_two_pictures_stand_on_the_screen():
+    """On a screen of 1440 px with letters at 200% the page has the phone's layout and the wide pictures: "-10%" to "-60%" stood 46 to 48 px left of the screen.
+    The two pictures share one scale, so they get one margin. At the usual size the rule never holds: 47.99 letters are 768 px."""
+    css = _page("dashboard", "css")
+    wide, letters, rule = re.search(r"@media \(min-width:(\d+)px\) and \(max-width:([\d.]+)em\)\{(#c-dots.*)\}\n", css).groups()
+    assert float(letters) * 16 < int(wide)
+    dots, fall = re.search(r"#c-dots\{margin-inline:calc\(([\d.]+)rem - var\(--gut\)\) 0\}#c-fall\{padding-inline:([\d.]+)rem var\(--gut\)\}", rule).groups()
+    assert dots == fall and float(dots) * int(wide) / float(letters) >= 48      # the widest mark, and the 14 px between it and the picture
+
+
+def test_the_answer_beside_the_dots_lies_on_no_words_when_the_letters_are_larger():
+    """"Is a share this far down a bargain?" stands in the empty corner of the picture. At 150 and 175% it was higher than the corner and covered how to read the
+    picture; it then stands below it, as on a smaller screen."""
+    on = re.search(r"const b=\$\('#bargain'\),box=svg\.parentNode,on=([^;]*?)/\*", _page("dashboard", "js"))[1]
+    got = _node("const out=[];for(const em of [90,72,60,51]){const g={S:{wide:true}},matchMedia=q=>({matches:em<=+q.match(/max-width:([\\d.]+)em/)[1]});out.push(" + on + ")}console.log(JSON.stringify(out))")
+    assert got == [True, True, False, False]       # 1440 px with letters at 100, 125, 150 and 175%

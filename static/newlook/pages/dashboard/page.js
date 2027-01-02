@@ -736,7 +736,7 @@ function hang(v,k,L){
         s+=`<rect x="${(ix-z).toFixed(1)}" y="${(iy-z).toFixed(1)}" width="${2*z}" height="${2*z}" transform="rotate(45 ${ix.toFixed(1)} ${iy.toFixed(1)})" style="fill:var(--ink)"/>`+(wide?T(ix+17,iy+5,'the index','n'):sm?T(ix-11,iy+5,'index','n','end',`style="${HALO(3)}"`):'')}
       s+='<g class="cur"></g>';
       return{h,svg:s,pts,top:0,bot:h,S,y,end,cur:i=>`<circle cx="${pts[i][0].toFixed(1)}" cy="${pts[i][1].toFixed(1)}" r="${(r+3).toFixed(1)}" style="fill:none;stroke:var(--ink);stroke-width:2.5"/>`}},
-    painted(svg,g){const b=$('#bargain'),box=svg.parentNode;b.classList.toggle('in',g.S.wide);if(g.S.wide){/* beside the longest row it stands next to */const M=g.S.heap;b.style.left=(Math.max(...Object.keys(M).filter(j=>+j>=g.S.per*8-1).map(j=>g.end(+j)),g.end(g.S.per*8))+40)+'px';b.style.top=(box.offsetTop+g.y(40)+16)+'px'}else b.style.left=b.style.top=''}});
+    painted(svg,g){const b=$('#bargain'),box=svg.parentNode,on=g.S.wide&&!matchMedia('(max-width:70em)').matches/* with larger letters it is higher than its place, and lay on the words under the picture (S464) */;b.classList.toggle('in',on);if(on){/* beside the longest row it stands next to */const M=g.S.heap;b.style.left=(Math.max(...Object.keys(M).filter(j=>+j>=g.S.per*8-1).map(j=>g.end(+j)),g.end(g.S.per*8))+40)+'px';b.style.top=(box.offsetTop+g.y(40)+16)+'px'}else b.style.left=b.style.top=''}});
 }
 
 /* ================= the fall: the pale page hangs into the dark in the shape of the market's own fall, on the scale of the dots above.

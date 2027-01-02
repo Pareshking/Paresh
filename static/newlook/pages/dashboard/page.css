@@ -311,6 +311,8 @@
 .fall{background:var(--z4);box-shadow:0 1px 0 var(--z4);color:var(--ink);padding-inline:max(var(--gut),(100vw - 90rem)/2 + var(--gut))}
 .fall .rd{--ink:var(--page-ink);--ink2:var(--page-ink2);--mkt:var(--page-mkt);--yours:var(--page-yours);color:var(--ink2);background:var(--z3);box-shadow:0 0 0 100vmax var(--z3);clip-path:inset(-1px -100vmax 0);margin:0;padding-block:.2rem .55rem}
 @media (max-width:47.99em){.fall{padding-inline:0}.fall .rd,.fall .under{padding-inline:var(--gut)}#slot-phone{margin-block-start:var(--s8)}#slot-phone #fall-words{display:grid;gap:var(--s3)}#long-run{margin-block-start:var(--s3)}}
+/* a wide screen with letters twice as large has the phone's layout and the wide pictures: the marks of their scale stand left of them, and need a margin there (S464) */
+@media (min-width:1000px) and (max-width:47.99em){#c-dots{margin-inline:calc(2.5rem - var(--gut)) 0}#c-fall{padding-inline:2.5rem var(--gut)}:is(#c-dots,#c-fall)>:is(.rd,.under){padding-inline:0}}
 
 /* ---------- the long run ---------- */
 .stand{display:grid;grid-template-columns:var(--split);column-gap:var(--cgap);margin-block-start:var(--s5);align-items:start}
