@@ -93,13 +93,6 @@ def steps_taken_out(events: list[dict], exchange: pd.DataFrame, now: dict[str, s
     return out
 
 
-def still_a_fall(exchange: pd.DataFrame, code: str, day: str) -> float | None:
-    """The change of a share on one old day in the long file, in percent; None without that day."""
-    p = exchange[code].dropna() if code in exchange.columns else pd.Series(dtype=float)
-    d = pd.Timestamp(day)
-    return number((p[d] / p[:d].iloc[-2] - 1) * 100) if d in p.index and len(p[:d]) > 1 else None
-
-
 def then_and_now(closes: pd.DataFrame, members: pd.DataFrame, today: set[str], first: str = "2009-12-31") -> dict | None:
     """Equal parts of an index since `first` = 100, set new at each month's end: with its members of the time (a share that stopped trading
     keeps its last price for that month), and with today's members alone, as soon as each has a price. The same with the failed ones left

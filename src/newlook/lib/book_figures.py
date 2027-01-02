@@ -236,7 +236,7 @@ def holdings(y: System, volume_close: pd.DataFrame, volume: pd.DataFrame | None,
         how = drawn(g)
         out.append({
             "s": s, "n": full.get(s, s), "z": short.get(s, s), "i": names.sector(r.get("Industry") or t.get("Industry")),
-            "hi": to_show(r["vs 52W high %"] if pd.notna(r.get("vs 52W high %")) else below_high(s), 1), "w": number(t["Weight %"], 4), "c": number(t["MTD %"] * 100),
+            "hi": to_show(high := r["vs 52W high %"] if pd.notna(r.get("vs 52W high %")) else below_high(s), 1), "hx": number(high, 4), "w": number(t["Weight %"], 4), "c": number(t["MTD %"] * 100),
             "nw": bool(pd.Timestamp(t["Entry Date"]) == bought and base.get("rebalanced", True)), "t": traded[s], "tl": last[s], "k": None, "kc": None,
             "g": number(g["growth"], 0) if how == "dot" else None, "dr": how,
             "pe": None if p is None else number(p["without"], 4),
@@ -419,6 +419,11 @@ def sizes(y: System, closes: pd.DataFrame, history: dict, money: dict[str, float
             rows.append({"n": n, "m": None, "p": None, "i": None})
         row = next(r for r in rows if r["n"] == n)
         one = next(iter(g["had"])) if len(g["had"]) == 1 else None
+        # held alone until the last purchase, days ago: the group's figure is that share's own (Glenmark came to Laurus on 31 December 2026)
+        late = [s for s in mine if entry.get(s) == spans[-1][0]]
+        alone = g["had"] - set(late) if late and len(spans) > 1 and (end - spans[-1][0]).days <= 10 else set()
+        if len(alone) == 1 and (s := next(iter(alone))) in mine:
+            row["mostly"] = [full.get(s, s), number(float(_moves(px, [s], max(start, entry[s]), end).iloc[0]) * 100)]
         row.update(c=len(mine), avg=number(g["avg"] / days * 100) if days else None, own=number((g["move"] - 1) * 100) if g["had"] else None,
                    pts=number(g["pts"] * 100), now=number(sum(now[s] for s in mine), 4),
                    one=None if one is None else full.get(one, one) + (f", held since {entry[one].day} {entry[one]:%B}" if one in entry.index and
@@ -440,15 +445,16 @@ def largest_sector(y: System) -> list | None:
 
 # ── the whole list ────────────────────────────────────────────────────────────
 
-def last_close(prices: pd.DataFrame, day, sessions: int = 10) -> pd.Series:
-    """Each share's last close by `day`, no older than ten sessions: a share does not trade every day."""
+def last_close(prices: pd.DataFrame, day, sessions: int | None = 10) -> pd.Series:
+    """Each share's last close by `day`, no older than ten sessions: a share does not trade every day. `sessions=None`: however old."""
     return prices[:day].ffill(limit=sessions).iloc[-1]
 
 
 def average_share(prices: pd.DataFrame, members: set[str], a, b) -> pd.Series:
-    """Each member's own change from a to b, in percent, on its last close by each day."""
+    """Each member's own change from a to b, in percent, on its last close by each day. One that left the exchange in between counts with the last
+    price it had, as Sectors counts it (JB Chemicals, last traded on 16 July 2026: without it the average of healthcare was 0.6 points too high)."""
     px = prices.reindex(columns=[s for s in members if s in prices.columns])
-    return ((last_close(px, b) / last_close(px, a) - 1) * 100).dropna()
+    return ((last_close(px, b, None) / last_close(px, a) - 1) * 100).dropna()
 
 
 def list_figures(y: System, *, beside: Yardstick, market: pd.Series, momentum: dict[str, pd.Series], closes: pd.DataFrame,

@@ -11,8 +11,8 @@
       </ul>
     </nav>
     <div class="pick acts">
-      <a class="on-link" id="backto" href="screener"><svg class="ic"><use href="#i-left"/></svg><span>Screener</span></a>
-      <button class="act" type="button" id="watch" aria-pressed="false"><span class="off">Add to your list</span><span class="on">On your list</span></button>
+      <a class="on-link" id="backto" href="screener"><svg class="ic" hidden><use href="#i-left"/></svg><span>All shares<i class="wide wd">, on the Screener</i></span></a>
+      <button class="act" type="button" id="watch" aria-pressed="false"><span class="off">Add to your watchlist</span><span class="on">On your watchlist</span></button>
       <button class="act" type="button" popovertarget="moreof" aria-controls="moreof">More</button>
       <div id="moreof" class="moreof" popover="auto"><button type="button" id="shortlink">Copy a short link</button><a id="chart" rel="noopener" target="_blank">Its chart on TradingView</a></div>
     </div>
@@ -59,6 +59,12 @@
           <label><input type="radio" name="span" value="1826"><span>5 years</span></label>
           <label><input type="radio" name="span" value="all"><span data-t="spanall"></span></label>
         </fieldset>
+        <fieldset class="chips over"><legend class="vh">What to lay over the price</legend>
+          <label><input type="radio" name="over" value="none" checked><span><i class="wd" data-rk></i><i class="wide wd">&nbsp;average</i></span></label>
+          <label><input type="radio" name="over" value="fifty"><span><i class="wd" data-rn></i><i class="wide wd">&nbsp;average</i></span></label>
+          <label><input type="radio" name="over" value="market"><span><i class="wide wd">Against the market</i><i class="slim wd">Market</i></span></label>
+          <label><input type="radio" name="over" value="traded"><span><i class="wide wd">Money traded</i><i class="slim wd">Traded</i></span></label>
+        </fieldset>
       </div>
     </div>
   </div>
@@ -69,12 +75,6 @@
 <section id="own" class="zone deep" aria-label="The rest of the first question">
   <div class="wrap">
     <div class="after">
-        <fieldset class="chips over"><legend class="vh">What to lay over the price</legend>
-          <label><input type="radio" name="over" value="none" checked><span>Price</span></label>
-          <label><input type="radio" name="over" value="fifty"><span>50-day<i class="wide wd">&nbsp;average</i></span></label>
-          <label><input type="radio" name="over" value="market"><span><i class="wide wd">Against the market</i><i class="slim wd">Market</i></span></label>
-          <label><input type="radio" name="over" value="traded"><span><i class="wide wd">Money traded</i><i class="slim wd">Traded</i></span></label>
-        </fieldset>
       <p class="openres"><a class="on-link" href="#c-quarters" id="openres"></a></p>
     </div>
     <ol class="notes" id="notes"></ol>
@@ -118,6 +118,7 @@
     <div class="part" id="result">
       <h2 class="big2"><span data-t="q2b"></span><span data-t="h6"></span></h2>
       <p class="say one" data-t="s6"></p>
+      <div id="twosix" hidden></div>
       <figure id="c-steps" class="viz pic"></figure>
       <dl class="when" data-t="when"></dl>
     </div>
@@ -214,10 +215,10 @@
   <div class="wrap">
     <div class="ftop">
       <details class="look" id="ages"><summary><b>How old each figure is</b> <span><span data-t="agesum"></span></span></summary><div class="more"><h2 class="h3 deskhead">How old each figure is</h2><table class="ages"><tbody><tr><th scope="row">Prices, places, trading</th><td data-t="agpx"></td></tr><tr><th scope="row">The last result</th><td data-t="agres"></td></tr><tr><th scope="row">What is counted</th><td data-t="agwhat"></td></tr><tr><th scope="row">Money in and out</th><td data-t="agcash"></td></tr><tr><th scope="row">Loans, money in the bank, owners</th><td data-t="agown"></td></tr><tr><th scope="row">Checks of its prices</th><td data-t="checks"></td></tr></tbody></table></div></details>
-      <details class="look" id="kinds"><summary><b>What the marks mean</b> <span>Orange: on the paper list. Blue: the market.</span></summary><div class="more"><h2 class="h3 deskhead">What the marks mean</h2>
+      <details class="look" id="kinds"><summary><b>What the marks mean</b> <span>Orange: in the paper portfolio. Blue: the market.</span></summary><div class="more"><h2 class="h3 deskhead">What the marks mean</h2>
       <ul class="kinds">
-        <li><i class="dot1"></i><span><b>Orange: on the paper list.</b> The price and the place of a share the rule holds, on paper.</span></li>
-        <li><i class="dot1 inkd"></i><span><b>The colour of the text: the company,</b> its sales, profit, money and owners; and a share on no list.</span></li>
+        <li><i class="dot1"></i><span><b>Orange: in the paper portfolio.</b> The price and the place of a share the rule holds, on paper.</span></li>
+        <li><i class="dot1 inkd"></i><span><b>The colour of the text: the company,</b> its sales, profit, money and owners; and a share in none of our three groups.</span></li>
         <li><i class="dot1 mktd"></i><span><b>Blue: the market,</b> the Nifty Total Market.</span></li>
         <li><svg class="ln"><use href="#k-dots"/></svg><span><b>Dotted: other income less one-off costs:</b> interest, dividends, one-off gains. It is shown, and not counted as growth.</span></li>
       </ul></div></details>

@@ -82,8 +82,13 @@ def readings(store: pd.DataFrame, held: pd.DataFrame, fear=fear_before) -> pd.Da
 
 
 def gold(pack: Path, held: pd.DataFrame) -> pd.DataFrame:
+    """One unit's close on every session, in today's units. The raw file repeats the day before on holidays: those days go, from `held` too."""
+    from src.loaders.price_limits import copies_in
     raw = pd.read_parquet(pack, columns=["date", "close", "volume"], filters=[("symbol", "==", FUND)])
-    s = raw[raw["close"] > 0].assign(date=lambda d: pd.to_datetime(d["date"])).drop_duplicates("date", keep="last").set_index("date")["close"].sort_index().astype("float64")
+    raw = raw.assign(date=pd.to_datetime(raw["date"]).astype("datetime64[ns]"))
+    copies = copies_in(pack)
+    raw, held = raw[~raw["date"].isin(copies)], held[~held.index.isin(copies)]
+    s = raw[raw["close"] > 0].drop_duplicates("date", keep="last").set_index("date")["close"].sort_index().astype("float64")
     if len(s) < 200:
         raise ValueError(f"only {len(s)} days of {FUND}")
     step = s / s.shift()

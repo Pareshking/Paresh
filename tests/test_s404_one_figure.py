@@ -39,8 +39,8 @@ def test_the_sizes_picture_counts_in_points_as_the_sentence_beside_it():
 
 def test_the_order_of_a_table_is_one_the_reader_can_see():
     """Data sorted the stuck shares by a third count it does not show, Actions by the smaller of two columns without saying so."""
-    assert "[...D.stuck].sort((a,b)=>b[3]-a[3]||b[2]-a[2])" in _js("data")
-    assert "First the share that can fall least before a price line" in _js("actions")
+    assert "D.stuck.map(q=>[safe(q[1]),q[2],q[3]" in _js("data")           # in the order data.at_the_lowest gives: longest first, the first column (S444)
+    assert "The first column is the smaller of its two falls, and the rows stand in its order" in _js("actions")
 
 
 def test_a_picture_is_not_told_by_dark_and_light():

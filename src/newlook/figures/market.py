@@ -29,6 +29,7 @@ SIZES = (("Nifty 50", "nifty_50"), ("Next 50", "nifty_next_50"), ("150 middle-si
          ("250 micro", "nifty_microcap_250"))
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = ()              # S389: whether the strongest shares inside each size led is counted by the monthly job (scripts/build_strong_by_size.py)
+NSE = {"150 middle-sized": "Midcap 150", "250 small": "Smallcap 250", "250 micro": "Microcap 250"}
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "breadth_history.csv", "momentum_health.csv", "nsdl_fpi_daily.csv", "nse_dii.csv",
          "results_calendar.csv", "results_calendar_meta.json", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "reference/screener_quarters.csv", "reference/nse_result_parts.csv",
          "reference/nse_classification.csv", "reference/nse/holidays.csv", "gold.csv", "fear_bonds_cash.csv", "at_limit_study.json", "strong_by_size.csv", "momentum_health_750.csv",
@@ -37,7 +38,7 @@ CALENDAR_OLD = 5            # days the calendar of results may be behind
 STUDY_OLD = 45              # days the weekly count of stuck shares may be behind
 PE_SINCE = pd.Timestamp("2021-04-01")       # from here NSE counts the profits of whole groups; before, of the parent companies alone
 # The index and the kind of company that speak for a sector whose own index is younger or wider; the others use NSE's index of their name.
-NARROWER = {"Healthcare": ("nifty_pharma", "Pharmaceuticals & Biotechnology", "medicine")}
+NARROWER = {"Healthcare": ("nifty_pharma", "Pharmaceuticals & Biotechnology", "medicine", "Nifty Pharma")}
 
 
 def _version() -> str:
@@ -109,7 +110,7 @@ def foreign(nsdl: pd.DataFrame | None, dii: pd.DataFrame | None, sessions: pd.Da
     twenty = lambda d: to_show(trade[trade.index.isin(sessions[sessions <= d][-21:])].sum(), 0)  # noqa: E731
     months = [p for p in m.index if p >= first]
     before = m["equity_net"][:last - 1]
-    top = m["equity_net"].drop(index=[p for p in (last, now) if p in m.index]).max()
+    top = m["equity_net"].drop(index=last).max()          # the running month too: what it has by now is part of it
     sold = own[own < 0]
     ahead = sold[:last - 1]
     return {"to": iso(f.index[-1]), "rows": [[str(p), to_show(m.at[p, "exchange_net"], 0), to_show(m.at[p, "primary_net"], 0), to_show(m.at[p, "equity_net"], 0),
@@ -165,7 +166,7 @@ def leading_sector(ind: list[list], closes: pd.DataFrame, pe: pd.DataFrame, twel
         return None
     raw = ind[0][0]
     try:
-        key, kind, word = NARROWER.get(raw) or (headline_of(sector_map()).get(raw), None, None)
+        key, kind, word, index = NARROWER.get(raw) or (headline_of(sector_map()).get(raw), None, None, None)
     except (OSError, ValueError, KeyError) as exc:
         logger.warning("New look, Market: the list of the sectors' indices not read (%s).", type(exc).__name__)
         return None
@@ -185,7 +186,7 @@ def leading_sector(ind: list[list], closes: pd.DataFrame, pe: pd.DataFrame, twel
         x, y = (v[who] for v in twelve.alike(end, profits.year_before(end)))
         g = ((x / y - 1) * 100)[(y > 0) & x.notna()]
         middle = number(g.median(), 0) if len(g) >= 10 else None
-    return {"name": names.sector(raw), "word": word or names.sector(raw).lower(), "rows": [[iso(d), number(a[d]), number(b[d])] for d in a.index],
+    return {"name": names.sector(raw), "word": word or names.sector(raw).lower(), "index": index, "rows": [[iso(d), number(a[d]), number(b[d])] for d in a.index],
             "price": number(a.iloc[-1] - 100, 0), "profit": number(b.dropna().iloc[-1] - 100, 0), "middle": middle}
 
 
@@ -193,6 +194,15 @@ def trading_days(held: pd.DatetimeIndex, index: pd.DatetimeIndex, reach: pd.Time
     """The market's trading days. Without NSE's long file (`reach` None) the prices hold a day a week of the older years, and the trades reported on the others
     would be lost: then they are those of the Nifty 500."""
     return held if reach is not None else index[index < held[-1]].union(held)
+
+
+def same_weeks(closes: dict[str, pd.Series], fall: dict | None) -> dict | None:
+    """The fall of each index in the weeks of one `fall` (of index_past.waits): from the close it began at to its own lowest close before the new
+    record. Each index's deepest fall is counted from its own record, and those may be years apart (S448)."""
+    if not fall:
+        return None
+    parts = {n: s[fall["from"]:fall["to"]].dropna() for n, s in closes.items()}
+    return {"from": fall["from"], **{n: to_show((p.min() / p.iloc[0] - 1) * 100, 1) for n, p in parts.items()}} if all(len(p) for p in parts.values()) else None
 
 
 def by_sector(change: pd.Series, groups: dict[str, str]) -> list[list]:
@@ -286,14 +296,14 @@ def by_size_and_year(prices: pd.DataFrame, masks: dict[str, pd.DataFrame], close
     large = pd.DataFrame(wide(a) | wide(b), index=a.index, columns=prices.columns)
     rest = pd.DataFrame(wide(c) & ~large.reindex(c.index).fillna(False).to_numpy(bool), index=c.index, columns=prices.columns)
     lists = {**{n: masks[k] for n, k in SIZES}, "All 500": c, "All 750": masks[MARKET], "Nifty 100": large, "The other 400": rest}
-    levels = {n: until(closes.get(k), prices.index[-1]) for n, k in SIZES} | {"All 500": broad, "All 750": until(closes.get(MARKET), prices.index[-1])}
+    levels = {n: until(closes.get(k), prices.index[-1]) for n, k in SIZES} | {"All 500": broad, "All 750": until(closes.get(MARKET), prices.index[-1]), "Nifty 100": until(closes.get("nifty_100"), prices.index[-1])}
     rows = sp.year_by_size(prices, lists, levels)
     of = {(r["y"], r["size"]): r for r in rows}
     pairs = []
     for y in sorted({r["y"] for r in rows}):
         x, z, i = of.get((y, "Nifty 100")), of.get((y, "The other 400")), of.get((y, "All 500"))
         if x and z and i:
-            pairs.append([y, x["mid"], z["mid"], number(z["mid"] - x["mid"]), i["ix"]])
+            pairs.append([y, x["mid"], z["mid"], number(z["mid"] - x["mid"]), i["ix"], x["ix"]])
     return {"rows": [[r["y"], r["size"], r["n"], r["lo"], r["mid"], r["hi"], r["rose"], r["ix"]] for r in rows if r["size"] != "Nifty 100"], "pairs": pairs}
 
 
@@ -305,10 +315,13 @@ def shut(day: pd.Timestamp) -> list[str]:
 
 # "... for the quarter and nine months ended December 31, 2026": the month and, where the notice is not cut before it, the year
 QUARTER_NAMED = r"(?i)\bend(?:ed|ing)\b.{0,12}?\b(mar|jun|sep|dec)[a-z]*(?:\W+\d{1,2}(?:st|nd|rd|th)?\b)?(?:\W+(20\d\d))?"
+# or by its number in the business year, which begins in April: "the Third quart"
+QUARTER_NUMBERED = r"(?i)\b(?:(first|second|third|fourth)\W+quart|q([1-4])\b)"
+NUMBERED = {"first": 6, "second": 9, "third": 12, "fourth": 3, "1": 6, "2": 9, "3": 12, "4": 3}
 
 
-def results_ahead(day: pd.Timestamp, quarter: pd.Timestamp | None) -> str | None:
-    """The first day for which a company has announced its results of the quarter after `quarter`; it stays that day once it is past. Late results of
+def results_ahead(day: pd.Timestamp, quarter: pd.Timestamp | None, who: Any = None) -> str | None:
+    """The first day for which a company (of `who`, when it is given) has announced its results of the quarter after `quarter`; it stays that day once it is past. Late results of
     the quarter before come in the same days: the company's notice says which it is, and one that names no quarter counts from the tenth day on. None when the
     calendar was asked for more than CALENDAR_OLD days ago: an earlier day may have been announced since."""
     from src.engine import results_calendar as rc
@@ -320,13 +333,22 @@ def results_ahead(day: pd.Timestamp, quarter: pd.Timestamp | None) -> str | None
         return None
     end = quarter + pd.offsets.QuarterEnd(1)
     cal = cal[(cal["results"] == 1) & (cal["date"] > end)]
-    named = cal.get("detail", pd.Series("", index=cal.index)).astype(str).str.extract(QUARTER_NAMED)
-    own = (named[0].str.lower() == f"{end:%b}".lower()) & (named[1].isna() | (named[1] == str(end.year)))
-    ahead = cal[own | (named[0].isna() & (cal["date"] > end + pd.Timedelta(days=9)))]["date"]
+    cal = cal if who is None else cal[cal["symbol"].isin(list(who))]
+    told = cal.get("detail", pd.Series("", index=cal.index)).astype(str)
+    named, nth = told.str.extract(QUARTER_NAMED), told.str.extract(QUARTER_NUMBERED)
+    nth = nth[0].fillna(nth[1]).str.lower().map(NUMBERED)
+    own = (named[0].str.lower() == f"{end:%b}".lower()) & (named[1].isna() | (named[1] == str(end.year))) | named[0].isna() & (nth == end.month)
+    ahead = cal[own | (named[0].isna() & nth.isna() & (cal["date"] > end + pd.Timedelta(days=9)))]["date"]
     return iso(ahead.min()) if len(ahead) else None
 
 
 # ── everything ────────────────────────────────────────────────────────────────
+
+def drawn_days(count: pd.Series, record: pd.Timestamp | None) -> pd.DatetimeIndex:
+    """The days a picture of many years draws: week ends, every day of the last 260, and the day of the highest close, whose count is named beside it."""
+    days = ip.thinned(count).index
+    return days.union([record]) if record is not None and record in count.dropna().index else days
+
 
 def _past(px: pd.DataFrame, masks: dict[str, pd.DataFrame], broad: pd.Series, reach: pd.Timestamp | None) -> dict:
     """What past prices say of single shares since 2010: moves once a week, with NSE's long file, and is kept with it."""
@@ -396,7 +418,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     b_tm, b_500 = (sp.to_day(sp.unrounded(f, px, masks[k]), px, masks[k], day) for f, k in ((b_tm, MARKET), (b_500, BROAD)))
     px = past_prices.on_ours(px, own)           # the counts above are the file's; the changes of the shares from here on are those of every page
     line = lambda f, i, cut: [[iso(d), to_show(i[d], 1), to_show(f.at[d, "above_200"], 1), to_show(f.at[d, "above_50"], 1)] for d in cut if d in i.index]  # noqa: E731
-    wide = ip.thinned(b_500["above_200"]).index if len(b_500) else []
+    wide = drawn_days(b_500["above_200"], record) if len(b_500) else []
     out["breadth"] = {
         "to": iso(b_tm.index[-1]) if len(b_tm) else None, "market": line(b_tm, market, b_tm.index[b_tm.index >= day - pd.DateOffset(months=36, days=7)]), "broad": line(b_500, broad, wide),
         "band": {k: {v: mf.usual(f[f"above_{v}"]) for v in ("200", "50")} for k, f in (("market", b_tm), ("broad", b_500)) if len(f)},
@@ -419,7 +441,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["windows"] = {str(m): mf.three_ways(px, set(members[m]), market, d, day) for m, d in ago.items()}
     out["beat_usual"] = sp.usual_beat(px, masks[MARKET], market) if reach is not None else None
     money, sheet = (bf.market_money(closes), bf.weighed(market.index[-1])) if len(market) else (None, None)
-    out["weights"] = None if money is None else {**{n: bf.whole_numbers(money)[n] for n in ("Nifty 50", "250 micro")}, "on": iso(sheet[0]) if sheet else None}
+    out["weights"] = None if money is None else {**{n: bf.whole_numbers(money)[n] for n in money if n in ("Nifty 50", "250 micro", "Microcap 250")}, "on": iso(sheet[0]) if sheet else None}
     past = _past(px, masks, broad, reach) if reach is not None and len(broad) and histories[BROAD] else {}
     out.update(come=past.get("come"), kept_for=past.get("kept"), y2010=past.get("y2010"), flat=past.get("flat"))
     # without NSE's long file the prices are not daily: what needs every day of many years is not counted
@@ -469,7 +491,9 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     volume, codes = tm.volume, {"Nifty 100": ("nifty_50", "nifty_next_50"), "150 middle-sized": ("nifty_midcap_150",), "250 small": ("nifty_smallcap_250",)}
     out["deep"] = [[n, min(x["deepest"] for x in w), max(w, key=lambda x: x["months"])["months"], int(max(w, key=lambda x: x["months"])["to"] is None),
                     None if volume is None else sp.traded(tm.deep, volume, [c for k in codes[n] for c in masks[k].columns[masks[k].iloc[-1]]])] for n, w in waits.items() if w]
-    out["deep_on"] = {n: min(w, key=lambda x: x["deepest"])["on"] for n, w in waits.items() if w}
+    worst = {n: min(w, key=lambda x: x["deepest"]) for n, w in waits.items() if w}
+    out["deep_on"], out["deep_from"] = {n: w["on"] for n, w in worst.items()}, {n: w["from"] for n, w in worst.items()}
+    out["deep_same"] = same_weeks({n: until(closes.get(k), day) for n, k in (("Nifty 100", "nifty_100"), ("250 small", "nifty_smallcap_250"))}, worst.get("Nifty 100"))
 
     # sectors, by the site's own list of today
     groups = fetch_sector_map()
@@ -481,7 +505,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     fresh = sp.lately_new(hi, lo, list(today.index[today]), groups) if len(recent.columns) else {}
     out["sectors"] = {"rows": [[names.sector(k), m, n] for k, m, n in ind], "fresh": {names.sector(k): v for k, v in fresh.items()}}
     out["earning"] = earn
-    out["results_next"] = results_ahead(day, quarter)
+    out["results_next"] = results_ahead(day, quarter, today.index[today])
 
     # who bought, who sold
     nsdl, dii = (_read(n) for n in ("nsdl_fpi_daily.csv", "nse_dii.csv"))
@@ -506,7 +530,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["stuck"] = stuck if stuck and pd.Timestamp(stuck["to"]) >= day - pd.Timedelta(days=STUDY_OLD) else None
     out["deep"] = [[*r, ((out["stuck"] or {}).get("worst_day") or {}).get("of_100", {}).get(r[0])] for r in out["deep"]]
 
-    health = _read("momentum_health.csv")
+    health = mf.with_the_index(_read("momentum_health.csv"), broad)
     out["strong"] = strongest(health, px, histories[BROAD], broad, day) if health is not None else None
     if out["strong"]:
         out["strong"]["inside"] = inside_sizes(_read("strong_by_size.csv"), day)
@@ -517,7 +541,16 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     if out["quick"]:
         out["quick"]["most_fall"] = _fell_with(px, masks[BROAD], broad.pct_change())
     out["shut"] = shut(day)
-    return {"as_of": iso(day), "data": out}
+    return {"as_of": iso(day), "data": nse_names(out)}
+
+
+def nse_names(x: Any) -> Any:
+    """The sizes by the exchange's own names, wherever they come from (account A, 2 January 2027): "250 small" is the Smallcap 250."""
+    if isinstance(x, dict):
+        return {NSE.get(k, k): nse_names(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [nse_names(v) for v in x]
+    return NSE.get(x, x) if isinstance(x, str) else x
 
 
 def _fell_with(prices: pd.DataFrame, members: pd.DataFrame, change: pd.Series, limit: float = -.02) -> int | None:

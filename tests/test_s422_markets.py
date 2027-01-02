@@ -106,7 +106,7 @@ def test_the_five_best_are_ahead_by_a_figure_not_by_a_sign():
     piece = cut("indices", "a=r=>r.gain-r.market", ";later") if ";later" in cut("indices", "a=r=>r.gain-r.market", "\n") else cut("indices", "a=r=>r.gain-r.market", "]]})") + "]]})"
     out = said("const MP='',pt=v=>Math.abs(v).toFixed(1),p1=(v,u='')=>(v<0?'\u2212':'+')+Math.abs(v).toFixed(1)+u," + piece + ";const out=tp(r).r.map(x=>x[1]+' '+x[2])",
                [{"r": {"led": 2025, "gain": 28.2, "market": 6.7, "next_year": -5.0, "market_next": -2.0}}])[0]
-    assert out == ["21.5 points ahead in 2025 (+28.2% against +6.7%)", "3.0 points behind the year after (\u22125.0% against \u22122.0%)"]
+    assert out == ["21.5 points ahead of the Nifty 500 in 2025 (+28.2% against +6.7%)", "3.0 points behind it the year after (\u22125.0% against \u22122.0%)"]
 
 
 def test_the_thin_lines_of_a_phone_stand_at_a_round_number_the_bars_reach():
@@ -116,7 +116,7 @@ def test_the_thin_lines_of_a_phone_stand_at_a_round_number_the_bars_reach():
 
 def test_the_long_list_of_style_indices_opens_short_everywhere():
     """All 24 on a computer left its words half a screen above the picture."""
-    assert "let all24=false" in JS["indices"] and "[0,'A short list']" in JS["indices"]
+    assert "let all24=false" in JS["indices"] and "[0,'A few']" in JS["indices"]
 
 
 # ── Sectors ───────────────────────────────────────────────────────────────────
@@ -133,7 +133,7 @@ def test_a_year_that_is_not_over_is_named_with_its_question():
     piece = cut("sectors", "nm=r=>KN[r.sector]", "};\n") + "}"
     r = {"sector": "x", "day": "2026-03-02", "further": -4.0, "y1": None, "y3": None, "m3": None}
     out = said("const BP='',B='',pcs=v=>v+'%',p1=(v,u='')=>v+u,KN={x:'Realty'},R=[r]," + piece + ";const out=tp(0).r.slice(1).map(q=>q[1]+' '+q[2])", [{"r": r}, {"r": {**r, "y1": 12.5}}])
-    assert out == [["A year later: not over yet", "Three years later: not over yet"], ["12.5% a year later", "Three years later: not over yet"]]
+    assert out == [["A year later: not over yet", "Three years later: not over yet"], ["12.5% a year after that day", "Three years later: not over yet"]]    # since S438: not a year after the lowest
 
 
 def test_the_rows_of_falls_and_rises_carry_their_counts():
@@ -165,7 +165,7 @@ def test_the_size_that_led_over_both_times_is_named_once():
     sizes = {"SIZEN": {"Nifty 50": "the Nifty 50", "250 micro": "the 250 micro companies"}, "NA": "–"}
     got = said(piece, [{"a": ["Nifty 50"], "bs": ["Nifty 50"], "fr": "31 December", **sizes}, {"a": ["250 micro"], "bs": ["Nifty 50"], "fr": "30 September", **sizes},
                        {"a": ["Nifty 50"], "bs": None, "fr": None, **sizes}])
-    assert got == ["Over 12 months, and since 31 December too, the Nifty 50 led.", "Over 12 months the 250 micro companies led; since 30 September the Nifty 50.", "Over 12 months the Nifty 50 led."]
+    assert got == ["By index, over 12 months, and since 31 December too, the Nifty 50 led.", "By index, over 12 months the 250 micro companies led; since 30 September the Nifty 50.", "By index, over 12 months the Nifty 50 led."]
 
 
 def test_a_day_of_results_that_has_passed_is_not_still_to_come():

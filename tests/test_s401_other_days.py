@@ -88,17 +88,17 @@ def test_a_count_that_ends_in_a_five_is_a_whole_number():
 def _actions_says(now: str) -> dict:
     """What Actions says over the closes of 4 January 2027, read at `now` (Indian time)."""
     clock = f"const F_=Date.parse('{now}:00+05:30'),Date0=Date;Date=class extends Date0{{constructor(...a){{a.length?super(...a):super(F_)}}static now(){{return F_}}}};"
-    stub = "const NOW='2027-01-04',OVER='',AFTER=false,CHECK=false,PLAN={out:[],come:[],ins:Array(20).fill({})},L={check:'2027-01-28'},when=()=>'on 28 January',isPast=()=>false,nn=num,fn=x=>x;"
-    piece = clock + stub + cut("actions", "const EVE=", "\n") + cut("actions", "const headline=", "const intro=") + "const out=headline().replace(/<[^>]*>/g,'');Date=Date0;"
+    stub = "const AV='200-day average',RULE={place:90,price:20,average:200},NOW='2027-01-04',OVER='',AFTER=false,CHECK=false,PLAN={out:[],come:[],ins:Array(20).fill({})},L={check:'2027-01-28'},when=()=>'on 28 January',isPast=()=>false,nn=num,fn=x=>x;"
+    piece = clock + stub + cut("actions", "const EVE=", "\n") + cut("actions", "const headline=", "const intro=") + "const out=(headline()+' '+byRule()).replace(/<[^>]*>/g,'');Date=Date0;"
     return said(piece, [{}])[0].replace("\u00a0", " ")
 
 
 def test_tonight_is_only_said_in_the_evening_of_those_closes():
     """On the Monday night without Monday's closes, and on a Tuesday morning, the page spoke of "Fri 1 Jan, tonight" and of what is "decided tonight"."""
     for now in ("2027-01-04T21:30", "2027-01-05T00:20"):
-        assert _actions_says(now).startswith("If decided tonight, none of the 20 would leave.")
+        assert _actions_says(now).startswith("None of the 20 is past its selling limit. It is decided on 28 January. By the closes of 4 January, tonight’s.")
     for now in ("2027-01-05T08:30", "2027-01-05T23:59", "2027-01-09T12:00"):
-        assert _actions_says(now).startswith("On the prices of 4 January, none of the 20 would leave. To be decided on 28 January.")
+        assert _actions_says(now).startswith("None of the 20 is past its selling limit. It is decided on 28 January. By the closes of 4 January. A share leaves if")
     script = (PAGES / "actions" / "page.js").read_text(encoding="utf-8")
     bare = re.sub(r"/\*.*?\*/", "", script, flags=re.S)
     unasked = [bare[max(0, m.start() - 60):m.end() + 12] for m in re.finditer("[Tt]onight", bare) if "EVE" not in bare[max(0, m.start() - 90):m.start()]]
@@ -110,7 +110,7 @@ def test_the_random_lists_say_to_which_day_they_were_counted():
     piece = cut("portfolio", "const read=i=>({h:NMS[i]", "\n") + "const out=read(5).h;"
     stub = "const B={live_to:'2026-11-30'},NMS=['','','','','','Since 30 September 2026'],BT=Array(6).fill('beat about 7 in 10'),R=Array(6).fill([0,0,0,0,0,0,0,0]),K=[],KEY={},YO='';"
     assert said(piece, [dict(END="2027-01-04"), dict(END="2026-11-30")], stub) == [
-        "Since 30 Sep 2026, live, to 30\u00a0Nov: beat about 7 in 10 lists", "Since 30 Sep 2026, live: beat about 7 in 10 lists"]
+        "Since 30 Sep 2026, live, to 30\u00a0Nov: beat about 7 in 10 random portfolios", "Since 30 Sep 2026, live: beat about 7 in 10 random portfolios"]
 
 
 # ── the evening the pages go live: Saturday 2 January 2027 ────────────────────
@@ -163,10 +163,10 @@ def test_a_change_made_by_the_new_rules_is_not_set_against_them():
 
 
 def test_a_list_that_did_not_move_did_not_rise():
-    """"An ordinary few days. The list rose 0.0%." """
-    piece = "const f1=(k,t)=>t,r1=v=>+v.toFixed(1);" + cut("dashboard", "const lf=v.listFour==null", "const list=") + cut("dashboard", "const list=lf==null", ";\n") + ";const out=list;"
+    """"An ordinary few days. The list rose 0.0%." How far it moved stands over the scale as a figure (S436); a fall of under 3% is as ordinary as the market's."""
+    piece = "const f1=(k,t)=>t,r1=v=>+v.toFixed(1),LISTS={t:{}},k='t';" + cut("dashboard", "const lf=v.listFour==null", "const tail=") + ";const out=list;"
     assert said(piece, [dict(v=dict(listFour=x, four_=-1.0)) for x in (0.02, -0.02, 0.3, -0.3)]) == [
-        "The list stood still", "The list stood still", "The list rose 0.3%", "The list fell 0.3%"]
+        "The portfolio stood still.", "The portfolio stood still.", "", "On the same scale the portfolio\u2019s fall is ordinary too."]
 
 
 def test_a_share_a_hair_inside_its_line_has_some_room_and_is_not_past_it():
@@ -250,18 +250,18 @@ def test_the_day_whose_index_close_is_missing_does_not_show_the_close_before_as_
     second = both + cut("portfolio", "const fillup=L=>", ",A=fillup(") + ";const out=fillup(deep).map(r=>r.slice(1,4));"
     assert said(second, [dict(deep=[["2027-01-01", -5, -2.9, -6], ["2027-01-04", -5.8, None, -6.5]])]) == [[[-5, -2.9, -6], [-5.8, None, -6.5]]]
     tip = both + "const YO='',MK='',I2='',NA='\u2013',sg=v=>v.toFixed(1),day=d=>d," + cut("portfolio", "fillup=L=>", ",A=fillup(") + "," + cut("portfolio", "z=v=>v==null?", ",lw=") + \
-        ",lw=d=>d[1],na=0,D=fillup(deep)," + cut("portfolio", "tip:i=>{const d=D[i],v=lw(d)", "'Momentum 50','thin']]}}").replace("tip:", "tip=") + "'Momentum 50','thin']]}};const out=tip(1).r.map(r=>r[1]);"
+        ",lw=d=>d[1],na=0,D=fillup(deep)," + cut("portfolio", "tip:i=>{const d=D[i],v=lw(d)", "'Momentum 50']]}}").replace("tip:", "tip=") + "'Momentum 50']]}};const out=tip(1).r.map(r=>r[1]);"
     assert said(tip, [dict(deep=[["2027-01-01", -5, -2.9, -6], ["2027-01-04", -5.8, None, -6.5]])]) == [["-5.8", "\u2013", "-6.5"]]
     assert "The market\u2019s last close here is of " in (PAGES / "portfolio" / "page.js").read_text(encoding="utf-8")
-    assert "carried on with the indices to `:''}${longDay(ixTo)}" in (PAGES / "market" / "page.js").read_text(encoding="utf-8")
+    assert "carried on with the indices to `:'of '}${longDay(ixTo)}" in (PAGES / "market" / "page.js").read_text(encoding="utf-8")
 
 
 def test_after_a_crash_the_pages_still_measure_well():
     """26 February 2027, a made-up fall of 37% with three shares left. Portfolio: "Divi's is nearest: a fall of 18.0%"; Actions: ITC, 6.9%, to its averages.
     Dashboard: "on about 1 day in 1", and a picture with 38 lines one on the other."""
-    near = "const PAST=[]," + cut("portfolio", "NEAR=F.held?", ";\n") + ";const out=[NEAR[0].s,NEAR[1].toFixed(1),NEAR[2]];"
+    near = "const PAST=[],UNDER='below its averages'," + cut("portfolio", "NEAR=F.held?", ";\n") + ";const out=[NEAR[0].s,NEAR[1].toFixed(1),NEAR[2]];"
     held = [dict(s="DIVISLAB", hi=-2.4, rule="high", room=18.0), dict(s="ITC", hi=-.2, rule="average", room=6.9)]
-    assert said(near, [dict(F=dict(rules=dict(price=20), held=h)) for h in (held, held[:1])]) == [["ITC", "6.9", "below both its averages"], ["DIVISLAB", "18.0", "to the 20% line"]]
+    assert said(near, [dict(F=dict(rules=dict(price=20), held=h)) for h in (held, held[:1])]) == [["ITC", "6.9", "below its averages"], ["DIVISLAB", "18.0", "to the 20% limit"]]
     often = "const " + cut("dashboard", "often=k=>", ",wide=") + ";const out=[1,2].map(often);"
     assert said(often, [{}]) == [["most days", "about 1 day in 2"]]
     steps = cut("dashboard", "const by=[1,2,5", "const L=") + "got.push(q)}const out=got;"

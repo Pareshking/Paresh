@@ -11,7 +11,7 @@ import pytest
 
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import market_figures as mf
-from src.newlook.lib import names, past_prices, price_to_profit, profits, studies, systems
+from src.newlook.lib import at_hand, names, past_prices, price_to_profit, profits, studies, systems
 from src.newlook.lib.kept import Kept
 
 T = pd.Timestamp
@@ -198,6 +198,9 @@ def test_the_average_share_counts_the_members_of_the_first_day():
     px = pd.DataFrame({"A": [100, 110, 120.0], "B": [100, 90, np.nan], "JOINED": [np.nan, 10, 99]}, index=d)
     moved = bf.average_share(px, {"A", "B", "GONE"}, d[0], d[2])
     assert moved.round(6).to_dict() == {"A": 20.0, "B": -10.0}               # its last close stands in for a day without one
+    long = days("2026-06-01", 40)                                             # one that left the exchange: the last price it had, as Sectors counts it
+    gone = pd.DataFrame({"A": [100.0] * 39 + [110], "LEFT": [100.0] * 10 + [70] + [np.nan] * 29}, index=long)
+    assert bf.average_share(gone, {"A", "LEFT"}, long[0], long[-1]).round(6).to_dict() == {"A": 10.0, "LEFT": -30.0}
 
 
 def test_the_sizes_share_of_the_money_comes_out_of_the_index_levels():
@@ -326,7 +329,7 @@ def test_the_rule_on_past_prices_is_read_or_said_to_be_missing(tmp_path):
     assert past_prices.rule_on_past_prices(f) == {}
     run = {"rule": [.2, -.368], "total_market": [.1, -.19], "from": "2021-10-14", "to": "2026-11-30"}
     f.write_text(json.dumps({"total_market_universe": run}))
-    assert past_prices.rule_on_past_prices(f) == {"fell_pct": 36.8, "index_fell_pct": 19.0, "since": "2021-10-14", "to": "2026-11-30"}      # the way there: tests/test_s389_rule_past.py
+    assert past_prices.rule_on_past_prices(f) == {"fell_pct": 36.8, "index_fell_pct": 19.0, "since": "2021-10-14", "to": "2026-11-30", "a_year_pct": 20.0, "index_a_year_pct": 10.0}      # the way there: tests/test_s389_rule_past.py
     f.write_text("{}")
     assert past_prices.rule_on_past_prices(f) == {}
 
@@ -432,7 +435,6 @@ def test_a_list_keeps_its_own_value_when_the_index_is_a_day_late():
 def test_a_readers_own_settings_never_reach_anothers_page(monkeypatch):
     from src.core.config import DEFAULT_LOOKBACK_WEIGHTS as W
     monkeypatch.setattr(systems, "load", lambda system, bench: f"the site's {system}")
-    monkeypatch.setattr(systems.st, "session_state", {})
     site = NS(system="750", weights=[w / sum(W) for w in W], ranking=1, deep_prices=2, volume=3, benchmark=lambda: 4)
     assert isinstance(systems.all_of(site)["total_market"], systems.System) and systems.all_of(site)["nifty_1000"] == "the site's 1000"
     assert list(systems.all_of(site, "total_market")) == ["total_market"]
@@ -442,6 +444,7 @@ def test_a_readers_own_settings_never_reach_anothers_page(monkeypatch):
     def broken(system, bench):
         raise OSError
     monkeypatch.setattr(systems, "load", broken)
+    at_hand.let_go()
     assert systems.all_of(site)["smaller_companies"] is None                # one list that cannot be read costs that list, not the page
 
 

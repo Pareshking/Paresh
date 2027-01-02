@@ -89,5 +89,5 @@ def test_when_half_had_reported(file):
 def test_who_reads_it_and_what_they_say_without_it():
     assert "results_days.csv" in watchlist.FILES and "results_days.csv" in indices.FILES and not watchlist.NOT_HELD
     pages = ROOT / "static" / "newlook" / "pages"
-    assert "The days last year’s results came on are not here yet." in (pages / "watchlist" / "page.js").read_text(encoding="utf-8")
+    assert "The days on which results came a year before are not here yet." in (pages / "watchlist" / "page.js").read_text(encoding="utf-8")
     assert "last year half the companies had reported by" in (pages / "indices" / "page.js").read_text(encoding="utf-8")

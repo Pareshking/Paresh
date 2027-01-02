@@ -8,10 +8,12 @@ from __future__ import annotations
 from pathlib import Path
 from types import SimpleNamespace as NS
 
+import re
 import numpy as np
 import pandas as pd
 import pytest
 
+from src.engine import nifty1000_backfill
 from src.newlook.figures import actions, dashboard, portfolio
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import record, yardstick
@@ -156,7 +158,7 @@ def test_a_list_wholly_in_cash_says_both(nse):
 def test_no_page_has_an_index_table_of_its_own():
     for page in ("dashboard", "portfolio", "actions"):
         text = (ROOT / "src" / "newlook" / "figures" / f"{page}.py").read_text(encoding="utf-8")
-        assert "yardstick.of(" in text and '"nifty_1000": (' not in text and "INDEX[" not in text, page
+        assert "yardstick.of(" in text and '"nifty_1000": (' not in text and not re.search(r"\bINDEX\[", text), page          # SIZE_INDEX, the index of each size, is no yardstick
     assert portfolio.YOUNG == ("smaller_companies", "nifty_1000")
 
 
@@ -207,8 +209,8 @@ def test_four_days_over_the_new_year_name_no_single_index():
     ix = dict(n="Nifty 1000", own=1, on=JOINED)
     upto = lambda d: [x for x in days if x <= d]  # noqa: E731
     over, after = said(piece, [dict(IX0=ix, DAYS=upto("2027-01-05")), dict(IX0=ix, DAYS=upto("2027-01-06"))])
-    assert "; its index fell 2.8%." in over and "Nifty 1000" not in over                  # from the close of 30 December
-    assert "; its index, the Nifty 1000, fell 2.8%." in after                             # from the close of 31 December: the one index
+    assert "Its index fell 2.8%." in over and "Nifty 1000" not in over                  # from the close of 30 December
+    assert "Its index, the Nifty 1000, fell 2.8%." in after                             # from the close of 31 December: the one index
 
 
 def test_actions_says_which_index_since_the_change():
@@ -221,11 +223,13 @@ def test_actions_says_which_index_since_the_change():
 
 
 def test_portfolio_says_which_index():
-    piece = ("const IX='Nifty Total Market';" + cut("portfolio", "const IXY=", "\n") + "const ixw=" + cut("portfolio", "INDEXED(id,y)?'its index'", "\n") + "const line=`"
+    RU = dict(n1000=["2026-11-12", nifty1000_backfill.FIRST_PUBLISHED])
+    dates = "const F={as_of:'2027-01-01'};" + cut("portfolio", "const B=F.before", ",MYR=") + ";" + cut("portfolio", "const TWOIX=", "\n")
+    piece = ("const IX='Nifty Total Market';" + dates + cut("portfolio", "const IXY=", "\n") + "const ixw=" + cut("portfolio", "INDEXED(id,y)?'its index'", "\n") + "const line=`"
              + cut("portfolio", "${id==='small'?'That index is the nearest", "</p>") + "`;" + "const Y=()=>y;" + cut("portfolio", "const OWN=", "\n")
              + "const out=[IXY(y),ixw,line,OWN.n1000('2026-12'),OWN.n1000('2027-01')];")
-    new, old = said(piece, [dict(y=dict(ON), id="n1000"), dict(y=dict(OLD), id="n1000")])
-    assert new == ["Its index", "its index", LINE + " NSE announced that index only on 12 November 2026; its daily file has it since 16 November.", "Nifty Total Market", "Nifty 1000"]
+    new, old = said(piece, [dict(y=dict(ON), id="n1000", RU=RU), dict(y=dict(OLD), id="n1000", RU=RU)])
+    assert new == ["Its index", "its index", LINE + " NSE announced that index only on 12\u00a0November 2026; its daily file has it since 16\u00a0November.", "Nifty Total Market", "Nifty 1000"]
     late = said("const END='2027-01-06';const out=`" + cut("portfolio", "${y.b==null?` The ${y.index}", "</p>") + "`;", [dict(y=ON | dict(b=b)) for b in (None, 3.1)])
     assert late == [" The Nifty 1000\u2019s close of 6\u00a0January has not come.", ""]
-    assert old == ["Nifty Total Market", "the market", "NSE announced its own Nifty 1000 index only on 12 November 2026; its daily file has it since 16 November.", "Nifty Total Market", "Nifty Total Market"]
+    assert old == ["Nifty Total Market", "the market", "NSE announced its own Nifty 1000 index only on 12\u00a0November 2026; its daily file has it since 16\u00a0November.", "Nifty Total Market", "Nifty Total Market"]

@@ -115,10 +115,10 @@ def test_a_close_a_paisa_from_its_average_stands_level_with_it():
     """"ITC at \u20b9297.25: 0.0% over its 200-day average", beside a picture with the average at \u20b9297.26."""
     js = script("guide")
     a = js.index("the dark line is the close")
-    piece = "const nm='ITC',un=v=>Math.abs(v).toFixed(1)+'%',rs2=v=>v,I={close:1,gap200,gaph},out=`" + js[a:js.index("`,table", a)] + "`;"
+    piece = "const nm='ITC',RU={keep:200,buy:50},un=v=>Math.abs(v).toFixed(1)+'%',rs2=v=>v,I={close:1,gap200,gaph},out=`" + js[a:js.index("`,table", a)] + "`;"
     got = said(piece, [{"gap200": g, "gaph": h} for g, h in ((.004, -20.5), (-.04, 0), (1.2, -3), (-1.2, -3))])
-    assert [g.rsplit(": ", 1)[1] for g in got] == ["level with its 200-day average, 20.5% below its high.", "level with its 200-day average, at its high.",
-                                                   "1.2% over its 200-day average, 3.0% below its high.", "1.2% under its 200-day average, 3.0% below its high."]
+    assert [g.rsplit(": ", 1)[1] for g in got] == ["level with its 200-day average, 20.5% below its one-year high.", "level with its 200-day average, at its one-year high.",
+                                                   "1.2% over its 200-day average, 3.0% below its one-year high.", "1.2% under its 200-day average, 3.0% below its one-year high."]
 
 
 # ── Sectors: one source of prices ─────────────────────────────────────────────
@@ -146,7 +146,7 @@ def test_a_running_month_of_indian_money_says_that_it_counts_fewer_of_them():
     got = said(piece, [{"n": {"indian_to": "2026-12-29"}, "nm": "December", "same": False}, {"n": {"indian_to": None}, "nm": "December", "same": False}, {"n": {"indian_to": None}, "nm": "November", "same": True}],
                "let out;const put=(k,v)=>{out=v};")
     assert got[0].startswith("<b>In December the Indian figure counts banks, insurers and mutual funds only.</b>") and got[1:] == ["", ""]
-    assert 'data-t="indianKind"' in script("market", "html") and "in part</small>" in script("market")
+    assert 'data-t="indianKind"' in script("market", "html") and "<span>in part</span></small>" in script("market")
 
 
 def test_a_share_without_a_close_today_names_the_day_of_its_own_last_one(monkeypatch):
@@ -174,9 +174,9 @@ def test_a_share_in_two_lists_is_told_so_that_the_sums_come_out():
     js = script("guide")
     a = js.index("${inr(D.three.ranked)} shares are ranked")
     told = said("const inr=String,out=`" + js[a:js.index("`:`How many shares are ranked", a)] + "`;", [{"D": {"three": {"ranked": 1469, "only": 251, "both": b}}} for b in (0, 1, 2)])
-    assert told == ["1469 shares are ranked: 251 of the Nifty 1000 stand in neither other list.",
-                    "1469 shares are ranked: 251 of the Nifty 1000 stand in neither other list, and one of the smaller companies stands in the Nifty Total Market too, so it is counted once.",
-                    "1469 shares are ranked: 251 of the Nifty 1000 stand in neither other list, and two of the smaller companies stand in the Nifty Total Market too, so they are counted once."]
+    assert told == ["1469 shares are ranked: 251 of the Nifty 1000 stand in neither other group.",
+                    "1469 shares are ranked: 251 of the Nifty 1000 stand in neither other group, and one of the smaller companies stands in the Nifty Total Market too, so it is counted once.",
+                    "1469 shares are ranked: 251 of the Nifty 1000 stand in neither other group, and two of the smaller companies stand in the Nifty Total Market too, so they are counted once."]
     js = script("data")
     a = js.index("${(b=>b>0?")
     assert said("const out=`" + js[a:js.index("`);", a)] + "`;", [{"D": {"of": [750, n, 1000], "sizes": [750, 468, 251]}} for n in (468, 469)]) == [
@@ -189,13 +189,13 @@ def test_enter_on_a_word_the_guide_does_not_know_stays_and_a_name_of_two_compani
     two = {"two": [{"name": "Tata Motors", "typed": "TATAMOTORS", "into": ["TMPV", "TMCV"]}]}
     assert said(piece, [{"NAMES": two, "w": w} for w in ("Tata Motors", "tatamotors", "ITC")]) == [[["TMPV", "TMCV"], "tata motors"], [["TMPV", "TMCV"], "tatamotors"], [[], "itc"]]
     js = script("guide")
-    assert "UNSURE=none||r.some(o=>o.ask)" in js and js.index("!UNSURE||") < js.index("seek($('#ask')") and "“${safe(raw)}” is not in the Guide" in js
+    assert "UNSURE=none||other||r.some(o=>o.ask)" in js and js.index("!UNSURE||") < js.index("seek($('#ask')") and "“${safe(raw)}” is not in the Guide" in js
 
 
 def test_the_guide_says_what_its_sentences_rest_on():
     """Money traded: of the shares held, not of the whole list; sold within a year: the record's shares, not every one the rule ever sold."""
     js = script("guide")
-    assert "the middle one of the shares held in the first list changes hands" in js and "Every share the record has sold since ${mY(D.sold.from)} was sold within a year" in js
+    assert "the middle one of the shares held in the first portfolio changes hands" in js and "Every share the record has sold since ${mY(D.sold.from)} was sold within a year" in js
     assert "Every share the rule has sold" not in js and "On equal days" not in js
 
 
@@ -264,13 +264,11 @@ WHOLE=new Map([['itc',{k:['ITC']}]]),IDX=[['ITC','itc','itc','itc']],NAMEOF=[['I
 def test_what_the_middle_company_costs_is_said_in_whole_sentences() -> None:
     """S415, A040: "weak: 47 to 66" and "unsure its middle company: somewhere from 50 to 231 times"."""
     from tests.test_s388_second_reader import cut
-    piece = cut("sectors", "const priced=o=>", "function openRow(")
+    piece = cut("sectors", "const priced=(o,k)=>", "function openRow(")
     got = said(piece + "const out=priced({pe});", [{"pe": [53.2, 47.1, 65.8]}, {"pe": [90, 50, 231]}, {"pe": [90, 50, None]}])
-    end = " Sectors always differ: a low figure alone does not mean cheap."
-    assert got == [
-        ["Price to profit", "about 53 times", "for its middle company, without other income. We count few companies, so it may be anywhere from 47 to 66 times." + end],
-        ["Price to profit", "not sure", "We count few companies, so it may be anywhere from 50 to 231 times for its middle company, without other income." + end],
-        ["Price to profit", "not sure", "We count few companies, so it may be anywhere from 50 times up for its middle company, without other income." + end]]
+    of = "Price to profit, without other income"            # what the brackets are stands once, at the foot of the page (S6 of 2 January 2027)
+    assert got == [[of, "about 53 times", "(could be 47 to 66)"], [of, "no clear figure", "(50 to 231)"], [of, "no clear figure", "(50 or more)"]]
+    assert script("sectors", "html").count("Sectors always differ: a low figure alone does not mean cheap.") == 1 and "Sectors always differ" not in script("sectors")
 
 
 # ── Indices, weight 2 and 3 ───────────────────────────────────────────────────
@@ -381,8 +379,31 @@ def test_words_at_the_edge_of_a_picture_stay_inside():
     assert got == [[["150%", "middle"], ["200%", "middle"]], [["200%", "middle"], ["250%", "end"]]]
 
 
+def test_the_words_of_the_sector_map_make_room_for_its_names():
+    """3 June 2024 at 390 px: "Finance" and "Textiles" stood on "75 of 100 above their average", and "Construction" went out of the picture (S423)."""
+    piece = cut("sectors", "const y75=y(75)", "names.forEach(q=>v+=T(q.at.X2")
+    asked = [dict(s=s, L=not s, names=[{"at": {"b": b}}]) for s in (True, False) for b in ([20, 90, 70, 105], [200, 90, 260, 105])]
+    before = "let v='';const L0=0,y=()=>100,HALO=()=>'',O=[],T=(x,y,t)=>{O.push(t);return''},hit=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];"
+    assert said(before + piece + ";const out=O;", asked) == [
+        ["75 of 100"], ["their average", "75 of 100 above"], ["75 of 100"], ["75 of 100"]]
+    assert "(b[0]<L0-2||b[2]>R0+2?400:0)" in cut("sectors", "function drawMap()", "const over=")       # no crowd is worth a name cut off
+
+
 def test_a_table_that_opens_later_has_a_name():
     """frame.js names a page's tables once, when it is drawn; those of Data come with a press."""
     script = (PAGES / "data" / "page.js").read_text(encoding="utf-8")
     assert "const K=(h,rows,name)=>`<table aria-label=\"${name}\">" in script and script.count("'All days on which our change is not the exchange’s')") == 1
     assert all(t in script for t in ("'Large moves our rule marked as possible splits')", "'Shares at their lowest allowed price')", "'Our lists as they lie here now')", 'aria-label="The files, one by one"'))
+
+
+# ── Market ────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("average, index, say", [
+    (0.0, 0.0, "Yes. Their lead over the average share has never been larger; over the Nifty 500 it is at its best."),
+    (0.0, -2.5, "Yes. Their lead over the average share has never been larger; over the Nifty 500 it is 2.5% below its best."),
+    (-4.0, -2.5, "Their lead over the average share is 4.0% below its best; over the Nifty 500 it is 2.5% below its best.")])
+def test_the_lead_of_the_strongest_is_not_told_twice(average, index, say):
+    """3 June 2024: "against the average share their lead is at its best now, against the Nifty 500 at its best now" (S423)."""
+    line = cut("market", "const far=v=>", "\n")
+    case = {"G": {"part": True}, "lm": "May", "z": ["d", average, index]}
+    assert said("let out;const put=(k,v)=>{out=v},un=v=>Math.abs(v).toFixed(1)+'%';" + line, [case]) == [say]

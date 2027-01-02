@@ -79,6 +79,39 @@ const grounds = p => p.evaluate(async () => {
   }
   scrollTo({ top: 0, behavior: 'instant' }); return [...said];
 });
+// The host lays its own marks over the bottom right of every page, 137 x 46 px for a visitor, 139 x 41 for the owner. On 2 January 2027 the button that
+// runs a test of one's own stood under them, and no check here had looked (S431): at the page's end and in every sheet nothing to press may stand there,
+// and no words either, for neither can be scrolled away.
+const corner = p => p.evaluate(async () => {
+  const said = [], look = (where, root) => {
+    for (const e of root.querySelectorAll('a[href],button,input,select,summary,label')) {
+      if (e.disabled || !e.checkVisibility() || getComputedStyle(e).visibility === 'hidden') continue;
+      for (const r of e.getClientRects()) {
+        const x = Math.max(r.left, innerWidth - 140), y = Math.max(r.top, innerHeight - 46), w = Math.min(r.right, innerWidth) - x, h = Math.min(r.bottom, innerHeight) - y;
+        if (w <= 3 || h <= 3) continue;
+        const t = document.elementFromPoint(x + w / 2, y + h / 2); if (!t || !(e.contains(t) || t.contains(e))) continue;
+        said.push(`"${(e.innerText || e.ariaLabel || e.id).replace(/\s+/g, ' ').trim().slice(0, 40)}" ${where} stands under the host's marks at the bottom right (${Math.round(w)} x ${Math.round(h)} px)`); break;
+      }
+    }
+  };
+  const words = (where, root) => {
+    for (const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); w.nextNode();) {
+      const t = w.currentNode, e = t.parentElement; if (!t.data.trim() || !e.checkVisibility() || getComputedStyle(e).visibility === 'hidden') continue;
+      const r = document.createRange(); r.selectNodeContents(t);
+      for (const q of r.getClientRects()) {
+        const x = Math.max(q.left, innerWidth - 140), y = Math.max(q.top, innerHeight - 46), w1 = Math.min(q.right, innerWidth) - x, h = Math.min(q.bottom, innerHeight) - y;
+        if (w1 <= 3 || h <= 3) continue;
+        const seen = document.elementFromPoint(x + w1 / 2, y + h / 2); if (!seen || !(e.contains(seen) || seen.contains(e))) continue;
+        said.push(`the words "${t.data.replace(/\s+/g, ' ').trim().slice(0, 40)}" ${where} stand under the host's marks at the bottom right`); break;
+      }
+    }
+  };
+  const was = scrollY;      // a page that grows while it is read (the Screener's rows) has its end only when it grows no more
+  for (let i = 0, h = 0; i < 20 && h !== document.documentElement.scrollHeight; i++) { h = document.documentElement.scrollHeight; scrollTo({ top: h, behavior: 'instant' }); await new Promise(f => setTimeout(f, 500)); }
+  look('at the end of the page', document); words('at the end of the page', document.querySelector('#nl'));
+  for (const d of document.querySelectorAll('#nl dialog')) { if (d.open) continue; d.showModal(); await new Promise(f => setTimeout(f, 400)); look(`in the sheet #${d.id}`, d); d.querySelectorAll('footer,.ofoot,.shfoot').forEach(f => words(`in the sheet #${d.id}`, f)); d.close(); await new Promise(f => setTimeout(f, 300)); }
+  scrollTo({ top: was, behavior: 'instant' }); return said;
+});
 const done = async () => { await b.close(); console.log(bad.length ? `${bad.length} faults` : 'no fault'); process.exit(bad.length ? 1 : 0); };
 for (const width of [390, 1280]) {
   const p = await open(width), r = await folds(p); r.said.forEach(t => fault(`${width}: ${t}`));
@@ -95,12 +128,15 @@ for (const width of [320, 390, 768, 1280]) for (const scheme of ['light', 'dark'
   // The widths of most Android phones and the larger iPhones too: on 2 January 2027 Indices slid by 13 px at 360 and by none at 390.
   if (scheme === 'light' && width === 390) for (const w of [345, 360, 375, 412, 430]) {
     await p.setViewportSize({ width: w, height: 844 }); await p.waitForTimeout(400);
-    const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); if (over > 0) fault(`${w}: scrolls sideways by ${over} px`);
+    // A page with many pictures draws them one after another: what still sticks out after three seconds is a fault, and the part is named.
+    const over = () => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    for (let i = 0; i < 9 && await over() > 0; i++) await p.waitForTimeout(300);
+    if (await over() > 0) fault(`${w}: scrolls sideways by ${await over()} px; ${await p.evaluate(() => [...document.querySelectorAll('#nl *')].map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width && r.right > document.documentElement.clientWidth + 1 && !e.closest('.scroll')).slice(0, 6).map(([e, r]) => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}.${String(e.className?.baseVal ?? e.className).split(' ')[0]} to ${Math.round(r.right)}`).join(', '))}`);
     await p.setViewportSize({ width, height: 844 }); await p.waitForTimeout(200);
   }
   if (r.twice.length) fault(`${width} ${scheme}: ids used twice: ${r.twice.slice(0, 5)}`);
   if (scheme === 'light' && width === 390) for (const t of await grounds(p)) fault(`${width}: ${t}`);
-  if (scheme === 'light' && (width === 390 || width === 1280)) for (const t of await parts(p)) fault(`${width}: ${t}`);
+  if (scheme === 'light' && (width === 390 || width === 1280)) for (const t of [...await parts(p), ...await corner(p)]) fault(`${width}: ${t}`);
   await p.context().close();
 }
 { // one reader: every tab lands on its part, a second run with the same figures changes nothing, away and back is the same place

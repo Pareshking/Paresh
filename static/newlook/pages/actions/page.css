@@ -12,7 +12,7 @@
 .plot .wall{stroke:var(--ink);stroke-width:2.5;fill:none}.plot .wall.thin{stroke-width:2}
 .plot .gate{stroke:var(--ink);stroke-width:9}
 .plot .way{fill:none;stroke:var(--mkt);stroke-width:1.75}
-.plot .way.in{stroke:var(--yours);stroke-width:2.5;stroke-dasharray:6 4}.plot .way.out{stroke:var(--mkt);stroke-width:2.5;stroke-dasharray:6 4}
+.plot .way.in{stroke:var(--mkt);stroke-width:2.5;stroke-dasharray:6 4}.plot .way.out{stroke:var(--yours);stroke-width:2.5;stroke-dasharray:6 4}
 .plot .veil{stroke:var(--bg);stroke-width:4}
 .plot text.nm{font-size:var(--pic-name);fill:var(--ink)}
 .plot text.hd{font-size:var(--pic-fig);font-weight:var(--w-strong);fill:var(--ink)}
@@ -129,9 +129,16 @@
 @media (max-width:47.99em){.ac .under .scroll thead th:first-child{inline-size:48%}.ac .under .scroll tbody th{line-height:1.35;font-weight:var(--w-text)}.ac .under .scroll tbody th::first-line{font-weight:var(--w-strong)}.ac .under .scroll :is(th,td){padding-inline:.45rem}.ac .under .scroll thead th{font-stretch:90%}
 /* the answer to a touch stays under the bar while the picture is read: these pictures are taller than the screen */
 .held{background:var(--bg)}.held:has(+.plot.live){position:sticky;inset-block-start:0;z-index:4;box-shadow:0 .3rem 0 var(--bg),0 calc(.3rem + 1px) 0 var(--hair)}
-body:has(.bar:not(.away)) .held{inset-block-start:var(--slimh,0px)}
+body:has(.bar:not(.away)) .held{inset-block-start:var(--slimh,0px)}body:has(.bar.full) .held{inset-block-start:var(--barh,0px)}
 .ac .kick{flex-wrap:wrap;gap:0 .4rem}}
 /* the sum of the orders in four lines */
 .adds{display:grid;grid-template-columns:auto auto;justify-content:start;margin-block-end:.4rem}.adds b{text-align:end;white-space:nowrap;padding-inline-start:2rem}.adds :nth-last-child(-n+2){border-block-start:1px solid var(--hair)}
 /* everything held was forgotten: what is so now, and the way back */
 .gone{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin-block:.5rem 1rem;padding:.75rem 1rem;border:2px solid var(--ink);border-radius:var(--r-box)}.gone .say{margin:0;flex:1 1 14rem}
+/* the phone's figures of the room: a name of two words on one line */
+@media (max-width:47.99em){#c-room .scroll tbody th{min-inline-size:7.4rem}#c-room .scroll :is(th,td){padding-inline:.3rem}}
+/* the names do not touch the frame of the box */#t-all tr>:first-child{padding-inline-start:.45rem}
+/* why a price was not kept, under its field */.badp:not(:empty){display:block;font-size:var(--f-small);line-height:1.25;color:var(--ink)}
+
+/* the smallest phones: the sectors before and after, 3 px too wide at 320 (2 January 2027) */
+@media (max-width:22.4em){#t-book{font-stretch:88%}#t-book :is(th,td){padding-inline-start:.2rem}}

@@ -102,8 +102,10 @@ def test_lately_says_checked_only_with_both_figures():
     ours, raw, ch = _bosch()
     ch = pd.concat([ch, _changes(("H", "2026-12-11", "demerger", None, None, None, "waiting"), ("B", "2027-01-08", "split", .2, None, None, "due"), ("Z", "2026-12-15", "split", .5, None, None, "ok"),
                                  ("OLD", "2026-10-01", "split", .5, -.5, 0., "ok"))])
-    rows = data.lately(ch, [], ours, raw, DAYS[-1], {"B": 0})
+    rows = data.lately(ch, [], ours, raw, DAYS[-1], {"B": 0}, {})
     assert [(r[1], r[3], r[4], r[5], r[7]) for r in rows] == [("B", -94.0, 20.0, "ok", 0), ("H", None, None, "waiting", -1), ("B", None, None, "due", 0), ("Z", None, None, "waiting", -1)]
+    # H has had no price since the day before: nothing is waited for, and the page says since when (S444)
+    assert [r[5:] for r in data.lately(ch, [], ours, raw, DAYS[-1], {"B": 0}, {"H": "2026-12-10"}) if r[1] == "H"] == [["none", None, -1, "2026-12-10"]]
 
 
 def _unpack(p):

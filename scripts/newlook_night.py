@@ -10,8 +10,9 @@ stored under the name the site looks for (src/newlook/lib/version.py), and a pag
 Nothing is made while the index files end a day before the prices: between 23:38 and 23:43 on 31 December 2026 the two were of different evenings,
 and figures made then are of both. The next run has them, and the site shows the evening before until then.
 
-A page whose name is the one R2's file has already is taken over from there. Run by the job `night` in .github/workflows/app_pack.yml, after the
-app pack. Read by src/newlook/lib/night.py, on the site.
+A page whose name is the one R2's file has already is taken over from there. R2's file is read once more before ours is put over it, as another
+night may have ended since (`joined`, S430). Run by the job `night` in .github/workflows/app_pack.yml, after the app pack, one at a time. Read by
+src/newlook/lib/night.py, on the site.
 
     python scripts/newlook_night.py --publish              # what is new, to R2
     python scripts/newlook_night.py --out DIR              # both files in a folder, nothing written to R2
@@ -171,6 +172,7 @@ def days(work: Path) -> tuple[str, str]:
 
 
 def _make(page: str, work: Path, share: int = 0, of: int = 1) -> dict | None:
+    """What is to be known of the page made; None when it is left out. `same` False: it is left out too, as something new came in."""
     memo = work / f"memo-{page}-{share}"
     if _child("--one", page, "--share", str(share), "--of", str(of), "--out", str(work), memo=memo) is None:
         print(f"::warning::{page} could not be made in the night; the site makes it itself")
@@ -185,26 +187,39 @@ def _make(page: str, work: Path, share: int = 0, of: int = 1) -> dict | None:
         return None
     if not about["same"]:
         print(f"::warning::{page}: something new came in while it was being made; it is left out")
-        return None
     return about
 
 
-def pages_file(at: Path, made: dict[str, dict], work: Path, old: dict | None) -> None:
-    """The file of the ten pages: those made now, and from R2's own file those that are the same."""
+def joined(made: dict[str, dict], now: dict[str, str], moved: set[str], there: dict | None) -> dict[str, dict]:
+    """`made` with what R2's file has and this night has not. `now`: the names of this moment; `there`: R2's file as it is now.
+
+    A page under its name of this moment is taken from there: two nights ran on 1 January 2027, and the older one put seven pages over the newer
+    one's eight, the Dashboard gone (run 53170948523). A page left out because something new came in (`moved`) stays as it was in R2: the site shows
+    the evening before until the next night, which the new data starts, and not a page made of two evenings."""
+    held = (there or {}).get("list", {}).get("pages", {})
+    out = dict(made)
+    for p, about in held.items():
+        if (about["key"] == now.get(p) and made.get(p, {}).get("key") != now.get(p)) or (p in moved and p not in made):
+            out[p] = {**about, "from": there}
+    return out
+
+
+def pages_file(at: Path, made: dict[str, dict], work: Path) -> None:
+    """The file of the ten pages: those made now, and those taken over, each from the file it is in (`from`)."""
     from src.newlook.lib import night
 
     def parts():
         for page, about in made.items():
             if "from" not in about:
                 yield f"{page}.json", (work / f"{page}.json").read_bytes()
-        there = {n: None for a in made.values() for n in a["made"]}
-        for name in there:
-            for p in next(a["made"][name] for a in made.values() if name in a["made"]):
-                mine = work / "made" / name / p
-                yield f"made/{name}/{p}", mine.read_bytes() if mine.is_file() else night._part(old, f"made/{name}/{p}")
+        folders = {n: a for a in reversed(made.values()) for n in a["made"]}        # named by what they hold: one of two pages is as good as the other
+        for name, a in folders.items():
+            for p in a["made"][name]:
+                part = f"made/{name}/{p}"
+                yield part, night._part(a["from"], part) if "from" in a else (work / part).read_bytes()
         for page, about in made.items():
             if "from" in about:
-                yield f"{page}.json", night._part(old, f"{page}.json")
+                yield f"{page}.json", night._part(about["from"], f"{page}.json")
     night.write(at, {p: {k: v for k, v in a.items() if k != "from"} for p, a in made.items()}, parts(), made_at=_now())
 
 
@@ -235,15 +250,15 @@ def _checked(at: Path, which: str) -> Path:
     return at
 
 
-def _held(which: str, archive: Any, work: Path) -> dict | None:
-    """R2's file as it is now; None when there is none that can be read."""
+def _held(which: str, archive: Any, work: Path, known: dict | None = None) -> dict | None:
+    """R2's file as it is now; None when there is none that can be read, or when it is still the `known` one."""
     from src.newlook.lib import night
     if archive is None:
         return None
     try:
-        return night._fetch(which, {}, archive)
+        return night._fetch(which, {"etag": (known or {}).get("etag")}, archive)
     except Exception as exc:  # noqa: BLE001
-        print(f"R2's {which} file cannot be read ({type(exc).__name__}); everything is made anew.")
+        print(f"R2's {which} file cannot be read ({type(exc).__name__}); nothing is taken over from it.")
         return None
 
 
@@ -267,22 +282,34 @@ def run(out: Path, archive: Any = None, only: list[str] | None = None, jobs: int
             return 0
         now, left = names(asked, work), 0
         old = _held("pages", archive, work)
-        made = {p: {**old["list"]["pages"][p], "from": True} for p in PAGES if p in asked and old and night._name(old, p) == now[p]}
+        made = {p: {**old["list"]["pages"][p], "from": old} for p in PAGES if p in asked and old and night._name(old, p) == now[p]}
         new = [p for p in PAGES if p in asked and p not in made]
         if new:
+            moved = set()
             with ThreadPoolExecutor(jobs) as pool:
                 for page, about in zip(new, pool.map(lambda p: _make(p, work), new), strict=True):
-                    if about is not None and about["key"] == now[page]:
+                    if about is None:
+                        continue
+                    if about["same"] and about["key"] == now[page]:
                         about["made"] = {n: sorted(f.name for f in (work / "made" / n).iterdir()) for n in about["made"]}
                         made[page] = about
-            after = names(new, work)
-            made = {p: a for p, a in made.items() if "from" in a or after[p] == a["key"]}
-            left += len(new) - sum(p in made for p in new)
-            pages_file(work / "pages.zip", made, work, old)
-            at = _checked(night.put_in_place("pages", work / "pages.zip"), "pages")
-            if archive is not None:
-                _put(at, "pages", archive)
-            at.replace(out / at.name)
+                    else:
+                        moved.add(page)
+            pages = [p for p in PAGES if p in asked]
+            after = names(pages, work)
+            moved |= {p for p, a in made.items() if "from" not in a and after[p] != a["key"]}
+            made = {p: a for p, a in made.items() if p not in moved}
+            there = old if (newest := _held("pages", archive, work, old)) is None else newest
+            made = joined(made, after, moved, there)
+            left += sum(p not in made or made[p]["key"] != after[p] for p in new)
+            if all("from" in a and a["from"] is there for a in made.values()):
+                print("pages: this night made nothing that R2's file has not; what is there stays.")
+            else:
+                pages_file(work / "pages.zip", {p: made[p] for p in PAGES if p in made}, work)
+                at = _checked(night.put_in_place("pages", work / "pages.zip"), "pages")
+                if archive is not None:
+                    _put(at, "pages", archive)
+                at.replace(out / at.name)
         else:
             print("pages: R2 has them all under tonight's names; nothing is made.")
         if STOCK in asked:
@@ -297,7 +324,7 @@ def _shares(out: Path, archive: Any, key: str, jobs: int, work: Path) -> int:
         return 0
     with ThreadPoolExecutor(jobs) as pool:
         parts = list(pool.map(lambda i: _make(STOCK, work, i, jobs), range(jobs)))
-    if any(p is None or p["key"] != key for p in parts) or names([STOCK], work)[STOCK] != key:
+    if any(p is None or not p["same"] or p["key"] != key for p in parts) or names([STOCK], work)[STOCK] != key:
         print("::warning::the pages of the shares are left out; the site makes them itself")
         return 1
     about = {k: parts[0][k] for k in ("key", "code", "first", "unknown", "codes")} | {"left_out": sorted(c for p in parts for c in p["left_out"])}

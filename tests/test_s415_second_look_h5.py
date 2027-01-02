@@ -80,6 +80,9 @@ def test_the_number_of_shares_another_list_brings_is_told_as_a_change(whole):
     assert len(got) == len(st.LISTS) - 1
     for k, chips, notes, option in got:
         n = st.make({"list": k}, "live").rules.shares
+        if k == "n750":         # the 750 keep the twenty of the portfolio that picks from them (S447); the page names the number to the server
+            assert chips[1:] == [] and "held, not" not in notes and ", with 20 shares." in option
+            continue
         assert n != 20 and chips[1:] == [f"{n} held, not 20"] and f"<b>{n} shares are held, not 20:</b>" in notes and f", with {n} shares." in option, k
     chips = own_words(whole, mixes([{"list": "n750", "shares": "20"}, {"list": "n750", "shares": "25"}, {"shares": "25"}, {}]) + ".map(d => chipsOf(d).map(c => c[1]))")
     assert [len(c) for c in chips] == [1, 2, 1, 0] and chips[1][1] == "25 shares"
@@ -100,7 +103,7 @@ def test_the_head_says_when_both_parts_point_one_way_and_one_clearly(whole):
     """"Cannot tell." stood over the calmest 20: ten points a year behind in both parts."""
     f = lambda lb, ob, ls, os: dict(lb=lb, ob=ob, ls=ls, os=os, v="cannot tell")
     heads = own_words(whole, json.dumps([f(-10.6, 14, -10.2, 0), f(1.2, 93, .6, 82), f(-5.9, 20, -2.4, 24), f(-.4, 41, 1.6, 97), f(-2.1, 11, -2.7, 0)]) + ".map(f => verdict(f)[0])")
-    assert heads == ["Cannot tell for sure, but behind both times.", "Cannot tell for sure, but ahead both times.", "Cannot tell.", "Cannot tell.", "Cannot tell."]
+    assert heads == [f"Cannot tell whether it is better: {s}." for s in ("behind before 2010 and since", "a little ahead before 2010 and since", "behind before 2010 and since", "behind before 2010, ahead since", "behind before 2010 and since")]
 
 
 # ── Back, from the sheet ──────────────────────────────────────────────────────
@@ -143,4 +146,4 @@ def test_a_price_no_file_gives_cannot_be_chosen_to_no_effect(whole):
     site (S425). Said at the choice and before the run; when the panel gets its opens, both sentences go."""
     from src.engine.owntest import files
     said = own_words(whole, mixes([{"fill": "open"}, {"fill": "next"}]) + ".map(d => bads(d).map(b => b[1]).join(' '))")
-    assert ("opens=" in inspect.getsource(files)) != ("cannot be tested yet" in said[0]) and said[1] == ""
+    assert ("opens=" in inspect.getsource(files)) != ("cannot be tested: no file of opening prices" in said[0]) and said[1] == ""

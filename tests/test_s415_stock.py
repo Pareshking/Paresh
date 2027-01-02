@@ -1,6 +1,7 @@
 """S415, the stock page: what the audit of 1 January 2027 found, each mended for all shares. The share it was seen on is named beside each."""
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from types import SimpleNamespace as NS
 
@@ -28,10 +29,10 @@ def test_a_close_at_its_limit_is_known_from_the_limit_named_the_evening_before(b
     assert price_limits.by_close(before, close, band) == side
 
 
-def limits(events: list[tuple], as_of: str, known: bool = False, band: int | None = 5) -> NS:
+def limits(events: list[tuple], as_of: str, known: bool = False, band: int | None = 5, limits_of: str | None = "as the prices") -> NS:
     e = pd.DataFrame(events, columns=["date", "side", "all_day"]).assign(date=lambda x: pd.to_datetime(x["date"]))
     on = lambda code, d: next(((r.side, bool(r.all_day)) for r in e.itertuples() if r.date == d), None)  # noqa: E731
-    return NS(known=known, as_of=T(as_of), shares={"AAA": {"band": band}}, of=lambda code: e, on=on)
+    return NS(known=known, as_of=T(as_of), limits_of=T(as_of) if limits_of == "as the prices" else limits_of and T(limits_of), shares={"AAA": {"band": band}}, of=lambda code: e, on=on)
 
 
 def at(events, close: float, **k) -> dict:
@@ -48,6 +49,8 @@ def test_the_days_at_a_limit_of_the_last_ten_sessions():
     assert [d for d, _ in x["L"]] == ["2026-12-22", "2026-12-23", "2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01"] and x["now"] == "L" and x["run"]["L"] and x["of"] == 10
     assert at(FALL, 97.0)["now"] == "" and len(at(FALL, 97.0)["L"]) == 7
     assert at(FALL, 95.0, as_of="2026-12-29")["now"] is None                     # the limits of another evening say nothing of the day
+    for named in ("2026-12-30", None):          # the evening's prices came and its list of limits did not (S430): not known, which is not "at neither"
+        assert at(FALL, 95.0, limits_of=named, band=None)["now"] is None and len(at(FALL, 95.0, limits_of=named, band=None)["L"]) == 7
     assert at([("2027-01-01", "H", 1)], 105.0, known=True, as_of="2027-01-01") == {"L": [], "H": [["2027-01-01", 1]], "of": 10, "run": {"L": False, "H": False}, "now": "H"}
 
 
@@ -64,7 +67,7 @@ def test_nothing_is_promised_while_the_limits_of_the_day_are_not_known():
     w, _ = said(d__use=[52.0, 28.0], at_limit=at([], 100.0, as_of="2026-12-24"), no_limits=True)
     assert w["h12"] == "\u20b952\u00a0Cr is traded on a usual day, a year ago 28." and "Not here yet" in w["s12"]
     w, _ = said(d__use=[52.0, 28.0], at_limit=at([], 100.0), no_limits=True)
-    assert w["h12"].startswith("It can be sold: ") and "Not here yet" not in w["s12"]
+    assert w["h12"].startswith("A small holding can be sold in a day: ") and "Not here yet" not in w["s12"]
 
 
 def test_at_the_highest_allowed_price_the_buyer_is_warned():
@@ -243,7 +246,7 @@ def test_the_day_of_listing_is_the_exchanges_where_our_closes_begin_later(monkey
 def test_a_purchase_of_before_the_record_is_not_told_as_one_made_then():
     """Laurus: "has held it since 1 June 2026, from 1,388: +95%", of a record that is live since October 2026."""
     w, _ = said(list__since="2026-06-01", list__afterwards=True)
-    assert "</b>, from \u20b91,542: +45%, bought in a month that was worked out afterwards. " in w["rule"] and "afterwards" not in said()[0]["rule"]
+    assert "</b>, from \u20b91,542: +45%, bought before the live record began: that month was worked out afterwards. " in w["rule"] and "afterwards" not in said()[0]["rule"]
 
 
 def test_the_room_to_the_line_is_not_told_as_the_most_that_can_be_lost():
@@ -297,7 +300,7 @@ def test_the_count_of_the_screener_is_told_where_the_pages_do_not_fit():
         f = share([quarter(e, 1.0 + i / 10, asfiled=i >= len(ENDS) - bad) for i, e in enumerate(ENDS)])
         f["W"]["AAA"]["q8"] = q8
         return page(f, "return beatElse()")
-    assert told(3).startswith("The Screener says 3 of the last eight") and told(0).startswith("The Screener says none of the last eight") and told(6, 4) and not told(7) and not told(None)
+    assert told(3).startswith('<a href="screener?open=AAA">The Screener</a> says 3 of the last eight') and "</a> says none of the last eight" in told(0) and told(6, 4) and not told(7) and not told(None)
 
 
 def test_a_young_share_has_the_marks_and_the_line_of_the_ninetieth_place():
@@ -350,8 +353,8 @@ def test_a_year_that_begins_earlier_than_the_markets_is_told_with_its_day():
 
 def test_a_list_it_never_kept_to_is_told_as_all_its_weeks():
     week = [[f"2026-12-{d:02d}", p, 200, "both conditions failed"] for d, p in ((4, None), (11, 120), (18, None))]
-    assert "In all 3 weeks it stood below 90th place or did not pass." in said(d__week=week)[0]["s5"]
-    assert "In 2 of 3 weeks it stood below 90th place" in said()[0]["s5"]
+    assert "In all 3 weeks it stood past 90th place or did not pass." in said(d__week=week)[0]["s5"]
+    assert "In 2 of 3 weeks it stood past 90th place" in said()[0]["s5"]
 
 
 def test_the_groups_accounts_are_named_where_ours_are_of_the_company_alone():
@@ -391,9 +394,10 @@ def test_years_with_a_one_off_are_told_together():
 def test_one_figure_for_the_profit_a_share_above_and_in_the_picture():
     """Sigma Advanced: "\u20b92.05 without other income" over a bar of \u20b92.02; the filing says 2.02."""
     q = [quarter(e, 1.3, 1.25) for e in ENDS[:-1]] + [quarter(ENDS[-1], 2.24, 2.02, alt={"ex": 2.05, "x": 20.5})]
-    assert "1.25 to 2.02 without other income" in page(share(q), "return twoProfits().h6")
+    assert "1.25 to 2.02; as filed" in page(share(q), "return twoProfits().h6")
     large = [quarter(e, 13.0, 12.5, x=900.0) for e in ENDS[:-1]] + [quarter(ENDS[-1], 15.4, 15.2, x=905.0, alt={"ex": 15.21, "x": 905.5})]
-    assert "without other income 15.20 after 12.50" in page(share(large), "return twoProfits().s6")
+    rows = page(share(large), "return twoProfits().rows6")          # a table of its own since S448, no sentence
+    assert re.search("Its own business: .{3,20}</th><td><b>\u20b915.20</b></td><td>\u20b912.50</td>", rows), rows
 
 
 def test_the_largest_move_after_a_result_has_its_figure():

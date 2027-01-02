@@ -113,6 +113,14 @@ def test_read_date_forms(tmp_path):
     pd.DataFrame({"Symbol": ["A", "B"], "AsOf": ["2026-11-27", "2026-11-30"]}).to_csv(tmp_path / "c.csv", index=False)
     assert ds.read_date(str(tmp_path / "c.csv"), "AsOf") == pd.Timestamp("2026-11-30")
     assert ds.read_date(str(tmp_path / "missing.csv"), "date") is None
+    # A column a day, and several days in one cell (S430).
+    (tmp_path / "wide.csv").write_text("symbol,2026-12-31,2027-01-01\nA,1,\n")
+    (tmp_path / "packed.csv").write_text("symbol,days\nA,2026-01-24 2026-10-28\nB,2026-05-18 2026-11-03\nC,\n")
+    assert ds.read_date(str(tmp_path / "wide.csv"), "header") == pd.Timestamp("2027-01-01")
+    assert ds.read_date(str(tmp_path / "packed.csv"), "days") == pd.Timestamp("2026-11-03")
+    (tmp_path / "wide.csv").write_text("symbol\nA\n")
+    (tmp_path / "packed.csv").write_text("symbol,days\n")
+    assert ds.read_date(str(tmp_path / "wide.csv"), "header") is None and ds.read_date(str(tmp_path / "packed.csv"), "days") is None
 
 
 def test_the_page_rows_are_the_registry_rows():

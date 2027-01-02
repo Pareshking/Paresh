@@ -46,7 +46,7 @@ def test_the_fold_of_the_months_is_never_empty():
     say; when they do not come it says so, and asks again at the next touch."""
     js = script("screener")
     own = part(js, "const P5=[1,3", "/* ---------- keeping a wish")
-    code = ("const location={pathname:'/screener'},PUT={},put=(k,h)=>{PUT[k]=h},M={weights:[10,30,30,20,10],equal:{tm:3}},RULE={buy:2},MI='-',ST=null,pl=(n,a,b)=>n===1?a:b,num=String,orList=a=>a.join(' and '),S={w:null,f:{}},"
+    code = ("const location={pathname:'/screener'},PUT={},put=(k,h)=>{PUT[k]=h},SP={1:'1M',3:'3M',6:'6M',9:'9M',12:'1Y'},M={weights:[10,30,30,20,10],equal:{tm:3}},RULE={buy:2},MI='-',ST=null,pl=(n,a,b)=>n===1?a:b,num=String,orList=a=>a.join(' and '),S={w:null,f:{}},"
             "ROWS={},DATA={lists:{tm:[['A'],['B'],['C']]}},L={k:'tm',rows:['A','B','C'].map((s,i)=>({s,n:s,site:i+1}))},store={set(){}},foldMoved=()=>{},steady=(q,f)=>f(),refocus=()=>{};"
             "let wake,asked=0,answer;const $=q=>q==='#f-order'?{addEventListener:(t,f)=>{wake=f}}:{},document={getElementById:()=>1,activeElement:null},FIGURES={_take:()=>{asked++;return new Promise(r=>{answer=r})}};"
             + own + ";(async()=>{const out=[],see=()=>out.push([PUT.order1.match(/own2\">(.*?)<\\/p>/)[1],/data-do=\"use\" disabled/.test(PUT.order1),asked]);"
@@ -251,11 +251,11 @@ def test_the_watchlist_has_the_place_among_those_that_pass():
 @needs_node
 def test_the_watchlist_says_the_place_or_what_fails():
     js = script("watchlist")
-    code = theme("NUM", "ord", "and") + "const D={rules:{below_high:20}};" + part(js, "const passing=", "/* above or below an average")
+    code = theme("NUM", "ord", "and") + "const D={rules:{below_high:20}},D50='50-day average';" + part(js, "const passing=", "/* above or below an average")
     got = run(code + "console.log(JSON.stringify([[{among:85,close:9,e50:8},5],[{among:0,close:7,e50:8},26],[{among:0,close:9,e50:8},20],[{among:0,close:9,e50:8},1]].map(a=>passing(...a).join(' '))))")
     assert got == ["85th; the rule buys only shares within 20% of their high and above their 50-day average", "No place: it stands more than 20% below its high and below its 50-day average",
                    "No place: it stands more than 20% below its high", "No place: it is too young to have a one-year high"]
-    assert "['Among those that pass',...passing(z,dn)]" in js
+    assert "['Among those the rule counts',...passing(z,dn)]" in js
 
 
 def test_the_file_has_the_places_among_those_that_passed_before(monkeypatch):

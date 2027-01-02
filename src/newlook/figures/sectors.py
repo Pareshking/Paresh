@@ -15,6 +15,7 @@ import pandas as pd
 from src.core import disk_memo
 from src.core.config import CRORE
 from src.core.logger import logger
+from src.engine.exit_watch import Rules
 from src.newlook.figures import dashboard
 from src.newlook.lib import index_counts as ic
 from src.newlook.lib import index_past as ip
@@ -112,6 +113,12 @@ def share_rows(r: pd.DataFrame) -> dict[str, list]:
     return out
 
 
+def part_of(value: pd.Series, one: str) -> float | None:
+    """How much of the value of a group is that of `one`, in %: on the day the values are of."""
+    w = value.dropna()
+    return number(w[one] / w.sum() * 100, 0) if one in w and w.sum() > 0 else None
+
+
 def sector_indices(ix: Any, days: pd.DatetimeIndex, base: dict[int, pd.Timestamp], day: pd.Timestamp) -> dict[str, list]:
     """On `day`, the last one the indices reached (a line stands still for the days after it; the page says so). The exchange's index or indices of each sector: name, first day, change over 1, 3, 6, 12 months, from its high of a year, since its first day,
     whether it speaks for the whole sector, the sector, the industry it holds, and its year day by day."""
@@ -166,7 +173,7 @@ def cost(tm: Any, day: pd.Timestamp, who: list[str], sectors: dict[str, str]) ->
 
 
 def _past(px: pd.DataFrame, ix: Any, histories: dict, groups: dict, wanted: dict[str, list[str]], day: pd.Timestamp, reach: pd.Timestamp | None) -> dict:
-    """What is slow and needs many days: each week's lead of three years, each month's of the last twelve, and whether a lead lasted since 2010."""
+    """What is slow and needs many days: each week's lead of three years, each month's of the last twelve, whether a lead lasted since 2010, and what the sector explained in each year since 2011."""
     from src.engine.membership import members_on
     tm = lambda d: members_on(histories[MARKET], d, canonical=True)  # noqa: E731
     recent = px[day - pd.DateOffset(years=3, months=7):]
@@ -180,7 +187,8 @@ def _past(px: pd.DataFrame, ix: Any, histories: dict, groups: dict, wanted: dict
     if reach is not None and histories[BROAD]:
         since = px["2009-06-01":]
         since = since[[c for c in since.columns if since[c].notna().any()]]
-        out["lasts"] = sc.lead_lasts(sc.Moves(since), lambda d: members_on(histories[BROAD], max(d, pd.Timestamp(histories[BROAD]["baseline"]["date"])), canonical=True), groups["sector"])
+        then, moved = lambda d: members_on(histories[BROAD], max(d, pd.Timestamp(histories[BROAD]["baseline"]["date"])), canonical=True), sc.Moves(since)  # noqa: E731
+        out["lasts"], out["years"] = sc.lead_lasts(moved, then, groups["sector"]), sc.explained_by_year(moved, then, groups["sector"])
     return out
 
 
@@ -264,7 +272,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
         for name, o in g[lv].items():
             here = value.reindex([s for s in today if of.get(s) == name]).dropna().sort_values(ascending=False)
             mine = [of.get(s) == name for s in in_year.index]
-            o["big"] = [here.index[0], number(here.iloc[0] / here.sum() * 100, 0), *sc.with_and_without(then_worth[mine], in_year[mine], here.index[0])] if len(here) else [o["yr"][0][1] if o["yr"] else "", None, None, None, None, 0]
+            o["big"] = [here.index[0], number(here.iloc[0] / here.sum() * 100, 0), *sc.with_and_without(then_worth[mine], in_year[mine], here.index[0]), part_of(then_worth[mine], here.index[0])] if len(here) else [o["yr"][0][1] if o["yr"] else "", None, None, None, None, 0, None]
             now = [of.get(s) == name for s in moved[1].index]
             o["mo"] = sc.lifted(month_worth[now], moved[1][now])
             q = rank.loc[[s for s in today if of.get(s) == name and s in rank.index]].sort_values("Rank")
@@ -282,6 +290,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["short"] = {s: v for s, v in names.shorts(out["names"]).items() if s in {o["big"][0] for lv in groups for o in g[lv].values()}}
     out["sec"] = {k: names.sector(k) for k in g["sector"]}
     out["twenty"] = on_the_list(tm)
+    buys = Rules()      # what a share must pass to be bought: its average in days, and how far under its one-year high, in percent
+    out["filters"] = [buys.exit_ema, round((1 - buys.high_pct) * 100)]
     out["deal"] = {}
     for lv in groups:
         big = [o["sp"]["6"] for o in g[lv].values() if o["n"] >= sc.RANKED and o["sp"]["6"]]
@@ -299,6 +309,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
         for name, line in path.T.groupby([of.get(s, "") for s in who]).median().iterrows():
             if name in g[lv] and len(g[lv][name]["yr"]) >= 5:
                 g[lv][name]["yl"] = ic.line(line.to_numpy())
+    known = _held("reference/nse_sector_index_map.csv", ["sector", "index_key", "role"])
+    out["ix_known"] = [plain(s) for s in known.loc[known["role"] == "headline", "sector"].unique()]         # so an index whose close is late is not called missing
     out["ix"] = sector_indices(ix, year, {m: mf.on_or_before(close.index, d) for m, d in ago.items()}, ixday)
     alike = 1 + filled.loc[year, who].pct_change(fill_method=None).iloc[1:].mean(axis=1)
     shut = min(day, ixday or day)          # both to the same day, when the index's own close has not come
@@ -341,7 +353,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     wanted = {lv: [k for k, o in g[lv].items()] for lv in g}
     key = disk_memo.digest("newlook_sectors_past", str(px.shape), iso(day), number(last.sum(), 2), version.stamp(version.held("membership_history.json")), *(sorted(of.items()) for of in groups.values()), disk_memo.code_fingerprint())
     slow = disk_memo.get("newlook_sectors_past", key, lambda: _past(px, ix, histories, groups, wanted, day, reach))
-    out["wk"], out["months"], out["lasts"] = slow["wk"], slow["months"], slow.get("lasts")
+    out["wk"], out["months"], out["lasts"], out["years"] = slow["wk"], slow["months"], slow.get("lasts"), slow.get("years")
     for lv in g:
         for name, o in g[lv].items():
             v = np.array(slow["ln"][lv].get(name, []), dtype=float)
@@ -349,7 +361,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
             if len(w) > 30:
                 o["ln"], o["use"] = ic.line(v), [number(np.quantile(w, .1), 4), number(np.quantile(w, .9), 4)] if len(w) >= 100 else None
             o["mm"] = slow["mm"][lv].get(name) or [None] * len(slow["months"])
-    whole = day.year if day.month >= 7 else day.year - 1
+    whole = day.year - 1 if (day + pd.offsets.BDay(1)).year == day.year else day.year        # whole years only: half a year does not say how the year ended
     if BROAD not in close:
         return {"as_of": out["as_of"], "due": dashboard.calendar(day), "data": out | {"again": None, "falls": {}, "held": None, "forty": None, "spells": None, "alone": {}, "g": g}}
     broad_ix = close[BROAD].dropna()

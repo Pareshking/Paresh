@@ -10,7 +10,7 @@ import pandas as pd
 
 from src.core import disk_memo
 from src.core.logger import logger
-from src.newlook.lib import changes, listed, past_prices, systems, version
+from src.newlook.lib import at_hand, changes, listed, past_prices, systems, version
 from src.newlook.lib.book_figures import iso, number
 
 MARKET = "nifty_total_market"
@@ -170,7 +170,14 @@ def trading_days(held: pd.DatetimeIndex, prices: pd.DatetimeIndex, day: pd.Times
 
 
 def read(site: Any, page: str, first: bool = False) -> Everybody:
-    """`first`: only the Nifty Total Market's own shares; what is said of the others is that they are still being read."""
+    """`first`: only the Nifty Total Market's own shares; what is said of the others is that they are still being read. The whole is at hand for the page
+    made after this one, unless a list was missing."""
+    if first:
+        return _read(site, page, True)
+    return at_hand.of("everybody", lambda: (systems.state(), _version()), lambda: _read(site, page), lambda e: all(e.lists.values()))
+
+
+def _read(site: Any, page: str, first: bool = False) -> Everybody:
     lists, day, sessions, index = of_the_day(site, page, first)
     ranking = pd.concat([y.ranking for k in ORDER if (y := lists[k]) is not None]).drop_duplicates("Symbol")
     ranking = ranking.sort_values("Market Cap (Cr)", ascending=False, kind="stable")
@@ -182,7 +189,7 @@ def read(site: Any, page: str, first: bool = False) -> Everybody:
     for s, end in ends(beside).items():
         if s not in shares.others and (s not in last or end[0] > last[s][0]):
             last[s] = end
-    waiting = {r.code: [r.kind, iso(r.date)] for r in changed.itertuples() if r.status == "waiting"}
+    waiting = {r.code: [r.kind, iso(r.date), *([ended] if (ended := changes.ENDED.get((r.code, iso(r.date)))) else [])] for r in changed.itertuples() if r.status == "waiting"}
     names = shares.table([[*g, waiting.get(g[0], 0)] for g in shares.gone(last)])
     if not first and all(lists.values()):
         disk_memo.get("newlook_names", _version(), lambda: names, slot="names")

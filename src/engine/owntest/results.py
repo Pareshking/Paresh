@@ -14,7 +14,7 @@ import pandas as pd
 
 from src.engine.metrics import drawdown
 from src.engine.owntest import account as ac
-from src.engine.owntest.counts import four
+from src.engine.owntest.counts import four, sig
 from src.engine.owntest.panel import Panel
 from src.engine.owntest.settings import Test
 
@@ -138,6 +138,24 @@ def trade_rows(p: Panel, a: ac.Account, lag: int = 1) -> list[list]:
     return sorted(rows, key=lambda r: (r[2] or "9999", r[1]), reverse=True)
 
 
+def single_sales(p: Panel, sold: list, top: int = 3) -> dict | None:
+    """What single sales made, of those that are over, before costs and tax: the average of those with a gain and of those with a loss, how long each was held
+    (calendar days, the middle one), the average gain without the single best one (Unitech's +4,966% alone adds 7 points to 1,447 sales), the gain for every rupee lost (each sale counts with the part of the account it was bought for), the best and the worst:
+    [share, %, bought, sold]. A sale at the price of its purchase is neither (S434; on the page of before, S239 item 8, and not in a reader's own result)."""
+    if not sold:
+        return None
+    made, part = np.array([t.result for t in sold]), np.array([t.size for t in sold])
+    days, up, down = np.array([(p.dates[t.sold] - p.dates[t.bought]).days for t in sold]), made > 0, made < 0
+    lost = -float((made * part)[down].sum())
+    of = lambda pick, f, v, by=1: pct(by * f(v[pick])) if pick.any() else None
+    order = np.argsort(made, kind="stable")
+    row = lambda i: [p.cols[sold[i].share], pct(100 * made[i]), day(p.dates[sold[i].bought]), day(p.dates[sold[i].sold])]
+    return dict(n=len(sold), ups=int(up.sum()), downs=int(down.sum()), up=of(up, np.mean, made, 100), down=of(down, np.mean, made, 100), up_days=of(up, np.median, days), down_days=of(down, np.median, days),
+                up_less=pct(100 * float((made[up].sum() - made.max()) / (up.sum() - 1))) if up.sum() > 1 else None,     # without the one that made most
+                per_lost=pct(float((made * part)[up].sum()) / lost, 2) if lost > 0 else None,
+                best=[row(i) for i in order[::-1] if made[i] > 0][:top], worst=[row(i) for i in order if made[i] < 0][:top])
+
+
 def waits(a: ac.Account) -> dict:
     """The orders a price limit held up."""
     kinds = [w[0] for w in a.waits]
@@ -148,13 +166,14 @@ def waits(a: ac.Account) -> dict:
 
 # ── one run ───────────────────────────────────────────────────────────────────
 
-def own_run(p: Panel, test: Test, level: pd.Series, *, end=None, beat=None, rows: bool = True) -> dict:
-    """One test, counted. `level`: the index beside it. `rows`: every trade as well (about 100 bytes each)."""
+def own_run(p: Panel, test: Test, level: pd.Series, *, end=None, beat=None, rows: bool = True, lines: bool = False) -> dict:
+    """One test, counted. `level`: the index beside it. `rows`: every trade as well (about 100 bytes each). `lines`: the daily closes of both under "line" and "index",
+    for owntest/measures, and the run itself under "account"; those three are no JSON."""
     r = test.rules
     tell = None if beat is None else (lambda part: beat(part / (2 if r.amount else 1)))
     p.beat = None if tell is None else (lambda: tell(0.0))      # the scoring of 6,900 reviews comes before the first of them is traded
     try:
-        a = ac.run(p, r, end=end, beat=tell)
+        a = ac.run(p, r, end=end, beat=tell, books=lines)
     finally:
         p.beat = None
     taxed = a.taxed
@@ -168,7 +187,6 @@ def own_run(p: Panel, test: Test, level: pd.Series, *, end=None, beat=None, rows
     span = (line.index[-1] - line.index[0]).days / 365.25
     sales = after_sales(p, a, level)
     part = lambda s, lo, hi: pct(a_year_months(s[lo:hi])) if len(s[lo:hi]) >= 12 else None
-    held = [q["held"] for q in a.reviews]
     out = dict(
         test=test.text, key=test.key, idle=list(test.idle), first=day(line.index[0]), last=day(line.index[-1]), months=len(m), revision=getattr(p, "revision", None),
         a_year=pct(a_year(line)), after_tax=pct(a_year(taxed)), index_a_year=pct(a_year(ix)),
@@ -177,14 +195,17 @@ def own_run(p: Panel, test: Test, level: pd.Series, *, end=None, beat=None, rows
         index_before_2010=part(x, None, "2009-12"), index_since_2010=part(x, "2010-01", None),
         lakh=pct(line.iloc[-1] / line.iloc[0], 4), lakh_after_tax=pct(taxed.iloc[-1] / taxed.iloc[0], 4), index_lakh=pct(ix.iloc[-1] / ix.iloc[0], 4),
         years=years, years_ahead=[sum(y[2] > y[3] for y in full), len(full)],
-        month_ends=[1.0, *(pct(v, 4) for v in np.exp(m.cumsum()))], index_month_ends=[1.0, *(pct(v, 4) for v in np.exp(x.cumsum()))],
+        month_ends=[1.0, *(sig(v, 7) for v in np.exp(m.cumsum()))], index_month_ends=[1.0, *(sig(v, 7) for v in np.exp(x.cumsum()))],      # the change of one month is read from two of them
         bought=len(a.trades), sold=len(sold), sold_a_year=pct(len(sold) / span), won=pct(100 * np.mean([t.result > 0 for t in sold]), 0) if sold else None,
         middle_result=pct(100 * np.median([t.result for t in sold])) if sold else None,
         days_held=pct(np.median([(p.dates[t.sold] - p.dates[t.bought]).days for t in sold]), 0) if sold else None,
-        shares_held=pct(np.mean(held)), fewest_held=int(min(held)), cash=pct(100 * np.mean([q["cash"] for q in a.reviews])), waits=waits(a),
+        single=single_sales(p, sold),
+        shares_held=pct(a.many.mean()), fewest_held=int(a.many.min()), cash=pct(100 * a.cash.mean()), waits=waits(a),       # on an average day, not at the reviews: a stop leaves cash between them
         why={k: sum(t.why == k for t in sold) for k in ac.WHY if any(t.why == k for t in sold)}, after_a_sale=by_rule(sales))
     if r.amount:
         out["amount"] = dict(start=r.amount, end=pct(r.amount * line.iloc[-1], 0), end_after_tax=pct(r.amount * taxed.iloc[-1], 0), too_dear=a.whole.get("too_dear", 0))
     if rows:
         out["trades"] = trade_rows(p, a, p.lag(r))
+    if lines:
+        out |= dict(line=line, index=ix, account=a)
     return out

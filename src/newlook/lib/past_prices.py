@@ -15,6 +15,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.core import once
 from src.core.logger import logger
 from src.newlook.lib.book_figures import to_show
 
@@ -52,17 +53,56 @@ def counted(part: str, day: pd.Timestamp | None = None, path: Path | None = None
 def tested_since_1999(path: Path = TESTED) -> dict | None:
     """The fall since July 1999 as the Backtest page has it: {pct, from, low, back, since, to, at_once}, None without its file. It stands before the
     Sunday job's own count, so that no two pages tell two falls: that page lets a share that closed at its daily limit wait until it can be sold (S349),
-    which the Sunday job's run does not. `at_once`: the fall when every such share is sold all the same."""
+    which the Sunday job's run does not. `at_once`: the fall when every such share is sold all the same; `other_days`:
+    the smallest and the largest fall of the same rule bought on other days of the month."""
     try:
         whole = _held(path)
         deep, dealt = whole["R"]["jan"]["deep"], {q["setting"]: q["worst_fall"] for q in whole["locked"]}
         return {"pct": whole["own"]["sets"][0]["fall"], "from": deep["from"], "low": deep["low"], "back": deep["whole"], "since": min(q[1] for q in whole["buys"]),
-                "to": whole["F"]["last"], "at_once": dealt["trade anyway"]}
+                "to": whole["F"]["last"], "at_once": dealt["trade anyway"], "other_days": (whole.get("J") or {}).get("days")}
     except FileNotFoundError:
         return None
     except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
         logger.warning("%s: the fall since 1999 could not be read (%s); the Sunday job's stands.", path.name, type(exc).__name__)
         return None
+
+
+EXPECTED_LEAD = 5           # points a year before tax that we expect of the rule, a little under half of its past lead (S386, docs/archive/S386_ODDS/README.md)
+SURE = 1.645 + .842         # a lead counts as told from luck at 5 in 100, and is found so in 8 of 10 cases
+
+
+def years_to_tell(path: Path = TESTED) -> dict | None:
+    """In how many years a lead of EXPECTED_LEAD stands clear of luck in 8 of 10 cases, to the nearest five: {"lead", "years"}. The sum behind the
+    sentence of the Backtest page ("about 65 years"), from that page's own months since July 1999; None without its file."""
+    try:
+        months = pd.DataFrame([[r[1], r[3]] for r in _held(path)["months"]], columns=["rule", "index"]).astype(float)
+        lead = np.log1p(months["rule"] / 100) - np.log1p(months["index"] / 100)
+        swing = float(lead.std(ddof=0)) * 12 ** .5 * 100
+        return {"lead": EXPECTED_LEAD, "years": int(5 * round((SURE * swing / EXPECTED_LEAD) ** 2 / 5))} if len(months) > 60 else None
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+        logger.warning("%s: its months could not be read (%s); the Dashboard names no years for it.", path.name, type(exc).__name__)
+        return None
+
+
+def rule_by_weather(index: pd.Series, near: str, path: Path = TESTED) -> dict | None:
+    """The rule's lead over the Nifty 500, in points a month, after months that ended with the index above and below its 200-day average: {"long": since
+    2010, "near": since the month `near`, "near_from"}. From the months of the Backtest page's file (shares of the Nifty 500); None without it."""
+    try:
+        held = pd.DataFrame([[r[0], r[1] - r[3]] for r in _held(path)["months"]], columns=["month", "lead"])
+    except (OSError, ValueError, KeyError, TypeError, IndexError):
+        return None
+    s = index.dropna().sort_index()
+    above = (s > s.ewm(span=200, min_periods=160).mean())[159:]      # the site's average: recent days count more
+    above = above.groupby(above.index.to_period("M")).last()
+    lead = pd.Series(held["lead"].to_numpy(float), index=pd.PeriodIndex(held["month"], freq="M"))
+    before = pd.Series(above.reindex(lead.index - 1).to_numpy(), index=lead.index)
+    halves = lambda a: [lead[a:][before[a:] == w] for w in (True, False)]  # noqa: E731
+    long, late = halves("2010-01"), halves(near)
+    if min(map(len, [*long, *late])) < 12:
+        return None
+    return {"long": [to_show(x.mean()) for x in long], "near": [to_show(x.mean()) for x in late], "near_from": near}
 
 
 def in_cash(path: Path = TESTED) -> list[list]:
@@ -85,12 +125,13 @@ def in_cash(path: Path = TESTED) -> list[list]:
 
 
 def rule_on_past_prices(path: Path = FILE, day: pd.Timestamp | None = None, *, way: bool = False) -> dict:
-    """What the site holds of the rule on past prices: {"fell_pct", "index_fell_pct", "since", "to"}, {} without the file. `way`: with
+    """What the site holds of the rule on past prices: {"fell_pct", "index_fell_pct", "since", "to", "a_year_pct", "index_a_year_pct"}, {} without the file. `way`: with
     how it fell and came back by week, from the weekly file; left out when the two files do not tell of the same fall. `since_1999`: the fall since
     July 1999, the Backtest page's before the weekly file's."""
     try:
         run = _held(path)["total_market_universe"]
-        out = {"fell_pct": to_show(-run["rule"][1] * 100, 1), "index_fell_pct": to_show(-run["total_market"][1] * 100, 1), "since": run["from"], "to": run["to"]}
+        out = {"fell_pct": to_show(-run["rule"][1] * 100, 1), "index_fell_pct": to_show(-run["total_market"][1] * 100, 1), "since": run["from"], "to": run["to"],
+               "a_year_pct": to_show(run["rule"][0] * 100, 1), "index_a_year_pct": to_show(run["total_market"][0] * 100, 1)}
     except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
         logger.warning("%s: the rule on past prices could not be read (%s); the page says so.", path.name, type(exc).__name__)
         return {}
@@ -105,15 +146,18 @@ def rule_on_past_prices(path: Path = FILE, day: pd.Timestamp | None = None, *, w
     return out
 
 
+DRAWN = 160                 # the average of 200 days stands in a picture once a share has so many closes
+
+
 def average_200(closes: pd.Series, record: pd.Series | None) -> pd.Series:
     """The average of 200 days as every page prints it: the record's own, which the rule sells by (S373). `record`: the closes it is counted on. They
     begin at the end of September 2024, so until the average has forgotten its first day (400 sessions) the one over all `closes` stands."""
-    of = lambda x: x.ewm(span=200, min_periods=160).mean()  # noqa: E731
+    of = lambda x: x.ewm(span=200, min_periods=DRAWN).mean()  # noqa: E731
     if record is None:
         return of(closes)
     own = of(record)
     if len(record) and record.index[0] > closes.index[0] + pd.Timedelta(days=10):
-        at = record.index[400 if len(record) > 400 else min(160, len(record) - 1)]
+        at = record.index[400 if len(record) > 400 else min(DRAWN, len(record) - 1)]
         own = pd.concat([of(closes)[:at - pd.Timedelta(days=1)], own[at:]])
     return own
 
@@ -131,6 +175,7 @@ def results_day(path: Path = RESULTS_DAY) -> dict | None:
 def one_block(frame: pd.DataFrame) -> pd.DataFrame:
     """The same closes in one piece of memory. Joined and re-indexed frames keep a piece for every company, and the ranking of a past day
     then takes seven times as long (1.1 s against 7.5 s for 14 days of the 750, 31 December 2026); the answers are the same."""
+    once.step()
     return pd.DataFrame(frame.to_numpy("float64", copy=True), index=frame.index, columns=frame.columns)
 
 
@@ -183,6 +228,7 @@ def daily(own: pd.DataFrame, wanted, since: str, filed: bool = False) -> tuple[p
     which are daily for about the last year. `filed`: the long file's closes to its last day, as the counts of data/breadth_history.csv and the
     questions of past prices are made from them; else the last MONTHS are the site's own (`on_ours`)."""
     from src.loaders import nse_long
+    once.step()
     wanted = sorted(set(wanted) | set(own.columns))
     long = nse_long.load_columns(wanted, start=pd.Timestamp(since))
     return join(long, own, None if filed else own.index[-1] - pd.DateOffset(months=MONTHS)), None if long is None or long.empty else min(long.index[-1], own.index[-1])

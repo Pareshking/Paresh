@@ -15,7 +15,7 @@ T = pd.Timestamp
 
 def sentence(first: str, asked: list[dict]) -> list[str]:
     """What one of the page's sentences reads for each day `asked`."""
-    return said("let T='';const put=(k,v)=>{T=v};(" + cut("indices", first, ")},\n") + ")})();const out=T;", asked, "const " + cut("indices", "full=s=>", ",months=") + ";" + cut("indices", "const ofLists=", "\n"))
+    return said("let T='';const put=(k,v)=>{T=v};(" + cut("indices", first, ")},\n") + ")})();const out=T;", asked, "const " + cut("indices", "full=s=>", ",months=") + ";" + cut("indices", "const ofChance=", "\n"))
 
 
 def test_a_week_with_a_holiday_goes_back_to_the_same_weekday():
@@ -47,10 +47,10 @@ def test_one_share_picked_at_random_is_each_of_them_once():
 def test_a_count_next_to_fifty_is_about_half():
     days = [dict(HELD=dict(blind={"2024": dict(lists_ahead_of_100=a), "2025": dict(lists_ahead_of_100=b)}), YEAR="2026", YEAREND=0, NOW="2026-12-31") for a, b in ((94, 15), (52, 15), (94, 48), (53, 1))]
     assert [t.replace("&nbsp;", " ") for t in sentence("()=>{const R=Object.entries(HELD.blind", days)] == [
-        "One year decides too much. In 2024, 94 of 100 lists drawn by chance beat the Nifty 500. In 2025 only 15 did.",
-        "One year decides too much. In 2024, about half of the lists drawn by chance beat the Nifty 500. In 2025 only 15 did.",
-        "One year decides too much. In 2024, 94 of 100 lists drawn by chance beat the Nifty 500. In 2025 about half did.",
-        "One year decides too much. In 2024, 53 of 100 lists drawn by chance beat the Nifty 500. In 2025 almost none did."]
+        "One year decides too much. In 2024, 94 of 100 random portfolios beat the Nifty 500. In 2025 only 15 did.",
+        "One year decides too much. In 2024, about half of the random portfolios beat the Nifty 500. In 2025 only 15 did.",
+        "One year decides too much. In 2024, 94 of 100 random portfolios beat the Nifty 500. In 2025 about half did.",
+        "One year decides too much. In 2024, 53 of 100 random portfolios beat the Nifty 500. In 2025 almost none did."]
 
 
 def test_records_are_counted_from_the_day_of_the_markets_top():
@@ -69,9 +69,9 @@ def test_how_many_of_those_that_left_had_fallen():
     days = [dict(HELD=dict(left=dict(since="2025-12-31", left=99, stayed=651, mid=[-17.4, -8.0], after=[5, 15], fell=f))) for f in ([71, 99], [99, 99], [28, 99], [0, 99], [48, 96], [97, 97])]
     piece = cut("indices", "part('left',", "\npart('counted'")
     said_ = said("const at={},$=k=>at[k]??={},part=(k,f)=>f();" + piece + ";const out=[at['#leftsum'].textContent,at['#leftsay'].textContent];", days, cut("indices", "const p0=", "\n") + ";const " + cut("indices", "full=s=>", ",months=") + ";")
-    assert [s for s, _ in said_] == ["99 companies. Most of them had fallen, 71 of 99.", "99 companies. All of them had fallen.", "99 companies. Fewer than half of them had fallen, 28 of 99.",
-                                     "99 companies. None of them had fallen.", "99 companies. Half of the 96 whose prices we hold had fallen, 48 of 96.", "99 companies. All of the 97 whose prices we hold had fallen."]
-    assert said_[0][1].replace("\xa0", " ") == "Since 31 December 2025, 99 companies left the 750. Most of them had fallen, 71 of 99: their middle share −17%, that of the 651 that stayed −8%."
+    assert [s for s, _ in said_] == ["99 companies. Most of them stand lower today than a year ago, 71 of 99.", "99 companies. All of them stand lower today than a year ago.", "99 companies. Fewer than half of them stand lower today than a year ago, 28 of 99.",
+                                     "99 companies. None of them stand lower today than a year ago.", "99 companies. Half of the 96 whose prices we hold stand lower today than a year ago, 48 of 96.", "99 companies. All of the 97 whose prices we hold stand lower today than a year ago."]
+    assert said_[0][1].replace("\xa0", " ") == "Since 31 December 2025, 99 companies left the 750. Most of them stand lower today than a year ago, 71 of 99: their middle share −17%, that of the 651 that stayed −8%."
 
     a, b = T("2025-12-31"), T("2026-12-31")
     px = pd.DataFrame([[100.0] * 5, [80.0, 90.0, 100.0, 130.0, 105.0]], index=[a, b], columns=["DOWN", "LESS", "SAME", "UP", "STAYS"])

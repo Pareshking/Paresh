@@ -33,12 +33,13 @@ def test_the_frame_tells_a_wrong_address_and_keeps_the_line():
 
 # ── the chosen list goes with the reader ──────────────────────────────────────
 
-def listed(address: str, kept: str | None, state: dict | None = None) -> list:
+def listed(address: str, kept: str | None, state: dict | None = None, kept_after: bool = False) -> list | str:
     """[the list a page starts with, its address after]. `state`: what this entry of the browser's history was seen with."""
     a = THEME.index("const listWord=")
     words = THEME[a:THEME.index("\n", THEME.index("const listFirst=", a))]
-    stubs = "let A='';const location={get search(){return new URL(A).search},get hash(){return new URL(A).hash},get href(){return A}},history={state:STATE,replaceState:(s,t,u)=>{history.state=s;A=String(u)}},localStorage={getItem:()=>KEPT,setItem:(k,v)=>{KEPT=v}};"
-    return said("A=U;" + words + ";const out=[listFirst(),A];", [dict(U=address, KEPT=kept, STATE=state)], stubs)[0]
+    stubs = "let A='',NOW;const location={get search(){return new URL(A).search},get hash(){return new URL(A).hash},get href(){return A}},history={state:STATE,replaceState:(s,t,u)=>{history.state=s;A=String(u)}},localStorage={getItem:()=>NOW??KEPT,setItem:(k,v)=>{NOW=v}};"
+    got = said("A=U;" + words + ";const out=[listFirst(),A,NOW??KEPT];", [dict(U=address, KEPT=kept, STATE=state)], stubs)[0]
+    return got[2] if kept_after else got[:2]
 
 
 def test_a_page_opened_from_the_menu_shows_the_list_chosen_last_and_says_so_in_its_address():
@@ -46,6 +47,14 @@ def test_a_page_opened_from_the_menu_shows_the_list_chosen_last_and_says_so_in_i
     assert listed("https://x.in/actions", None) == ["tm", "https://x.in/actions"]
     assert listed("https://x.in/actions?list=nifty1000", "small") == ["n1000", "https://x.in/actions?list=nifty1000"]
     assert listed("https://x.in/portfolio#months", "small") == ["tm", "https://x.in/portfolio#months"]       # a link to a part means the Total Market
+    assert listed("https://x.in/screener#find", "small") == ["small", "https://x.in/screener?list=small#find"]      # "Find a share" of the menu means none (D1)
+
+
+def test_the_list_of_a_link_goes_along_from_there():
+    """Opened by a link with ?list=small, the page showed Smaller companies and every page of its menu Total Market (D7)."""
+    assert listed("https://x.in/?list=small", None, None, kept_after=True) == "small"
+    assert listed("https://x.in/", "small", {"list": "tm"}, kept_after=True) == "tm"                          # after Back: what stands on the screen
+    assert listed("https://x.in/portfolio#months", "small", None, kept_after=True) == "small"                 # a link to a part is no choice
 
 
 def test_back_shows_the_list_this_page_was_seen_with_and_a_link_names_it():
@@ -98,7 +107,7 @@ def test_the_indices_count_months_as_market_does():
 def test_a_younger_list_names_a_share_past_the_last_place():
     young = said(cut("portfolio", "const crossed=", ";\n") + ";" + cut("portfolio", "const overLine=", "\n") + "\nconst out=overLine({line:20,buffer:90,shares:S});",
                  [dict(F={"rules": {"place": 90, "price": 20}}, S=[dict(s="A", hi=-4.0, st="sell", rule="place", pl=100), dict(s="B", hi=-3.0, st="hold", rule="place", pl=8)])], "const brief=s=>s,list3=and;")
-    assert young == ["One is past a selling line of the rules from January 2027: A, 100th, below 90th place."]
+    assert young == ["One is past a selling limit of the rules from January 2027: A, 100th of those that pass both filters, past 90th place."]
 
 
 # ── Dashboard ─────────────────────────────────────────────────────────────────
@@ -109,7 +118,7 @@ DASH = (pages.STATIC / "pages/dashboard/page.js").read_text(encoding="utf-8")
 def test_the_first_screen_names_the_deepest_fall_the_site_knows():
     """37% stood there alone; the Backtest page opens with 66% (S415, both audits)."""
     said_ = DASH[DASH.index("sure('sure1'"):DASH.index("put('next'", DASH.index("sure('sure1'"))]
-    assert "E9.pct" in said_ and said_.index("E9.pct,0)} at worst since") < said_.index("R.fell_pct,0)} since") and "We have no such test of this list" in said_
+    assert "E9.pct" in said_ and said_.index("E9.pct,0)} at worst since") < said_.index("R.fell_pct,0)} since") and said_.index("This portfolio was never tested on past prices") < said_.index("E9.pct")
     assert "lost:Math.round(DP*p/100)" in DASH          # the savings are counted with the same fall
 
 

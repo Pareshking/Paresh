@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import threading
 import time
+import zlib
 from collections import OrderedDict
 from dataclasses import dataclass, field
 from typing import Any
@@ -26,8 +27,11 @@ GONE_S = 12             # a page that has not asked for so long is closed
 IDLE_S = 600            # then the prices are let go
 LOOK_S = 0.5            # how often a test that waits for a page looks again
 PAGE_MB = 500           # what the making of a page takes beside them: with less room than that they are let go before
+MANY_RUNS = ("costs", "days")      # of PARTS: takes runs of its own, one after another
 USUAL_S = {False: 6, True: 15, "slow": 90}      # until this process has run one; True: its list's prices have to be read first; slow: `slow()`
-KEPT = 40               # results, about 15 KB each
+KEPT = 40               # results, about 15 KB each, and what was counted for an opened fold, packed
+PARTS = {"costs": 3, "trades": 1, "sectors": 1, "days": 30}       # what is counted only when its fold is opened (src/engine/owntest/parts.py), and the seconds it takes when the prices are at hand
+AT_HAND = ("trades", "sectors")         # of PARTS: the test leaves it with the prices, so it takes no second run unless another test came between
 WAITING = 6             # more readers than this are sent away with a sentence
 LONGEST = 1500          # signs of an address
 
@@ -53,10 +57,11 @@ class Job:
     result: dict | None = None
     cold: bool = True           # the prices of its list are not at hand
     slow: bool = False
+    want: str = ""              # one of PARTS; "": the test itself
 
     @property
     def kind(self) -> bool | str:
-        return "slow" if self.slow else self.cold
+        return "slow" if self.slow and self.want not in AT_HAND else self.want or self.cold
 
     @property
     def open(self) -> bool:
@@ -64,25 +69,25 @@ class Job:
 
 
 class Bench:
-    def __init__(self, run=None):
-        self.run = run or run_one
+    def __init__(self, run=None, more=None):
+        self.run, self.more = run or run_one, more or part_of
         self.turn = threading.Condition()
         self.line: list[Job] = []
         self.jobs: OrderedDict[str, Job] = OrderedDict()
         self.kept: OrderedDict[tuple, dict] = OrderedDict()
-        self.took: dict[bool | str, list[float]] = {k: [] for k in USUAL_S}
+        self.took: dict[bool | str, list[float]] = {k: [] for k in (*USUAL_S, *PARTS)}
         self.worker: threading.Thread | None = None
         self.shut = False                       # the first in the line waits for the site to have made a page
         self.held: dict[str, Any] = {}          # the one list's panel, and the live rules over the months asked for
 
-    def ask(self, id_: str, text: str) -> dict:
-        """A new test, or how far it is."""
+    def ask(self, id_: str, text: str, want: str = "") -> dict:
+        """A new test, or one of PARTS of it, or how far it is."""
         from src.engine.owntest import settings
         from src.newlook.figures import backtest
         with self.turn:
             job = self.jobs.get(id_)
             if job is None:
-                job = self.jobs[id_] = Job(id_, text)
+                job = self.jobs[id_] = Job(id_, text, want=want)
                 while len(self.jobs) > 200:
                     self.jobs.popitem(last=False)
                 try:
@@ -90,10 +95,12 @@ class Bench:
                         raise settings.CannotRun("", "This address is too long to be a test.")
                     rules = settings.read(text).rules
                     job.cold, job.slow = self.held.get("list") != rules.list, slow(rules)
+                    if want and later(rules)[want] is None:
+                        raise settings.CannotRun("", "This is not counted for rules that rank the whole index on most evenings.")
                 except settings.CannotRun as no:
                     job.state, job.words = "cannot", str(no)
-                if job.open and (told := self.kept.get((text, backtest.last_day()))) is not None:
-                    job.state, job.result = "done", told                    # run before: it waits for nobody
+                if job.open and (told := self.kept.get((text, backtest.last_day(), want))) is not None:
+                    job.state, job.result = "done", _open(told)                    # run before: it waits for nobody
                 self._sweep()
                 if job.open and len(self.line) >= WAITING:
                     job.state = "full"
@@ -124,7 +131,8 @@ class Bench:
     def usual(self, job: Job) -> int:
         """Seconds a test like this one takes: the middle of the last nine."""
         took = self.took[job.kind]
-        return max(1, round(sorted(took)[len(took) // 2])) if took else USUAL_S[job.kind]
+        usual = PARTS[job.want] if job.kind == job.want else USUAL_S[job.kind]
+        return max(1, round(sorted(took)[len(took) // 2])) if took else usual
 
     def _told(self, job: Job) -> dict:
         ahead = self.line.index(job) if job in self.line else 0
@@ -186,7 +194,7 @@ class Bench:
     def _result(self, job: Job, beat) -> tuple[dict, bool]:
         from src.newlook.figures import backtest
         last = backtest.last_day()
-        key = (job.text, last)
+        key = (job.text, last, job.want)
         if key not in self.kept:
             def page_is_made() -> None:
                 self.shut = True
@@ -200,45 +208,144 @@ class Bench:
                     self.shut, job.began = False, time.monotonic()          # the waiting is no part of how long a test takes
                     beat(0.0)
                     before = self.held.get("list")
-                    self.kept[key] = self.run(job.text, last, beat, self.held)
+                    self.kept[key] = self.run(job.text, last, beat, self.held) if not job.want else _packed(self.more(job.want, job.text, last, beat, self.held))
                     job.cold = before != self.held.get("list")
             finally:
                 self.shut = False
             while len(self.kept) > KEPT:
                 self.kept.popitem(last=False)
-            return self.kept[key], True
+            return _open(self.kept[key]), True
         self.kept.move_to_end(key)
-        return self.kept[key], False
+        return _open(self.kept[key]), False
+
+
+def _packed(part: dict) -> bytes:
+    """A part as it is kept: one of 1,467 trades is ten times the size of a result."""
+    return zlib.compress(json.dumps(part).encode(), 6)
+
+
+def _open(kept: dict | bytes) -> dict:
+    return json.loads(zlib.decompress(kept)) if isinstance(kept, bytes) else kept
+
+
+def later(r) -> dict[str, int | None]:
+    """What else can be counted of a run when its fold is opened, and in about how many seconds; None: not for these rules, whose runs take a minute each."""
+    return {k: None if slow(r) and k in MANY_RUNS else USUAL_S["slow"] if slow(r) and k not in AT_HAND else s for k, s in PARTS.items()}
+
+
+def part_of(want: str, text: str, last: str, beat, held: dict[str, Any]) -> dict:
+    """One of PARTS, for the reader's rules and for today's rule, each over the months of the test. What today's rule gave is kept with the prices.
+    The trades are those of the test alone: today's rule has its own list on the page."""
+    from src.engine.owntest import parts, settings
+    t = settings.read(text)
+    beat(0.0)
+    live, end = _today(t), None if "to" in t.changes else pd.Timestamp(last)
+    level, name = _index(t.rules)
+    lives, out = held.setdefault("parts", {}), {}
+    text_, last_, left = held.get("at_hand") or ("", "", {})
+    got = left.get(want) if (text_, last_) == (t.text, last) else None
+    if want == "trades":
+        got = got or parts.trades(_prices(t, held), t, level, end, beat)
+        return {"part": want, **got, "names": called(got["codes"])}
+
+    def count(test, a: float, b: float) -> dict:
+        if test is t and got:
+            return got
+        beat(a)
+        return getattr(parts, want)(_prices(test, held), test, level, end, lambda x: beat(a + x * (b - a)))
+
+    def today(a: float, b: float) -> None:
+        key = (want, live.text, last, name)
+        if key not in lives:
+            _keep(lives, key, count(live, a, b))
+        out["live"] = lives[key]
+    if t.text == live.text:
+        today(0.02, 0.97)
+    else:       # the list at hand first
+        first = held.get("list") == live.rules.list != t.rules.list
+        if first:
+            today(0.02, 0.5)
+        out["yours"] = count(t, 0.5 if first else 0.02, 0.97 if first else 0.5)
+        if not first:
+            today(0.5, 0.97)
+    return {"part": want, **out, **parts.between(want, out.get("yours"), out["live"])}
+
+
+def _keep(lives: dict, key: tuple, what: Any) -> None:
+    """What today's rule gave over some months stays beside the prices, for the last 24 such spans."""
+    lives[key] = what
+    while len(lives) > 24:
+        lives.pop(next(iter(lives)))
+
+
+def _index(rules) -> tuple[Any, str | None]:
+    """(the closes of the index beside a test, its name when it is not the Nifty 500): for the 750 the Nifty Total Market, as on every page of the portfolio that picks from them."""
+    from src.engine.owntest import files
+    own = files.level(rules.list) if rules.list == "nifty_total_market" else None
+    return (files.level("nifty_500"), None) if own is None else (own, "Nifty Total Market")
+
+
+def _today(t) -> Any:
+    """Today's rule over the months of a test, and no month before its list began."""
+    from src.engine.owntest import settings
+    dates = {k: v for k, v in t.changes.items() if k in ("from", "to")}
+    return settings.make({**dates, "from": str(t.rules.first)} if t.rules.first else dates)
 
 
 def run_one(text: str, last: str, beat, held: dict[str, Any]) -> dict:
-    """The test and, over the same months, the live rules: what the page prints of both. It ends where the page's own figures end."""
-    from src.engine.owntest import files, panel, results, settings
+    """The test and, over the same months, the live rules: what the page prints of both. It ends where the page's own figures end.
+
+    The live rules are run on the same prices, also over all months (S434): what the page's file holds of them was counted another day, and a test
+    that changes no trade stood ten lakh beside them for it. A run is kept with the prices, and one takes a second."""
+    from src.engine.owntest import parts, settings
     t = settings.read(text)
     beat(0.0)
-    p = _panel(t.rules.list, held)
-    if t.rules.locked and p.lock is None:           # without the days at a price limit nothing would wait, and the gap to the live rules would be that
-        raise panel.Missing("the days a share stood at its price limit")
-    level = files.level("nifty_500")
-    beat(0.02)
     dates = {k: v for k, v in t.changes.items() if k in ("from", "to")}
-    whole = t.rules.first == 0 and "to" not in dates
     end = None if "to" in dates else pd.Timestamp(last)
-    yours = results.own_run(p, t, level, end=end, beat=lambda x: beat(0.02 + x * (0.96 if whole else 0.6)), rows=False)
-    out = {"text": t.text, "last": last, "yours": short(yours), "live": None}
-    if not whole:
-        # beside a shorter test the live rules are begun anew in the same month, on their own list
-        months = {**dates, "from": str(t.rules.first)}
-        key = (settings.write(months), last)
-        lives = held.setdefault("live", {})
+    live = _today(t)
+    key, lives = (live.text, last, t.rules.list == "nifty_total_market"), held.setdefault("live", {})
+
+    def ran(test, a: float, b: float) -> tuple[dict, Any]:
+        p, (level, name) = _prices(test, held), _index(t.rules)
+        beat(a)
+        out, line, account = counted(p, test, level, end, lambda x: beat(a + x * (b - a)))
+        lay = parts.lay(p, account)
+        if test is t:
+            held["at_hand"] = t.text, last, {"trades": parts.listed(p, t.rules, account), "sectors": lay}     # of the last test alone: its folds are opened next, if at all
+        if test.text == live.text:
+            _keep(held.setdefault("parts", {}), ("sectors", live.text, last, name), lay)
+        return out, line
+
+    def today(a: float, b: float) -> None:
         if key not in lives:
-            q = _panel("nifty_500", held)
-            beat(0.65)
-            lives[key] = short(results.own_run(q, settings.make(months), level, end=end, beat=lambda x: beat(0.65 + x * 0.33), rows=False))
-            while len(lives) > 24:
-                lives.pop(next(iter(lives)))
-        out["live"] = lives[key]
-    return out
+            _keep(lives, key, ran(live, a, b))
+    same = t.text == live.text
+    # a list is read once: the one at hand, or the one the next test will want, stands last
+    if not same and t.rules.list != live.rules.list and held.get("list") != t.rules.list:
+        today(0.02, 0.3)
+    yours, line = ran(t, 0.35 if key in lives else 0.02, 0.96 if key in lives else 0.6) if not same or key not in lives else lives[key]
+    if same:
+        lives[key] = yours, line
+    today(0.62, 0.96)
+    beat(0.97)
+    name = _index(t.rules)[1]
+    return {"text": t.text, "last": last, "more": later(t.rules), **({"index": name} if name else {}), "yours": yours, "live": {k: v for k, v in lives[key][0].items() if k != "ix"}, "beside": None if same else against(line, lives[key][1], yours["cash"] - lives[key][0]["cash"])}
+
+
+def counted(p, test, level, end, beat) -> tuple[dict, Any, Any]:
+    """(what the page prints of one run, its daily closes, the run itself)."""
+    from src.engine.owntest import measures, results
+    o = results.own_run(p, test, level, end=end, beat=beat, rows=False, lines=True)
+    out = short(o)
+    out["st"], out["ix"]["st"] = measures.one(o["line"], o["index"]), measures.one(o["index"], o["index"])
+    out["sure"] = measures.beside(o["line"], o["index"])
+    return out, o["line"], o["account"]
+
+
+def against(line, live, cash: float) -> dict:
+    """The test beside the live rules, and those with as much more of their money in cash as the test had (`cash`, points)."""
+    from src.engine.owntest import measures
+    return {**measures.beside(line, live), "cash": measures.with_cash(live, cash / 100) if cash > 0 else None}
 
 
 def _panel(key: str, held: dict[str, Any]) -> Any:
@@ -250,20 +357,50 @@ def _panel(key: str, held: dict[str, Any]) -> Any:
     return held["panel"]
 
 
+def _prices(test, held: dict[str, Any]) -> Any:
+    from src.engine.owntest import panel
+    p = _panel(test.rules.list, held)
+    if test.rules.locked and p.lock is None:    # without the days at a price limit nothing would wait, and the gap to the live rules would be that
+        raise panel.Missing("the days a share stood at its price limit")
+    return p
+
+
+def named(single: dict | None) -> dict | None:
+    """The best and the worst sales with the companies' names."""
+    if not single:
+        return single
+    who = [r[0] for k in ("best", "worst") for r in single[k]]
+    name = dict(zip(who, called(who), strict=True))
+    return {**single, **{k: [[name[r[0]], *r[1:]] for r in single[k]] for k in ("best", "worst")}}
+
+
+def called(codes: list[str]) -> list[str]:
+    """The companies' names: as the page has them, which knows those that left the exchange too, else as the exchange lists them."""
+    from src.newlook.lib import names, version
+    try:
+        whole = json.loads(version.held("backtest_page.json").read_text(encoding="utf-8"))
+        known = dict(zip(*(whole[k] for k in ("codes", "names")), strict=True))
+    except (OSError, ValueError, KeyError) as exc:
+        logger.warning("the names of the Backtest page could not be read (%s): the exchange's list alone", type(exc).__name__)
+        known = {}
+    now = names.listed()
+    return [names.full(s, now[s]) if s in now else known.get(s, s) for s in codes]
+
+
 def short(o: dict) -> dict:
     """What the page prints of one run (results.own_run), in its own short names."""
     from src.engine.rebalance_calendar import closes_month
     done = closes_month(o["last"])          # a year is whole when its last session is in, as on the page
     whole = [y for y in o["years"] if y[1] == 12 and (done or str(y[0]) != o["last"][:4])]
     return {"y": o["a_year"], "t": o["after_tax"], "fall": o["fall"], "l": o["lakh"], "lt": o["lakh_after_tax"], "ah": [sum(y[2] > y[3] for y in whole), len(whole)], "tr": o["sold_a_year"], "me": o["month_ends"],
-            "cash": o["cash"], "n": o["shares_held"], "few": o["fewest_held"], "won": o["won"], "days": o["days_held"], "waits": o["waits"], "idle": o["idle"], "amount": o.get("amount"),
+            "cash": o["cash"], "n": o["shares_held"], "few": o["fewest_held"], "won": o["won"], "days": o["days_held"], "one": named(o.get("single")), "waits": o["waits"], "idle": o["idle"], "amount": o.get("amount"),
             "first": o["first"], "last": o["last"], "months": o["months"], "b10": o["before_2010"], "s10": o["since_2010"],
             "ix": {"y": o["index_a_year"], "t": o["index_after_tax"], "fall": o["index_fall"], "l": o["index_lakh"], "me": o["index_month_ends"]}}
 
 
 def bench() -> Bench:
     held = code_reload.PERSISTENT.setdefault("newlook_bench", {})
-    if "bench" not in held:
+    if not hasattr(held.get("bench"), "more"):      # none yet, or one of before S434 that counts no fold
         held["bench"] = Bench()
     return held["bench"]
 
@@ -271,13 +408,16 @@ def bench() -> Bench:
 # ── the way from the page and back ────────────────────────────────────────────
 
 def answer(asked: Any, session: str) -> dict:
-    """What the browser's message gets: {do: run|look|stop, id, test, off: the test this one takes the place of}. Anything else gets nothing."""
+    """What the browser's message gets: {do: run|look|stop, id, test, want: one of PARTS, off: the test this one takes the place of}. Anything else gets nothing."""
     if not isinstance(asked, dict) or not isinstance(asked.get("id"), str) or not isinstance(asked.get("test"), str):
         return {}
     id_ = f"{session}:{asked['id'][:40]}"
     if isinstance(asked.get("off"), str):
         bench().stop(f"{session}:{asked['off'][:40]}")
-    told = bench().stop(id_) if asked.get("do") == "stop" else bench().ask(id_, asked["test"])
+    want = asked.get("want", "")
+    if want and (not isinstance(want, str) or want not in PARTS):
+        return {}
+    told = bench().stop(id_) if asked.get("do") == "stop" else bench().ask(id_, asked["test"], want)
     return {**(told or {}), "id": asked["id"][:40], "n": asked.get("n") if isinstance(asked.get("n"), int) else 0}
 
 

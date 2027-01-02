@@ -83,20 +83,23 @@ def worst(y: System, index: pd.Series, a, b) -> dict:
     return {"day": [number(own[d]), number(ix.get(d)), iso(d)], "swing": number(both.iloc[:, 0].std(ddof=0) / both.iloc[:, 1].std(ddof=0)) if len(both) >= 20 else None}
 
 
+OVER = (4, 20)      # trading days a lead is counted over; the first as on the Dashboard, whose falls are of four days (four_sessions_pct and four_days of market_figures.py)
+
+
 def last_days(y: System, index: pd.Series, start: pd.Timestamp, n: int = 20) -> dict:
-    """The last n live days: [day, the list, its index, points, points over 5 days, over 20 days], and how many live days it was ahead."""
+    """The last n live days: [day, the list, its index, points, points over the days of OVER], `over` itself, and how many live days it was ahead."""
     eq, ix = y.series.equity, index.reindex(y.series.equity.index).ffill()
     if index.index[-1] < y.as_of:
         ix[index.index[-1] + pd.Timedelta(days=1):] = np.nan
     live = eq[start:].index[1:]
     lead = lambda k: (eq.pct_change(k) - ix.pct_change(k, fill_method=None)) * 100  # noqa: E731
-    one, five, twenty = lead(1), lead(5), lead(20)
+    one, near, far = lead(1), *(lead(k) for k in OVER)
     known = one[live].dropna()
     pos = {d: i for i, d in enumerate(eq.index)}
     at0 = pos[start] if start in pos else 0
     rows = [[iso(d), number(eq.pct_change()[d] * 100, 4), number(ix.pct_change(fill_method=None)[d] * 100, 4), number(one[d], 4),
-             number(five[d], 4) if pos[d] - 5 >= at0 else None, number(twenty[d], 4) if pos[d] - 20 >= at0 else None] for d in live[-n:]]
-    return {"rows": rows, "ahead": int((known > 0).sum()), "of": len(known)}
+             number(near[d], 4) if pos[d] - OVER[0] >= at0 else None, number(far[d], 4) if pos[d] - OVER[1] >= at0 else None] for d in live[-n:]]
+    return {"rows": rows, "over": list(OVER), "ahead": int((known > 0).sum()), "of": len(known)}
 
 
 # ── by month ──────────────────────────────────────────────────────────────────
@@ -216,8 +219,8 @@ def because(reason: str) -> str:
             m = re.search(find, reason)
             if key == "52" and m:       # the engine names the part of the high that is left: 80%
                 return words % (100 - int(m[1]) if int(m[1]) >= 50 else int(m[1]))
-            if m and m[1] == "200":        # the rules from January 2027 sell below both, and the engine names the longer one
-                return "below both its averages, of 200 and 50 days"
+            if m and m[1] == "200":        # the rules from January 2027 sell below both, and the engine names the longer one; told in the order the rule is used (S438): the 50-day one would have kept it
+                return "below its 200-day average and not above its 50-day one"
             place = re.search(r"#(\d+)", reason)
             return (words.replace("%s", m[1]) if m else words.replace(" %s", "")) + (f", place {place[1]}" if place else "")
     return "left the companies it chooses from" if re.search(r"universe|index|member|list", reason, re.I) else reason

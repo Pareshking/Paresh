@@ -9,6 +9,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from src.core import once
 from src.engine.metrics import drawdown
 from src.newlook.lib.book_figures import iso, number, to_show
 from src.newlook.lib.index_counts import falls as falls_of
@@ -38,6 +39,7 @@ class Moves:
 
 def lead(change: pd.Series, group: dict[str, str]) -> dict[str, list]:
     """{group: [points its middle company is ahead of the middle one of all, the middle one's own change, companies]}"""
+    once.step()
     of, middle = change.groupby(change.index.map(group)), change.median()
     return {g: [number(v.median() - middle, 4), number(v.median(), 4), len(v)] for g, v in of}
 
@@ -107,6 +109,17 @@ def explained(change: pd.Series, group: dict[str, str]) -> list:
         return [n, None]
     part = 1 - ((y - y.groupby(g).transform("mean")) ** 2).sum() / ((y - y.mean()) ** 2).sum()
     return [n, number((1 - (1 - part) * (n - 1) / (n - k)) * 100)]
+
+
+def explained_by_year(moves: Moves, members, group: dict[str, str], first: int = 2011) -> dict | None:
+    """`explained` for each calendar year that is over, with the members of its first day: the lowest, the middle and the highest of the years."""
+    from src.engine.rebalance_calendar import closes_month
+    end, parts = moves.days[-1], {}
+    for year in range(first, end.year + 1 if end.month == 12 and closes_month(end) else end.year):
+        a, b = (moves.days[moves.days <= pd.Timestamp(y, 12, 31)] for y in (year - 1, year))
+        if len(a) and (who := members(a[-1])) and (v := explained(moves(who, a[-1], b[-1]), group)[1]) is not None:
+            parts[year] = v
+    return {"first": min(parts), "last": max(parts), "low": to_show(min(parts.values()), 2), "middle": to_show(np.median(list(parts.values())), 2), "high": to_show(max(parts.values()), 2)} if len(parts) > 2 else None
 
 
 # ── does a lead last ──────────────────────────────────────────────────────────

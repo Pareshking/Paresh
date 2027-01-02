@@ -96,7 +96,7 @@ def asked(files):
 
 def run(tmp_path, p, monkeypatch, files=None):
     monkeypatch.setattr(job, "LEAST_SHARES", 2)
-    monkeypatch.setattr(job, "study", lambda *a: None)
+    monkeypatch.setattr(job, "study", lambda *a, **k: None)
     monkeypatch.setattr(job.Evening, "__init__", lambda self, ask=None: self.__dict__.update(ask=asked(files or {}), held={}, closed=False))
     assert job.main(["--pack", str(p), "--out", str(tmp_path)] + ([] if files is not None else ["--no-fetch"])) == 0
     return {k: tmp_path / k for k in ("at_limit.csv", "at_limit_history.parquet", "price_limits.json")}
@@ -150,12 +150,13 @@ def test_since_when_every_trade_is_delivered():
     assert pl.delivery_since(r) == {"A": ("BZ", pd.Timestamp("2026-12-23")), "NEW": ("BE", pd.Timestamp("2026-12-21"))}
 
 
-def write(tmp_path, as_of="2026-12-30"):
+def write(tmp_path, as_of="2026-12-30", limits_of="2026-12-30"):
     ev = pd.DataFrame([("2026-12-24", "RATNAVEER", "EQ", "L", 1, "c"), ("2026-12-29", "OLDNAME", "EQ", "L", 0, "x"), ("2026-12-30", "RATNAVEER", "EQ", "L", 1, "x"),
                        ("2026-12-29", "RATNAVEER", "EQ", "L", 0, "x"), ("2026-12-30", "UPPER", "EQ", "H", 1, "x")], columns=pl.COLUMNS)
     ev.head(1).assign(date=pd.to_datetime(ev["date"].head(1))).to_parquet(tmp_path / "h.parquet", index=False)
     ev.iloc[1:].to_csv(tmp_path / "r.csv", index=False)
-    job.write_state(tmp_path / "s.json", pd.Timestamp(as_of), {"RATNAVEER": ["EQ", 5, 83926350, None], "STLTECH": ["BE", 5, 10, "2026-05-14"]})
+    job.write_state(tmp_path / "s.json", pd.Timestamp(as_of), {"RATNAVEER": ["EQ", 5, 83926350, None], "STLTECH": ["BE", 5, 10, "2026-05-14"]},
+                    limits_of and pd.Timestamp(limits_of), pd.Timestamp(as_of))
     return dict(recent=tmp_path / "r.csv", history=tmp_path / "h.parquet", now=tmp_path / "s.json")
 
 
@@ -169,6 +170,52 @@ def test_the_reader(tmp_path):
     # asked for an evening the site does not hold yet: not known, which is not "none"
     late = pl.AtLimit("2026-12-31", cal, **write(tmp_path))
     assert not late.known and late.run("RATNAVEER") == 0
+
+
+def test_an_evening_without_the_exchanges_lists_keeps_their_own_day(tmp_path, monkeypatch, capsys):
+    """S430: the limits of the evening before were written under tonight's date, and nothing was said of a list that was simply not there."""
+    days = ["2026-12-28", "2026-12-29"]
+    both = {"security_29122026": SECURITIES, "sec_list_29122026": LIMITS}
+    with_it = [("2026-12-29", [("RATNAVEER", "EQ", 271.0, 275.0, 270.0, 271.0, 900)])]
+    run(tmp_path, pack(tmp_path, days, with_it), monkeypatch, both)
+    held = json.loads((tmp_path / "price_limits.json").read_text())
+    assert (held["as_of"], held["limits_of"], held["numbers_of"]) == ("2026-12-29",) * 3 and "not there" not in capsys.readouterr().out
+    later = pack(tmp_path, [*days, "2026-12-30"], [*with_it, ("2026-12-30", FALL)])
+    run(tmp_path, later, monkeypatch, both)
+    said = capsys.readouterr().out
+    assert "::warning::price limits: sec_list_30122026.csv is not there" in said and "NSE_CM_security_30122026.csv.gz is not there" in said
+    held = json.loads((tmp_path / "price_limits.json").read_text())
+    assert (held["as_of"], held["limits_of"], held["numbers_of"]) == ("2026-12-30", "2026-12-29", "2026-12-29")
+    assert held["shares"]["RATNAVEER"] == ["EQ", 5, 83926350, None]                         # what was not given stays, under its own day
+    later = pack(tmp_path, [*days, "2026-12-30", "2026-12-31"], [*with_it, ("2026-12-30", FALL), ("2026-12-31", FALL)])
+    run(tmp_path, later, monkeypatch, both)
+    held = json.loads((tmp_path / "price_limits.json").read_text())
+    assert (held["as_of"], held["limits_of"]) == ("2026-12-31", "2026-12-29") and held["shares"]["RATNAVEER"][1] == 5      # a second evening without it
+    run(tmp_path, later, monkeypatch, both | {"sec_list_31122026": LIMITS})                  # the list came late, the other did not
+    s = pl.state(tmp_path / "price_limits.json")
+    assert s["limits_of"] == pd.Timestamp("2026-12-31") > s["numbers_of"] and s["shares"]["RATNAVEER"]["band"] == 5
+
+
+def test_a_changed_number_says_when_the_old_one_was_last_seen(tmp_path):
+    """Not the evening before when the list did not come on it (S430)."""
+    job.write_state(tmp_path / "s.json", pd.Timestamp("2026-12-30"), {s: ["EQ", 5, 100, None] for s in ("AAA", "BBB", "CCC")}, None, pd.Timestamp("2026-12-29"))
+    (tmp_path / "c.csv").write_text("date,symbol,shares,before\n" + "".join(f"2026-12-28,{s},100,\n" for s in ("AAA", "BBB", "CCC")))
+    now = {s: ["EQ", 5, 120 if s == "AAA" else 100, None] for s in ("AAA", "BBB", "CCC")}
+    assert job.note_changes(tmp_path / "c.csv", pd.Timestamp("2026-12-31"), now, pl.state(tmp_path / "s.json"), set(now)) == 1
+    assert pd.read_csv(tmp_path / "c.csv").iloc[-1].tolist() == ["2026-12-31", "AAA", 120, "2026-12-29"]
+
+
+@pytest.mark.parametrize("limits_of", ["2026-12-29", "2026-12-31", None])
+def test_the_limits_of_another_evening_are_told_to_no_page(tmp_path, limits_of):
+    """Who must deliver, and the closes at a limit, are of the day's own prices and stay; a file written before S430 has no day for its limits."""
+    paths = write(tmp_path, limits_of=limits_of)
+    if limits_of is None:
+        paths["now"].write_text(paths["now"].read_text().replace('"limits_of": null,\n', ""))
+    a = pl.AtLimit("2026-12-30", None, **paths)
+    assert {s: v["band"] for s, v in a.shares.items()} == {"RATNAVEER": None, "STLTECH": None}
+    assert a.known and a.shares["STLTECH"]["delivery_since"] == "2026-05-14" and a.on("RATNAVEER", "2026-12-30") == ("L", True)
+    assert a.limits_of == (limits_of and pd.Timestamp(limits_of))
+    assert {v["band"] for v in pl.AtLimit("2026-12-30", None, **write(tmp_path)).shares.values()} == {5}
 
 
 def test_missing_and_damaged_files(tmp_path, caplog):

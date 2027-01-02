@@ -23,7 +23,7 @@ def test_the_distance_to_the_line_is_how_far_it_can_fall():
     """Anand Rathi: "14% above the line"; its close stood 16% above it, and a fall of 14% reaches it."""
     piece = cut("stock", "{const g=selling();put('room'", "$('#ruled .near1')") + "}"
     got = run(piece, [{"g_": {"gap": 13.6, "out": []}}, {"g_": {"gap": 0, "out": ["It left"]}}], "let out='';const selling=()=>g_,put=(k,t)=>{out=t},un=(v,d)=>v.toFixed(d)+'%';")
-    assert "<span>It can fall <b>14%</b> before it reaches its selling line. " in got[0] and "above the line" not in got[0] and "It left" in got[1]
+    assert "<span>It can fall <b>14%</b> before it reaches its selling limit. " in got[0] and "above the line" not in got[0] and "It left" in got[1]
 
 
 # ── a handful of closes of an older share (row 2) ─────────────────────────────
@@ -119,7 +119,7 @@ def test_no_day_is_the_first_this_high_where_the_highest_close_is_older_than_the
     got = stock.price(NS(all=NS(day=day, index=p), rupees=pd.DataFrame(), highs={"AAA": ever}), "AAA", p)
     assert got["first"] == ("2012-03-01" if told else "2026-12-31")
     words = said(whole_life=False, day="2026-12-31", **{f"price__{k}": got[k] for k in ("close", "last", "from", "first", "top", "hi")})[0]
-    assert ("first" in words["h1a"] + words["s1"] or "It stood at this price in March 2012 already." in words["h1a"]) == told
+    assert ("first" in words["h1a"] + words["s1"] or "No higher now than in March 2012; 14 years of dividends are not counted." in words["h1a"]) == told
     f = share([quarter(ENDS[-1], 2.0)], px=got["px"], d0=got["from"], ath=[*got["top"], None], hi=got["hi"], first=got["first"])
     drawn = " ".join(page(f, "span='all';life();return seen('c-life',1280).texts.map(t=>t.t)"))
     assert ("first this high" in drawn) == told and "1 Jan 2008" not in drawn
@@ -150,7 +150,7 @@ def test_a_share_that_came_from_another_exchange_was_not_listed_that_day():
 
 def test_no_split_is_denied_of_a_share_our_list_leaves_out():
     """BN Agrochem split its shares in ten in November 2026, and its page said "no split or new shares to adjust for": our list does not hold it. So for 1,110 shares."""
-    assert said(taken="", unlisted=True)[0]["checks"].endswith("; our list of splits and new shares leaves it out")
+    assert said(taken="", unlisted=True)[0]["checks"].endswith("; not checked for splits and new shares, which our list does not have for it")
     assert said(taken="", unlisted=False)[0]["checks"].endswith("; no split or new shares to adjust for") and "the split of March" in said(taken="the split of March 2026", unlisted=True)[0]["checks"]
 
 
@@ -237,14 +237,14 @@ def test_the_profit_of_a_quarter_is_the_one_of_the_picture_and_the_compared_one_
         q = [quarter(e, was + 1, was, x=900.0) for e in ENDS[:-1]] + [quarter(ENDS[-1], ex + 1, ex, x=905.0, told=1, alt={"ex": like, "x": 905.5})]
         return page(share(q), "what='share';by='q';const t=twoProfits();pairs();return [t.h6,t.s6,seen('c-quarters',1200).tip.at(-1).r]")
     h6, s6, tip = told(8.68, 8.76, 3.2)
-    assert "174% more without other income" in h6 and "without other income \u20b98.68; counted as the year before is, \u20b98.76 after \u20b93.20." in s6.replace("after 3.20", "after \u20b93.20")
+    assert "its own business 174% more; as filed" in h6 and "ts own business \u20b98.68; counted as the year before is, \u20b98.76 after \u20b93.20, as filed" in s6.replace("after 3.20", "after \u20b93.20")
     assert tip[0][1] == "\u20b98.68" and ["", "+174%", "on a year before, counted as that is, at \u20b98.76"] in tip
     h6, s6, tip = told(6.16, 4.03, 5.04)
-    assert "20% less without other income" in h6 and "without other income \u20b96.16; counted as the year before is, \u20b94.03 after 5.04." in s6
+    assert "its own business 20% less; as filed" in h6 and "ts own business \u20b96.16; counted as the year before is, \u20b94.03 after 5.04, as filed" in s6
     h6, s6, tip = told(4.404, 4.404, 3.2)
     assert "counted" not in s6 + str(tip)
     q = [quarter(e, 4.2, 3.2, x=900.0) for e in ENDS[:-1]] + [quarter(ENDS[-1], 9.68, 8.68, x=905.0, told=1, alt={"ex": 8.76, "x": 905.5})]
-    assert page(share(q), "stepsC();return PIC['c-steps'].cap").endswith("both are counted by our file here: \u20b98.76 for each share, by its own filing \u20b98.68.")
+    assert page(share(q), "stepsC();return PIC['c-steps'].how").endswith("both are counted by our file here: \u20b98.76 for each share, by its own filing \u20b98.68.")
 
 
 # ── the largest move after a result (row 15) ──────────────────────────────────

@@ -478,7 +478,7 @@ def test_only_the_frame_brings_a_reader_back_to_his_place():
     told again wherever the reader rests. newlook_check.mjs plays Firefox's part and Safari's in every browser."""
     js = (STATIC / "frame.js").read_text(encoding="utf-8")
     assert "const alone = () => {history.scrollRestoration = 'manual'};" in js and "S.own = history.scrollRestoration; alone();" in js
-    assert "const mark = () => {try {alone(); history.replaceState(" in js and "function leave() {history.scrollRestoration = S.own;" in js
+    assert re.search(r"const mark = \(\) => \{try \{alone\(\); [^\n]*history\.replaceState\(", js) and "function leave() {history.scrollRestoration = S.own;" in js
     assert "scrollBy(" not in js, "a move counted from where the browser is on its way adds up with that way; jump() to a height instead"
 
 
@@ -492,13 +492,13 @@ def test_the_line_that_the_rest_has_not_come_goes_when_it_comes():
       globalThis.document = {}; const find = q => q === '#ld-line' ? line : other;
       globalThis.location = {href: 'https://x.y/guide', pathname: '/guide', search: '', hash: ''};
       globalThis.history = {}; globalThis.scrollTo = () => {};
-      menu = land = names = keepShape = header = () => {}; scope = () => ({end() {}, names: {}}); place = () => () => {}; bar = () => {told++};
+      menu = land = names = keepShape = header = asItCame = putBack = itself = () => {}; scope = () => ({end() {}, names: {}}); place = () => () => {}; bar = () => {told++};
       tell = (html, o) => {line.hidden = false; line.said = html};
       const get = (key, busy) => {S.kept.set(key, {data: {}, busy, as_of: '2026-12-31'}); S.key = key; draw()}, seen = () => line.hidden ? '' : line.said;
       const first = key => {stop(); S.drawn = ''; S.body = {}; S.html = ''; S.run = () => null; S.root = {className: 'ld', querySelector: find}; line.hidden = true}, out = {};
       for (const busy of ['part', 'old']) {
         first(); get(busy, busy); const at = [seen()]; on(20); told = 0; get(busy, ''); at.push(seen(), told); on(4); at.push(told); on(90); out[busy] = [...at, seen()];
-        first(); get(busy, busy); on(59); const before = seen(); on(2); out['never ' + busy] = [before, seen()];
+        first(); get(busy, busy); on(9); out['read ' + busy] = seen() !== ''; on(50); const before = seen(); on(2); out['never ' + busy] = [before, seen()];
       }
       console.log(JSON.stringify(out))}""")
     # what is said while the figures are on their way; then, when they are here, nothing, neither at once nor a minute later. The address is told to
@@ -506,7 +506,8 @@ def test_the_line_that_the_rest_has_not_come_goes_when_it_comes():
     assert got["part"] == ["The rest of this page is still being read.", "", 1, 3, ""]
     assert got["old"] == ["Newer figures are being read. Until they are here, this is the page of 31 December.", "", 1, 3, ""]
     assert got["never part"] == ["The rest of this page is still being read.", "The rest has not come yet."]          # the truth is still told
-    assert got["never old"][1] == "Newer figures have not come yet."
+    # the page stands and names its day: after ten seconds the line leaves it alone until the minute is over
+    assert got["read old"] and got["never old"] == ["", "Newer figures have not come yet."]
 
 
 def test_what_follows_a_change_of_width_waits_for_the_next_frame():

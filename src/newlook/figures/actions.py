@@ -126,12 +126,12 @@ def why_leaves(row: pd.Series, off: str | None, rules) -> str:
     if "close" in str(row.get("why")):
         return "no close on the day of the check"
     if not bool(row.get("EMA ok", True)):
-        return f"below both its averages, of {rules.exit_ema} and 50 days"
+        return f"below its {rules.exit_ema}-day average"
     line, high = round((1 - rules.high_pct) * 100), row.get("vs 52W high %")
     if not bool(row.get("High ok", True)) and pd.notna(high):
         return f"{abs(number(high, 1 if abs(high) >= line + .05 else 2))}% below its one-year high"
     place = row.get("Qualified rank")
-    return f"place {int(place)}, past the {rules.buffer_n}th" if pd.notna(place) and int(place) > rules.buffer_n else str(row.get("why") or "past a line")
+    return f"place {int(place)}, past the {rules.buffer_n}th" if pd.notna(place) and int(place) > rules.buffer_n else str(row.get("why") or "past a selling limit")
 
 
 def changed(now: pd.Series, after: pd.Series) -> list[list]:
@@ -209,7 +209,7 @@ def one_list(y: System, index: pd.Series, read: dict[str, System | None]) -> dic
             "value": number(p.value, 0), "cash": number(p.uninvested, 0), "sells": sells, "buys": buys, "part": number(float(p.weights.get(p.buys[0], 0)) * 100, 2) if p.buys else None,
             "book": book, "events": [[iso(d), s, "leaves" if s in p.sells else "comes in" if s in p.buys else "stays", str(what)] for d, s, _, what in p.events],
             "reach": p.events_note, **({"asked": old} if (old := changes.old_calendar(y.as_of)) else {}), "old": {s: iso(d) for s, d in p.old.items()}, "climbed": climbed, "fell": fell,
-            "able": [[s, int(k), int(s in held)] for s, k in able.items() if k <= QUALIFIED], "ables": len(able), "last": last, "since": moved,
+            "able": [[s, int(k), int(s in held)] for s, k in able.items() if k <= QUALIFIED], "ables": len(able), "counted": len(qualified_ranks(y.ranking, y.book["Symbol"], y.rules)), "last": last, "since": moved,
             "ranked": len(y.ranking), "gaps": marked("Data Gap"), "young": marked("Short History")}
 
 
@@ -242,7 +242,7 @@ def other_lists(read: dict[str, System | None], full) -> dict[str, list]:
 def make(site: Any) -> dict:
     from src.engine.track_record import live_config_at
     from src.loaders import price_limits
-    from src.engine.exit_watch import HIGH_SESSIONS
+    from src.engine.exit_watch import BUY_EMA, HIGH_SESSIONS
     from src.newlook.lib import everybody, systems
 
     read = systems.all_of(site)
@@ -297,5 +297,8 @@ def make(site: Any) -> dict:
     ours = {r[0] for r in every}
     was = {old: now for old, now in [*book.old_codes.items(), *book.old_names] if now in ours}      # what one of the 750 was called before
     short = names.shorts(named)
-    return {"as_of": iso(day), "F": {"as_of": iso(day), "rules": {"place": lead.rules.buffer_n, "price": round((1 - lead.rules.high_pct) * 100), "average": lead.rules.exit_ema, "need": HIGH_SESSIONS},
+    cfg, before = live_config_at(day), track_record.TRACK_RECORD_CONFIG      # the numbers of the rule in the page's sentences (S447); before: until December 2026
+    told = {"buy": BUY_EMA, "part": round(float(cfg.get("buy_size") or cfg["stock_cap"]) * 100), "cap": round(float(cfg["sector_cap"]) * 100), "cost": float(cfg["cost_bps"]) / 200, "thin": bf.THIN,
+            "old": {"place": int(before["buffer_n"]), "price": round((1 - float(before["high_pct"])) * 100), "average": int(before["ema_period"])}}
+    return {"as_of": iso(day), "F": {"as_of": iso(day), "rules": {"place": lead.rules.buffer_n, "price": round((1 - lead.rules.high_pct) * 100), "average": lead.rules.exit_ema, "need": HIGH_SESSIONS, **told},
                                      "reset": [int(m) for m in live_config_at(day).get("weight_reset_months") or ()], "calendar": dashboard.calendar(day), "lists": lists, "limited": limit_trades.limited(limits, sorted(named)), "all": every, "was": was, "nick": {n: c for n, c in listed.NICK if c in ours}, "beside": other_lists(read, full) if every else {}, "past": past_checks(day), "names": {s: [n, short[s]] for s, n in sorted(named.items())}}}

@@ -43,7 +43,7 @@ def test_the_last_months_end_is_told_as_not_traded(whole):
     assert whole["ord"][-1][:2] == ["2026-12", 0] and sorted(x[0] for x in whole["lists"][-1][2]) == sorted(x[0] for x in whole["lists"][-2][2])
     for old in (False, True):
         said = sentences(whole, old)
-        assert "At the end of November 2026. The end of December 2026 is not traded in this test, so its list is the one of November 2026" in said["tail"]
+        assert "At the end of November 2026. The end of December 2026 is not traded in this test, so its shares are those of November 2026" in said["tail"]
     whole["ord"][-1][1:4] = [5, 2, 3]                        # a file whose last month's end is traded says nothing
     assert "tail" not in sentences(whole) or not sentences(whole)["tail"]
 
@@ -117,7 +117,7 @@ def test_none_and_one_that_waited_are_said_in_words(whole):
 
 def test_the_falls_of_the_index_are_named_as_picked_with_their_size(whole):
     said = sentences(whole)
-    assert said["own-t"] == "Its own eleven falls of 20% or more, and nine of the index that we picked, of 16% to 68%"
+    assert said["own-t"] == "The rule fell by 20% or more eleven times. And when the index fell?"
     assert said["guide37"].startswith("We picked these nine; the index had others of 10% and more.")
 
 
@@ -125,7 +125,7 @@ def test_no_reader_is_told_of_a_page_he_never_saw(whole):
     for old in (False, True):
         assert not [t for t in sentences(whole, old).values() if "Our page until" in t or "Until December it did not" in t]
     assert "page until December" not in HTML
-    assert "the same rule makes 23.5% a year" in sentences(whole)["fresh"] and "in which no share had to wait, gave 24.6%" in sentences(whole)["fresh"]
+    assert "23.5% begun anew at the end of 2009" in sentences(whole)["fresh"] and "gave 24.4 and 24.6%" in sentences(whole)["fresh"]
 
 
 def test_a_listed_share_has_the_name_of_the_other_pages(whole):
@@ -157,13 +157,13 @@ def test_a_picture_is_read_by_keyboard_from_where_its_line_says():
 
 
 def test_what_was_worked_out_afterwards_is_striped_on_every_screen():
-    years, start, buys = piece("function theYears()", "const pm="), piece("function theStart()", "let goStart"), piece("function theBuys()", "$('#bch')")
+    years, start, buys = piece("const yearsPic=", "const pm="), piece("function theStart()", "let goStart"), piece("function theBuys()", "$('#bch')")
     assert "?OR:st" not in years and 'style="stroke:${st2}' in start and 'style="stroke:${st2}' in buys
     assert "dashed(q):" in piece("function grow(", "const counts=")
 
 
 def test_on_the_phone_no_word_of_an_axis_lies_on_the_marks():
     """The words of the axis of the falls, the years, the starts, the orders, the purchases and the twelve months stand beside the drawing: none has the pale rim of a word that lies on it."""
-    for first, last in (("tf('#c-fall'", "const N=(d,v,t"), ("function theYears()", "Yr.forEach((y,i)=>{const b="), ("function theStart()", "const a=[],b=[]"), ("tf('#c-ord'", "const L=(k,o,col"),
-                        ("function theRoll()", "return{h:246"), ("function theBuys()", "const ten=n-")):
+    for first, last in (("const fallPic=", "const N=(d,v,t"), ("const yearsPic=", "Yr.forEach((y,i)=>{const b="), ("function theStart()", "const a=[],b=[]"), ("tf('#c-ord'", "const L=(k,o,col"),
+                        ("const rollPic=", "return{h:246"), ("function theBuys()", "const ten=n-")):
         assert "hal(" not in piece(first, last), first

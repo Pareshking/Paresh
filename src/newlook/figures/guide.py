@@ -13,7 +13,7 @@ import pandas as pd
 from src.core.logger import logger
 from src.newlook.figures import dashboard
 from src.newlook.lib import book_figures as bf
-from src.newlook.lib import everybody, guide_counts, past_prices, pieces, price_to_profit, profits, systems, version
+from src.newlook.lib import everybody, guide_counts, past_prices, pieces, price_to_profit, profits, rule_numbers, systems, version
 from src.newlook.lib import market_figures as mf
 from src.newlook.lib.book_figures import iso, number, to_show
 from src.newlook.lib.kept import Kept
@@ -30,7 +30,7 @@ LOW = "IDEA"
 # Vodafone Idea in December 2018: its price as printed that day and the number of its shares (its own shareholding pattern for that
 # quarter, filed with the exchanges). What was then does not change; what it is now is the day's.
 LOW_THEN = {"p0": 37.75, "s0": 874}
-GROUPS = (("50 largest", "N50"), ("next 50", "NN50"), ("150 middle-sized", "MID150"), ("250 small", "SMALL250"), ("250 micro", "MICRO250"))
+GROUPS = (("Nifty 50", "N50"), ("Next 50", "NN50"), ("Midcap 150", "MID150"), ("Smallcap 250", "SMALL250"), ("Microcap 250", "MICRO250"))
 
 
 def _version() -> str:
@@ -284,6 +284,34 @@ def backtest_costs() -> dict | None:
         return None
 
 
+def older_rules() -> dict | None:
+    """What the rules from January 2027 and those before them made a year on the same prices and days, of the Nifty 500 (data/backtest_page.json, the two
+    ready sets of the Backtest page): the one comparison this page tells (S448; it said "neither was clearly better" beside that page's "clearly behind")."""
+    try:
+        held = json.loads(version.held("backtest_page.json").read_text(encoding="utf-8"))
+        now, old = (next(s for s in held["sets"] if s["name"] == n)["y"] for n in ("Live rules", "Until December 2026"))
+        return {"now": number(now), "old": number(old), "from": held["w"][0], "to": held["about"]["prices_to"]}
+    except (OSError, ValueError, KeyError, TypeError, IndexError, StopIteration) as exc:
+        logger.warning("New look: the two rules side by side not read (%s); the Guide leaves the sentence out.", type(exc).__name__)
+        return None
+
+
+def kept_months(day: pd.Timestamp) -> dict | None:
+    """What the months of the record by the rules until December 2026 made a year, as Portfolio shows them: those counted afterwards (scripts/build_rule_past.py,
+    `record_rule`: every share back to its first part each month) and those of the ledger, to the last one that did so."""
+    from src.engine.track_record import RECORD_CONFIG
+    try:
+        before = (past_prices.counted("record_rule", day) or {})["months"]
+        ledger = json.loads(version.held("track_record.json").read_text(encoding="utf-8"))["months"]
+        since = {m: v["strategy"] * 100 for m, v in ledger.items() if before[-1][0] < m <= str(RECORD_CONFIG["hold_cap_from"])[:7]}
+        made = [m[1] for m in before] + list(since.values())
+        whole = pd.Series(made).div(100).add(1).prod()
+        return {"from": before[0][0], "to": max(since), "a_year": number((whole ** (12 / len(made)) - 1) * 100)}
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+        logger.warning("New look: the record's own months by the older rules not read (%s); the Guide leaves the sentence out.", type(exc).__name__)
+        return None
+
+
 def two_indices(market: pd.Series, broad: pd.Series) -> dict | None:
     """The Nifty Total Market and the Nifty 500 over the whole years since the first began, and that first day."""
     if not len(market) or not len(broad):
@@ -297,21 +325,6 @@ def two_indices(market: pd.Series, broad: pd.Series) -> dict | None:
     return {"ntm": of(market), "n500": of(broad), "from": first, "to": last, "first": iso(market.index[0])}
 
 
-def rule_figures(day: pd.Timestamp) -> dict:
-    """Every number of the rules the next check applies, and of those until December 2026."""
-    from src.core.config import DEFAULT_TRANSACTION_COST_BPS, HIGH_52W_MIN_OBSERVATIONS, STATUTORY_COST_BPS
-    from src.engine.momentum import MIN_OBSERVATIONS
-    from src.engine.rebalance_calendar import next_rebalance
-    from src.engine.track_record import LATER_SIGNAL, live_config_at
-    now, old = live_config_at(max(next_rebalance(day)[0], pd.Timestamp(LATER_SIGNAL))), live_config_at(pd.Timestamp(LATER_SIGNAL) - pd.Timedelta(days=1))
-    pc = lambda v: round(v * 100)  # noqa: E731
-    return {"n": int(now["top_n"]), "line": int(now["buffer_n"]), "high": pc(1 - now["high_pct"]), "sector": pc(now["sector_cap"]),
-            "cost": DEFAULT_TRANSACTION_COST_BPS / 100, "fixed": STATUTORY_COST_BPS / 100, "parts": [pc(w) for w in now["config_weights"]],
-            "top": pc(now["hold_cap"]), "each": pc(now["buy_size"]), "back": list(now["weight_reset_months"]), "since": LATER_SIGNAL,
-            "buy": int(now["ema_period"]), "keep": int(now["exit_ema_period"]), "old": {"line": int(old["buffer_n"])},
-            "minrank": int(MIN_OBSERVATIONS), "minhigh": int(HIGH_52W_MIN_OBSERVATIONS)}
-
-
 def make(site: Any, first: bool = False) -> dict:
     """`first`: without the other two lists, and without what of the past takes long to count."""
     from src.engine.index_universe import index_history
@@ -321,7 +334,7 @@ def make(site: Any, first: bool = False) -> dict:
 
     lists, day, _, market = everybody.of_the_day(site, "the Guide", first)
     tm, n1000, small = (lists[k] for k in everybody.LISTS)
-    rule = rule_figures(day)
+    rule = rule_numbers.rule_figures(day)
     co, off = companies(tm, rule["parts"])
     if off > 1e-6:
         logger.warning("New look: the Guide's sum of a share's place differs from the published score by up to %.6f.", off)
@@ -370,7 +383,7 @@ def make(site: Any, first: bool = False) -> dict:
                   "longer": tried.get("since_1999"), "from": (way.get("fall") or {}).get("from"), "low": (way.get("fall") or {}).get("low"),
                   "old": older.get("fall"), "change": way.get("change", {}).get("usual")},
         "profit": {"growth": number(pd.Series(growth, dtype=float).median(), 0), "without": number(price_to_profit.middle(times), 0), "filed": number(filed.median(), 0)}, "split": {"since": iso(price_to_profit.BASE), "s": split},
-        "before": two_indices(market, broad), "tax": after_tax_percent(), "costs": backtest_costs(), "stuck": stuck_before(day), "part": int(first),
+        "before": two_indices(market, broad), "tax": after_tax_percent(), "costs": backtest_costs(), "older": older_rules(), "kept": kept_months(day), "stuck": stuck_before(day), "part": int(first),
     }
     table = everybody.read(site, "the Guide", True).names if first else everybody.names(site, "the Guide")
     if moves:

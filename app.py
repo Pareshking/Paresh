@@ -1017,8 +1017,10 @@ def run_momentum_pipeline(
 
 
 def _system_universe(system: str, indices: list[str]) -> pd.DataFrame:
-    """The stocks a system ranks: the 750, Nano Cap, or both as one list."""
-    base = fetch_indices_data(indices) if system != SYSTEM_NANO else pd.DataFrame(columns=["Symbol"])
+    """The stocks a system ranks: the 750, Nano Cap, or both as one list. Nano Cap reads no "Indices to rank", but is the list
+    less today's 750, as the night's job takes it: with an empty base a share NSE had just taken into the 750 stood in both
+    (S451: DHOOTTRANS from 31 Dec 2026)."""
+    base = fetch_indices_data(indices if system != SYSTEM_NANO else list(DEFAULT_INDICES))
     return extra_loader.system_universe(system, base, extra_loader.extra_members(system))
 
 
@@ -1680,8 +1682,8 @@ _nav = st.navigation(_PAGES + [_moved_page(p) for p in _MOVED], position="hidden
 # Each page names itself in the browser tab ("Actions · Paresh Patel");
 # every tab read "Paresh Patel" (pre-launch audit, WCAG 2.4.2).
 _page_name = getattr(_nav, "title", None)   # a test stubs Page without one
-if _look and _look.page.name == "stock":     # the new stock page names its share, as today's does, not "Stock link"
-    _page_name = str(st.query_params.get("stock", "")).strip().upper()[:20] or "Stock"
+if _look:
+    _page_name = _look.tab(_page_name)
 st.set_page_config(page_title=f"{_page_name} · Paresh Patel" if _page_name else "Paresh Patel")
 
 # The stock page is a route of the Screener (?stock=SYMBOL). Links to it are

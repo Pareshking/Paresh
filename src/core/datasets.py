@@ -103,6 +103,7 @@ WRITERS: dict[str, Writer] = {
     "momentum_health.yml": Writer(True),
     "backtest_reference.yml": Writer(True),
     "screener_earnings.yml": Writer(True),
+    "nse_reference_sync.yml": Writer(True),     # it runs each morning, so a file of it that is late is most often one its source has not put there
     # Started only as a nightly build (S247 (e), #741): it publishes nothing while nse_long_hold.json holds the
     # file and never lifts the hold; a plain dispatch is a manual build, which publishes past failed audits.
     "nse_long_prices.yml": Writer(True, inputs=(("nightly", "yes"),)),
@@ -219,10 +220,11 @@ DATASETS: tuple[Dataset, ...] = (
             page=True, readers="Backtest",
             why="rebuilt each Sunday from the long price file"),
 
-    # The new pages' nightly files (S389), watched but not rows of the page's table. Read from the checkout, not the app
-    # pack. The second part's (closes_beside.csv, highest_close.json, index_funds.json, results_days.csv,
-    # rule_on_past_prices.json, strong_by_size.csv) join this list the morning after their first night on main: until
-    # then they are in no checkout, and the catch-up would start their jobs again and again.
+    # The new pages' files (S389 to S400), watched but not rows of the page's table. Read from the checkout, not the app
+    # pack. Each is written by a step that may fail without turning its job's run red, so a green run proves nothing of it:
+    # its own date does (S430). While the market is open the catch-up starts no job for these alone (data_catchup.plan).
+    # A file that grows only when something happens (a result, a filing) is allowed the longest quiet time seen, and a
+    # week more. data/backtest_page.json is not here: no job makes it.
     Dataset("data/at_limit.csv", "Shares at a price limit", "date", DAILY, "nse_long_prices.yml",
             "scripts/build_price_limits.py", lag=1, readers="Dashboard, Actions, Portfolio, Screener, Watchlist",
             why="counted by each night’s build of NSE’s long price file"),
@@ -233,6 +235,51 @@ DATASETS: tuple[Dataset, ...] = (
             why="a gold fund’s close, from each night’s build of NSE’s long price file"),
     Dataset("data/fear_bonds_cash.csv", "Fear index, bonds and overnight money", "date", DAILY, "nse_indices.yml",
             lag=1, readers="Dashboard, Market", why="written with the index closes each evening"),
+    Dataset("data/closes_beside.csv", "Closes of shares outside the long file", "header", DAILY, "nse_long_prices.yml",
+            "scripts/build_closes_beside.py", lag=1, readers="Screener, Watchlist, Data, Guide, stock page",
+            why="written by each night’s build of NSE’s long price file"),
+    # Counted anew once its last day is six days back (build_closes_beside.WEEK, build_price_limits.STUDY_DAYS): over the
+    # holidays of 2027 never more than eight. The pages do without from the 45th.
+    Dataset("data/highest_close.json", "Highest close ever", "to", WEEKLY, "nse_long_prices.yml",
+            "scripts/build_closes_beside.py", lag=12, readers="Screener, Data, stock page",
+            why="counted once a week by the build of NSE’s long price file"),
+    Dataset("data/at_limit_study.json", "What became of shares stuck at a limit", "to", WEEKLY, "nse_long_prices.yml",
+            "scripts/build_price_limits.py", lag=12, readers="Market, Guide, stock page",
+            why="counted once a week by the build of NSE’s long price file"),
+    # Companies change their number of shares all the time, and NSE enters many at each month's end (30 Dec 2026: a fifth).
+    Dataset("data/share_changes.csv", "Changed numbers of shares", "date", WEEKLY, "nse_long_prices.yml",
+            "scripts/build_price_limits.py", lag=40, readers="Every page with a price to profit",
+            why="NSE enters new numbers at each month’s end at the latest"),
+    Dataset("data/index_funds.json", "Funds on each index", "to", MONTHLY, "nse_long_prices.yml",
+            "scripts/build_index_funds.py", lag=0, readers="Indices", why="read on the first evening of each month"),
+    # Results: the longest time without one was 11 days by the meetings (28 Mar to 8 Apr 2026), 13 by the filings and 16
+    # by the announcements since 2020.
+    Dataset("data/results_days.csv", "Days the results came", "days", WEEKLY, "results_calendar.yml",
+            "scripts/collect_results_days.py", lag=23, readers="Watchlist, Indices, stock page",
+            why="some company reports in every two weeks of the year"),
+    Dataset("data/results_told.csv", "Hours the results were told", "told", WEEKLY, "results_calendar.yml",
+            "scripts/collect_results_told.py", lag=23, readers="Stock page",
+            why="some company reports in every two weeks of the year"),
+    Dataset("data/reference/nse_result_parts.csv", "Parts of each quarter’s profit", "filed", WEEKLY, "results_calendar.yml",
+            "scripts/collect_result_parts.py", lag=23, readers="Every page with a price to profit",
+            why="some company reports in every two weeks of the year"),
+    Dataset("data/rule_on_past_prices.json", "The rule on past prices", "built", WEEKLY, "backtest_reference.yml",
+            "scripts/build_rule_past.py", lag=8, readers="Dashboard, Guide, Portfolio, Actions",
+            why="built each Sunday after the Backtest reference"),
+    Dataset("data/strong_by_size.csv", "The strongest shares inside each size", "month", MONTHLY, "momentum_health.yml",
+            "scripts/build_strong_by_size.py", lag=1, readers="Market",
+            why="a finished month’s row, written on the 2nd to 6th"),
+    # Dated by the month's end it is of. The sheet of the next one is there within its first days; the pages do without from the 62nd day.
+    Dataset("data/reference/nse/index_weights.csv", "Weights inside the indices", "date", WEEKLY, "nse_reference_sync.yml",
+            "scripts/collect_index_weights.py", lag=45, readers="Dashboard, Indices, Market, Portfolio, Actions",
+            why="the index company’s sheets of each month’s end, put there in the first days of the next"),
+    # Owners: every company files within 21 days of a quarter's end, and few do between two such times.
+    Dataset("data/reference/nse/founders.csv", "Founders’ parts", "filed", WEEKLY, "nse_reference_sync.yml",
+            "scripts/collect_founders_part.py", lag=100, readers="Sectors, Portfolio",
+            why="every company files its owners after each quarter"),
+    Dataset("data/reference/nse/owner_kinds.csv", "What kind of owner each company has", "filed", WEEKLY, "nse_reference_sync.yml",
+            "scripts/build_owner_kinds.py", lag=100, readers="Stock page",
+            why="every company files its owners after each quarter"),
 
     # Reference lists: no date of their own; they change when their source does.
     *(Dataset(f"data/indices/{n}", f"Index members ({n})", "", REFERENCE, "daily_sync.yml", "scripts/sync_data.py")
@@ -279,7 +326,8 @@ def read_date(path: str, how: str, frozen: str | None = None):
     """The last date a file holds (a normalised Timestamp), or None when it is missing or unreadable.
 
     how: "parquet" (the index), "dii_day" (nse_dii.csv's day rows), "month" (a month column), "book_month"
-    (a fill's book month: the `date` column, the last ten days of a month counting as the next), a JSON key
+    (a fill's book month: the `date` column, the last ten days of a month counting as the next), "header" (a CSV
+    with a column a day), "days" (a CSV column of several days each, oldest first), a JSON key
     (a date, or a list or mapping of dates: the newest), or a CSV column of dates. A file that holds no
     date answers None, as a missing one does.
 
@@ -316,6 +364,12 @@ def _read_date(path: str, how: str):
             # The month a fill buys for: its own, or the next for a fill in a month's last ten days (S245).
             last = pd.to_datetime(pd.read_csv(path, usecols=["date"])["date"], errors="coerce").max()
             return None if pd.isna(last) else (last + pd.Timedelta(days=10)).normalize()
+        if how == "header":
+            days = pd.to_datetime(pd.Series(pd.read_csv(path, nrows=0).columns), format="%Y-%m-%d", errors="coerce").max()
+            return None if pd.isna(days) else days
+        if how == "days":
+            last = pd.to_datetime(pd.read_csv(path, usecols=[how])[how].str.split().str[-1], errors="coerce").max()
+            return None if pd.isna(last) else last.normalize()
         if how == "month":
             months = pd.read_csv(path, usecols=["month"], dtype=str)["month"].dropna()
             return pd.Period(months.max(), "M").end_time.normalize() if len(months) else None

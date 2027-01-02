@@ -10,6 +10,7 @@ from src.core.config import CRORE
 from src.core.logger import logger
 from src.engine.metrics import drawdown
 from src.engine.peer_index import on_or_before, window_return
+from src.engine.rebalance_calendar import closes_month
 from src.newlook.lib.book_figures import iso, number, to_show
 
 # Left out of what the companies of an index earned and sold, on Market and Indices (the owner's decision of 25 November 2026, kept with its reason in
@@ -200,15 +201,40 @@ def month_ends(index: pd.DatetimeIndex, months: int = 12) -> list[pd.Timestamp]:
     return [pd.Timestamp(d) for d in days][-(months + 2):]
 
 
-def leaders(prices: pd.DataFrame, membership: dict, sectors: dict[str, str], top: int = 50) -> tuple[list[pd.Timestamp], pd.DataFrame]:
-    """How many of the strongest `top` shares each NSE sector had at each month's end, by today's ranking recipe on the members of the
-    day, whether or not they pass the buying rules: (days, a table of sector by day)."""
+def strongest(prices: pd.DataFrame, membership: dict, top: int = 50) -> tuple[list[pd.Timestamp], pd.DataFrame]:
+    """The strongest `top` shares at each month's end, by today's ranking recipe on the members of the day, whether or not they pass the
+    buying rules: (days, a row of `date` and `symbol` for each)."""
     from src.engine.rank_history import snapshots
     days = month_ends(prices.index)
     snap = snapshots(prices, days, membership=membership)
     best = snap[snap["score"].notna() & snap["in_index"]].sort_values(["date", "score", "symbol"], ascending=[True, False, True]).groupby("date").head(top)
-    count = best.assign(sector=best["symbol"].map(sectors).fillna("Not given")).pivot_table(index="sector", columns="date", values="symbol", aggfunc="count")
-    return days, count.reindex(columns=days).fillna(0).astype(int)
+    return days, best[["date", "symbol"]]
+
+
+def by_sector(days: list[pd.Timestamp], best: pd.DataFrame, sectors: dict[str, str]) -> pd.DataFrame:
+    """How many of `best` each NSE sector had on each day: a table of sector by day."""
+    return _count(days, best, best["symbol"].map(sectors).fillna("Not given"))
+
+
+def by_index(days: list[pd.Timestamp], best: pd.DataFrame, lists: dict[str, dict | None]) -> tuple[pd.DataFrame, dict[str, float]]:
+    """(how many of `best` were in each index on each day, a row for each name of `lists` in its order; how many of the last day's would be in
+    each were they spread evenly over the companies). The members are those of the day itself: a share that has moved to another index since counts
+    where it stood then. One in none of them, or on a day no list tells of, is counted under `UNPLACED`."""
+    from src.engine.membership import members_on
+    inside = {d: {n: members_on(h, d, canonical=True) or set() for n, h in lists.items() if h} for d in days}
+    where = [next((n for n, members in inside[d].items() if s in members), UNPLACED) for d, s in zip(best["date"], best["symbol"])]
+    count = _count(days, best, pd.Series(where, index=best.index, dtype=object))
+    companies = {n: len(inside[days[-1]].get(n, ())) for n in lists}
+    now, every = int((best["date"] == days[-1]).sum()), sum(companies.values())
+    return (count.reindex([*lists, *([UNPLACED] if UNPLACED in count.index else [])]).fillna(0).astype(int),
+            {n: c / every * now for n, c in companies.items()} if every else {})
+
+
+UNPLACED = "Index not known"
+
+
+def _count(days: list[pd.Timestamp], best: pd.DataFrame, group: pd.Series) -> pd.DataFrame:
+    return pd.crosstab(group.to_numpy(), best["date"].to_numpy()).reindex(columns=days).fillna(0).astype(int)
 
 
 # ── foreign money ─────────────────────────────────────────────────────────────
@@ -265,6 +291,18 @@ def without_a_close(ranking: pd.DataFrame) -> dict:
 # ── strong shares, lately and by the market's weather ─────────────────────────
 
 YEAR_COUNTS = 11            # months: the first year of the file, 2010, has eleven
+
+
+def with_the_index(health: pd.DataFrame | None, broad: pd.Series) -> pd.DataFrame | None:
+    """The monthly file of the strongest shares with the index filled in where it has none: the job of 1 January had December's shares, and not
+    yet the index's close of the 31st, so the page stopped in November (S436). From the index's own closes, whole months only, the file's recipe."""
+    if health is None or not len(broad) or not {"month", "nifty500"} <= set(health):
+        return health
+    last = broad.groupby(broad.index.to_period("M")).last()
+    made = last.pct_change(fill_method=None) * 100
+    made = made[(made.index < broad.index[-1].to_period("M")) | closes_month(broad.index[-1])]
+    made = made[[p - 1 in last.index for p in made.index]]
+    return health.assign(nifty500=health["nifty500"].fillna(pd.Series(pd.PeriodIndex(health["month"], freq="M"), index=health.index).map(made).astype(float)))
 
 
 def strong_lately(health: pd.DataFrame) -> dict | None:

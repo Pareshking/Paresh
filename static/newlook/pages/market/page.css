@@ -11,7 +11,7 @@
 .asks>details{border-block-end:1px solid var(--hair)}/* the fold itself is a part of the theme (L12) */
 .inside{display:grid;gap:var(--s4);padding-block:var(--s2) var(--s5)}
 .inside .words{display:grid;gap:var(--s3);align-content:start}
-.inside .shown{display:grid;gap:var(--s5);min-inline-size:0;align-content:start}
+.inside .shown{display:grid;gap:var(--s5);min-inline-size:0;align-content:start}.inside .shown>*{min-inline-size:0}
 @media (min-width:64em){
   .inside{grid-template-columns:var(--split);column-gap:var(--cgap);padding-block:var(--s3) var(--s6)}
 }
@@ -55,8 +55,8 @@
 .two,.three3{display:grid;gap:var(--s6) var(--cgap);align-items:start}
 .group{display:grid;gap:.35rem;align-content:start;min-inline-size:0}
 .h4{font-size:var(--f-h4);line-height:1.2;font-weight:var(--w-strong);text-wrap:balance}
-.three3 .rd{align-content:flex-start}.rd i.sq.hol{border-radius:2px}
-#c-stuck .rd i.sq{border-radius:2px}
+.rd{align-content:flex-start}.rd i.sq.hol{border-radius:2px}
+#c-stuck .rd i.sq{border-radius:2px}#c-small .rd strong{white-space:nowrap}
 .rd i.dia{inline-size:.6rem;block-size:.6rem;border-radius:0;rotate:45deg}
 .rd i.hol{background:none!important;box-shadow:inset 0 0 0 2px var(--mkt)}
 .foot-col{display:grid;gap:var(--s5);align-content:start}
@@ -94,6 +94,8 @@
 @media (max-width:63.99em){.pair>.years{margin-block-start:var(--s4)}}
 .rd i.up{inline-size:3px;block-size:1rem;border-radius:0}
 #c-byyear .scrub{cursor:pointer}
+/* the colour of the text by its name in a legend: dark by day, white by night and on the dark part */
+.bynight{display:none}@media (prefers-color-scheme:dark){.byday{display:none}.bynight{display:inline}}.deep .byday{display:none}.deep .bynight{display:inline}
 .both{grid-column:1/-1;display:grid;gap:.15rem;min-inline-size:0}.both[hidden]{display:none}
 .both>.q{margin-block-start:var(--s3)}
 .both th,.both td{font-size:var(--f-small);padding-inline:.45rem}.both thead th{white-space:normal;vertical-align:bottom}.both thead th:first-child{white-space:nowrap}
@@ -110,7 +112,7 @@
   .part.scene>.pic{grid-column:1/-1;grid-row:4;margin-block-start:var(--s6)}
 }
 .phone-more{display:none}
-@media (max-width:47.99em){#c-wait{--sky:62px}#c-wait>.under{padding-block:.5rem 1rem}
+@media (max-width:47.99em){#c-wait{--sky:78px}#c-wait>.under{padding-block:.5rem 1rem}
   /* what the phone folds away stands at the end of a fold that is there, after its pictures */
   #wait>.pic+.one{margin-block-start:.5rem}
   /* the names of the money table: three lines, not five (S422) */

@@ -86,6 +86,26 @@ def test_a_push_to_another_page_still_pushes_once():
 
 
 @needs_node
+def test_a_new_page_has_written_its_address_already_and_the_hosts_push_adds_nothing():
+    """S433: the host pushes the new question under the page it last knew, while the bar names the new page already."""
+    step = """
+      const host = makeHost('https://paresh.streamlit.app/screener');
+      const win = frame(host, 'https://paresh.streamlit.app/~/+/stock?stock=ABDL');
+      %s
+      mount(win);
+      host.history.replaceState(null, '', '/stock?stock=ABDL');            // the new page's own writing (frame.js, bar)
+      host.history.pushState(null, '', '/screener?stock=ABDL');            // SET_QUERY_PARAM, as the host answers it
+      const then = show(host);
+      host.history.replaceState(null, '', '/stock?stock=ABDL');            // SET_CURRENT_PAGE_NAME
+      console.log(JSON.stringify({ then, last: show(host) }));
+    """
+    out = _run(step % "win.__newlook = { shown: () => '/stock?stock=ABDL' };")
+    assert out["then"] == out["last"] == {"href": "https://paresh.streamlit.app/stock?stock=ABDL", "length": 1}
+    for old in ("", "win.__newlook = {};", "win.__newlook = { shown: () => null };"):        # a page of today's look, or a frame that has gone: as before
+        assert _run(step % old)["then"] == {"href": "https://paresh.streamlit.app/screener?stock=ABDL", "length": 2}
+
+
+@needs_node
 def test_the_address_bar_takes_the_frame_query_after_back():
     """Back from a stock page: the host kept ?stock= on the Dashboard's address, and a refresh reopened it."""
     out = _run("""
@@ -150,7 +170,7 @@ def test_the_script_only_replaces_and_pushes_only_through_the_hosts_own_push():
     js = host_history.JS
     assert len(re.findall(r"\.pushState\(", js)) == 0          # never pushes by itself
     assert "hostPush.call(h" in js                             # a push to another page is the host's own
-    assert js.count("replaceState(") == 2
+    assert js.count("replaceState(") == 3
 
 
 def test_the_bridge_is_mounted_on_every_page_and_hidden():

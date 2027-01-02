@@ -12,7 +12,8 @@ What the daily file can show, and what it cannot
     limit in the last minutes only, and so closed near it and not at it, is not counted.
 
 Four files, written each night by scripts/build_price_limits.py (nse_long_prices.yml), read by the new pages:
-  data/price_limits.json            every share: series, limit in %, number of shares, since when every trade must be delivered
+  data/price_limits.json            every share: series, limit in % for the next session, number of shares, since when every trade must be delivered;
+                                    `as_of` the day of the prices, `limits_of` and `numbers_of` the evenings of the exchange's two lists
   data/at_limit.csv                 each close at a limit since the history's last day: date, code of that day, series, side, one price all day, source
   data/at_limit_history.parquet     the same since April 2016, written once
   data/at_limit_study.json          what became of shares at their lowest price allowed, once a week (src/engine/limit_study.py)
@@ -32,7 +33,7 @@ import numpy as np
 import pandas as pd
 
 from src.core.logger import logger
-from src.loaders.nse_adjusted import SERIES_RANK
+from src.loaders.nse_adjusted import COPY_SHARE, SERIES_RANK
 
 ROOT = Path(__file__).resolve().parents[2]
 STATE = ROOT / "data" / "price_limits.json"
@@ -50,7 +51,7 @@ COLUMNS = ["date", "symbol", "series", "side", "all_day", "by"]
 TICKS = ((.05, "2008-01-01"), (.01, "2024-06-10"), (.1, "2025-04-15"), (.5, "2025-04-15"), (1., "2025-04-15"), (5., "2025-04-15"))
 HALF_PAISA = .004
 LATELY = pd.Timedelta(days=30)              # so long a run of closes at a limit must be able to be seen
-STALE = pd.Timedelta(days=5)                # a weekend and a holiday: an older list of limits and of who must deliver says nothing of today
+STALE = pd.Timedelta(days=5)                # a weekend and a holiday: an older list of who must deliver says nothing of today
 
 
 # ---- the exchange's two files
@@ -129,11 +130,32 @@ def by_close(before: float, close: float, band: float | None) -> str:
     return ""
 
 
+LEAST_ROWS = 100            # a day with fewer rows is no session, and no copy of one
+
+
+def _days(raw: pd.DataFrame) -> pd.DataFrame:
+    """For each day of the raw daily file: how many rows it has (`size`), and the part of them with the close and the volume of the day before (`mean`)."""
+    d = raw[["date", "symbol", "series", "close", "volume"]].sort_values(["symbol", "series", "date"], kind="stable")
+    days = pd.DatetimeIndex(sorted(d["date"].unique()))
+    at = pd.Series(days.get_indexer(d["date"]), index=d.index)
+    same = (d["symbol"] == d["symbol"].shift()) & (d["series"] == d["series"].shift()) & (at == at.shift() + 1) & (d["close"] == d["close"].shift()) & (d["volume"] == d["volume"].shift())
+    return same.groupby(at).agg(["mean", "size"]).set_axis(days)
+
+
 def sessions(raw: pd.DataFrame) -> pd.DatetimeIndex:
-    """The days that were sessions. The raw daily file repeats the day before on some holidays: a day on which every share's volume is that of the day
-    before is none; nor is a day with few rows."""
-    g = raw.groupby("date")["volume"].agg(["sum", "size"]).sort_index()
-    return pd.DatetimeIndex(g.index[(g["size"] >= 100) & ~((g["sum"].diff() == 0) & (g["size"].diff() == 0))])
+    """The days that were sessions: not one with few rows, and not a copy. The raw daily file repeats the day before on 73 holidays since May 2021: nine of ten
+    shares have its close and its volume (`nse_adjusted.copied_sessions` finds the same days in a wide table). Not every row has to be the same: rows the
+    exchange's file left out were added to the real days alone, and by the sum of all volumes 58 of the 73 passed for sessions until 2 January 2027
+    (S369, 12). `raw`: date, symbol, series, close, volume."""
+    g = _days(raw)
+    return pd.DatetimeIndex(g.index[(g["size"] >= LEAST_ROWS) & (g["mean"] <= COPY_SHARE)])
+
+
+def copies_in(pack: Path) -> pd.DatetimeIndex:
+    """The holidays on which the whole raw daily file repeats the day before, for a reader that takes a few shares from it."""
+    raw = pd.read_parquet(pack, columns=["date", "symbol", "series", "close", "volume"])
+    g = _days(raw.assign(date=pd.to_datetime(raw["date"]).astype("datetime64[ns]")))
+    return pd.DatetimeIndex(g.index[(g["size"] >= LEAST_ROWS) & (g["mean"] > COPY_SHARE)])
 
 
 def delivery_since(raw: pd.DataFrame) -> dict[str, tuple[str, pd.Timestamp | None]]:
@@ -183,11 +205,17 @@ def events(since=None, recent: Path = RECENT, history: Path = HISTORY) -> pd.Dat
 
 
 def state(path: Path = STATE) -> dict:
-    """{"as_of", "shares": {code: {"series", "band", "shares", "delivery_since"}}}; {} when it is not there or cannot be read."""
+    """{"as_of", "limits_of", "numbers_of", "shares": {code: {"series", "band", "shares", "delivery_since"}}}; {} when it is not there or cannot be read.
+
+    `as_of` is the day of the prices and of each share's series. The limits are those the exchange named on the evening of `limits_of` for the session
+    after it; that is another evening when its list did not come, and None in a file written before S430."""
     try:
         held = json.loads(_resolved(path).read_text(encoding="utf-8"))
-        return {"as_of": pd.Timestamp(held["as_of"]), "shares": {s: dict(zip(("series", "band", "shares", "delivery_since"), v, strict=True))
-                                                                 for s, v in held["shares"].items()}}
+        day, *own = (None if (d := held.get(k)) is None else pd.Timestamp(d) for k in ("as_of", "limits_of", "numbers_of"))
+        if day is None or pd.isna(day):
+            raise ValueError("no day")
+        return {"as_of": day, "limits_of": own[0], "numbers_of": own[1],
+                "shares": {s: dict(zip(("series", "band", "shares", "delivery_since"), v, strict=True)) for s, v in held["shares"].items()}}
     except FileNotFoundError:
         return {}
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
@@ -216,7 +244,7 @@ class AtLimit:
         self.day = pd.Timestamp(day)
         self.state = state(now)
         self.shares = self.state.get("shares", {})
-        self.as_of = self.state.get("as_of")
+        self.as_of, self.limits_of = self.state.get("as_of"), self.state.get("limits_of")
         e = events(recent=recent, history=history)
         e = e[e["date"] <= self.day]
         self.events, self.held = e, frozenset(e["date"])
@@ -228,6 +256,8 @@ class AtLimit:
             self.known = False
         if self.as_of is not None and self.as_of < self.day - STALE:            # who must deliver is another list by now
             self.shares = {}
+        elif self.limits_of != self.as_of:      # the evening's list of limits did not come: an older one is not told as the next session's (S430)
+            self.shares = {s: {**v, "band": None} for s, v in self.shares.items()}
         self._was: dict[str, list[tuple[str, pd.Timestamp]]] = {}               # today's code: [(the code before, the day it changed)]
         if changes is None:
             from src.loaders import nse_identity

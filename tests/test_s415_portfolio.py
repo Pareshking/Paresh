@@ -41,11 +41,13 @@ def test_a_rise_too_small_to_print_is_still_a_rise():
 def test_two_lists_of_one_month_carry_their_days():
     got = said(cut("portfolio", "const lab3=", "\n") + "\nconst L=lab3(D),out=[L.map(x=>x.replace(/\\u00a0/g,' ')),L.map(lab1).map(x=>x.replace(/\\u00a0/g,' '))];",
                [dict(D=["2026-10-01", "2026-12-01", "2026-12-31", "2027-01-29"])], WORDS)
-    assert got == [[["Oct", "1 Dec", "31 Dec", "Jan"], ["O", "1 D", "31 D", "J"]]]
+    assert got == [[["Oct", "1 Dec", "31 Dec", "Jan \u201927"], ["O", "1", "31", "J"]]]          # the first list of another year names it (S441); on the phone the month stands once under its days (monthOnce)
 
 
 def test_the_random_lists_say_to_which_day_they_reach():
-    assert "Too early to say. Live${B.live_to===END?'':`, to ${longDay(B.live_to)},`} it beat" in PAGE
+    """S441: and December, recorded since, is named with the day it joins the count."""
+    assert "Live${LUCKOUT.length?' to '+LD(B.live_to):''} it beat ${" in PAGE, "a heading on part of the live months says to which day"
+    assert "are its first '+num(LUCKN)+' live months'" in PAGE and "on Sunday, ${longDay(SUNDAY)}, when the random portfolios are drawn again." in PAGE
 
 
 def test_what_came_back_is_not_called_back_while_it_is_behind():
@@ -72,7 +74,7 @@ def test_the_smallest_sum_in_whole_shares():
 def test_a_list_of_which_half_is_hardly_traded_says_so():
     assert bf.hardly_traded({"A": 2.0, "B": 9.9, "C": 10.0, "D": None}) == [2, 3]
     assert bf.hardly_traded({"A": 2.0, "B": 90.0, "C": 40.0}) is None and bf.hardly_traded({"A": None}) is None
-    got = said(cut("portfolio", "const thinLine=", ",lakh1=") + ";const out=[thinLine({thin:[13,20]}),thinLine({thin:[20,20]}),thinLine({thin:null})].map(t=>t.replace(/<[^>]+>/g,''));", [{}])[0]
+    got = said(cut("portfolio", "const thinLine=", ",lakh1=") + ";const out=[thinLine({thin:[13,20]}),thinLine({thin:[20,20]}),thinLine({thin:null})].map(t=>t.replace(/<[^>]+>/g,''));", [dict(RU=dict(thin=bf.THIN))])[0]
     assert got == ["These shares trade little: 13 of the 20 less than ₹10 Cr on a usual day. They may not be bought or sold at the price shown.",
                    "These shares trade little: each of the 20 less than ₹10 Cr on a usual day. They may not be bought or sold at the price shown.", ""]
     assert "${lateBox()}${thinLine(y)}" in PAGE

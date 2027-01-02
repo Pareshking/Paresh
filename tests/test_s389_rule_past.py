@@ -179,7 +179,7 @@ def test_the_fall_since_1999_is_the_backtest_pages_once_it_is_there(held, caplog
     page = {"R": {"jan": {"deep": {"pct": 67.1399, "from": "2000-03-07", "low": "2001-09-17", "whole": "2005-01-03"}}}, "own": {"sets": [{"fall": -67.1399}]}, "F": {"last": "2026-12-31"},
             "locked": [{"setting": "trade anyway", "worst_fall": -64.4341}], "buys": [[0, "1999-07-30"], [1, "1999-06-30"]]}
     (held / "backtest_page.json").write_text(json.dumps(page))
-    assert told() == {**early, "pct": -67.1399, "low": "2001-09-17", "back": "2005-01-03", "to": "2026-12-31", "at_once": -64.4341}
+    assert told() == {**early, "pct": -67.1399, "low": "2001-09-17", "back": "2005-01-03", "to": "2026-12-31", "at_once": -64.4341, "other_days": None}
     (held / "rule_on_past_prices.json").unlink()
     assert told()["pct"] == -67.1399 and "again" not in told()
     (held / "backtest_page.json").write_text("{}")
@@ -232,4 +232,4 @@ def test_every_page_names_the_file_it_reads_and_says_what_is_missing_without_it(
 
 def test_the_past_is_a_test_on_past_prices_and_never_the_record():
     text = "".join((PAGES / n / "page.js").read_text(encoding="utf-8") for n in ("dashboard", "guide", "portfolio", "actions"))
-    assert text.count("on past prices") >= 5 and "nothing is added up across" in text
+    assert text.count("on past prices") >= 5 and "Every quarter is of one kind" in text

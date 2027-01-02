@@ -51,6 +51,7 @@ SHOWN = ["", *SOLD_BY.values(), OTHER]
 COSTS = (0.1, 0.3, 0.5, 1.0)
 LOCKED = (("any", "trade anyway"), ("close", "wait, locked at the close"), ("day", "wait, locked all day"))
 SIZES = (50_000, 100_000, 500_000)
+TEN_FROM = "6"                          # the end of December 1999, six months after the first book
 CRORE_ORDER = 0.05                      # one purchase of twenty, of an account of a crore
 PAGE_BEFORE = 24.6                      # what the page said until December 2026 for the rules since the end of 2009 (its own stored run)
 M30 = ("nifty200_momentum_30", "2020-08-25")    # NSE's index of thirty strong shares, and the day it was launched
@@ -374,7 +375,7 @@ def tries(got: dict[tuple, dict]) -> tuple[dict, dict, dict, list[dict]]:
     low = {x[0] for x in sorted(c, key=lambda x: x[2])[:-(-len(c) // 4)]}
     market = ("index below", "below 200-day market", "out below 200-day")
     j = {"mean5": four(mean("live", "a_year")), "fall5": four(-mean("live", "fall")),
-         "ch": {"n": len(c), "two": sum(x[0].startswith("grid") for x in c), "worse": sum(x[3] == "worse" for x in c), "cannot": sum(x[3] == "cannot tell" for x in c),
+         "ch": {"n": len(c), "two": sum(len(ch.settings(x[0])) > 1 for x in c), "worse": sum(x[3] == "worse" for x in c), "cannot": sum(x[3] == "cannot tell" for x in c),
                 "pass": sum(x[3] == "passes" for x in c), "ten": sum(bool(x[4]) and x[2] > 0 for x in c), "rest": [sum(not x[4] and x[2] > 0 for x in c), sum(not x[4] for x in c)],
                 "low": [sum(bool(x[5]) and x[0] in low for x in c), sum(x[5] for x in c)], "market": sum(bool(x[4]) and any(k in x[0] for k in market) for x in c),
                 "trail": sum(x[1] < 0 and x[2] < 0 for x in c), "both": sum(x[1] > 0 and x[2] > 0 for x in c)}}
@@ -465,6 +466,32 @@ def five_days(runs: Runs, got: dict[tuple, dict], level: pd.Series, equal_months
                 index.append(100 * (float(rs.index_after_tax(q.iloc[-1] / q.iloc[0])) ** (1 / _years(q)) - 1))
         out[k] = {"three5": four(np.expm1(12 * x[-36:].mean()) * 100), "fresh3": [round(min(fresh)), round(max(fresh))], "alarm": _alarm((x - equal_months)["2010":])}
     out["index"] = [round(min(index)), round(max(index))]
+    return out
+
+
+def three_years_taxed(runs: Runs, level: pd.Series) -> dict:
+    """The last three years begun afresh, week by week: what is left of 100 if everything is sold on that day and the tax is paid. Each week is a
+    run of its own that ends there, so the last point is the run's own figure and no line drops on its last day by the tax kept back till then."""
+    begin = {"from": str(runs.to - 36)}
+    whole = {k: runs.go(s, **begin) for k, s in BOTH.items()}
+    ix = rs.beside(level, whole["jan"].line)
+    last = ix.index[-1]
+    days = [q.index[-1] for _, q in ix.groupby(pd.Grouper(freq="W-FRI")) if len(q)]
+    sold = {k: [1.0 if d == ix.index[0] else float((whole[k] if d == last else ac.run(runs.p, runs.rules(s, **begin), end=d)).taxed.iloc[-1] / whole[k].taxed.iloc[0]) for d in days]
+            for k, s in BOTH.items()}
+    sold["ix"] = [1.0 if d == ix.index[0] else float(rs.index_after_tax(ix[d] / ix.iloc[0])) for d in days]
+    span = (last - ix.index[0]).days / 365.25
+    return {"w": [rs.day(d) for d in days], **{k: [ct.sig(100 * q, 6) for q in v] for k, v in sold.items()},
+            "pa": [four(100 * (v[-1] ** (1 / span) - 1)) for v in (sold["jan"], sold["old"], sold["ix"])]}
+
+
+def ten_years_taxed(runs: Runs, level: pd.Series) -> dict[str, list[float]]:
+    """{rules: [theirs, the index's]}: 2000 to 2009 begun afresh, all sold at the end and the tax paid, % a year: beside what the page tells of those years before tax."""
+    out = {}
+    for k, s in BOTH.items():
+        a = ac.run(runs.p, runs.rules(s, **{"from": TEN_FROM}), end=pd.Timestamp("2009-12-31"))
+        ix = rs.beside(level, a.line)
+        out[k] = [four(rs.a_year(a.taxed)), four(100 * (float(rs.index_after_tax(ix.iloc[-1] / ix.iloc[0])) ** (1 / _years(ix)) - 1))]
     return out
 
 
@@ -598,6 +625,8 @@ def build(p, wide, got: dict, picks: dict, to: int, end, broad: pd.Series, say=p
     f["ixfresh"] = five.pop("index")
     for k, v in five.items():
         r[k] |= v
+    f["taxed3"], f["taxed10"] = three_years_taxed(runs, level), ten_years_taxed(runs, level)
+    step("the last three years after tax, week by week")
     f["tries"], f["fund"], f["m30"], f["diff"] = 10_000, None, m30[0] if m30 else None, len({t.share for t in a.trades})
     j["div"] = None
     held = [(d, c, None) for d, c, _ in o["lists"]]

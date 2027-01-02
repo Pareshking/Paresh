@@ -76,7 +76,7 @@ def test_places_nobody_takes_are_counted_over_all_checks():
 def test_an_index_of_which_none_stands_lower():
     piece = "const out=`" + cut("indices", "${low.length?cap(num(low.length)):'None'}", " ${near.length===1") + "`;"
     assert said(piece, [dict(low=[], n=6), dict(low=[1], n=6), dict(low=[1, 2, 3], n=6)]) == [
-        "None of the six stands lower than a month ago.", "One of the six stands lower than a month ago.", "Three of the six stand lower than a month ago."]
+        "None of the six is further under its one-year high than a month ago.", "One of the six is further under its one-year high than a month ago.", "Three of the six are further under their one-year high than a month ago."]
 
 
 # ── a new year ────────────────────────────────────────────────────────────────
@@ -125,18 +125,21 @@ def test_a_result_whose_last_day_has_passed_is_not_still_to_come():
 
 # ── a place, a split, a reason ────────────────────────────────────────────────
 
-def _placed(among: int, passing: int, fails=()) -> str:
+def _placed(among: int, passing: int, fails=(), ranked=None) -> dict:
     w: dict = {}
-    one = {"k": "tm", "among": among, "pass": passing, "place": 1, "of": 750, "buffer": 90}
+    one = {"k": "tm", "among": among, "pass": passing, "place": 1, "of": 750, "buffer": 90, "held": bool(fails), "ranked": ranked}
     stock_words._place(w, NS(lists=[one], unread=[], who={"kind": "share"}, d={"sec": ["Healthcare", 67, 1, 1], "week": [], "per": [], "q": None},
                              price={"sessions": 300}, sector="Healthcare", still=None, fails=list(fails), day=T("2027-01-22")))
-    return w["h5"]
+    return w
 
 
 def test_a_held_share_that_fails_a_filter_is_not_said_to_pass():
-    assert _placed(25, 460) == "25th of the 460 that pass both filters."
-    assert _placed(1, 5, ["average"]) == _placed(6, 5).replace("6th", "1st") == "1st of those that pass both filters, and shares of the list that are past no selling line."
-    assert _placed(1, 1) == "The only one that passes both filters."
+    """One sentence for every state (S448): Shyam Metalics, 124th, failed the 50-day filter and was past the 90th place, and the page said neither."""
+    w = _placed(25, 460)
+    assert w["h5"] == "25th of the 460 shares the rule counts." and w["s5"].startswith("It counts the 460 that pass both filters. The selling limit at 90th is a place among these; among all 750 it is 1st.")
+    w = _placed(124, 217, ["average"], 219)
+    assert w["h5"] == "124th of the 219 shares the rule counts." and w["s5"].startswith("It counts the 217 that pass both filters, and two more that the portfolio holds: this share is one of them.")
+    assert "pass both filters, and one more that the portfolio holds: this share." in _placed(6, 5, ["average"])["s5"] and _placed(1, 1)["h5"] == "The only share the rule counts."
 
 
 def test_a_split_whose_day_has_passed_is_no_longer_to_come(monkeypatch):
@@ -154,8 +157,8 @@ def test_the_line_a_share_is_past_is_the_one_the_rule_names():
     piece = cut("portfolio", "const crossed=", ";\n") + ";const out=crossed(h);"
     F = {"rules": {"place": 90, "price": 20}}
     got = said(piece, [dict(F=F, h=dict(st="sell", hi=hi, o=[1, 2, o], rule=r)) for hi, o, r in ((-22.0, 8, "price"), (-11.5, None, "average"), (-3.0, 108, "place"))],
-               "const flat=v=>Math.abs(v).toFixed(1);")
-    assert got == ["22.0% below its one-year high", "below both its averages", "below 90th place"]
+               "const flat=v=>Math.abs(v).toFixed(1),F0={rules:{average:200}}," + cut("portfolio", "UNDER=", "/* the same rule").replace("F.rules", "F0.rules") + ";")
+    assert got == ["22.0% below its one-year high", "below its 200-day average", "past 90th place"]
 
 
 # ── a list that is mostly cash ────────────────────────────────────────────────
@@ -256,9 +259,9 @@ def test_points_better_or_worse_are_counted_in_words_that_fit():
 
 
 def test_a_count_of_companies_is_said_once_when_it_did_not_change():
-    piece = "const out=[" + cut("sectors", "o.b50[1]===o.b50[0]?`", "],['Place of its middle share'") + "].join(' ');"
+    piece = "const two=(t,a,b)=>[a,b];const out=" + cut("sectors", "two('In the best 50 of the 750'", "+two('Place of") + ";"
     got = said(piece, [dict(o=dict(b50=b)) for b in ([1, 1], [0, 0], [4, 4], [1, 3], [5, 0])])
-    assert got == ["1 company, as a month ago", "none of its companies, as a month ago", "4 companies, as a month ago", "3 to 1 company", "0 to 5 companies"]
+    assert got == [[1, 1], ["none", "none"], [4, 4], [3, 1], ["none", 5]]                 # two columns since 2 January: a month ago, now (S5)
 
 
 # ── more than tenfold ─────────────────────────────────────────────────────────

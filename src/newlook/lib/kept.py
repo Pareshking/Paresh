@@ -59,10 +59,12 @@ class Apart:
     lost and the next reader's begin anew (the Guide on 1 January 2027: eight readers, eight beginnings). `after` is called when it has ended."""
     def __init__(self, count: Callable[[], Any], after: Callable[[], None] = lambda: None):
         self._over, self._got, self._fault = threading.Event(), None, None
+        asked = once.asked()
 
         def run() -> None:
             try:
-                self._got = count()
+                with once.watched(asked):
+                    self._got = count()
             except BaseException as exc:  # noqa: BLE001 - handed to the reader who waits
                 self._fault = exc
             finally:

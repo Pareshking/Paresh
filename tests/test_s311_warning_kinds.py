@@ -146,3 +146,83 @@ def test_two_runs_of_one_scan_share_the_issue_the_first_opened(scan, monkeypatch
     gh = GitHub(scan, monkeypatch)
     gh.night((1, 6, [ONE_KIND[9][0]]), (2, 2, [ONE_KIND[9][0]]))
     assert len(gh.issues) == 1 and "actions/runs/2" in gh.issues[900]["body"]
+
+
+# ── a step that failed in a green run (S430) ─────────────────────────────────────────────────────────────────────
+
+LIMITS, TABLES = "Price limits, numbers of shares and gold (S389)", "The days at a price limit, for a reader's own test (S395)"
+STEPS = [{"name": n, "conclusion": "success", "started_at": f"2027-01-05T17:{a}Z", "completed_at": f"2027-01-05T17:{b}Z"}
+         for n, a, b in (("Set up job", "00:00", "00:02"), (LIMITS, "00:02", "00:40"), (TABLES, "00:40", "01:20"), ("Complete job", "01:20", "01:21"))]
+BARE = ("failure", "Process completed with exit code 1.")
+
+
+class Run:
+    """GitHub's answers about one green run of one job: its annotations and its log."""
+
+    def __init__(self, scan, monkeypatch, notes, log):
+        self.notes, self.log = notes, log
+        monkeypatch.setattr(scan, "_gh", self)
+
+    def __call__(self, *a, **k):
+        if "/annotations" in a[1]:
+            return json.dumps([{"annotation_level": level, "message": text} for level, text in self.notes])
+        if a[1].endswith("/logs"):
+            if self.log is None:
+                raise RuntimeError("HTTP 404")
+            return "\ufeff" + "\n".join(f"2027-01-05T17:{at}.1234567Z {text}" for at, text in self.log)
+        return json.dumps({"jobs": [{"id": 5, "name": "build", "conclusion": "success", "steps": STEPS}]})
+
+
+def _log(*of_tables):
+    return [("00:02", "##[group]Run rc=0"), ("00:03", "python scripts/build_price_limits.py"), ("00:40", "##[group]Run set -euo pipefail"), *of_tables]
+
+
+def test_a_step_that_stopped_in_a_green_run_is_named(scan, monkeypatch):
+    """1 January 2027, run 53151884494: the night job failed, the run was green, and the scan read only its warnings: nobody was told."""
+    Run(scan, monkeypatch, [("notice", "x"), BARE], _log(("01:19", "Traceback (most recent call last):"), ("01:20", "##[error]Process completed with exit code 1.")))
+    assert scan._warnings("o/r", 1) == [f'The step "{TABLES}" stopped with exit code 1 and did not turn the run red.'] and not scan._UNREAD
+    Run(scan, monkeypatch, [BARE], [("00:02", "##[group]Run rc=0"), ("00:39", "##[error]Process completed with exit code 2."), *_log()[2:]])
+    assert scan._warnings("o/r", 2) == [f'The step "{LIMITS}" stopped with exit code 2 and did not turn the run red.']
+    assert scan.kind_key(scan._warnings("o/r", 1)[0]) != scan.kind_key(scan._warnings("o/r", 2)[0])        # an issue for each
+
+
+def test_a_step_that_said_what_was_wrong_is_told_once_in_its_own_words(scan, monkeypatch):
+    own = "own test: the closes are not the ones the site reads"
+    for i, level in ((1, "failure"), (2, "warning")):
+        mark = "##[error]" if level == "failure" else "##[warning]"
+        Run(scan, monkeypatch, [(level, own), BARE], _log(("01:10", mark + own), ("01:20", "##[error]Process completed with exit code 1.")))
+        assert scan._warnings("o/r", i) == [own]
+    # two scripts in one step: one says a word, the other breaks
+    Run(scan, monkeypatch, [("warning", own), BARE],
+        _log(("00:50", "Traceback (most recent call last):"), ("01:10", "##[warning]" + own), ("01:20", "##[error]Process completed with exit code 1.")))
+    assert scan._warnings("o/r", 3) == [f'The step "{TABLES}" stopped with exit code 1 and did not turn the run red.', own]
+    Run(scan, monkeypatch, [("failure", "The action 'X' has timed out after 10 minutes.")], None)
+    assert scan._warnings("o/r", 4) == ["The action 'X' has timed out after 10 minutes."]                  # names itself: no log is asked for
+
+
+def test_a_log_that_cannot_be_read_is_told_and_closes_nothing(scan, monkeypatch):
+    Run(scan, monkeypatch, [BARE], None)
+    assert scan._warnings("o/r", 7) == ['A step of the job "build" stopped and did not turn the run red; its log could not be read.'] and 7 in scan._UNREAD
+
+
+def test_the_issue_of_a_failed_step_keeps_its_title_and_closes_by_itself(scan, monkeypatch):
+    gh = GitHub(scan, monkeypatch)
+    told = [f'The step "{TABLES}" stopped with exit code {n} and did not turn the run red.' for n in (1, 137)]
+    gh.night((1, 100, told[:1]))
+    title = gh.open()[0]["title"]
+    gh.night((2, 90, told[1:]))
+    assert [i["title"] for i in gh.open()] == [title]
+    gh.night((3, 2, []))
+    assert not gh.open()
+
+
+def test_the_faults_of_a_red_run_are_left_to_the_alert_job(scan, monkeypatch):
+    """It has the issue "Scheduled workflow failing" already; no second one is opened from its notes."""
+    gh = GitHub(scan, monkeypatch)
+    at = (dt.datetime.now(dt.UTC) - dt.timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    red = {"id": 1, "name": FEEDS, "event": "schedule", "head_branch": "main", "status": "completed", "conclusion": "failure", "created_at": at,
+           "run_started_at": at, "updated_at": at, "html_url": "https://github.com/o/r/actions/runs/1", "head_sha": "abcdef1234"}
+    scan._open_rows.cache_clear()
+    monkeypatch.setattr(scan, "_runs", lambda repo, names: [red])
+    monkeypatch.setattr(scan, "_warnings", lambda repo, i: 1 / 0)
+    assert scan.main() == 0 and not gh.issues

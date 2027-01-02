@@ -46,10 +46,12 @@ def matched(funds: pd.DataFrame, keys) -> pd.DataFrame:
 
 
 def usual_day(pack: Path, symbols) -> tuple[pd.Series, pd.Timestamp]:
-    """(₹ crore traded on the middle one of the last DAYS sessions, a day without a trade counted as nothing; the last session)."""
+    """(₹ crore traded on the middle one of the last DAYS sessions, a day without a trade counted as nothing; the last session). The raw file's copies of
+    the day before, on holidays, are no sessions."""
     from src.loaders.nse_adjusted import PRICE_SERIES
+    from src.loaders.price_limits import copies_in
     d = pd.read_parquet(pack, columns=["date", "mkt", "series", "symbol", "value"], filters=[("symbol", "in", [*symbols, "NIFTYBEES", "RELIANCE"])])
-    d = d[d["mkt"].eq("N") & d["series"].isin(PRICE_SERIES)]
+    d = d[d["mkt"].eq("N") & d["series"].isin(PRICE_SERIES) & ~pd.to_datetime(d["date"]).isin(copies_in(pack))]
     v = d.assign(date=pd.to_datetime(d["date"])).pivot_table(index="date", columns="symbol", values="value", aggfunc="sum").sort_index().iloc[-DAYS:]
     return (v.reindex(columns=list(symbols)).fillna(0).median() / CRORE), v.index[-1]
 

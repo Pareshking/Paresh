@@ -278,7 +278,7 @@ def test_a_list_that_could_not_be_read_has_no_shares_no_record_and_no_plan():
     assert len(y.book) == 0 and "Symbol" in y.book and y.record == {} and y.emptied is None
     assert list(y.plan.buys) == [] and guide.holdings(y) == ([], []) and guide.live_line(y, None) == []
     script = (Path(guide.__file__).parents[3] / "static/newlook/pages/guide/page.js").read_text(encoding="utf-8")
-    assert "D.unread?'Which shares the list holds could not be read just now.'" in script and "...D.unread?[]:[['on'" in script
+    assert "D.unread?'Which shares the portfolio holds could not be read just now.'" in script and "...D.unread?[]:[['on'" in script
 
 
 def test_a_change_whose_size_is_not_named_leaves_the_others_countable(monkeypatch):

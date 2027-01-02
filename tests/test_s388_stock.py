@@ -206,7 +206,7 @@ def test_what_could_not_be_read_is_never_said_to_be_so():
     w, r = said(list__held=False, list__known=False, on=False)
     assert "could not be read just now,</b> so whether it holds this share is not known" in w["rule"] and "does not hold" not in w["rule"] and "could not be read" in w["nobook"] and r["sell"] is None
     w, r = said(lists=[], unread=["small"], on=False)
-    assert r is None and w["rule"].startswith("<b>Whether the rule holds it is not known just now:</b> one of our three lists could not be read") and w["h5"] == "Its place is not known just now." and "none" not in w["rule"] + w["s5"] + w["norules"]
+    assert r is None and w["rule"].startswith("<b>Whether the rule holds it is not known just now:</b> one of our three portfolios could not be read") and w["h5"] == "Its place is not known just now." and "none" not in w["rule"] + w["s5"] + w["norules"]
 
 
 def test_a_share_two_rules_hold():
@@ -219,17 +219,17 @@ def test_a_share_two_rules_hold():
 def test_the_evening_of_a_sale_says_which_rule_sold_it_and_on_which_list():
     """On 31 December 2026 the page said of Cupid, sold at that very close, "The rule does not hold it"."""
     x = lambda k, why, n=467: {"k": k, "of": n, "why": why}  # noqa: E731
-    high, both, gone = "more than 20% below its one-year high", "below both its averages, of 200 and 50 days", "left the companies it chooses from"
+    high, both, gone = "more than 20% below its one-year high", "below its 200-day average and not above its 50-day one", "left the companies it chooses from"
     off = {"day": "2026-12-31", "price__last": "2026-12-31", "decided": False, "fill": None, "on": False, "list__held": False, "list__among": None, "list__plan": None, "fails": ["high"]}
     line = lambda sold, **k: stock_words.words(share(**off | k, sold=sold))[0]["rule"]  # noqa: E731
     cupid = line([x("tm", high), x("n1000", high)])
     assert cupid.startswith("<b>The rule for the Nifty Total Market</b> (on paper, no real money) <b>sold it at the close of 31 December:</b> at its check it was more than 20% below its one-year high. "
-                            "The rule for the Nifty 1000 sold it too, for the same reason. It buys the 20 best") and "does not hold" not in cupid and cupid.endswith("it closed at \u20b92,230.")
-    assert "sold it at the close of 31 December:</b> at its check it was below both its averages, of 200 and 50 days. The rule for the Nifty Total Market does not hold it. It buys" in line([x("small", both)])
+                            "The rule for the Nifty 1000 sold it too, for the same reason. It fills free places with the best") and "does not hold" not in cupid and cupid.endswith("it closed at \u20b92,230.")
+    assert "sold it at the close of 31 December:</b> at its check it was below its 200-day average. The rule for the Nifty Total Market does not hold it. It fills" in line([x("small", both)])
     assert "The rule for the 467 smaller companies</b> (on paper, no real money) <b>sold it at the close of 31 December:</b> it is no longer one of the smaller companies." in line([x("small", gone)])
-    assert ": at its check it was out of the best 90, place 112. It cannot buy it again: it buys only from its three lists" in line([x("tm", "out of the best 90, place 112")], lists=[]).replace("</b>", "")
+    assert ": at its check it was out of the best 90, place 112. It cannot buy it again: it buys only from three groups of companies" in line([x("tm", "out of the best 90, place 112")], lists=[]).replace("</b>", "")
     held = line([x("small", gone)], on=True, list__held=True)
-    assert "has held it since" in held and held.endswith("90th</b> of those that pass; now not among them. The rule for the 467 smaller companies sold it at the close of 31 December: it is no longer one of the smaller companies.")
+    assert "has held it since" in held and held.endswith("90th</b> of the 200 shares it counts; now not among them. The rule for the 467 smaller companies sold it at the close of 31 December: it is no longer one of the smaller companies.")
     assert "sold at this close" in said(**off, sold=[x("tm", high)])[0]["nobook"] and "does not hold it.</b>" in line([])
 
 

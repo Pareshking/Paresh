@@ -154,13 +154,14 @@ ANY = "const ANY=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'
 OWN = """const $=()=>ANY,$$=()=>[],el=()=>ANY,ico=()=>'',phone=matchMedia(),SEEN=[],QUEUE=ANY,seek=ANY,frame=ANY,HALO=()=>'',put=(k,t)=>{T_[k]=t},console={warn(){},error(w,e){throw e}};"""
 
 
-def written(page: str, figures: dict, last: str, run: str, first: str = "const D=FIGURES.data") -> dict[str, str]:
+def written(page: str, figures: dict, last: str, run: str, first: str = "const D=FIGURES.data", clock: str = "") -> dict[str, str]:
     """{place: what the page's own script writes there, without its marks}. `first`, `last`: where the part of the script with the words begins and ends;
-    `run`: what starts them."""
+    `run`: what starts them. `clock`: the hour it is there, else this machine's own."""
     from tests.test_s388_second_reader import NODE, WORDS, cut
     if NODE is None:
         pytest.skip("node is not installed")
-    script = f"const out=(FIGURES=>{{const T_={{}};{ANY}{WORDS};{{{OWN}{{{cut(page, first, last)};{run}}}}};return T_}})({json.dumps(figures)});process.stdout.write(JSON.stringify(out))"
+    hour = f"Date.now=()=>Date.parse('{clock}');" if clock else ""
+    script = f"{hour}const out=(FIGURES=>{{const T_={{}};{ANY}{WORDS};{{{OWN}{{{cut(page, first, last)};{run}}}}};return T_}})({json.dumps(figures)});process.stdout.write(JSON.stringify(out))"
     done = subprocess.run([NODE, "-"], input=script, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr[-800:]
     told = {k: re.sub(r"<[^>]*>", "", str(v)).replace("\u00a0", " ") for k, v in json.loads(done.stdout).items()}
@@ -187,7 +188,7 @@ def test_market_says_the_day_of_an_index_file_that_is_late(world):
     i = world.index
     world.index = type(i)(i.close[:"2026-12-07"], i.pe[:"2026-12-07"], i.pb, i.dy, {}, {})
     small, dear, day = words_of_market(market(world), "smallSay", "dearAnswer", "dayline")
-    assert small.startswith("Over the 12 months to 7 December the index of the 250 small companies did") and dear.startswith("On 7 December ")
+    assert small.startswith("Over the 12 months to 7 December the Smallcap 250 did") and dear.startswith("On 7 December ")
     assert day.endswith("The index’s own close has not arrived.")
 
 
@@ -211,7 +212,7 @@ def test_market_says_the_day_of_a_count_of_shares_that_is_late(world, monkeypatc
 
 def test_market_without_the_file_of_the_strongest_still_tells_the_deep_falls(world):
     answer, deep = words_of_market(market(world), "strongAnswer", "smallHead")
-    assert answer == "Not here yet: the monthly file of the strongest shares." and re.match(r"In the fall of \d{4} smaller companies fell deeper", deep)
+    assert answer == "Not here yet: the monthly file of the strongest shares." and deep.startswith("Small companies have fallen ")
 
 
 def test_market_tells_no_sector_while_that_of_many_companies_is_not_known(world):
@@ -349,12 +350,13 @@ def data_page(**other) -> dict[str, str]:
     names = {"n": [["AAA", "Alpha"], ["BBB", "Beta"]], "l": [], **dict.fromkeys(("two", "gone", "full", "nick", "on"), []), **dict.fromkeys(("oc", "nc", "now"), {})}
     d = {"to": "2026-12-31", "sizes": [2, 0, 0], "in": 2, "missing": [], "hol": [], "part": 0, "of": [2, 0, 0], "last10": ["2026-12-30", "2026-12-31"], "co": [["AAA", 1, 0, 10.0], ["BBB", 2, 0, 20.0]],
          "same": {"held": 2, "not": [], "to": "2026-12-31"}, "ch": [], "share_days": 1000, "rows": [], "checked": "2026-12-31", "events": [["2026-09-11", "AAA", -50.1, 1, 0]], "rule_now": 0, "since97": 0,
-         "examples": [["AAA", ""]], "faults": {"div": [], "high": [], "tally": [[0, 0, 2, 2], [0, 0, 0, 0], [0, 0, 0, 0]], "two": [], "apart": None}, "held": [], "shown": {}, "older": ["AAA", "2013-04-09", None],
+         "examples": [["AAA", ""]], "faults": {"div": [], "high": [], "tally": [[0, 0, 2, 2], [0, 0, 0, 0], [0, 0, 0, 0]], "two": [], "apart": None}, "held": [], "shown": {}, "left_in": [],
          "files": [["NSE index closes", "daily", "Each evening", 0, "2026-12-31", "Market"]], "lists": {"n": 2, "at": "2027-01-01T03:01", "failed": None, "out": []},
          "pay": {"n": 1, "over3": 0, "to": "2026-12-31", "one": ["AAA", 14.5, -22.9, -26.5]}, "ages": {"looked": "2026-12-31", "quarter": "2026-09-30", "results": 2, "base": "2026-09-30"},
          "history": {"first": "2008-01-01", "gone": 180, "failed": 94, "bought": [], "in_2010": 790, "in_2010_on": "2010-01-04", "of_today_in_2010": 263, "members": 500, "lines": {"d": [], "m": [], "t": [], "rates": [10, 15, 12]}},
          "elsewhere": [0, []], "halves": [], "again": None, "codes": 0, "stuck": [], "began": {"later": 1, "year": 0, "n500": "1999-06-07", "market": "2021-10-14", "m750": "2021-10-29", "m1000": None, "m500": "2009-12-31"}, **other}
-    return written("data", {"D": d, "NAMES": names}, "const TWO2=", "folds1();age()", "const D=FIGURES.D")
+    # the figures end on 31 December: by the real clock the page says, rightly, that later prices have not come
+    return written("data", {"D": d, "NAMES": names}, "const TWO2=", "folds1();age();known()", "const D=FIGURES.D", "2026-12-31T21:00:00+05:30")
 
 
 def test_data_with_all_its_files():
@@ -545,7 +547,7 @@ def test_indices_tells_no_fall_and_no_rule_since_2000_without_the_closes_since_1
     ten = cut("indices", "{const T=HELD.ten;", ",\n ()=>{put('agesline'")
     held = {"last_whole": 2026, "yrs": {"Nifty 500": {}}, "fall": {"same": {"Nifty 50": -11, "Smallcap 250": -15, "Microcap 250": -17}, "since_2000": None}, "ten": None}
     told = said(f"(()=>{fall})();(()=>{ten})();const out=T_", [{"HELD": held}, {"HELD": {**held, "fall": {**held["fall"], "since_2000": -15.2}}}], PUT)
-    assert told[0]["usual"].endswith("17% for the Microcap 250.") and told[1]["usual"].endswith("Since 2000, crashes included, it is about 15% for the Nifty 500.")
+    assert told[0]["usual"].endswith("17.0% for the Microcap 250.") and told[1]["usual"].endswith("Since 2000, crashes included, it was about 15% for the Nifty 500.")
     assert told[0]["tenline"] == "what the average of ten months gave is not here yet."
 
 
@@ -663,5 +665,5 @@ def test_sectors_stands_when_the_list_cannot_be_made(files, monkeypatch, caplog)
     assert page.on_the_list(tm) == [f"C{i:03d}" for i in range(20)]
     from tests.test_s388_second_reader import cut, said
     row = "const out=" + cut("sectors", "!HELD.twenty?", "]])}<p class")
-    assert said(row, [{"HELD": {"twenty": t}, "TW": {}, "x": "A"} for t in (None,)]) == ["whether it is on the list is not here yet"]
-    assert said("const TW=new Set(HELD.twenty);" + row, [{"HELD": {"twenty": t}, "x": "A"} for t in (["A"], ["B"])]) == ["it is on the list, on paper", ""]
+    assert said(row, [{"HELD": {"twenty": t}, "TW": {}, "x": "A"} for t in (None,)]) == ["the portfolio is not here yet"]
+    assert said("const TW=new Set(HELD.twenty);" + row, [{"HELD": {"twenty": t}, "x": "A"} for t in (["A"], ["B"])]) == ["it is in the portfolio", ""]

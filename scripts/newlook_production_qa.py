@@ -12,6 +12,7 @@ load budgets, the Configuration controls, the data loaders' telemetry dates.
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import time
@@ -51,6 +52,12 @@ _WHOLE_JS = """() => {
   const n = document.querySelector('#nl'), S = window.__newlook && window.__newlook.S;
   return !!n && !n.className && !!S && !!S.drawn && S.drawn === S.key
     && performance.getEntriesByName('newlook-whole').length > 0;
+}"""
+
+# A page made here for the first time shows its first part at once; the line under the bar stands until the rest has come (frame.js).
+_REST_JS = """() => {
+  const line = document.querySelector('#ld-line');
+  return !line || line.hidden || !/^The rest (of this page|has not)/.test(line.innerText.trim());
 }"""
 
 
@@ -172,6 +179,10 @@ def open_page(page, url: str, is_new: bool) -> tuple[dict, list[str]]:
             frame.wait_for_function(_WHOLE_JS, timeout=PAGE_S * 1000)
         except Exception:  # noqa: BLE001
             bad.append("was not drawn whole in time")
+        try:
+            frame.wait_for_function(_REST_JS, timeout=PAGE_S * 1000)
+        except Exception:  # noqa: BLE001
+            bad.append("the rest of the page did not come in time")
         frame.evaluate("() => document.querySelectorAll('#nl details').forEach(d => { d.open = true })")
         page.wait_for_timeout(800)
         frame.evaluate("() => document.querySelectorAll('#nl button.figs[aria-expanded=\"false\"]').forEach(b => b.click())")
@@ -286,6 +297,25 @@ def judge_dates(dates: dict[str, str], floor: str, today: date) -> list[str]:
     return bad
 
 
+def figures_from(page, url: str) -> dict[str, str]:
+    """Where each page's figures came from, in the server's own notes: "of the night" or "made here". Read on one of today's pages, whose run
+    always goes to its end, where the notes are written."""
+    from production_qa import await_telemetry
+
+    page.goto(url + "guide?look=today", wait_until="domcontentloaded", timeout=120_000)
+    facts = (await_telemetry(page, 60) or {}).get("facts") or {}
+    return {k.removeprefix("newlook_"): v for k, v in sorted(facts.items()) if k.startswith("newlook_") and isinstance(v, str)}
+
+
+def told_of_the_night(came: dict[str, str], event: str) -> str:
+    """The warning when the server makes pages itself: on the daily run only, for right after a merge the night's job is still at work."""
+    here = [k for k, v in came.items() if v == "made here"]
+    if event != "schedule" or not here:
+        return ""
+    return (f"::warning::the site made the figures of {', '.join(here)} itself since it started, and did not take the night's: "
+            "a first reader waits up to a minute")
+
+
 def _finish(report: dict, name: str) -> int:
     from production_qa import OUT
 
@@ -355,7 +385,13 @@ def main() -> int:
         page.goto(URL, wait_until="domcontentloaded", timeout=120_000)
         app_frame(page)
         _revision(page, report)
+        try:
+            report["figures_from"] = figures_from(page, URL)
+        except Exception as exc:  # noqa: BLE001 - told, never a reason to fail the site
+            report["figures_from"] = {"not read": f"{type(exc).__name__}: {str(exc)[:160]}"}
         browser.close()
+    if warning := told_of_the_night(report["figures_from"], os.getenv("GITHUB_EVENT_NAME", "")):
+        print(warning, flush=True)
     if "portfolio" not in new:
         report["not_checked"] = "Portfolio has no new form: the record's months were not compared"
     return _finish(report, "newlook_qa.json")

@@ -784,3 +784,39 @@ Documents brought in step with 2 January 2027: each row as it stood before it wa
 
 | 31 Dec, only if NSE is shut at short notice | S311 D4: nothing to do that night. The freeze refuses December until `data/reference/nse/holidays.csv` holds 31 Dec (`sync_nse_holidays.py` adds it once NSE lists it; else add it with NSE's circular as its source), then freezes with the January books ranked on 30 Dec and bought on 1 Jan | - |
 - **Dependabot's #883 stays open and unmerged until after the 1-5 Jan freeze** (S209). Its secrets work; it is red on `test_s264_workflow_pins.py` alone: put the new `playwright`, `curl_cffi` and other versions in the workflow files too, and recompile with `--universal`. Every later pip request from Dependabot needs the same two steps.
+
+## Full rows shortened on 2 January 2027 (S436 to S439)
+
+| S436 | **The eye check just before the last merge, by experts and by a second model** (the user, 2 Jan, 09:02: "we should check page, section, sub sections, menu, sub menu and so on ... Let expert do it"; "use sonnet 5.6 once") | On the finished code, on the real host and a phone: a reader with tasks, a designer and a statistician go through every page, section, part of a section, menu and its entries; then Sonnet 5.6 does the same blind. First each is tried on the code of this morning: does it find the user's five finds (S431 to S435)? Finds joined, mended, looked at again; no merge before | [ ] After the mends of both counts |
+
+| S437 | **Two figures of two spans as figures, not as a sentence** (the user, 2 Jan, 09:04, on the table of Sectors: "Can't we show 6M : 10.5% 1M : X.YY% Simple and less text, check other pages, sections also"). Where a table has a head, the head says 6M and 1M once and the rows hold figures only; on a phone's cards, without a head, "6M" and "1M" stand before the figure. Sentences that explain stay | Every table, card and list of the twelve pages counted, before and after at phone and desk size; no row says "in six months, … in the last" | Noted 2 Jan; account B from 09:50 |
+
+| S438 | **Every reading beside a picture says what it counts** (the user, 2 Jan, 09:11, Sectors, "Is it my share, or its sector?": "Healthcare, a share at −15% · 8 of 73 · companies of a year ago did worse · 11 of 100 ... not fully explained"). One sentence with its meaning: "8 of healthcare's 73 companies did worse than −15% over the past year, 11 in every 100: a share at −15% is among its weakest." | No figure in any reading of the twelve pages stands without its words; a reader with no help says what each means | Noted 2 Jan; account B from 09:50 |
+
+| S439 | **No name or mark stands out by a fixed rule** (the user, 2 Jan, 09:14, Sectors, prices and profits: "Why technology gets bold font ?"): the name is bold by its own name in the code, whatever one touches. And each remark of the user is a kind of fault: looked for on all twelve pages, closed together | Bold or framed is only the row chosen, or the one a word beside it explains; searched on all pages | Noted 2 Jan; account B from 09:50 |
+
+## Full rows shortened on 2 January 2027 (S431, S432)
+
+| S431 | **Nothing to press lies under Streamlit's own marks at the bottom right** (the user's photo, 2 Jan, 08:04: "Button hidden") | Both sheets' feet keep the corner free at 360, 390, 1024 and 1440 px; a check of all twelve pages, their sheets and their ends finds nothing to press there | Built 2 Jan (`claude/a-third`) |
+
+| S432 | **After tax, too, the last three years have their picture** (the user's photos, 2 Jan, 08:02: "One have view, other don't") | The box draws the three lines begun in December 2023, each week's worth after selling all and paying the tax; end figures equal the runs' own; the range of five buying days stays; nothing moves when the switch is pressed | Built 2 Jan (`claude/a-third`) |
+
+## Status texts moved out of TODO.md, 2 January 2027
+
+- S198: [ ] Merged (#824, #844), rehearsed (S278); S340: BSE-listed shares NSE permits, in (F97). The old asset goes after three days live and clean ([S414](S414_PULLED_FORWARD_2027-01-01.md) §4). [notes](TODO_NOTES_2026-12.md#s198)
+- S324: [ ] Merged 25 Dec (`sync_screener.fill_extras_from_nse`). Real files, 23 Dec: 468 of 468 January stocks get NSE's close. 1 Jan: every stock had a price but ELCIDIN, which NSE did not deal in; NSE's close was not needed. Left: a night that needs it. [notes](TODO_NOTES_2026-12.md#s324)
+- S193: [~] All built but A5 (no run yet; goes in `s198_measure.yml` after the freeze), F (owner, 23 Nov: "Leave F" until S198) and L's live cold start, never measured. Open: log a skipped weekly fill, its coverage by NSE listing dates. [notes](TODO_NOTES_2026-12.md#s193)
+- S264: [~] Of 622 findings in `docs/archive/S264/ALL_FINDINGS.tsv`, six are left in part; the smaller shares' export: ATH Date blank in all 405 rows, 4 of Rank (−6M) unexplained. [notes](TODO_NOTES_2026-12.md#s264)
+- S259: [~] Items 4-8 done. Open: one 52W minimum (by a dated source, before breadth history changes), one EMA warm-up, one on-or-before helper. [notes](TODO_NOTES_2026-12.md#s259)
+- S304: [~] (a), (b), B and A merged (#841, #842, #854, #857). Sectors cold 8.85 s, first `hit in 1.32s`: neither met yet. [notes](TODO_NOTES_2026-12.md#s304)
+- S111: [ ] Built (#492). 2 Dec check good; December's parity passed (068033dd). Not yet shown: caption, March reset. [notes](TODO_NOTES_2026-12.md#s111)
+- S326: [ ] 24 Dec, from a session: one stock a second served all 1,557 in 27.3 min, 0 closes different; from GitHub refused after 316 (#886). Its owner, 26 Dec: OK if it works. Full tests: 9, 10 Jan (moved 31 Dec). [notes](TODO_NOTES_2026-12.md#s326)
+- S209: [ ] Compiled (#645); Dependabot secrets work. #883 closed unmerged, its versions are in #915 (after three clean days). Open: #915 with the workflows' pins; then Production QA and boot log. [notes](TODO_NOTES_2026-12.md#s209)
+- S172: [ ] Step 1 merged (#705), its week met (107 of 107 runs green); its live log line not recorded. Next: step 2, after launch (S278). [notes](TODO_NOTES_2026-12.md#s172)
+- S171: [~] (c) merged 1 Jan. Open: mid-Jan to mid-Feb 2027, check TMPV/TMCV's Dec 2025 quarter for a one-off (leave it out only if so). [notes](TODO_NOTES_2026-12.md#s171)
+- S427: [~] Mended by both accounts, in the second merge (`tests/test_s427_a_pull_with_readers.py`): no error page, no page kept without a part, a reader stays on the page asked for ([trials](S422_SKILLS/updates_with_readers.md))
+- S368: [~] Merged 1 Jan (#922): 257 of 1,467 shares change by over 1% ([old and new](S368_HIGHS_OLD_NEW_2027-01-01.csv)); no rank, book or record uses it. `highest_close.json` written to 1 Jan. Left: seen on the live site
+- S233: [ ] Backtest 22.3 -> 17.0 s (#706). Left: re-measure after S172 step 2, then decide the shared price load, Market's 5 s, the Screener's 2.0 MB, a CI-built Backtest copy. [notes](TODO_NOTES_2026-12.md#s233)
+- S330: [~] The user's yes: 1 Jan, 20:40 IST. Merged 1 Jan; this month's lists, ranks and trades are the same with it ([how](S330_TOTAL_MARKET_NOTICES_2027-01-01.md)). Left: the night of 28 Jan
+- S331: [~] F92-F99 and [60 corrections](S331_CORRECTIONS_OLD_NEW_2026-12-27.md); Ultra Nano's NSE closes in (run 52085127940). Left: [the list](S331_NEXT_STEPS_2026-12-27.md); January: ASHIKAG and EVONILE (no BSE leg), NOVARTIND's rename, the fill's 409 against 412
+- S422: [~] Done: [figures beside outside sources](S422_OUTSIDE_CHECK_2027-01-02.md), no wrong one; both accounts' [skill rounds](S422_SKILLS/); three merges, 2 Jan (#927, #928, #929). Left: the finds, S436, the last merge

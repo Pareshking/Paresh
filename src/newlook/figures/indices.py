@@ -32,12 +32,13 @@ EARN = SIX | {"Nifty Next 50": "nifty_next_50", "Nifty 1000": "nifty_1000"}
 KNOWN = {"nifty_50": "Nifty 50", "nifty_next_50": "Nifty Next 50", "nifty_100": "Nifty 100", "nifty_200": "Nifty 200", BROAD: "Nifty 500", "nifty_midcap_150": "Nifty Midcap 150", "nifty_smallcap_250": "Nifty Smallcap 250",
          "nifty_microcap_250": "Nifty Microcap 250", MARKET: "Nifty Total Market", "nifty_1000": "Nifty 1000"}
 BY_YEAR = (("Nifty 50", "nifty_50"), ("Nifty 100", "nifty_100"), ("Nifty 500", BROAD), ("Midcap 150", "nifty_midcap_150"), ("Smallcap 250", "nifty_smallcap_250"), ("Microcap 250", "nifty_microcap_250"))
+LONG = (3, 5, 10)           # years over which each size's change a year is told
 OUT_OF_SCALE = 100          # a year's profit near nil gives a price of thousands of times: drawn at this edge
 # What the page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = ()              # S389: the funds of each index come once a month from the exchange's own list (scripts/build_index_funds.py)
 FUNDS_OLD, BUSY = 45, 10    # days the monthly list of funds may be behind; ₹ crore traded in one fund on a usual day
 FILES = ("reference/nse/holidays.csv", "nse_indices_history.parquet", "nse_indices_recent.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "results_calendar.csv", "results_calendar_meta.json", "results_days.csv",
-         "reference/screener_quarters.csv", "reference/nse_result_parts.csv", "reference/nse_classification.csv", "reference/nse_index_groups.csv", "reference/nse/index_weights.csv", "index_funds.json", "share_changes.csv")
+         "reference/screener_quarters.csv", "reference/nse_result_parts.csv", "reference/nse_classification.csv", "reference/nse_index_groups.csv", "reference/nse/index_weights.csv", "reference/nse/index_total_return.csv", "index_funds.json", "share_changes.csv")
 WEIGHTS_OLD = 62            # days a month end's weights are shown: the next sheet comes in the first days of a month
 
 
@@ -54,6 +55,22 @@ def figures(site: Any) -> dict:
 
 
 # ── parts ─────────────────────────────────────────────────────────────────────
+
+def dividends_added(close: pd.DataFrame, start: pd.Timestamp, day: pd.Timestamp) -> dict[str, float]:
+    """The points the dividends added to each size from `start` to `day`: the exchange's own index with dividends less the one of prices, over the same days.
+    A size without it is left out. (Until S448 this was the published yield, averaged over a year in which the exchange counted it in three ways.)"""
+    from src.loaders import index_total_return
+    paid = index_total_return.read()
+    out = {}
+    for n, k in SIX.items():
+        if k not in paid or k not in close:
+            continue
+        both = pd.DataFrame({"with": paid[k], "price": close[k]}).dropna()[start:day]
+        if len(both) and both.index[0] <= start + pd.Timedelta(days=7) and both.index[-1] >= day - pd.Timedelta(days=index_total_return.LATE_DAYS):
+            grown = (both.iloc[-1] / both.iloc[0] - 1) * 100
+            out[n] = number(grown["with"] - grown["price"])
+    return out
+
 
 def told_from(day: pd.Timestamp) -> int:
     """The last year a sentence counts: the running one from July on. A year of a few days says nothing about years."""
@@ -120,7 +137,7 @@ def with_funds(keys, day: pd.Timestamp, path: Path | None = None) -> dict | None
     except FileNotFoundError:
         return None
     except (OSError, ValueError, KeyError, TypeError) as exc:
-        logger.warning("New look: the funds of the indices could not be read (%s); the page keeps its count of December 2026.", type(exc).__name__)
+        logger.warning("New look: the funds of the indices could not be read (%s); the page says that they were not counted.", type(exc).__name__)
         return None
 
 
@@ -213,8 +230,10 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["funds"] = with_funds([r[0] for r in out["list"]], day)
     out["year"] = {k: ic.line(close[k].reindex(year).to_numpy()) for k in keys}
     out["six"], out["size"] = six_now(close, base, day)
-    spent = {n: ix.dy[k].dropna()[base[12]:].mean() for n, k in SIX.items() if k in ix.dy}
-    out["yields"] = {n: number(v) for n, v in spent.items()}
+    from_ = {n: mf.on_or_before(days_all, day - pd.DateOffset(years=n)) for n in LONG}
+    out["long"] = {"from": {str(n): iso(d) for n, d in from_.items() if d is not None},
+                   "rate": {n: [number(ic.a_year(close[k].dropna(), from_[y], day, y), 6) if k in close else None for y in LONG] for n, k in SIX.items()}}
+    out["yields"] = dividends_added(close, base[12], day)
 
     # what each costs in times of a year's profit, beside its own days
     weeks, months = session_ends(days_all, "W-FRI"), session_ends(days_all, "ME")
@@ -231,7 +250,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["pf"] = {k: iso(p.index[0]) for k in keys if k in pe and len(p := pe[k][ic.GROUPS_WHOLE:].dropna())}
     weekly = pe.where((pe > 0) & (pe <= 200)).resample("W-FRI").last().iloc[-520:]
     old = [k for k in keys if k in weekly and close[k].first_valid_index() < day - pd.DateOffset(years=9, months=11) and pd.notna(close[k].get(day))]
-    out["file"] = {"weeks": [iso(min(d, day)) for d in weekly.index], "ix": [[names.get(k, k), *ic.line(weekly[k].to_numpy())] for k in old]}
+    # rounded before it is packed: the last line of the file said 18.5 where the page said 18.6 (I7)
+    out["file"] = {"weeks": [iso(min(d, day)) for d in weekly.index], "ix": [[names.get(k, k), *ic.line((weekly[k] + 1e-6).round(1).to_numpy())] for k in old]}
 
     # styles
     styles = of("Strategy")
@@ -258,7 +278,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     record = max((pd.Timestamp(w["from"]) for w in ip.waits(broad)), default=None) if len(broad) else None
     out["records"] = {"base": iso(record), "rows": ic.records(close, names, keys, record) if record is not None else {}}
     level = (close[MARKET] / pe[MARKET]).dropna() if MARKET in pe else pd.Series(dtype=float)
-    held_in = {n: index_weights.latest(k, day) for n, k in (("Nifty 50", "nifty_50"), ("Nifty 500", "nifty_500"))}
+    held_in = {n: index_weights.latest(k, day) for n, k in (("Nifty 50", "nifty_50"), ("Nifty 500", BROAD), ("Total Market", MARKET))}
     out["weights"] = {n: [number(w["finance"], 0), number(w["ten"], 0), iso(w["on"])] for n, w in held_in.items() if w and day - w["on"] <= pd.Timedelta(days=WEIGHTS_OLD)}
     out["yp"] = [number(ic.change(level, base[12], day), 4), number(ic.change(level, record, day), 4)] if len(level) and record is not None else [None, None]
 
@@ -272,6 +292,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     kind = fetch_sector_map()
     ends = [d for d in core.index if quarter is not None and d <= quarter and profits.year_before(d) in core.index][-9:]
     out["qend"], out["ern"] = [iso(d) for d in ends], {}
+    began = {n: pd.Timestamp(histories[k]["baseline"]["date"]) for n, k in EARN.items() if (histories[k].get("baseline") or {}).get("date")}
+    out["ern_since"] = {n: iso(d) for n, d in began.items() if ends and d > ends[-1]}        # lists younger than the quarter
     for n, k in EARN.items():
         rows = {"all": [], "ex": []}
         for d in ends:
@@ -287,7 +309,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     today = members_on(histories[MARKET], day, canonical=True) or set()
     out["why"] = earned.why(core, kind, members_on(histories[MARKET], ends[-1], canonical=True) or set(), ends[-1]) if ends and kind else None
     out["season"] = spoken_quarter(core, sales, today, quarter) if quarter is not None and today else None
-    out["results"] = results_ahead(day, quarter)
+    out["results"] = results_ahead(day, quarter, today)
     came = results_days.pace(results_days.read(day), today, quarter + pd.offsets.QuarterEnd(1)) if quarter is not None and today else None
     out["pace"] = came and {"quarter": iso(quarter + pd.offsets.QuarterEnd(1)), "half": iso(came["half"]), "most": iso(came["most"]), "n": came["n"], "of": came["of"]}
 

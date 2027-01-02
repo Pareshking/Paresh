@@ -86,7 +86,8 @@
   --wx-450:450;--wx-480:480;--wx-550:550;--wx-560:560;--wx-620:620;
   /* space between things; space inside a thing is written where it is used */
   --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.5rem;--s6:2.25rem;--s7:3.5rem;--s8:5.5rem;
-  --gut:clamp(1.25rem,6vw,5.5rem);--bar:4.5rem; /* the page's side margin; the height of the header that stays */
+  --gut:clamp(1.25rem,6vw,5.5rem);--bar:4.5rem;--barh:0px; /* the page's side margin; the height of the header that stays; that of the whole header (slimBar sets it) */
+  --mark:140px; /* the corner at the bottom right where the host lays its own marks over the page (137 x 46 px measured, 139 x 41 for the owner): nothing to press stands there */
   --split:minmax(0,1fr) minmax(0,1.75fr);--cgap:clamp(2.5rem,5vw,5rem); /* words beside a picture */
   /* corners: a mark, a small box, a box, a panel, a pill */
   --r-mark:2px;--r-small:.25rem;--r-box:.4rem;--r-panel:.6rem;--r-pill:2rem;--rx-32:.2rem;--rx-48:.3rem;--rx-72:.45rem;--rx-112:.7rem;
@@ -160,6 +161,11 @@ h3,.h3{font-size:var(--f-h3);line-height:1.15;font-weight:var(--w-strong);text-w
 /* the headline underlines the list, the market or a date in its own colour */
 h1 em{font-style:normal;text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.12em;text-decoration-skip-ink:none}
 h1 em.li{text-decoration-color:var(--yours)}h1 em.mk{text-decoration-color:var(--mkt)}h1 em.date{text-decoration-color:var(--fill)}
+/* words in a sentence that open something when they are pressed: a dotted line in grey and a small arrow down, as at the words of the Screener's headline. A thick full line, orange or blue, is the key to a colour (h1 em) and does nothing */
+.press{position:relative;border:0;background:none;padding:0;font:inherit;font-stretch:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;text-align:start;text-decoration:underline dotted var(--ink2);text-decoration-thickness:max(1.75px,.06em);text-underline-offset:.16em;text-decoration-skip-ink:none}
+.press::before{content:"";position:absolute;inset:-.6rem -.2rem}/* room for a finger */
+.press::after{content:"";display:inline-block;inline-size:.2em;block-size:.2em;border:solid var(--ink2);border-width:0 max(1.75px,.05em) max(1.75px,.05em) 0;rotate:45deg;margin-inline:.16em .08em;translate:0 -.22em}
+.press:is(:hover,[aria-expanded=true])::after{border-color:var(--ink)}.press:is(:hover,[aria-expanded=true]){text-decoration-color:var(--ink)}
 @media (max-width:47.99em){
   h1{font-stretch:80%;line-height:1.02}h1 span{display:inline}
   .say{line-height:1.42}.one{font-size:var(--fx-175);line-height:1.4}
@@ -343,7 +349,7 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
 /* below that the tabs stand under the left thumb, at most four of them; the last 140 px on the right stay free for the frame the page is shown in */
 @media (max-width:74.99em){
   html{scroll-padding-bottom:calc(4rem + env(safe-area-inset-bottom))}
-  .stops{position:fixed;inset-block-end:0;inset-inline-start:0;inline-size:min(100% - 140px,26rem);z-index:10;--ink:var(--page-ink);--ink2:var(--page-ink2);--hair:var(--page-hair);background:var(--t1);border:solid var(--hair);border-width:1px 1px 0 0;border-start-end-radius:var(--rx-112);padding-block-end:env(safe-area-inset-bottom);transition:background-color var(--m-tone)}
+  .stops{position:fixed;inset-block-end:0;inset-inline-start:0;inline-size:min(100% - var(--mark),26rem);z-index:10;--ink:var(--page-ink);--ink2:var(--page-ink2);--hair:var(--page-hair);background:var(--t1);border:solid var(--hair);border-width:1px 1px 0 0;border-start-end-radius:var(--rx-112);padding-block-end:env(safe-area-inset-bottom);transition:background-color var(--m-tone)}
   /* the tabs take the colour of the part they lie on (data-on, set by theme.js): never a white bar on the dark page */
   .stops[data-on=z2]{background:var(--t2)}.stops[data-on=z3]{background:var(--t3)}
   .stops[data-on=deep]{--ink:var(--night-ink);--ink2:var(--night-ink2);--hair:var(--night-hair);--focus:var(--night-ink);background:var(--t4)}
@@ -354,21 +360,24 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
   .is-wide .bar-in{grid-template:"site site" auto "pick asof" auto/auto 1fr}
   .is-wide .asof{text-align:end}
 }
-/* phone: the choice leaves with the page and comes back as a slim bar when the reader scrolls up */
+/* the whole bar, the menu with it, comes back over the page when the reader scrolls up (slimBar), when the keys stand in it, and stays while its menu is open. It is moved by its own offset, not by a transform: the fixed tabs live inside it */
+.bar.full,.bar:has(:is(.site,.pick,.asof) :focus-visible,.menu:popover-open){position:sticky;inset-block-start:0!important}
+@media (min-width:48em) and (max-width:74.99em){.bar{position:sticky;inset-block-start:-12rem}.stops{inline-size:calc(100% - var(--mark));border-inline-end-width:1px}} /* a tablet: to the frame's own corner, so no line of the page is cut beside the tabs */
+@media (prefers-reduced-motion:no-preference){.bar:is(.full,.away){transition:inset-block-start var(--m-bar) ease-out}}
+/* phone: the choice leaves a little later than the rest of the bar */
 @media (max-width:47.99em){
   html{scroll-padding-top:4rem}
   .asof a{display:block;line-height:2.75rem}
   .bar{position:sticky;inset-block-start:calc(-1*var(--navh,0px))}
   .bar-in{padding-block-end:.25rem}
-  /* moved by its own offset, not by a transform: the fixed tabs live inside it */
-  .bar.away:not(:has(:focus-visible)){inset-block-start:-9rem}
+  .bar.away{inset-block-start:-9rem}
   .stops{font-size:var(--fx-165)}
   /* and so does the slim bar */
   .bar[data-on=z2]{background:var(--z2)}.bar[data-on=z3]{background:var(--z3)}
-  .bar[data-on=deep]{--ink:var(--night-ink);--ink2:var(--night-ink2);--hair:var(--night-hair);--soft:var(--night-soft2);--focus:var(--night-ink);--bg:var(--t4);background:var(--t4)}
+  .bar[data-on=deep]{--ink:var(--night-ink);--ink2:var(--night-ink2);--hair:var(--night-hair);--soft:var(--night-soft2);--focus:var(--night-ink);--bg:var(--t4);background:var(--t4);color:var(--ink)}
+  /* its opened menu is a light sheet of the page, whatever the bar lies on */.bar[data-on=deep] .menu{--ink:var(--page-ink);--ink2:var(--page-ink2);--hair:var(--page-hair)}
 }
 @media (max-width:22.4em){.stops{font-size:var(--f-small);font-stretch:84%}.stops a{padding-inline:.1rem}}
-@media (max-width:47.99em) and (prefers-reduced-motion:no-preference){.bar{transition:inset-block-start var(--m-bar) ease-out}}
 /* each tab fills as its part is read (tied to the scroll; a plain marker where the browser cannot). The part says which tab: .tab-a, .tab-b, .tab-c, .tab-d, in the order of the tabs */
 @media (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()) and (timeline-scope:--a){
   :root{timeline-scope:--a,--b,--c,--d}
@@ -383,7 +392,7 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
 .part{display:grid;grid-template-columns:minmax(0,1fr);margin-block-start:var(--s8);row-gap:var(--s4)}
 .part:first-child,.real+.part{margin-block-start:0}
 .pic{min-inline-size:0}
-.stack{display:grid;gap:var(--s3)} /* several things in one picture's place: chips, words, picture, button */
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s3)} /* several things in one picture's place: chips, words, picture, button */
 @media (min-width:64em){
   .part{grid-template-columns:var(--split);grid-template-rows:repeat(4,auto) 1fr;column-gap:var(--cgap);row-gap:0}
   .part>*{grid-column:1}.part>*+*:not(.pic){margin-block-start:var(--s4)}
@@ -403,6 +412,8 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
 
 /* ==== 12. PICTURES ==== */
 /* the frame, the words, the axes */
+/* a picture in a grid (an opened part) gets narrower with the screen: a phone that is turned (2 January 2027, Market at 345 to 375 px) */
+.viz{min-inline-size:0}
 .plot{position:relative;touch-action:pan-y}.plot .lies{position:absolute;inset-inline-start:0;inline-size:1px;visibility:hidden;pointer-events:none}
 .plot svg{inline-size:100%;overflow:visible}
 .plot text{font-family:var(--font);font-size:var(--pic-word);fill:var(--ink2)}
@@ -436,7 +447,7 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
 .rd b{font-weight:var(--w-quiet)}
 .rd span{display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap}
 .rd strong{color:var(--ink);font-weight:var(--w-strong)}
-.rd span:nth-of-type(1){min-inline-size:var(--w0,0px)}.rd span:nth-of-type(2){min-inline-size:var(--w1,0px)}.rd span:nth-of-type(3){min-inline-size:var(--w2,0px)}
+.rd span:nth-of-type(1){min-inline-size:min(100%,var(--w0,0px))}.rd span:nth-of-type(2){min-inline-size:min(100%,var(--w1,0px))}.rd span:nth-of-type(3){min-inline-size:min(100%,var(--w2,0px))}
 /* phone: the figures of a touched place far down a tall picture stand at the upper edge while it is on the screen (theme.js) */
 @media (max-width:47.99em){.rd-far{position:sticky;inset-block-start:0;z-index:5;background:var(--bg);box-shadow:0 1.5px 0 var(--ink)}}
 .rd-all{position:absolute;inset-inline:0;visibility:hidden;pointer-events:none;block-size:0;overflow:hidden}
@@ -451,7 +462,7 @@ details:is(.ask,.qa)>summary:hover>b{text-decoration:underline;text-decoration-t
 .under .read{padding-block-start:.25rem}
 .figs{grid-column:2;align-self:start;min-block-size:2.75rem;min-inline-size:2.75rem;margin-block-start:-.4rem;border:0;background:none;font-size:var(--f-note);color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-color:var(--ink2);text-decoration-thickness:1.5px;text-underline-offset:.25em}
 .figs:hover{text-decoration-color:currentColor}.figs[aria-expanded=true]{font-weight:var(--w-strong)}
-.under .scroll{grid-column:1/-1;margin-block:.35rem .5rem}
+.under .scroll{grid-column:1/-1;margin-block:.35rem .5rem}.under>.fine{grid-column:1/-1}
 /* two forms of one line in one place, one of them unseen: nothing below moves when the question changes */
 .turns{display:grid}.turns>*{grid-area:1/1}.turns>.off{visibility:hidden}
 @media (max-width:47.99em){

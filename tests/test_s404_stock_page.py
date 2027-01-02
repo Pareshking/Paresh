@@ -10,7 +10,12 @@ import subprocess
 from datetime import date, timedelta
 from pathlib import Path
 
+import pandas as pd
 import pytest
+
+from src.newlook.lib import past_prices, rule_numbers
+
+RN = {**rule_numbers.rule_figures(pd.Timestamp("2026-12-31")), "drawn": past_prices.DRAWN}
 
 NEW = Path(__file__).resolve().parents[1] / "static" / "newlook"
 NODE = shutil.which("node")
@@ -27,7 +32,7 @@ const PIC={},SEEN=new Map,stub=s=>{const e={id:/^#[\w-]+$/.test(s)?s.slice(1):''
   getBoundingClientRect:()=>({left:0,right:0,top:0,width:0,height:0}),getClientRects:()=>[]};for(const k of ['append','prepend','after','before','remove','replaceChildren','removeAttribute','addEventListener','insertAdjacentHTML'])e[k]=()=>{};
   e.toggleAttribute=(k,v)=>{e[k]=!!v};Object.defineProperty(e,'parentElement',{get:()=>at(s+'<')});return e},at=s=>SEEN.get(s)??SEEN.set(s,stub(s)).get(s);
 const document={querySelector:at,querySelectorAll:s=>[at(s)],createElement:at,getElementById:i=>at('#'+i)},matchMedia=()=>({matches:false,addEventListener(){}}),location={search:'',href:'http://x.y/stock'},history={},
-  getComputedStyle=()=>({paddingLeft:'50',paddingRight:'50',paddingTop:'0',paddingBottom:'0'}),QUEUE={do(){},later(){}},frame=(h,o)=>{PIC[h.id]=o};
+  getComputedStyle=()=>({paddingLeft:'50',paddingRight:'50',paddingTop:'0',paddingBottom:'0'}),QUEUE={do(){},later(){}},mine=new Set,frame=(h,o)=>{PIC[h.id]=o};
 const told=n=>at(`[data-t="${n}"]`).innerHTML??'';
 /* every word and bar of a picture, where it stands */
 const seen=(id,w,g=0)=>{const o=PIC[id],d=o.draw(w,g),a=t=>Object.fromEntries([...t.matchAll(/([\w-]+)="([^"]*)"/g)].map(m=>[m[1],m[2]]));
@@ -40,7 +45,7 @@ def page(figures: dict, ask: str):
     """What `ask`, run behind the page's own functions, returns."""
     if NODE is None:
         pytest.skip("node is not installed")
-    js = f"{BROWSER}\nconst FIGURES={json.dumps(figures)};\n{{{WORDS}\n{DRAWS}\n{HALO}\n{{{ALL}\nconsole.log(JSON.stringify((()=>{{{ask}}})()))}}}}"
+    js = f"{BROWSER}\nconst FIGURES={json.dumps({"rn": RN, **figures})};\n{{{WORDS}\n{DRAWS}\n{HALO}\n{{{ALL}\nconsole.log(JSON.stringify((()=>{{{ask}}})()))}}}}"
     done = subprocess.run([NODE, "-"], input=js, capture_output=True, text=True, encoding="utf-8")
     assert done.returncode == 0, done.stderr[-1200:]
     return json.loads(done.stdout.strip().splitlines()[-1])
@@ -99,10 +104,10 @@ def test_nothing_a_year_ago_is_not_told_as_a_loss():
     """S399: Sigma Advanced Systems, July to September 2025: 0.57 a share as filed, all of it other income. The page said "from a loss"."""
     say = lambda was: page(share([quarter(e, .57, was) for e in ENDS[:-1]] + [quarter(ENDS[-1], 2.24, 2.05)]), "return twoProfits()")  # noqa: E731
     got = say(0.0)
-    assert got["h6"].startswith("Profit a share: from nothing to \u20b92.05 without other income, ") and "a loss" not in json.dumps(got)
+    assert got["h6"].startswith("Profit a share: its own business from nothing to \u20b92.05; as filed ") and "a loss" not in json.dumps(got)
     each = page(share([quarter(ENDS[0], 1.0)]), "return [[2,0],[-2,0],[0,0],[2,-1],[-2,-1],[-2,1]].map(([a,b])=>growth(a,b,b,LEAST))")
     assert each == ["from nothing", "to a loss", None, "from a loss", "still a loss", "to a loss"]
-    assert say(-.3)["h6"].startswith("Profit a share: from a loss to \u20b92.05 without other income, ")
+    assert say(-.3)["h6"].startswith("Profit a share: its own business from a loss to \u20b92.05; as filed ")
 
 
 # ── 2, 4. a loss, and a year without sales ────────────────────────────────────
@@ -198,7 +203,7 @@ def test_a_share_without_a_known_sector_has_no_line_of_it(sector):
     f = share([quarter(ENDS[-1], 2.0)], bars=bars)
     f["W"]["AAA"] |= {"sector": sector and "the middle share of " + sector, "sec1": sector, "codes": ["AAA", sector and "Not given", "on none of our lists"]}
     got = page(f, "three();wayOut();return[seen('c-three',1200),told('seclinks')]")
-    assert got[1] == "" and not [b for b in got[0]["bars"] if b["class"] == "sect"] and got[0]["table"]["head"] == ["From", "This share", "Nifty Total Market"]
+    assert got[1] == "" and not [b for b in got[0]["bars"] if b["class"] == "sect"] and got[0]["table"]["head"] == ["Over", "This share", "Nifty Total Market"]
     assert "not given" not in json.dumps(got).lower() and "grey" not in got[0]["how"]
     known = page(share([quarter(ENDS[-1], 2.0)], bars=bars), "three();wayOut();return[seen('c-three',1200),told('seclinks')]")
     assert "All of chemicals, on the Screener" in known[1] and len([b for b in known[0]["bars"] if b["class"] == "sect"]) == 2
@@ -206,13 +211,13 @@ def test_a_share_without_a_known_sector_has_no_line_of_it(sector):
 
 def test_the_small_words():
     """"The year to TTM", "one years of its results", "1 times"."""
-    y = [{"e": e, "sales": 4000, "net": 99, "x": 99, "eps": 9., "ex": 9., "m": 9, "mx": 9, "lend": None, "asfiled": True, "odd": True, "like": True} for e in ("TTM",)]
+    y = [{"e": e, "sales": 4000, "net": 99, "x": 99, "eps": 9., "ex": 9., "m": 9, "mx": 9, "lend": None, "asfiled": True, "odd": e == "TTM", "like": True} for e in ("Mar 2026", "TTM")]
     how = page(share([quarter(e, 2.5) for e in ENDS[-5:]], y), "what='share';by='y';pairs();return PIC['c-quarters'].how")
     assert "TTM" not in how and "The last bar looks as if a one-off is in it" in how and "e have one year of its results." in how
     assert page(share([quarter(e, 2.5) for e in ENDS[-3:]], y), "what='share';by='y';pairs();return PIC['c-quarters'].how").startswith("full is the business") is True
     assert page(share([quarter(e, 2.5) for e in ENDS[-3:]]), "return[SPAN_()]") == ["three quarters"]
     t = [[f"2026-12-{d:02d}", 1.2] for d in range(1, 29)]
-    assert page(share([quarter(ENDS[-1], 2.5)], times=t) | {"PAID": {"AAA": {}}}, "times();return PIC['c-times'].tip(3).r[0].slice(1).join(' ')") == "1 time a year\u2019s profit"
+    assert page(share([quarter(ENDS[-1], 2.5)], times=t) | {"PAID": {"AAA": {}}}, "times();return PIC['c-times'].tip(3).r[0].slice(1).join(' ')") == "1 time a year\u2019s profit, without other income"
 
 
 # ── 15. words over words ──────────────────────────────────────────────────────
@@ -315,7 +320,7 @@ def test_every_line_of_the_price_picture_lies_in_it(over, col):
 def test_a_long_word_of_the_money_list_wraps_on_the_narrowest_phone():
     """TITAN at 320 px: "Traded on a usual day" and its rupees stood in one line, and the page slid sideways by 14 px."""
     css = (NEW / "pages" / "stock" / "page.css").read_text(encoding="utf-8")
-    assert ".when dt{color:var(--ink2)}" in css and "@media (min-width:22.5em){.when dt{white-space:nowrap}}" in css
+    assert ".when dt{color:var(--ink2)}" in css and "@media (min-width:24em){.when dt{white-space:nowrap}}" in css
 
 
 @pytest.mark.parametrize("w", [1280, 768, 390, 320])

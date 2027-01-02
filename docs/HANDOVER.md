@@ -7,7 +7,7 @@ The full text up to 24 Dec 2026, with every closed approval, its evidence and th
 [`archive/HANDOVER_2026-12-24.md`](archive/HANDOVER_2026-12-24.md). Search it for an S-number or a finding ID (such as C09-006); do not read
 it whole. Earlier ones are in git at `c16bb2b`.
 
-_Last updated: 2 Jan 2027, 07:30 IST. **A new session starts at "Start here"**; the state further down is of 25 Dec._
+_Last updated: 2 Jan 2027, 17:32 IST. **A new session starts at "Start here".**_
 
 **Everything pending, in one list:** [`PENDING_ALL.md`](PENDING_ALL.md) (temporary; user, 24 Dec 2026). It gathers every open TODO row, audit lead,
 issue and scheduled check. Strike a line there when it closes.
@@ -15,20 +15,19 @@ issue and scheduled check. Strike a line there when it closes.
 **By date and status:** a private Claude Doc, "Paresh task tracker", kept by the coordinating session (user, 28 Dec 2026: "i am worried that
 we may miss many"). Tell that session when an item opens, closes or moves. It checks the list against every session, branch, issue and scheduled task each Monday.
 
-## Start here (2 Jan 2027, 07:30 IST)
+## Start here (2 Jan 2027, 17:32 IST)
 
 For a session that takes over from "Paresh's six PRs" (user, 31 Dec: "if this chat window had a problem and I start new one it should not start everything from 0").
 
 1. **The twelve new pages are on `main` since 1 Jan, 19:58 IST, behind `NEW_LOOK`, which is off** (S388; #917, #918, #919). The same evening: night jobs and the 750's list by NSE's notices (#922), today's pages corrected (#923), the ranking
    stored again after a lock (#924, main `8394ea2d`). What stands and how it was checked: [`archive/S388_BUILD/README.md`](archive/S388_BUILD/README.md). Way back: the switch to `off`; a whole merge by
    `archive/S388_BUILD/step_24_release.md`, section 4 (main before each: `f0f382d1`/`a1d33885`, `73b02943`, `406c7009`, `33323074`, `3026965b`, `a6cea5f7`, `12a6c8a5`).
-2. **Now: 24 hours for both accounts, and one more day if needed** (S422; user, 2 Jan: "I will see finished version made using all the skills required even it takes one more day"). [The plan, part by part](archive/S422_24_HOURS_2027-01-02.md).
-   Work stands on `claude/a-mend` (A) and `claude/s415-mends` (B); each takes the other's in. Two merges, both with the switch off: **the first is done** (#927, main `e9af7b7f`, 2 Jan, 06:56; before it `12a6c8a5`), the second the same morning.
-   **The user is shown nothing unfinished:** one message when all is ready, with the steps: `NEW_LOOK = "owner"` as the very first line of Streamlit's Secrets (the user's hand), a look on a computer and a phone, finds mended, then `"on"`
-   (Sunday evening, or Tuesday 5 January if the work ends on Sunday night). The questions for the user go in that message as one table (S421).
-   **Done so far:** the audit's finds mended; each account's code read by the other (7 and 17 finds, mended); the [figures beside NSE, BSE, NSDL and the filings](archive/S422_OUTSIDE_CHECK_2027-01-02.md), no wrong one; security step 1 (S424); all [skill rounds](archive/S422_SKILLS/).
-   **In the second merge:** about 60 older price corrections (S426; the user's yes, 2 Jan, 06:43 IST; no rank, month or book moves; after it one price build by hand), S427, S428. **A test app on the real host:** S429.
-   **Not in it:** parts 3, 4 and 6 of `claude/vibrant-shannon-i0iq0d` (user, 1 Jan: old and new figures first), new versions of Streamlit and numpy (#915).
+2. **Now: everything mended first, then one message "ready, please test"** (S422; user, 2 Jan, 11:01: "fix everything first and let me know so I can test it throughout"). The user is shown nothing unfinished.
+   Merged on 2 Jan with the switch off: #927 (`e9af7b7f`), #928, #929 (`88aec9d5`). **The third merge, the last before the look,** stands on `claude/a-third` (the same commit as `claude/a-mend`, which the test app S429 runs): S431 to S448 and S451, all closed: Back, speed and the free corner were proven
+   on the test app itself at 17:10 to 17:32 (`docs/archive/TODO_DONE.md`). After it the message: the steps (`NEW_LOOK = "owner"` as the very first line of Streamlit's Secrets, the user's own hand; a look on a computer and a phone; finds mended; then `"on"`), the
+   [questions in one table](archive/S421_QUESTIONS_2027-01-02.md), [what was taken out](archive/S448/TAKEN_OUT.md). Asked, no answer yet: the opening on Tuesday 5 January. Way back: `"off"`. Work counted ahead for the pages can be stopped by `NEW_LOOK_AHEAD = "off"`.
+   **Not in it:** parts 3, 4 and 6 of `claude/vibrant-shannon-i0iq0d` (user, 1 Jan: old and new figures first; [they are ready](archive/S402_S375_S390_OLD_AND_NEW_2027-01-02.md), with S375 and S390), new versions of Streamlit and numpy (#915), S390 on the live record, any deletion.
+   **After the opening:** seven audits, one a day (S449); the Nifty 500 as a fourth system (S446), rehearsed before 28 January; S450.
 3. **Two accounts work here by one timetable to Monday 4 January** (S408; user, 1 Jan): [issue #914](https://github.com/Pareshking/Paresh/issues/914)'s first post is the board: who does what, both five-hour
    limits, what has a fixed time. Helpers' branches pushed as backups (user, 1 Jan), not merged: `claude/a-eyes`, `a-days` (S401), `a-filings` (S398), `a-owners` (S400), `a-sandbox` (how another day is played).
 4. **Nothing saved is deleted until three days live and clean** (user, 1 Jan; S405, S406: tax numbers in two saved files on R2 and two GitHub downloads; check 5 Jan, 19:07).
@@ -82,22 +81,13 @@ CLAUDE.md first. In addition:
 - **A squash merge gets its own title and message** (CLAUDE.md): one `[skip ci]` in GitHub's default body skipped main's checks
   after #770 and #836.
 
-## State (25 Dec 2026)
+## State
 
-- **Main:** the January batch (#888, `65d76b88`), the later selling rule (#890, `dd638fe8`) and a live-site fix (#892, `0560d65d`), all on 25 Dec, Production
-  QA 51722169007 green; then the clean-up of the same day (S295's DHOOTTRANS case; the Backtest opens on the live rule).
-  **The site was down for about 25 minutes that morning** (09:14 to 09:39 IST) after #890: Streamlit kept the old `app.py` in memory because a tab was open.
-  `code_reload.main_script_is_old` now restarts such a run. A rehearsal that starts the app afresh cannot see this kind of fault.
-- **Launch, 1 Jan 2027 (S278):** rehearsals 0, 1 (twelve faults fixed, #849) and 2 passed; 2 ran on 24 Dec on 3b56d96, 111dc6a and 8cb81c3, with the
-  same books and bundles (D1 moves only the Backtest's figures). On 8cb81c3 its 2 Jan glossary check failed on S243's breadth note ("200-day
-  average"; "200D SMA" from the PR after #879). The full set passed in both Total Market cases on 47ae4439 (r7, 24 Dec), and on dd638fe and 0560d65 (r8, 25 Dec) but for a harness fault and five tests that fail on main from 30 Dec IST: #893 fixed both, and the full set passed on its merge commit 7f435b1 in both cases (r9, 25 Dec), on #899's 4055b95 (r11, 26 Dec), on #903's 1a2dfd7 (r12) and on #904's f696b79 (r13, 27 Dec; cases B, A and P); #907 (7abb68f) after it is short path. On 29 Dec only what the newer data can change is re-run. The January book
-  is ranked at the 30 Dec close and bought at the 31 Dec close (S245), so its buy list must be live before 15:30 IST on 31 Dec. No earlier start
-  than 22:30 IST: a session settles then, and the sync keeps no bar before it.
-- **Prices on time (S252, S307):** GitHub starts scheduled runs many hours late (a median of 14 h in mid-December). The outside
-  clock worked on its first night: called 22:37 IST on 24 Dec, prices live 23:45.
-- **NSE's 2027 holiday list (S137):** in the file since 24 Dec, from NSE's circular NSE/CMTR/78111; NSE's API still returns 2026 alone.
-- **Page loads (S304):** seven pages read over budget two minutes after #892, while this session had three more tabs loading. Read alone the same day: Guide 0.4 s
-  of server time, Watchlist 0.9, Actions 1.8, Dashboard 2.2; the same speed as 24 Dec's code side by side. Read the page times of a run nothing else was loading.
+The launch rehearsals and the site's state of 25 December are in [`archive/HANDOVER_STATE_2026-12-25.md`](archive/HANDOVER_STATE_2026-12-25.md). Still true from it:
+
+- **Prices on time (S252, S307):** GitHub starts scheduled runs many hours late; the outside clock calls at 22:37 IST, prices live about 23:45. No earlier start: a session settles then.
+- **NSE's 2027 holidays (S137)** are in the file from its circular; NSE's API still returned 2026 alone on 24 Dec.
+- **After a change of `app.py`** Streamlit may keep the old one while a tab is open (site down 25 minutes, 25 Dec); `code_reload.main_script_is_old` restarts such a run.
 
 **If the site still lacks a night's prices at 07:00 IST:** tell the owner, who may press Configuration's "Sync everything behind".
 
@@ -155,8 +145,6 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
 | IST | What | Task |
 |---|---|---|
 | **Every hour at :45, day and night**, until the day after all twelve new pages are live | The launch and the freeze first, then S388 and S389; a dated check that did not come is done (user, 31 Dec: "a different dates trigger already set for 24x7 so we don't miss anything") (audit) | `trig_01KwVkAHVHgXaknL3evDvkPJ` |
-| 2 Jan 11:35 | S422, S426, S428, S429: second merge, price build, night figures, test app: what stands still (audit) | `trig_012FipV6JruDLxhBBTev4Xd1` |
-| 2 Jan 08:20 | The first January night: S330 (did NSE's list move the 750's book), S324's first NSE closes, year labels, S319 (audit) | `trig_0178UGc48AGAG2oTHLhps9rt` |
 | 2 Jan 20:10 | S399: did the Saturday job fill the 254 companies without quarterly results? Nothing by hand | `trig_01Gdc9VUpKKiRMSRmJbCqMiM` |
 | 3 Jan 09:30 | S278: the freeze, the practice books' first month and the merges since, read by a second session (lead) | `trig_01EPMpmtBm3kUJgmKYUgvs4m` |
 | 3 Jan 10:05 | S388: is December saved in every record? If clean, new pages may merge behind the switch, one at a time (audit) | `trig_015gEfgyhTaSeYo55SeCk7QB` |
@@ -178,6 +166,7 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
 | 9 Jan 11:50 | S388: all twelve new pages go live, only with the user's go; an aim, not a deadline (user, 31 Dec: "after correcting everything we will ship"). After the Saturday job of ~09:53; no company page is asked for (S359, read on 1 January). Then a date for S394. Looks on 10 and 11 January are set that day (audit) | `trig_015Kr4cStv676fMvY2SexBbZ` |
 | 9 Jan 15:20 | S326: all ~1,557 stocks at one a second from GitHub, by re-running #886's job (user, 26 Dec: "schedule both full tests"); moved from 2 Jan on 31 Dec, after the launch week; it asks for nothing after 15 Jan or within three hours of another Screener job (audit) | `trig_01SFeysbTvgwQZhjV5sEMbLS` |
 | 10 Jan 12:20 | S326: the second full test, as on 9 Jan; both passed, the nightly pace changes after the freeze, watched for five nights (audit) | `trig_01SFvwhh9G3sq3VeYnebAV7c` |
+| 12, 14, 20, 25, 28 Jan | S446, the fourth system: the night job ranks it (12), 2026 written and marked worked out (14), rehearsal (20), pages shown to the user (25), its plan saved before its first trades (28, evening) ([plan](archive/S446_NIFTY_500/PLAN.md)). Read on these days by the hourly or the Monday check | - |
 | 11 Jan 09:40 | Promises that had no date: S316, S362 (five nights), S314, S413, S420, S425, S427 (log after a week), S429 (test app deleted) (audit) | `trig_01Bi4EbbrLjn7u1V1bzEiqVt` |
 | 15 Jan 10:20 | GitHub minutes, 1-14 January, against the estimate in PENDING_ALL F10 (audit) | `trig_015gj8JofxhqoxVY4vCgtRsX` |
 | 21 Jan 09:40 | Ready for the 28 Jan signal, the first with no start by hand; S390: the user's answer; S339 merged? (audit) | `trig_013HdUn1B1LWDPQz8ECMUcrz` |
@@ -189,7 +178,9 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
 | 2 Feb 11:37 | S292: the first freeze of the B and E shadow books (may not have run by then: the check of the 5th reads it too) | `trig_01B69zmKKU8HjuZ1ZwxVj3jD` |
 | 8 Feb 10:10 | S171: a one-off in TMPV's or TMCV's Dec 2025 quarter? (audit) | `trig_01ByFrgYJqAmcRP3XivXSq9J` |
 | 19 Feb 10:10 | S212: the bundle of deleted branches ends on 25 Feb; the 26 Feb morning check is set (audit) | `trig_018hVyxRayJ1DgbxHrwfJ9jp` |
+| 8 Mar 10:20 | S430: Backtest's figures made again, before the page calls them late on 17 March (audit) | `trig_01AbFbkUS6y7kwgC6G6rE1KY` |
 | 22 Mar 10:10 | The 30 Mar signal: NSE's half-yearly change, S330, the first reset to 5% (S111), S196 (audit) | `trig_01FyiDLznhD9XSjiXjJ23rAr` |
+| 31 Mar 10:20 | S430: index lists made by hand, and split-offs, against NSE (audit) | `trig_01ABECWsM9CGw9czawP4hu4N` |
 | October 2027, April 2028 | S370: the test's own trades on the stock page and a year's risk on Portfolio; then the first whole tax year. No task yet: the check of the 5th sets it (audit) | - |
 | 7 Dec 2027 10:10 | S144, S160: the practice books after twelve months (audit) | `trig_01WfPgpWTgZwa94giS5uq76E` |
 

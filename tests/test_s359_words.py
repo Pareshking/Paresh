@@ -147,7 +147,7 @@ def test_how_its_loans_went(before, now, is_):
 
 def test_without_loans_and_the_lines_below():
     w = words(year(MARCH[-1], borrowings=0), half(0), twelve(.2, 90))
-    assert w["lend"] == "<b>It has no loans,</b> and nothing is owed on leases." and w["bank"] == [["Loans and leases, 30 September", "none"], ["In the bank", "we do not have it"], ["In investments", "\u20b950\xa0Cr"]]
+    assert w["lend"] == "<b>It has no loans,</b> and nothing is owed on leases." and w["bank"] == [["Loans and leases, 30 September", "none"], ["In the bank", "not in our data"], ["In investments", "\u20b950\xa0Cr"]]
 
 
 @pytest.mark.parametrize(("k", "is_"), [({}, "<b>\u20b917 in the year to March 2026,</b> before interest and tax."), ({"roce_pct": -3}, "<b>It lost \u20b93 on each \u20b9100 in the year to March 2026,</b>"),

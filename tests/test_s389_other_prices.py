@@ -64,7 +64,7 @@ def test_the_years_before_are_asked_for_once_and_a_refusal_is_taken_up_the_next_
 
 def pack(tmp_path, closes, start="2019-01-01", symbol="GOLDBEES"):
     p = tmp_path / "pack.parquet"
-    pd.DataFrame({"date": pd.bdate_range(start, periods=len(closes)), "symbol": symbol, "close": closes, "volume": 1.0}).to_parquet(p, index=False)
+    pd.DataFrame({"date": pd.bdate_range(start, periods=len(closes)), "symbol": symbol, "series": "EQ", "close": closes, "volume": 1.0}).to_parquet(p, index=False)
     return p
 
 

@@ -24,7 +24,7 @@ NAMES = {
     "SETL": "Standard Engineering Technology", "SKYGOLD": "Sky Gold and Diamonds", "CORONA": "Corona Remedies",
     "JBCHEPHARM": "JB Chemicals & Pharmaceuticals",
     # where the exchange's name would leave two shares alike, or one nobody knows it by (S374)
-    "TMPV": "Tata Motors (cars)", "TMCV": "Tata Motors (trucks)", "HEGRAPHITE": "HEG (graphite)", "HINDWAREAP": "Hindware",
+    "TMPV": "Tata Motors (cars)", "TMCV": "Tata Motors (trucks)", "HEGRAPHITE": "HEG (graphite)", "HINDWAREAP": "Hindware Home Innovation",
     # the exchange's own list has a wrong letter, or leaves half a word
     "ZENSARTECH": "Zensar Technologies", "PANORAMA": "Panorama Studios International", "GENESYS": "Genesys International", "TRIVENI": "Triveni Engineering & Industries",
     "ITDC": "India Tourism Development Corporation",
