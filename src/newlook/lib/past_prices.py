@@ -76,7 +76,7 @@ def years_to_tell(path: Path = TESTED) -> dict | None:
     try:
         months = pd.DataFrame([[r[1], r[3]] for r in _held(path)["months"]], columns=["rule", "index"]).astype(float)
         lead = np.log1p(months["rule"] / 100) - np.log1p(months["index"] / 100)
-        swing = float(lead.std(ddof=1)) * 12 ** .5 * 100
+        swing = float(lead.std(ddof=0)) * 12 ** .5 * 100
         return {"lead": EXPECTED_LEAD, "years": int(5 * round((SURE * swing / EXPECTED_LEAD) ** 2 / 5))} if len(months) > 60 else None
     except FileNotFoundError:
         return None

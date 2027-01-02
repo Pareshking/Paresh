@@ -164,3 +164,6 @@
 @media (max-width:19em){#madefold .tbl :is(th,td){font-stretch:76%;font-size:var(--f-min);padding-inline-start:.2rem}#madefold .more,#madefold .more>*{min-inline-size:0}}
 /* the heading over the quarters keeps two lines on the phone: "Profit for each share, in rupees, years to March" has them, and the chips over it stay where they are */
 @media (max-width:47.99em){#pairs h3.q{min-block-size:2lh}}
+
+/* the smallest phones: the places of a year, 1 px too wide at 320 (2 January 2027) */
+@media (max-width:22.4em){#wasplace{font-stretch:88%}}
