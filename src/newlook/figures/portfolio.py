@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 from src.core import once
-from src.core.config import CRORE, DEFAULT_SECTOR_CAP
+from src.core.config import CRORE, DAYS_PER_YEAR, DEFAULT_SECTOR_CAP
 from src.core.logger import logger
 from src.engine.track_record import SHADOWS
 from src.newlook.figures import dashboard
@@ -31,6 +31,10 @@ from src.newlook.lib.systems import System
 MARKET, MARKET_NAME = yardstick.MARKET, yardstick.MARKET_NAME
 OLD_RULES_LAST = pd.Timestamp("2026-12-30")     # lists bought before the close after this check were made by the rules until December 2026
 LEFT_OUT = {"smaller_companies": {"month": "2026-10", "share": "STL Networks", "fell": -21.1, "with_it": -6.6, "recorded": -5.7, "found": "2027-01-02"}}     # a dated finding: no prices of it were held when the month was recorded; the record is not changed
+# The rules from January 2027 over the years the page sets beside the older ones: the Sunday job counts them from its next run on ("same_years" in scripts/build_rule_past.py).
+# Until the file holds them, and for 60 days at most, these of years that are over: counted `on` that day by the job's own run, which gave the held 23.8% a year and the fall of 36.83% again;
+# once more by hand from its lists of shares and the exchange's closes (75.08 and 196.21); the first also from the held weeks under its high and months behind the Nifty 500.
+SAME_YEARS = {"on": "2027-01-02", "rows": [["2021-12-31", "2025-12-31", 75.1103, 60.5823], ["2021-10-29", "2026-11-30", 196.2706, 63.8079]]}
 NOT_HELD = ()              # S389: the years before are counted by the Sunday job (scripts/build_rule_past.py, "record_rule")
 FILES = tuple(f for f in dashboard.FILES if f not in ("nsdl_fpi_daily.csv", "momentum_health.csv", "breadth_history.csv", "results_day_study.json", "results_calendar.csv",
                                                       "results_calendar_meta.json", "reference/screener_quarters.csv", "reference/nse_result_parts.csv")) + (
@@ -83,14 +87,35 @@ def todays_rule(day: pd.Timestamp) -> dict:
     return {k: v for k, v in tried.items() if k != "since_1999"} | ({"fell_from": fell["from"], "fell_low": fell["low"]} if fell else {})
 
 
+def same_years(rows: list[dict], before: dict | None, day: pd.Timestamp | None = None) -> list[dict]:
+    """Both rules and the market over the same years: [{from, to, whole: calendar years only, old, new, index: [% a year, % in all]}]. The older rules' from the months
+    this page prints, the worked-out years before the record and the record's own; the newer ones' from the Sunday job. A span the older rules do not fill is left out."""
+    held = (past_prices.counted("on_past_prices", day) or {}).get("same_years")
+    if not held:
+        held = SAME_YEARS["rows"] if day is None or (day - pd.Timestamp(SAME_YEARS["on"])).days <= 60 else []
+    made = {**{r[0]: r[1] for r in (before or {}).get("months") or []}, **{r["m"]: r["a"] for r in rows if r["k"] != record.RUNNING}}
+    out = []
+    for a, b, new, index in held:
+        a, b = pd.Timestamp(a), pd.Timestamp(b)
+        months = [made.get(str(m)) for m in pd.period_range(a + pd.Timedelta(days=5), b, freq="M")]      # from the close of a month's last days: the next month is the first
+        if b >= OLD_RULES_LAST + pd.Timedelta(days=5) or any(m is None or pd.isna(m) for m in months):
+            continue
+        old = (float(np.prod([1 + m / 100 for m in months])) - 1) * 100
+        rate = lambda v, n=(b - a).days / DAYS_PER_YEAR: [number(((1 + v / 100) ** (1 / n) - 1) * 100), number(v)]  # noqa: E731
+        out.append({"from": iso(a), "to": iso(b), "whole": a.month == b.month == 12, "old": rate(old), "new": rate(new), "index": rate(index)})
+    return out
+
+
 def on_backtest() -> dict | None:
-    """What the Backtest page prints where a reader takes it for the same as a figure of this page: {fall: its last deep fall in %, low: the week it ended,
+    """What the Backtest page prints where a reader takes it for the same as a figure of this page: {fall: its last deep fall in %, low: the week it ended, deep: its deepest
+    since its first purchase, {pct, from, low, since} by days,
     years: {year: [its result in %, by the rules until December 2026]}}. There the rule from January 2027 chooses from the Nifty 500, and a fall is counted by week ends; here it is the rule
     until December 2026 on the 750, by days. None without its file."""
     try:
         whole = past_prices._held(past_prices.TESTED)
         last = whole["R"]["jan"]["lastfall"]
-        return {"fall": number(last["pct"]), "low": last["low"], "years": {str(r[0]): [number(r[2]), number(r[3])] for r in whole["years"] if r[1] == 12}}
+        deep = past_prices.tested_since_1999(past_prices.TESTED)
+        return {"fall": number(last["pct"]), "low": last["low"], "deep": deep and {**{k: deep[k] for k in ("from", "low", "since")}, "pct": number(deep["pct"])}, "years": {str(r[0]): [number(r[2]), number(r[3])] for r in whole["years"] if r[1] == 12}}
     except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
         logger.warning("Portfolio: the figures of Backtest could not be read (%s); the page does not name them.", type(exc).__name__)
         return None
@@ -362,7 +387,7 @@ def young(y: System, beside: yardstick.Yardstick, market: pd.Series, mom: pd.Ser
     carry = [record.one_day(now, px, volume, y.as_of, k) for k in (20, 60)]
     could = [min(c.values()) for c in carry if c and len(c) == len(now)]
     return {**beside.words(start), "start": iso(start), "a": number((y.series.equity.iloc[-1] / bf.live_start(y)[1] - 1) * 100), "b": number(grown(index, start, y.as_of)),
-            **standing(y, index, start), "market": number(grown(market, start, y.as_of)), "months": record.shown(rows), "firsts": iso(rows[0]["from"]) if rows else None,
+            **standing(y, index, start), "fall": record.fall(record.days(y, index, mom, start, y.as_of), index), "market": number(grown(market, start, y.as_of)), "months": record.shown(rows), "firsts": iso(rows[0]["from"]) if rows else None,
             "fill": iso(fill), "empty": y.emptied, "shares": sorted(held, key=lambda h: -(h["g"] if h["g"] is not None else -999)), "same": None if tm.unread or not len(tm.book) else len(set(now.index) & set(tm.book["Symbol"])),
             "sell": number(min(could), 6) if could else None, "recorded": [[r["m"], iso(r["on"])] for r in rows if r["k"] == record.LIVE],
             "line": round((1 - y.rules.high_pct) * 100), "buffer": y.rules.buffer_n, "whole": bf.whole_shares(pd.Series({h["s"]: h["b"] for h in held}, dtype=float)),
@@ -451,7 +476,7 @@ def make(site: Any) -> dict:
     fell, fell_old = record.fall(live, market), record.fall(old, market) if old else None
     gap = max(((r[2] or r[1]) - r[1], r[0]) for r in live)[1]
     out.update(start=iso(start), first=iso(first), live=live, old=old, below={"live": record.below(live), "old": record.below(old) if old else []},
-               months=record.shown(rows), quarters=record.quarters(rows), years=years(rows, out["before"]), starts=record.starts(tm, market, start),
+               months=record.shown(rows), quarters=record.quarters(rows), years=years(rows, out["before"]), same=same_years(rows, out["before"], day), starts=record.starts(tm, market, start),
                made=made(tm, rows),
                falls={"live": fell, "old": fell_old}, worst={"live": record.worst(tm, market, start, day), "old": record.worst(tm, market, first, start) if old else None},
                last=record.last_days(tm, market, start), rebuilt=rebuilt(tm, rows), versions=versions(tm.ledger), restated=restated(tm))

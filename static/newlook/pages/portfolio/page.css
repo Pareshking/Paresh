@@ -93,6 +93,8 @@ h1 em.after{text-decoration-color:var(--yours);text-decoration-style:dashed}
 .mini td.t,.mini th.t{padding-inline-start:1.25rem;text-align:start;font-weight:var(--w-text);white-space:normal}
 .mini small{display:block;white-space:normal;font-weight:var(--w-text);font-size:var(--f-small);color:var(--ink2);line-height:1.25}
 .mini .grp th{text-align:start;font-weight:var(--w-strong);padding-inline-start:0;padding-block-start:.9rem}
+/* the falls, and both rules over the same years */
+.tt{display:grid;grid-template-columns:minmax(0,1fr);gap:.35rem;align-self:start}.tt td small{white-space:nowrap}.tt td{font-size:var(--f-body)}.tt thead th{font-size:var(--f-small)}#t-same th[scope=row]{min-inline-size:4.6rem}@media (max-width:24.3em){#t-same :is(td,thead th:not(.first)){padding-inline-start:.3rem}#t-same small{font-stretch:84%}}
 .mini td.l,.when td:last-child{font-weight:var(--w-text)}.mini thead th.first{text-align:start;padding-inline-start:0}
 .wide-t{overflow-x:auto;overscroll-behavior-x:contain;border-block:1px solid var(--hair)}
 .wide-t table{border-collapse:separate;border-spacing:0;inline-size:max-content;min-inline-size:100%;line-height:1.25}
