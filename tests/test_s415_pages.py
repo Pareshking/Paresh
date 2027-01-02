@@ -117,8 +117,8 @@ def test_a_close_a_paisa_from_its_average_stands_level_with_it():
     a = js.index("the dark line is the close")
     piece = "const nm='ITC',un=v=>Math.abs(v).toFixed(1)+'%',rs2=v=>v,I={close:1,gap200,gaph},out=`" + js[a:js.index("`,table", a)] + "`;"
     got = said(piece, [{"gap200": g, "gaph": h} for g, h in ((.004, -20.5), (-.04, 0), (1.2, -3), (-1.2, -3))])
-    assert [g.rsplit(": ", 1)[1] for g in got] == ["level with its 200-day average, 20.5% below its high.", "level with its 200-day average, at its high.",
-                                                   "1.2% over its 200-day average, 3.0% below its high.", "1.2% under its 200-day average, 3.0% below its high."]
+    assert [g.rsplit(": ", 1)[1] for g in got] == ["level with its 200-day average, 20.5% below its one-year high.", "level with its 200-day average, at its one-year high.",
+                                                   "1.2% over its 200-day average, 3.0% below its one-year high.", "1.2% under its 200-day average, 3.0% below its one-year high."]
 
 
 # ── Sectors: one source of prices ─────────────────────────────────────────────
