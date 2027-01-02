@@ -84,7 +84,7 @@ def test_the_page_and_the_engine_count_the_same_things_in_whole_numbers(whole):
 
 def test_the_average_a_share_is_sold_below_is_told_whole(whole):
     say = own_words(whole, "[{}, {buyavg: '100'}, {buyavg: 'off'}, {keepavg: '50'}].map(ch => shown(SB.keepavg, {set: null, ch}))")
-    assert say == ["both averages, of 200 and 50 days", "both averages, of 200 and 100 days", "200-day average", "50-day average"]
+    assert say == ["both averages, of 200 and 50 days", "both averages, of 200 and 100 days", "not for an average: no average is asked for buying", "50-day average"]
     assert "<li>no longer in the Nifty 500</li>" in SCRIPT
 
 
