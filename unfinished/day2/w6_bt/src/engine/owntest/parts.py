@@ -1,0 +1,78 @@
+"""What is counted of a run only when a reader opens its fold (S434, items 5 to 9): each takes runs of its own, or is too much to send with every result.
+
+    costs(p, test, level, end)       the same rules with every sale and its purchase at 0.3, 0.6 and 1.0% together
+    ends(yours, other)               the cost at which a lead is gone
+
+What a fold needs is counted for the reader's rules and for today's rule by the same function; src/newlook/own_test.py runs both and keeps the answer. How each
+figure was checked a second time: docs/archive/S434_OWN_TEST_STATISTICS.md.
+"""
+from __future__ import annotations
+
+from dataclasses import replace
+
+import numpy as np
+import pandas as pd
+
+from src.engine import early_history as eh
+from src.engine.owntest import account as ac
+from src.engine.owntest.results import a_year, a_year_months, beside, monthly, pct
+
+COSTS = (0.003, 0.006, 0.010)       # a sale and its purchase together
+DEAREST = 0.05                      # the most a reader can set
+JOIN = eh.JOIN.strftime("%Y-%m")      # from this month the cost a reader sets acts; before it those of the time do
+LEVEL = 1e-4                        # a gap of less than a hundredth of a point a year is none
+
+
+# ── what each trade costs ─────────────────────────────────────────────────────
+
+def costs(p, test, level: pd.Series, end=None, beat=None) -> dict:
+    """{since: the first month counted or None for all of them, y: % a year at each of COSTS, ix: the index, g: the log growth a year behind each y and ix,
+    sales: a year, moved: how many times a year the whole money was sold and bought again}.
+
+    With the costs of the time before 2010 on, the cost a reader sets acts only from January 2010: then only those months count, and a run that holds fewer than
+    twelve of them has no answer ({"none": True}). A fee a sale or a broker's part is put aside, for the cost named here takes its place."""
+    r, y, g, x = test.rules, [], [], None
+    for k, c in enumerate(COSTS):
+        a = ac.run(p, replace(r, cost=c, fee=0.0), end=end, tax=False, beat=None if beat is None else lambda part, k=k: beat((k + part) / len(COSTS)))
+        m = monthly(a.line)
+        late = r.early_costs and str(m.index[0]) < JOIN
+        if late:
+            m = m[JOIN:]
+        if len(m) < 12:
+            return {"none": True}
+        if x is None:
+            ix = beside(level, a.line)
+            x = monthly(ix)[m.index[0]:]
+            sold = sum(t.sold is not None and (not late or p.dates[t.sold].strftime("%Y-%m") >= JOIN) for t in a.trades)
+            out = dict(since=JOIN if late else None, ix=pct(a_year_months(x) if late else a_year(ix)), sales=pct(12 * sold / len(m), 1))
+        y.append(pct(a_year_months(m) if late else a_year(a.line)))
+        g.append(12 * float(m.mean()))
+    # what a dearer trade took, over how much dearer it was: this holds for the sales between two reviews as well, which no review counts
+    return out | dict(y=y, g=[*g, 12 * float(x.mean())], moved=None if r.thin else pct((g[0] - g[-1]) / (COSTS[-1] - COSTS[0]), 1))
+
+
+def ends(yours: list[float], other: list[float]) -> list:
+    """At which cost a lead changes hands: ["ends", %], ["starts", %], or ["ahead"], ["behind"], ["level"] when it does not up to DEAREST.
+
+    `yours`, `other`: the log growth a year at each of COSTS. The gap between the two is all but straight in the cost, and a curve of the second order through the three
+    runs is right to a hundredth of a per cent up to DEAREST."""
+    gap = np.subtract(yours, other)
+    if np.abs(gap).max() < LEVEL:
+        return ["level"]
+    c = np.linspace(COSTS[0], DEAREST, 4701)
+    d = np.polyval(np.polyfit(COSTS, gap, 2), c)
+    first = "level" if abs(gap[0]) < LEVEL else "ahead" if gap[0] > 0 else "behind"
+    turn = np.flatnonzero(np.sign(d) != np.sign(gap[0]))
+    if first == "level" or not len(turn):
+        return [first]
+    return ["ends" if first == "ahead" else "starts", pct(100 * c[turn[0]], 2)]
+
+
+# ── what stands between the two ───────────────────────────────────────────────
+
+def between(want: str, yours: dict | None, live: dict) -> dict:
+    """What a fold says of both runs together."""
+    if want == "costs" and not live.get("none") and not (yours or {}).get("none"):
+        mine = yours or live
+        return {"end": {"live": ends(mine["g"][:-1], live["g"][:-1]) if yours else None, "ix": ends(mine["g"][:-1], [mine["g"][-1]] * len(COSTS))}}
+    return {}

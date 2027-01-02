@@ -1,3 +1,4 @@
+e74144c1 S437, S438, S439 Market: spans and repeated days stand in the head, every reading says what it counts and from when, the chosen row alone is bold and framed
 27d9f439 Finds on Indices: the list sorts by its figures and says why it is empty, every scale has figures, the record tells only of its own changes, the saved file says what the page says
 ff451844 S441, S442 Indices: pictures of years start at the last finished year, the running one says where it ends; the other parts are named by links
 4cc0e1c4 S437, S438, S439 Indices: spans and repeated days stand in the head, readings say what they count, the chosen row alone is bold and framed
