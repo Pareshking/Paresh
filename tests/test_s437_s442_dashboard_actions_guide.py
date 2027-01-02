@@ -74,6 +74,10 @@ def test_the_months_before_say_their_year_when_it_is_over():
     assert " so far in ${H50.running[0]}" not in js        # the count ends in November: read in January, "so far" would be wrong
 
 
+def test_the_guide_says_the_year_of_the_first_live_day():
+    assert "day(D.record.since)" not in script("guide") and "day(D.record.since,{y:1})" in script("guide")
+
+
 # ── S442: links ───────────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("page, links", [
