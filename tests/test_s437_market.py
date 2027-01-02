@@ -101,7 +101,7 @@ def test_the_indian_figure_of_a_month_counted_in_part_stands_in_the_reading():
     rows = [["2026-11", 151617, 10560, 162177, -57114], ["2026-12", 12844, 16311, 29155, None]]
 
     def flow(now: dict) -> list:
-        return told(cut("market", "function money()", "\n/* ================= SHARES") + "\nmoney()", {}, "(o=>[got['#c-flow'][1],tell(o.tip(1)),o.how.split('touch another.')[1],o.table.rows[0][4]].map(v=>String(v).replace(/\\u00a0/g,' ')))(got['#c-flow'][0])", "const D={flow:" + re.sub("None", "null", str({"rows": rows, "to": "2026-12-31", "now": now})) + "};")
+        return told(cut("market", "function money()", "\n/* ================= SHARES") + "\nmoney()", {}, "(o=>[got['#c-flow'][1],tell(o.tip(1)),o.how.split('touch another.')[1],o.table.rows[0][4]].map(v=>String(v).replace(/\\u00a0/g,' ').replace(/\\u2060/g,'')))(got['#c-flow'][0])", "const D={flow:" + re.sub("None", "null", str({"rows": rows, "to": "2026-12-31", "now": now})) + "};")
     part = flow({"month": "2026-12", "indian": 25927, "indian_to": "2026-12-30", "whole": 1})
     assert part[0] == "0" and part[1].endswith("| +₹0.26 lakh Cr Indian, in part, to the 30th") and part[3] == "+₹0.26 lakh Cr, in part"
     assert part[2] == " No bar yet for Indian institutions in December: so far only banks, insurers and mutual funds are counted, +₹0.26 lakh Cr to the 30th."

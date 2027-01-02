@@ -333,3 +333,5 @@ html:has(#sheet[open]){overflow:hidden;scrollbar-gutter:stable}
 /* in the answer a picture keeps the margin of its words, on the phone as well (there every picture is drawn 1rem in from its edges) */
 @media (max-width:47.99em){#answer .viz>.plot{margin-inline:calc(-1*var(--gut))}}
 .choose{scroll-margin-block:.75rem}
+/* the luckiest try is a ring in the picture, so it is a ring in its key */
+#c-luck .rd i.ring{background:none!important;box-shadow:inset 0 0 0 2.25px var(--ink)}

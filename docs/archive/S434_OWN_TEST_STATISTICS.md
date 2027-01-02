@@ -124,6 +124,7 @@ minute: a fold that takes several runs says so and does not run.
 | Costs: when its fold is opened | – | 1.1 to 1.9 s (six runs), 0.5 kB; 0 s for today's rule once it was counted |
 | The trades: when their fold is opened | – | 0.1 s (0.6 s when another test came between), 124 kB for 1,903 purchases, kept packed in 48 kB; 33 kB for 418 on the 750 |
 | Cash and sectors: when their fold is opened | – | At hand, 8.6 kB, packed 3 kB (0.4 s when another test came between); the first answer takes 0.07 s more for each of its runs |
+| Other buying days: when their fold is opened | – | 30 s the first time, 14 s once today's rule is at hand (five runs of each rule; the readings of four other evenings are made anew); 0.4 kB; the most memory in use is the same |
 
 - **Costs** (item 6). Question: what is left when a sale and its purchase cost 0.3, 0.6 or 1.0% together, and what cost ends the lead? Real runs at each, without tax. With the costs of the time
   before 2010 on, what a reader sets acts only from January 2010, so only those months count. The cost at which a lead ends: the line through the runs at 0.3 and 1.0%, up to 5%. Second way
@@ -139,6 +140,11 @@ minute: a fold that takes several runs says so and does not run.
   counts in the sector that the limit for one sector counts it in. The index has no column: how it was split by sector over the years is not on file. Second way (`second_d.py`): every day once more
   by plain loops over the shares, and the averages, peaks and years made from those: four tests, 8,049 figures, none differs; and today's rule at all 331 month ends against the lists in the page's
   own file, which were made by another run: cash and every sector equal to a thousandth of a point.
+- **Other buying days** (item 9). Question: how far does the day alone move the figure? The same rules ranked and bought 0, 3, 6, 9 and 12 trading days before the month's last: five whole runs of the
+  reader's rules and five of today's rule. The fold says the lowest and the highest of them, on how many of the five days the test was ahead, and whether the average gap is larger than what the day
+  moves. It never says "better", and it says that five runs over the same years are one past. A day the reader set is put aside; rules that look every few trading days have no such day. Second way
+  (`second_e.py`): from each run only its books (units, cash, cost) are taken, and the value is walked from day to day with the closes, share by share: ten runs, each within 0.006 points a year and
+  0.03 points of the deepest fall. Today's rule: 27.2, 27.0, 26.1, 25.5 and 27.6%, on average 26.7% as in `data/backtest_page.json`; place 40: 24.5% there and here.
 
 **The cash of a test is now that of an average day.** Until 2 January 2027 it was the average of the reviews. A stop sells between two reviews and its money waits for the next one, so no review saw it:
 with a stop 8% below the price paid the page said 2% in cash where it was 8%, with one 15% below the best close 3% where it was 11%. So "today's rule with as much in cash" was set too low for just

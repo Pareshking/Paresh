@@ -67,3 +67,12 @@ def test_sizes_have_the_exchanges_names_and_price_to_profit_its_kind():
     for old in ("largest 50", "next 50 large", "150 middle-sized", "250 small", "250 micro"):
         assert old not in HTML + JS, f"{old!r}: the size has the exchange's own name"
     assert "without other income" in JS and "as filed" in JS
+
+
+def test_the_count_of_companies_has_its_reason_where_it_stands():
+    """ "67 companies", "52 of 72": the 73 of a year ago stood only at the foot of the page; and no one understood "with other companies of the kind"."""
+    piece = "const out=" + cut("sectors", "`for its middle company; of ", "]:null,priced(o,k)]") + ";"
+    days = [{"o": {"yr": [0] * n, "py": [20, 70, more, both]}} for n, more, both in ((73, 52, 72), (35, 30, 35))]
+    assert said(piece, days, "const num=n=>({1:'one'})[n]||String(n);") == ["for its middle company; of 73 in the 750 a year ago 52 earned more, one cannot be compared",
+                                                                         "for its middle company; of 35 in the 750 a year ago 30 earned more"]
+    assert "companies of the kind" not in HTML and "could move by chance" in HTML

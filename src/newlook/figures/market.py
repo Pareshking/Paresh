@@ -38,7 +38,7 @@ CALENDAR_OLD = 5            # days the calendar of results may be behind
 STUDY_OLD = 45              # days the weekly count of stuck shares may be behind
 PE_SINCE = pd.Timestamp("2021-04-01")       # from here NSE counts the profits of whole groups; before, of the parent companies alone
 # The index and the kind of company that speak for a sector whose own index is younger or wider; the others use NSE's index of their name.
-NARROWER = {"Healthcare": ("nifty_pharma", "Pharmaceuticals & Biotechnology", "medicine")}
+NARROWER = {"Healthcare": ("nifty_pharma", "Pharmaceuticals & Biotechnology", "medicine", "Nifty Pharma")}
 
 
 def _version() -> str:
@@ -166,7 +166,7 @@ def leading_sector(ind: list[list], closes: pd.DataFrame, pe: pd.DataFrame, twel
         return None
     raw = ind[0][0]
     try:
-        key, kind, word = NARROWER.get(raw) or (headline_of(sector_map()).get(raw), None, None)
+        key, kind, word, index = NARROWER.get(raw) or (headline_of(sector_map()).get(raw), None, None, None)
     except (OSError, ValueError, KeyError) as exc:
         logger.warning("New look, Market: the list of the sectors' indices not read (%s).", type(exc).__name__)
         return None
@@ -186,7 +186,7 @@ def leading_sector(ind: list[list], closes: pd.DataFrame, pe: pd.DataFrame, twel
         x, y = (v[who] for v in twelve.alike(end, profits.year_before(end)))
         g = ((x / y - 1) * 100)[(y > 0) & x.notna()]
         middle = number(g.median(), 0) if len(g) >= 10 else None
-    return {"name": names.sector(raw), "word": word or names.sector(raw).lower(), "rows": [[iso(d), number(a[d]), number(b[d])] for d in a.index],
+    return {"name": names.sector(raw), "word": word or names.sector(raw).lower(), "index": index, "rows": [[iso(d), number(a[d]), number(b[d])] for d in a.index],
             "price": number(a.iloc[-1] - 100, 0), "profit": number(b.dropna().iloc[-1] - 100, 0), "middle": middle}
 
 

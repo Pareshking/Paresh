@@ -112,7 +112,7 @@
   .part.scene>.pic{grid-column:1/-1;grid-row:4;margin-block-start:var(--s6)}
 }
 .phone-more{display:none}
-@media (max-width:47.99em){#c-wait{--sky:62px}#c-wait>.under{padding-block:.5rem 1rem}
+@media (max-width:47.99em){#c-wait{--sky:78px}#c-wait>.under{padding-block:.5rem 1rem}
   /* what the phone folds away stands at the end of a fold that is there, after its pictures */
   #wait>.pic+.one{margin-block-start:.5rem}
   /* the names of the money table: three lines, not five (S422) */

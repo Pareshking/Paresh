@@ -64,20 +64,21 @@ def test_a_gap_in_points_is_the_difference_of_two_rates():
 def test_the_answer_comes_first():
     d = '{set:null,ch:{shares:"10"}}'
     head, why = page(f"headline(solve({d}))")
-    assert head == "Cannot tell: behind before 2010 and since." and why == "Since 2010 clearly; before 2010 it may be luck."
-    for case, said in (("lb:2,ob:95,ls:2,os:97,v:'passes'", "Yes, before 2010 and since: better, on paper."), ("lb:-2,ob:5,ls:-2,os:3,v:'worse'", "No: worse before 2010 and since."), ("lb:1,ob:70,ls:-1,os:30,v:''", "Cannot tell: ahead before 2010, behind since."),
-                       ("lb:1,ob:70,ls:2,os:95,v:''", "Cannot tell: ahead before 2010 and since."), ("lb:0,ob:50,ls:0,os:50,v:''", "Cannot tell: about level before 2010 and since.")):
+    assert head == "Cannot tell whether it is better: behind before 2010 and since." and why == "Since 2010 clearly; before 2010 it may be luck."
+    for case, said in (("lb:2,ob:95,ls:2,os:97,v:'passes'", "Better than today’s rule, on paper: ahead before 2010 and since."), ("lb:-2,ob:5,ls:-2,os:3,v:'worse'", "Not better than today’s rule: behind before 2010 and since."), ("lb:1,ob:70,ls:-1,os:30,v:''", "Cannot tell whether it is better: ahead before 2010, behind since."),
+                       ("lb:1,ob:70,ls:2,os:95,v:''", "Cannot tell whether it is better: ahead before 2010 and since."), ("lb:0,ob:50,ls:0,os:50,v:''", "Cannot tell whether it is better: about level before 2010 and since.")):
         assert page(f"verdict({{{case}}})")[0] == said
 
 
 def test_the_last_fall_names_the_other_two_figures_of_it():
     whole = json.loads(json.dumps(WHOLE))
-    whole["R"]["old"]["wider"] = {"n": 750, "fall": -41.04, "year": [2025, -27.9], "luck": [61, "2021-11"]}
-    got = sentences(whole)["often"]
-    assert got.endswith("On the 750 shares, over fewer years: 37%, by the older rule 41.0%.")
-    assert "On the 750 shares, over fewer years: 37% by the newer rule, by this one 41.0%." in sentences(whole, True)["often"]
+    whole["R"]["old"]["wider"] = {"n": 750, "fall": -41.04, "year": [2025, -27.9], "luck": [61, "2021-11"], "four": {"from": 2022, "to": 2025, "rule": 27.8, "index": 60.6}}
+    # once, in the line under the first table, for both rules; the part on the falls does not tell it again
+    for old in (False, True):
+        said = sentences(whole, old)
+        assert said["deep"].count("Deepest fall there since 2021: 37% by today’s rule, 41.0% by the older.") == 2 and "750" not in said["often"]
     whole["R"]["old"]["wider"]["fall"] = None
-    assert "over fewer years" not in sentences(whole)["often"]
+    assert "Deepest fall there" not in sentences(whole)["deep"]
 
 
 def test_one_count_of_what_is_open_and_the_gravest_first():
