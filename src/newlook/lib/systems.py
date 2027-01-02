@@ -294,12 +294,19 @@ def load(system: str, benchmark: pd.Series | None) -> System | None:
 def own_values(ranking: pd.DataFrame, prices: pd.DataFrame | None) -> pd.DataFrame:
     """The list with each company's value by its own number of shares where the exchange's list has not all of them yet: the exchange's value of Granules was
     20,274 crore on 1 January 2027, on 24.78 crore shares; the company had filed 27.28 (S461). Nothing is ranked or chosen by it here: who is large enough
-    for the list of smaller companies is settled before, by the exchange's value."""
+    for the list of smaller companies is settled before, by the exchange's value.
+
+    The market values come in the evening's first job, the list's new numbers of shares in a later one: on the evening the exchange takes up the missing
+    shares, its value has them and our copy of its list does not yet. A value that is the close times the company's own number is right as it is."""
     from src.loaders import share_counts
     if prices is None or not len(prices) or not {"Symbol", "Market Cap (Cr)"} <= set(ranking.columns):
         return ranking
-    times = ranking["Symbol"].map(share_counts.times_the_list(prices.index[-1])).astype(float).fillna(1.0)
-    return ranking if (times == 1).all() else ranking.assign(**{"Market Cap (Cr)": pd.to_numeric(ranking["Market Cap (Cr)"], errors="coerce") * times})
+    both = share_counts.beside_the_list(prices.index[-1])
+    value, close = pd.to_numeric(ranking["Market Cap (Cr)"], errors="coerce"), ranking["Symbol"].map(prices.iloc[-1]).astype(float)
+    own = ranking["Symbol"].map({s: n for s, (_, n) in both.items()}).astype(float)
+    there = (value / close / own - 1).abs() <= share_counts.SAME
+    times = (own / ranking["Symbol"].map({s: n for s, (n, _) in both.items()}).astype(float)).where(~there).fillna(1.0)
+    return ranking if (times == 1).all() else ranking.assign(**{"Market Cap (Cr)": value * times})
 
 
 def _whole(y: Any) -> bool:

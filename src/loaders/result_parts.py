@@ -128,6 +128,14 @@ def agree(quarters: pd.DataFrame, filed: pd.DataFrame) -> pd.DataFrame:
     return out.sort_index()
 
 
+def with_associates(rows: pd.DataFrame) -> pd.DataFrame:
+    """A bank's form gives its profit before its part of the companies it holds in part; every other form's has that part in it, and so has ours. Kotak's
+    profit grew by 26.7% without it and by 26.3% as the bank says it (September 2026). A bank's form is the one whose sales are interest alone; its
+    profit must be what is left of the one before tax, so that a form that has the part in already does not get it twice."""
+    short = rows["sales"].eq(rows["lent"]) & rows["assoc"].fillna(0).ne(0) & (rows["pbt"] - rows["tax"] - rows["net"]).abs().lt(.05)
+    return rows.assign(net=rows["net"].where(~short, (rows["net"] + rows["assoc"]).round(4)))
+
+
 def read(path: Path = FILE) -> pd.DataFrame | None:
     """The file without its empty rows; None when it is not there or holds nothing: then the one profit rule counts on our own file alone."""
     if not path.exists():
@@ -137,7 +145,7 @@ def read(path: Path = FILE) -> pd.DataFrame | None:
     except (OSError, ValueError, KeyError) as exc:
         logger.warning("The parts of the filed profits (%s) could not be read: %s.", path.name, type(exc).__name__)
         return None
-    return None if rows.empty else rows
+    return None if rows.empty else with_associates(rows) if {"lent", "assoc", "tax"} <= set(rows.columns) else rows
 
 
 def known(symbols, end: pd.Timestamp, path: Path = FILE) -> tuple[int, int]:

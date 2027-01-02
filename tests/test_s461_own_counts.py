@@ -65,14 +65,46 @@ def test_partly_paid_shares_are_no_difference_and_a_slip_counts_for_nothing():
     ([("2026-01-01", 10.0), ("2026-04-01", 20.0)], "2026-09-30", 10.0, False),       # half the shares half a year after a split is something else
     ([("2026-01-01", 18.08)], "2026-09-30", 29.89, False),                           # Ashika
 ])
-def test_a_filing_from_the_other_side_of_a_split_does_not_count(listed, day, says, of_a_split, files):
+def test_a_filing_from_the_other_side_of_a_split_does_not_count(listed, day, says, of_a_split, files, monkeypatch):
     """Free shares on 29 September and a filing that still gave the old number: the company was worth half, and its founders held "fewer shares"."""
+    monkeypatch.setattr(sc, "split_days", lambda: {"X": [T(listed[-1][0])]})
     held = [(T(d), n) for d, n in listed]
     assert sc.joined(held, [(T(day), says, says)]) == held if of_a_split else sc.on(sc.joined(held, [(T(day), says, says)]), day) == says
     files["by_hand"].write_text("ticker,from,shares\n" + "".join(f"X,{d},{n * 1e7:.0f}\n" for d, n in listed), encoding="utf-8")
     files["filed"].write_text(f"symbol,date,shares,paid,filed\nX,{day},{says * 1e7:.0f},{says * 1e7:.0f},2026-10-20\n", encoding="utf-8")
     assert bool(sc.totals(files["filed"], by_hand=files["by_hand"], changes=files["changes"])["X"]) is not of_a_split
     assert bool(sc.times_the_list("2027-01-01" if of_a_split else day, **files)) is not of_a_split
+
+
+def test_new_shares_for_money_that_look_like_a_split_count(files, monkeypatch):
+    """Capri Global: 112.124 crore filed for 17 December, 96.164 in the list. The ratio is 7/6 to a thousandth, so the filing was thrown away, and its
+    founders read as holding fewer shares than a year ago (49.4 crore of 57.7); they hold as many. There was no split."""
+    listed, filing = [(T("2025-06-30"), 96.164), (T("2026-12-30"), 112.226)], [(T("2026-12-17"), 112.124, 112.124)]
+    assert sc._split(112.226, 96.164) and sc.on(sc.joined(listed, filing), "2026-12-20") == 96.164          # the days of splits not known: told by the ratio
+    assert sc.on(sc.joined(listed, filing, splits=[]), "2026-12-20") == 112.124
+    files["by_hand"].write_text("ticker,from,shares\n" + "".join(f"CGCL,{d:%Y-%m-%d},{n * 1e7:.0f}\n" for d, n in listed), encoding="utf-8")
+    files["filed"].write_text("symbol,date,shares,paid,filed\nCGCL,2026-12-17,1121240000,1121240000,2026-12-24\n", encoding="utf-8")
+    monkeypatch.setattr(sc, "split_days", lambda: {})
+    assert sc.totals(files["filed"], by_hand=files["by_hand"], changes=files["changes"])["CGCL"] == {T("2026-12-17"): 112.124}
+
+
+def test_the_days_of_splits_are_the_exchange_s(tmp_path):
+    a = tmp_path / "actions.parquet"
+    pd.DataFrame({"symbol": ["IRB", "IRB", "CGCL"], "kind": ["bonus", "dividend", "demerger"], "ex_date": ["2026-03-30", "2026-08-01", "2026-12-01"]}).to_parquet(a)
+    log = tmp_path / "log.json"
+    log.write_text('{"announced": {"rows": [{"symbol": "GNRL", "ex_date": "2026-11-05", "kinds": ["split"]}, {"symbol": "TCS", "ex_date": "2026-11-05", "kinds": ["rights"]}]}}', encoding="utf-8")
+    assert sc.split_days(a, log) == {"IRB": [T("2026-03-30")], "GNRL": [T("2026-11-05")]}
+    assert sc.split_days(tmp_path / "none.parquet", log) is None
+    assert T("2026-03-30") in sc.split_days()["IRB"] and "CGCL" not in sc.split_days()
+
+
+def test_shares_behind_receipts_abroad_are_in_the_exchange_s_value():
+    """ICICI Bank: 16 of 100 of its shares stand behind receipts traded abroad. They are in the exchange's list and not among a filing's fully paid ones,
+    so after a small issue its value would have been multiplied by 0.85 and not by 1.006."""
+    def bank(*own):
+        return list(sc._both([(T("2026-03-30"), 100.0)], list(own)))[-1][2]
+    assert bank((T("2026-09-30"), 100.0, 84.0), (T("2026-12-20"), 100.6, 84.6)) == (100.6, 84.6, 100.6)
+    assert bank((T("2026-09-30"), 104.0, 100.0), (T("2026-12-20"), 110.0, 106.0)) == (110.0, 106.0, 106.0)      # partly paid ones are not in the list
 
 
 def test_by_company_and_the_value(files):
@@ -102,13 +134,17 @@ def test_a_filing_whose_own_note_takes_it_back_counts_for_nothing(files):
 
 def test_a_list_has_each_value_by_the_company_s_own_number(monkeypatch):
     from src.newlook.lib import systems
-    monkeypatch.setattr(sc, "times_the_list", lambda day: {"GRANULES": 1.1})
+    monkeypatch.setattr(sc, "beside_the_list", lambda day: {"GRANULES": (24.78, 27.258)})
     r = pd.DataFrame({"Symbol": ["TCS", "GRANULES"], "Market Cap (Cr)": [1000.0, 20274.0], "Rank": [1, 2]})
-    px = pd.DataFrame({"TCS": [1.0]}, index=[T("2027-01-01")])
+    px = pd.DataFrame({"TCS": [1.0], "GRANULES": [20274 / 24.78]}, index=[T("2027-01-01")])
     got = systems.own_values(r, px)
     assert got["Market Cap (Cr)"].tolist() == [1000.0, pytest.approx(22301.4)] and got["Rank"].tolist() == [1, 2]
     assert r["Market Cap (Cr)"].tolist() == [1000.0, 20274.0]                      # app.py's own list is not written into: the earlier pages read it
     assert systems.own_values(r, None) is r
+    # the evening the exchange takes up the missing shares: its value has them, our copy of its list not yet
+    that = r.assign(**{"Market Cap (Cr)": [1000.0, 27.258 * 20274 / 24.78]})
+    assert systems.own_values(that, px) is that
+    assert systems.own_values(r, px[["TCS"]])["Market Cap (Cr)"].tolist() == [1000.0, pytest.approx(22301.4)]          # no close of that day: as before
 
 
 def _ground(**x):
