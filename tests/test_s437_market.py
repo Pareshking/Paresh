@@ -49,11 +49,11 @@ def test_a_picture_starts_at_its_first_row_or_at_the_one_its_heading_names():
     kept = told(cut("market", "safe('c-kept'", "/* by starting month"), {"R7 by_years_kept": [[n, 25.3, 10.3, -57.1, 320] for n in range(1, 11)]}, "got['#c-kept'][1]")
     assert kept == 0 and "safe('c-back',()=>cols('c-back',{home:0," in JS
     dear = cut("market", "safe('c-dear'", "\n}\nconst pc0")
-    rows = [["Nifty 50", 20.6, 22.1, 20.3, 25.8], ["Next 50", 17.3, 22.9, 18.9, 28.7], ["250 small", 32, 29.1, 19, 34.2]]
+    rows = [["Nifty 50", 20.6, 22.1, 20.3, 25.8], ["Next 50", 17.3, 22.9, 18.9, 28.7], ["Smallcap 250", 32, 29.1, 19, 34.2]]
     both = [rows[0], ["Next 50", 30, 22.9, 18.9, 28.7], rows[2]]
     for r, home in ((rows, 2), (both, 0)):
         assert told(dear, {"R2c today_on_its_own_range": r}, "got['#c-dear'][1]", "const D={dear:{to:END}};") == home
-    five = [[z, *v] for z, v in zip(("Nifty 50", "Next 50", "150 middle-sized", "250 small", "250 micro"), ([.3, 5.3, 3, -2], [0, 7, 1, 1], [0, 1, 1, 1], [0, 2, 1, 1], [0, 3, 1, 1]), strict=True)]
+    five = [[z, *v] for z, v in zip(("Nifty 50", "Next 50", "Midcap 150", "Smallcap 250", "Microcap 250"), ([.3, 5.3, 3, -2], [0, 7, 1, 1], [0, 1, 1, 1], [0, 2, 1, 1], [0, 3, 1, 1]), strict=True)]
     size2 = cut("market", "const SZ=", "/* three pictures") + cut("market", "const t=34,rh=52", "safe('c-size1'") + cut("market", "safe('c-size2'", "safe('c-size3'")
     got = told(size2, {}, "[got['#c-size2'][1],tell(got['#c-size2'][0].tip(5)),tell(got['#c-size2'][0].tip(0))]", "const D={sizes:{against:" + str([[*r, 1, 2, 3, 4] for r in five]) + "},windows:{}};")
     assert got == [5, "Next 50, the last 3 months | +7.0 points against the Nifty Total Market | +2.0% the index itself", "Nifty 50, the last month | +0.3 points against the Nifty Total Market | +1.0% the index itself"]
@@ -101,7 +101,7 @@ def test_the_indian_figure_of_a_month_counted_in_part_stands_in_the_reading():
     rows = [["2026-11", 151617, 10560, 162177, -57114], ["2026-12", 12844, 16311, 29155, None]]
 
     def flow(now: dict) -> list:
-        return told(cut("market", "function money()", "\n/* ================= SHARES") + "\nmoney()", {}, "(o=>[got['#c-flow'][1],tell(o.tip(1)),o.how.split('one scale.')[1],o.table.rows[0][4]].map(v=>String(v).replace(/\\u00a0/g,' ')))(got['#c-flow'][0])", "const D={flow:" + re.sub("None", "null", str({"rows": rows, "to": "2026-12-31", "now": now})) + "};")
+        return told(cut("market", "function money()", "\n/* ================= SHARES") + "\nmoney()", {}, "(o=>[got['#c-flow'][1],tell(o.tip(1)),o.how.split('touch another.')[1],o.table.rows[0][4]].map(v=>String(v).replace(/\\u00a0/g,' ')))(got['#c-flow'][0])", "const D={flow:" + re.sub("None", "null", str({"rows": rows, "to": "2026-12-31", "now": now})) + "};")
     part = flow({"month": "2026-12", "indian": 25927, "indian_to": "2026-12-30", "whole": 1})
     assert part[0] == "0" and part[1].endswith("| +₹0.26 lakh Cr Indian, in part, to the 30th") and part[3] == "+₹0.26 lakh Cr, in part"
     assert part[2] == " No bar yet for Indian institutions in December: so far only banks, insurers and mutual funds are counted, +₹0.26 lakh Cr to the 30th."
@@ -125,8 +125,9 @@ def test_spans_and_days_stand_in_the_head():
 def test_the_picture_of_years_opens_at_the_last_finished_year():
     rows = [[2025, -18.0, 6.7], [2026, -14.8, -1.0], [2027, -.1, -.1]]
     year = cut("market", "const pickYear=", "\n/* the same day some months before") + "\n" + cut("market", "safe('c-year'", "\n}")
-    got = told(year, {"R8b by_year": rows}, "[got['#c-year'][1],...[1,2].map(i=>tell(got['#c-year'][0].tip(i)))]")
-    assert got == [1, "2026 | −14.8% deepest fall inside the year | −1.0% the whole year", "2027, to 1 Jan | −0.1% deepest fall inside the year | −0.1% the year so far"]
+    year = "const IXR=[['2027-01-01',1]];" + year
+    got = told(year, {"R8b by_year": rows}, "[got['#c-year'][1],tell(got['#c-year'][0].tip(1)),got['#c-year'][0].n??got['#c-year'][0].rows?.length]")
+    assert got == [1, "2026 | −14.8% deepest fall inside the year | −1.0% the whole year", 2]                 # one day of 2027 is no year: it is not drawn yet
 
 
 # ── S442: words that send the reader elsewhere are links ──────────────────────
@@ -196,7 +197,7 @@ def test_the_picture_since_2009_holds_the_day_its_words_name():
 
 def test_a_mark_that_is_missing_is_explained():
     """2010 to 2012 have no upright line for two sizes and a blue figure without a name; 6 and 12 months have no "highest close" (second list, M1 and M3)."""
-    assert "for the Nifty 50 and the next 50 we hold none before ${IXFROM}" in JS and "i===first?'its index':''" in JS
+    assert "for the Nifty 50 and the Next 50 we hold none before ${IXFROM}" in JS and "i===first?'its index':''" in JS
     assert "`The highest close, ${REC}, lies before it.<span" in JS
     assert said(cut("market", "const IXFROM=", "\n") + "const out=IXFROM;", [dict(BY=[[2010, "Nifty 50", 50, 0, 0, 0, 0, None], [2013, "Nifty 50", 50, 0, 0, 0, 0, 6.8], [2010, "All 500", 500, 0, 0, 0, 0, 14.1]])]) == [2013]
     label = said("const out=CASE.q.map(r=>f(r,1,1));", [dict(q=[["20 to 30"], ["70 or more"]])], "const pct1=t=>t+'%',f=" + cut("market", "(r,i,sm)=>sm&&/ or more$/", ",label:'Shares back at") + ";")

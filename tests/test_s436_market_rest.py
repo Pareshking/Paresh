@@ -29,9 +29,9 @@ def test_december_is_told_beside_the_month_that_both_files_have(world):  # noqa:
             "twelve": row, "record": {**row, "foreign": -390000, "indian": 1330000, "from": "2024-10"}, "indian_since": {"from": "2016-01", **row}, "all": {"from": "2016-01", **row}, "opposite": 9,
             "times_the_next": 2.3, "largest": True, "sold_before": "2023-07", "twenty_one": {"now": 29155, "from": "2026-12-02"}, "by_report": 27000}
     head = words_of_market({**d, "flow": flow}, "moneyHead")[0]
-    assert head == "Since the record foreigners sold and Indian institutions bought. In November they swapped. In December both bought, as far as counted."
+    assert head == "Foreigners sold since the record, but bought in November and December. Indian institutions bought, but sold in November."
     flow["now"] = {**flow["now"], "foreign": -5000, "indian_to": None, "whole": False}
-    assert words_of_market({**d, "flow": flow}, "moneyHead")[0].endswith("In December so far foreigners sold and Indian institutions bought.")
+    assert words_of_market({**d, "flow": flow}, "moneyHead")[0] == "Foreigners sold since the record, but bought in November. Indian institutions bought, but sold in November."
 
 
 def test_money_has_one_unit_and_the_spans_their_first_day():

@@ -253,7 +253,7 @@ def test_the_day_whose_index_close_is_missing_does_not_show_the_close_before_as_
         ",lw=d=>d[1],na=0,D=fillup(deep)," + cut("portfolio", "tip:i=>{const d=D[i],v=lw(d)", "'Momentum 50']]}}").replace("tip:", "tip=") + "'Momentum 50']]}};const out=tip(1).r.map(r=>r[1]);"
     assert said(tip, [dict(deep=[["2027-01-01", -5, -2.9, -6], ["2027-01-04", -5.8, None, -6.5]])]) == [["-5.8", "\u2013", "-6.5"]]
     assert "The market\u2019s last close here is of " in (PAGES / "portfolio" / "page.js").read_text(encoding="utf-8")
-    assert "carried on with the indices to `:''}${longDay(ixTo)}" in (PAGES / "market" / "page.js").read_text(encoding="utf-8")
+    assert "carried on with the indices to `:'of '}${longDay(ixTo)}" in (PAGES / "market" / "page.js").read_text(encoding="utf-8")
 
 
 def test_after_a_crash_the_pages_still_measure_well():

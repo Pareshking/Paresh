@@ -91,7 +91,7 @@ def test_a_month_that_ends_before_a_holiday_is_over():
 def test_percent_is_called_percent_when_the_market_falls():
     """A loss of 6.1% was told as "lost 6.1 points" of an index that stands at 13,299."""
     js = JS["sectors"]
-    assert "`lost ${pl(L[0])}%`" in js and "of the ${pl(L[0])}% it rose" in js and "one point is one percent of the index" in js and "lost ${pl(L[0])} points" not in js
+    assert "`lost ${pl(L[0])}%`" in js and "${pl(pts)} of ${pl(L[0])}%, with" in js and "one point is one percent of the index" in js and "lost ${pl(L[0])} points" not in js
 
 
 def test_an_index_that_is_late_is_not_called_missing():
@@ -101,9 +101,9 @@ def test_an_index_that_is_late_is_not_called_missing():
 
 
 def test_finance_says_which_of_its_companies_stand_as_reported():
-    piece = cut("sectors", "const priced=(o,k)=>", "function openRow(") + "const out=priced({pe:[17.2,15,20,117,0]},k)[2];"
+    piece = cut("sectors", "const priced=(o,k)=>", "function openRow(") + "const out=priced({pe:[17.2,15,20,117,0]},k)[0];"
     bank, other = said(piece, [{"k": "Financial Services"}, {"k": "Power"}])
-    assert bank.startswith("for its middle company; banks, lenders, insurers and holding companies as reported.") and other.startswith("for its middle company, without other income.")
+    assert bank == "Price to profit, as filed" and other == "Price to profit, without other income"
     assert HTML["sectors"].count("banks, lenders, insurers and holding companies as reported") == 2 and "banks and lenders as reported" not in HTML["sectors"]
 
 

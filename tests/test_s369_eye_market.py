@@ -48,3 +48,48 @@ def test_a_sign_says_what_its_figures_are(world):  # noqa: F811
         assert name in got, name
     assert "The sign1 Oct1 DecNowsign there?" in got
     assert "in the second half</td>" not in HTML and HTML.count(">the opposite</td>") == 7
+
+
+def test_the_first_answers_are_plain_sentences_from_the_figures(world):  # noqa: F811
+    """"38 of 100 are above their average" (of what?), "Only the 250 small companies cost more ... than on their middle day", "they swapped", "their lead is at its best now" (M2, M7, M8, M18)."""
+    d = market(world)
+    dear = {"to": "2026-12-31", "rows": [["Nifty 50", 20, 22, 1, 2], ["Next 50", 17, 22, 1, 2], ["Midcap 150", 27, 29, 1, 2], ["Smallcap 250", 32, 29, 1, 2], ["Microcap 250", 24, 29, 1, 2]]}
+    fold, answer, money = words_of_market({**d, "dear": dear, "flow": flow()}, "foldline", "dearAnswer", "moneyHead")
+    assert re.fullmatch(r"\d+ of 100 shares are above their average price of the last 200 days; \d+ is usual\.", fold), fold
+    assert answer == "No: four of five sizes cost less for their profit than usual, the Smallcap 250 more."
+    assert money == "Foreigners sold since the record, but bought in November and December. Indian institutions bought, but sold in November."
+    up = {**dear, "rows": [[r[0], 30, 22, 1, 2] for r in dear["rows"]]}
+    assert words_of_market({**d, "dear": up}, "dearAnswer")[0] == "Yes: every size costs more for its profit than usual."
+
+
+def test_smaller_or_larger_is_answered_by_index_and_by_the_middle_share(world):  # noqa: F811
+    """Three answers stood in three places (M16): the index of the small ones up, their middle share down. The Nifty 100's own index comes with the pairs of each year."""
+    d = market(world)
+    y = 2025
+    assert all(len(p) == 6 for p in d["by_year"]["pairs"])
+    rows = [[y, "Smallcap 250", 250, -40, -11.9, 55, 38, 5.6]]
+    for ix, mid, want in ((-2.1, -11.9, "By the index yes, by the middle share no."), (9, -11.9, "No, neither by the index nor by the middle share."), (-2.1, 4, "Yes, by the index and by the middle share."), (9, 4, "By the index no, by the middle share yes.")):
+        by = {"pairs": [[y, .1, .1 + mid, mid, -1, ix]], "rows": rows}
+        head, say = words_of_market({**d, "by_year": by}, "bysizeHead", "bysizeSay")
+        assert head == want and "By index the Smallcap 250 rose 5.6%, the Nifty 100" in say, (head, say)
+
+
+def test_a_year_of_one_day_is_not_drawn_and_not_told():
+    """"in 2027, so far, it was 0.1%, on 1 January" beside whole years, "Hatched: the year is not over" under a bar nobody sees (M24, figures 8)."""
+    assert "PAIR=grown(S0('Y','pairs')||[])" in JS and "Y=deepYear(all)===all.length-1?all:grown(all)" in JS and "const PR=grown(D.by_year.pairs)" in JS
+    assert "${begun(run[0])&&run[1]>-5?''" in JS and "G.part&&!begun(END.slice(0,7))" in JS
+
+
+def test_the_sizes_have_the_exchanges_names_and_price_to_profit_its_kind(world):  # noqa: F811
+    """Decided for all pages on 2 January 2027: Midcap 150, Smallcap 250, Microcap 250; "as filed" at each price to profit."""
+    old = re.compile(r"150 middle-sized|250 small|250 micro|micro (?:ones|companies|index)|the next 50")
+    assert not old.search(JS) and not old.search(HTML)
+    made = repr(market(world))
+    assert not old.search(made) and "'Smallcap 250'" in made
+    assert "Price to profit<small>as filed</small>" in JS and "Price to profit, as filed." in HTML and "Price to profit, as filed: ${nf(p0[3],1)} then, " in JS
+
+
+def test_what_a_frame_means_is_said_where_the_first_one_stands():
+    """One row is framed in nine pictures and nobody said why (M31)."""
+    assert "Framed: the month read out above; touch another." in JS and "<b>A frame round a row, a month or a year:</b>" in HTML
+    assert HTML.index('class="chips per"') < HTML.index('id="c-breadth"')                    # both choices stand over the picture they change

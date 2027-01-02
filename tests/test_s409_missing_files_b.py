@@ -188,7 +188,7 @@ def test_market_says_the_day_of_an_index_file_that_is_late(world):
     i = world.index
     world.index = type(i)(i.close[:"2026-12-07"], i.pe[:"2026-12-07"], i.pb, i.dy, {}, {})
     small, dear, day = words_of_market(market(world), "smallSay", "dearAnswer", "dayline")
-    assert small.startswith("Over the 12 months to 7 December the index of the 250 small companies did") and dear.startswith("On 7 December ")
+    assert small.startswith("Over the 12 months to 7 December the Smallcap 250 did") and dear.startswith("On 7 December ")
     assert day.endswith("The index’s own close has not arrived.")
 
 
