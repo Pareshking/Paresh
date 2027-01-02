@@ -223,4 +223,4 @@ def test_the_live_books_gap_is_named_not_only_the_completed_months():
     assert systems.unpriced_members(prices, h, start, completed) == {}
     assert systems.unpriced_members(prices, h, start, completed + 2) == {"2026-12-30": ["X"]}
     src = (ROOT / "src" / "engine" / "model_record.py").read_text(encoding="utf-8")
-    assert "unpriced_members(prices, membership, start, months + 2)" in src
+    assert "unpriced_members(prices, membership, start, months + 2, skip=worked_out)" in src
