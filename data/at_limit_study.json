@@ -1,11 +1,11 @@
 {
  "from": "2016-04-01",
- "to": "2026-12-31",
- "shares": 3720,
+ "to": "2027-01-01",
+ "shares": 3721,
  "one_price": 27,
- "one_price_days": 30003,
- "moved": 61,
- "moved_days": 57847,
+ "one_price_days": 29161,
+ "moved": 62,
+ "moved_days": 56648,
  "worst_day": {
   "on": "2020-03-23",
   "of_100": {
@@ -15,15 +15,15 @@
   }
  },
  "spells": {
-  "n": 2028,
-  "companies": 356,
-  "one": 65,
+  "n": 2029,
+  "companies": 357,
+  "one": 66,
   "two": 18,
   "three_four": 10,
   "five": 6,
-  "year_after": -4,
+  "year_after": -7,
   "usual_after": -1,
-  "year_companies": 121,
-  "year_cases": 320
+  "year_companies": 115,
+  "year_cases": 306
  }
 }
