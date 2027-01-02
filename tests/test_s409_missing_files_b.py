@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+pytestmark = pytest.mark.usefixtures("warnings_heard")           # tests/conftest.py
 QUARTERS = "symbol,quarter_end,basis,sales_label,sales,operating_profit,pbt,net_profit,other_income,tax_pct,eps,fetched\n"
 
 

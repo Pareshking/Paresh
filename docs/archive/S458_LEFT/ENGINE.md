@@ -83,3 +83,10 @@ or `row_on_or_before`; a test holds the rest to it. Left alone: the own-test fil
 
 Checked after the joins: the four ranking tables, all records and lists, the market header, the two tables by weather, the weekly chart, the places of
 a month and six months ago, and 250 days of the shares above their averages: the same before and after.
+
+## Tests
+
+The whole suite once, in two halves side by side: 9,766 passed, 3 skipped, 20 failed and 6 could not start. None of the 26 comes from these changes.
+Seven need NSE's two-year closes, which are fetched in the full validation and were not on this machine; with the file in place all 45 tests of their two
+files pass. Nineteen (`tests/test_s409_missing_files_b.py`) read the log after another test had turned warnings off; they now turn them on first, as the
+tests of S389 do, and all 71 pass with warnings off at the start.
