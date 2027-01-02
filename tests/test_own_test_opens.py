@@ -49,12 +49,24 @@ def test_the_first_price_is_read_from_the_row_the_close_came_from():
     assert got["C"].isna().all()                                                               # a bond
 
 
+def test_a_first_price_beyond_any_price_limit_stays_blank():
+    """On the day a company is split off the first price can still have it in it, while the corrected closes have the fall out: Adani Enterprises on 3 June 2015,
+    five times the close. The open of a plain split stands: it moved with the close. Before July 2001 the limits were narrower."""
+    days = pd.DatetimeIndex(["1998-08-03", "1998-08-04", "2015-06-02", "2015-06-03"])
+    close = pd.DataFrame({"DEMERGED": [np.nan, np.nan, 82.57, 82.57], "SPLIT": [np.nan, np.nan, 50.0, 51.0], "OLD": [10.0, 10.0, np.nan, np.nan], "CALM": [10.0, 10.0, 10.5, 10.5]}, index=days)
+    part = pd.DataFrame({"DEMERGED": [np.nan, np.nan, 1.0, 5.2237], "SPLIT": [np.nan, np.nan, 1.0, .99], "OLD": [1.0, 1.19, np.nan, np.nan], "CALM": [1.0, 1.17, 1.0, 1.21]}, index=days)
+    got = build.near(part, close)
+    assert np.isnan(got.at[days[3], "DEMERGED"]) and got.at[days[2], "DEMERGED"] == 1.0         # a share's first day has no close before it
+    assert got["SPLIT"].equals(part["SPLIT"]) and got.at[days[0], "OLD"] == 1.0 and np.isnan(got.at[days[1], "OLD"])
+    assert got["CALM"].tolist() == [1.0, 1.17, 1.0, 1.21]                                      # within the limit of its time
+
+
 @pytest.fixture
 def folder(tmp_path):
     """The files as the nightly job has them: a share renamed since, a split since, a day taken from BSE, a company the early file alone holds."""
     new, gone = np.linspace(100, 160, len(DAYS)), np.linspace(40, 30, len(DAYS))
     before = pd.Timestamp("2010-01-01") > DAYS
-    early = pd.concat([rows("NEWNAME", DAYS[before], new[before], .98), rows("GONE", DAYS[before], gone[before], 1.02)]).rename(columns={"symbol": "company"})
+    early = pd.concat([rows("NEWNAME", DAYS[before], new[before], .98), rows("GONE", DAYS[before], gone[before], 1.02)]).rename(columns={"symbol": "company"}).assign(adj_close=lambda d: d["close"] / 2)
     early.loc[early["date"] == DAYS[1], "open"] = np.nan                                       # BSE alone dealt that day, before 2008
     early.astype({"company": "category"}).to_parquet(tmp_path / "early_full.parquet")
     close = pd.DataFrame({"NEWNAME": new[LATE] / 2, "OLD2": new[LATE] / 2}, index=DAYS[LATE])
@@ -149,7 +161,7 @@ def test_a_build_that_reads_every_session_again_fills_the_opens(monkeypatch, tmp
     pack = pd.read_parquet(tmp_path / "two" / long.PACK_FILE)
     assert len(pack) == len(all_rows) and pack["open"].gt(0).all()
 
-    rows("NEWNAME", DAYS[~LATE], 10.0).rename(columns={"symbol": "company"}).to_parquet(tmp_path / "early_full.parquet")
+    rows("NEWNAME", DAYS[~LATE], 10.0).rename(columns={"symbol": "company"}).assign(adj_close=10.0).to_parquet(tmp_path / "early_full.parquet")
     monkeypatch.setattr("sys.argv", ["x", "--early-full", str(tmp_path / "early_full.parquet"), "--long", str(tmp_path / "two"), "--out", str(tmp_path / "two")])
     assert build.main() == 0
     close = pd.read_parquet(tmp_path / "two" / nse_long.CLOSE_FILE)

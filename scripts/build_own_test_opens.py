@@ -9,8 +9,9 @@ and not a price: src/loaders/own_test_tables.py.
 
 A share's day is read from the very row its close came from: NSE's own of the best series (nse_adjusted.wide), under the ticker of today, with
 NSE's full file for the days Pd left out; BSE's on a day whose close is BSE's; and before 2008 the early file's. Blank, and then a test deals
-at the close: a day without a trade, an open of 0 or none, an open outside the day's own low and high. So are the days before 2008 on which
-only BSE dealt in the share (5% of them): BSE's table on the release begins in 2008.
+at the close: a day without a trade, an open of 0 or none, an open outside the day's own low and high, and one further from the close before than
+any price limit of its time let a price go (`near`): Adani Enterprises' first price on 3 June 2015 still had in it what was split off that day, five
+times the close. So are the days before 2008 on which only BSE dealt in the share (5% of them): BSE's table on the release begins in 2008.
 
 A pack written before S425 has no opens. Then nothing is written and the run says so, for every night until a build has read every session
 again: Saturday's does, or one started by hand with full=yes. It stops, and the last file stays, when it would replace a published file by one
@@ -39,6 +40,7 @@ from src.loaders.nse_bundle import with_full_extra  # noqa: E402
 
 LEAST = {"2008 on": .99, "before": .85}         # the part of a year's closes that must have an open; 2003 is the lowest before 2008: 86%
 FEWER = .01                                     # the part of the published opens a new file may lack (a day mended since)
+BEYOND = .02                                    # past the widest price limit of the time, for a tick of a low price
 ROUND = 1e-6                                    # of a price, for prices that were kept in 32 bits
 
 
@@ -46,6 +48,15 @@ def part(d: pd.DataFrame) -> pd.Series:
     """The open over the close, as printed: blank without an open, and for one outside the day's own low and high."""
     o, c = d["open"].astype("float64"), d["close"].astype("float64")
     return (o / c).where((o > 0) & (c > 0) & ~(o > d["high"] * (1 + ROUND)) & ~(o < d["low"] * (1 - ROUND)))
+
+
+def near(parts_: pd.DataFrame, close: pd.DataFrame) -> pd.DataFrame:
+    """`parts_` without the first prices beyond the widest price limit of their time, counted from the corrected close before, however old that is."""
+    widest = pd.Series(np.nan, index=close.index)
+    for since, until, widths in ot.BANDS:
+        widest[(close.index >= since) & (close.index < until)] = max(widths) / 100 + BEYOND
+    move = (parts_ * close / close.ffill().shift(1) - 1).abs()
+    return parts_.where(~move.gt(widest, axis=0))
 
 
 def nse_parts(pack: pd.DataFrame, landed: dict[str, str], columns: pd.Index) -> pd.DataFrame:
@@ -66,7 +77,7 @@ def bse_parts(cells: pd.DataFrame, bse: pd.DataFrame, landed: dict[str, str]) ->
 
 
 def parts(close: pd.DataFrame, early: pd.DataFrame, pack: pd.DataFrame, cells: pd.DataFrame, bse: pd.DataFrame | None, landed: dict[str, str]) -> pd.DataFrame:
-    """The whole table. `close`: the long file's closes; `early`: company, date, open, high, low, close of the years before 2010."""
+    """The whole table. `close`: the long file's closes; `early`: company, date, open, high, low, close, adj_close of the years before 2010."""
     late = nse_parts(pack, landed, close.columns).reindex(close.index)
     if bse is not None and len(cells):
         b = bse_parts(cells, bse, landed)
@@ -76,12 +87,13 @@ def parts(close: pd.DataFrame, early: pd.DataFrame, pack: pd.DataFrame, cells: p
         free = np.isnan(x[r, c])
         x[r[free], c[free]] = v[free]
         late = pd.DataFrame(x, index=late.index, columns=late.columns)
+    late = near(late, close)
     held = set(late.columns[late.notna().any()])
     again = repeats(close, held)                            # a company kept under its old ticker as well
     late = late.assign(**{old: late[new] for old, new in again.items()})
-    old = early.assign(part=part(early), symbol=early["company"].astype(str))
-    old = old[(old["date"] < LONG_FROM) | ~old["symbol"].isin(held)].dropna(subset=["part"])
-    before = old.drop_duplicates(["symbol", "date"]).pivot(index="date", columns="symbol", values="part")
+    old = early.assign(part=part(early), symbol=early["company"].astype(str)).drop_duplicates(["symbol", "date"]).pivot(index="date", columns="symbol", values=["part", "adj_close"])
+    before = near(old["part"], old["adj_close"])
+    before = before.where((before.index.to_numpy() < np.datetime64(LONG_FROM))[:, None] | ~before.columns.isin(held))
     return before.combine_first(late).dropna(how="all").dropna(how="all", axis=1).sort_index(axis=1)
 
 
@@ -90,7 +102,8 @@ def coverage(part_of: pd.DataFrame, close: pd.DataFrame, early: pd.DataFrame) ->
     x = part_of.reindex(index=close.index, columns=close.columns)
     a = (x.notna() & close.notna()).sum(axis=1).groupby(close.index.year).sum() / close.notna().sum(axis=1).groupby(close.index.year).sum()
     e = early[early["date"] < LONG_FROM]
-    b = part(e).notna().groupby(e["date"].dt.year).mean()
+    r, c = part_of.index.get_indexer(e["date"]), part_of.columns.get_indexer(e["company"].astype(str))
+    b = pd.Series((r >= 0) & (c >= 0) & ~np.isnan(part_of.to_numpy()[r, c]), index=e.index).groupby(e["date"].dt.year).mean()
     return pd.concat([b, a])
 
 
@@ -141,7 +154,7 @@ def main() -> int:
         return 0
     pack = with_full_extra(pack)[0]
     landed = json.loads((a.long / nse_long.REPORT_FILE).read_text(encoding="utf-8"))["renames_landed"]
-    early = pd.read_parquet(a.early_full, columns=["company", "date", "open", "high", "low", "close"])
+    early = pd.read_parquet(a.early_full, columns=["company", "date", "open", "high", "low", "close", "adj_close"])
     early["date"] = pd.DatetimeIndex(early["date"]).as_unit("ns")
     cells, bse = pd.read_csv(a.long / FILL_CELLS, parse_dates=["date"]), None
     if a.bse and len(cells):

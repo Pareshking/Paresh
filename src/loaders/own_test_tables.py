@@ -181,7 +181,7 @@ def open_parts(dates: pd.DatetimeIndex, columns: pd.Index, path: Path | str | No
                cache: Path | str = DATA_DIR) -> np.ndarray | None:
     """The day's first price over its close, float32, a row a session of `dates`: blank without one; None when there is no file.
 
-    Only the shares asked for are read, some at a time: 43 MB for the Nifty 500's 1,400, where the whole file twice over is 130."""
+    Only the shares asked for are read, some at a time: 44 MB for the 1,500 the Nifty 500 ever had."""
     from src.loaders import nse_long
 
     try:
