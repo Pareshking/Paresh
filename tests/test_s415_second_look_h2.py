@@ -56,7 +56,7 @@ def test_an_industry_in_two_sectors_says_so_and_belongs_to_the_larger_part():
 def test_the_styles_are_shown_from_their_first_whole_year():
     """Ten columns, counted back from this year: 2017 of Low volatility went on 1 January, and the note still said "from the first whole year"."""
     piece = cut("indices", "const ST=Object.keys(HELD.cal)", ",P=ST.flatMap") + ";const out=YR;"
-    assert said(piece, [dict(YEAR="2027", HELD={"cal": {"Momentum": {"2021": 1.0, "2027": 0.1}, "Low volatility": {"2017": 1.7, "2027": 0.0}}})]) == [list(range(2017, 2028))]
+    assert said(piece, [dict(YEAR="2027", HELD={"cal": {"Momentum": {"2021": 1.0, "2027": 0.1}, "Low volatility": {"2017": 1.7, "2027": 0.0}}})], "const told=a=>a;") == [list(range(2017, 2028))]
     page = (LOOK / "pages" / "indices" / "page.js").read_text(encoding="utf-8")
     assert page.count("YR.indexOf(TOLDYEAR)") == 2 and "c=(w-g-nw)/10" not in page
 

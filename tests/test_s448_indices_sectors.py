@@ -29,7 +29,7 @@ def test_dividends_are_what_the_exchanges_own_index_with_them_added(monkeypatch)
     told = said("const P={},put=(k,t)=>{P[k]=t};(" + cut("indices", "()=>{const y=HELD.yields", ",\n /* the first screen */") + ")();const out=P.paid;",
                 [{"HELD": {"yields": y}} for y in ({}, {"Nifty 50": 1.0}, {"Nifty 50": 1.0, "Smallcap 250": .6, "Microcap 250": .5}, {"Nifty 50": 1.0, "Smallcap 250": .6, "Microcap 250": .6})])
     assert told == ["dividends are not in them", "in the last twelve months dividends added 1.0 points to the Nifty 50", "in the last twelve months dividends added 1.0 points to the Nifty 50, 0.6 to the Smallcap 250, 0.5 to the Microcap 250",
-                    "in the last twelve months dividends added 1.0 points to the Nifty 50, 0.6 to the small sizes"]
+                    "in the last twelve months dividends added 1.0 points to the Nifty 50, 0.6 to the Smallcap 250 and the Microcap 250"]
 
 
 def test_the_next_results_are_those_of_a_company_in_the_list(monkeypatch):
@@ -122,7 +122,7 @@ def test_the_large_are_counted_not_excepted():
     piece = "const at={},$=k=>at[k]??={},part=(k,f)=>f();" + cut("indices", "part('habit',", "\npart('left',") + ";const out=at['#habit'].textContent;"
     rows = lambda *d: [[2017 + i, 0, v, 50] for i, v in enumerate(d)]  # noqa: E731
     got = said(piece, [{"HELD": {"hab": {"small": rows(*[-10] * 10), "large": rows(*large)}}} for large in ([-2] * 7 + [1, 2, 3], [1] * 10, [-1] + [2] * 9)], WORDS + "const YEAR='2027',YEAREND=false;")
-    start = "In each of the last ten years, the middle share of the 250 small did worse than their index, usually by 10 points. For the 50 large it was "
+    start = "In each of the last ten years, the middle share of the Smallcap 250 did worse than the index, usually by 10 points. For the Nifty 50 it was "
     assert got == [start + w for w in ("seven of ten, usually by 2 points.", "none of ten.", "one of ten.")]
 
 
