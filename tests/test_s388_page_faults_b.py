@@ -124,7 +124,7 @@ QUARTERS = dict(quarter="2026-09-30", tq=[["2026-09-30", 690], ["2026-12-31", 11
 def test_the_quarters_behind_a_price_in_years_of_profit():
     """In January a company that has reported is counted to December; the others, and every other column, to September."""
     piece = (cut("screener", "/* the quarter of the newest results in words */", "/* what an opened row") + "const C={" + cut("screener", "times:{h:", "\n  traded:{") + "},D=(a,b,c)=>c,NA='-',tms=v=>v,low=s=>s,PART=false;const rows=["
-             + cut("screener", "['Times of profit, what it keeps',", ",['Dividends'") + "];const out=[C.times.x(),rows[0][1],..." + "R.map(r=>[" + cut("screener", "D('Times a year", ")].join('')") + "[0])];")
+             + cut("screener", "['Price to profit, what it keeps',", ",['Dividends'") + "];const out=[C.times.x(),rows[0][1],..." + "R.map(r=>[" + cut("screener", "D('Price to profit", ")].join('')") + "[0])];")
     shares_ = [dict(tf=14.8, tq="2026-12-31", other=4, timesx=15.4), dict(tf=17.7, tq="2026-09-30", other=4, timesx=18.4)]
     mixed, plain = said(piece, [dict(M=QUARTERS, R=shares_), dict(M=dict(quarter="2026-09-30", tq=[["2026-09-30", 701]]), R=shares_[1:])], "const R$='\u20b9',nk=v=>String(v);")
     mixed, plain = [[t.replace("\u00a0", " ") for t in g] for g in (mixed, plain)]

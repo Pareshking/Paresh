@@ -157,10 +157,9 @@ def traded_a_day(symbols, close: pd.DataFrame, volume: pd.DataFrame | None, sess
     """₹ crore of each share that change hands on a usual day: the middle of its last 20 sessions, close times shares traded."""
     if volume is None:
         return dict.fromkeys(symbols)
-    have = [s for s in symbols if s in volume.columns and s in close.columns]
-    rupees = (volume[have].tail(sessions) * close[have].reindex(volume.index[-sessions:])).dropna(how="all")
-    middle = rupees.median()[rupees.notna().sum() >= sessions // 2]
-    return {s: number(middle.get(s) / CRORE, 4) if s in middle.index else None for s in symbols}
+    from src.newlook.lib import shares
+    middle = shares.usual_day(shares.rupees_traded(close[[s for s in symbols if s in close.columns]], volume), sessions).dropna()
+    return {s: number(middle[s], 4) if s in middle.index else None for s in symbols}
 
 
 THIN = 10                # ₹ crore a day: below it a share is hard to buy or sell at the price that is printed

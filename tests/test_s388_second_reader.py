@@ -135,7 +135,7 @@ def _placed(among: int, passing: int, fails=()) -> str:
 
 def test_a_held_share_that_fails_a_filter_is_not_said_to_pass():
     assert _placed(25, 460) == "25th of the 460 that pass both filters."
-    assert _placed(1, 5, ["average"]) == _placed(6, 5).replace("6th", "1st") == "1st of those that pass both filters and the held ones the rule keeps."
+    assert _placed(1, 5, ["average"]) == _placed(6, 5).replace("6th", "1st") == "1st of those that pass both filters, and shares of the list that are past no selling line."
     assert _placed(1, 1) == "The only one that passes both filters."
 
 

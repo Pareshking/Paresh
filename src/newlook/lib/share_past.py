@@ -8,7 +8,6 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from src.core.config import CRORE
 from src.engine.breadth import ema_warmup
 from src.engine.peer_index import on_or_before, window_return
 from src.newlook.lib.book_figures import iso, number, to_show
@@ -327,7 +326,6 @@ def ten_made(value: pd.Series, change: pd.Series, top: int = 10) -> int | None:
 def traded(close: pd.DataFrame, volume: pd.DataFrame, symbols, sessions: int = 20) -> float | None:
     """₹ crore traded on a usual day in the middle one of `symbols`: of each share the middle of its last `sessions` trading days, as every other page
     counts it. The average of the days made ₹52 Cr of what the Screener calls ₹31 Cr: a few large days weigh in it (S415)."""
-    cols = [s for s in symbols if s in close.columns and s in volume.columns]
-    money = (close[cols].tail(sessions) * volume[cols].reindex(close.index[-sessions:])) / CRORE
-    each = money.median()[money.notna().sum() >= sessions // 2]
+    from src.newlook.lib import shares
+    each = shares.usual_day(shares.rupees_traded(close[[s for s in symbols if s in close.columns]], volume), sessions).dropna()
     return number(each.median(), 0) if len(each) >= .8 * len(list(symbols)) else None
