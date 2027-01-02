@@ -51,7 +51,7 @@ def test_the_pages_no_longer_name_limits_among_what_they_lack_and_watch_the_file
 
 @pytest.mark.parametrize("page,words", [
     ("actions", "which shares stood at their price limit on the day they were traded"), ("portfolio", "That needs the limits of each day."),
-    ("screener", "Not here yet: which shares stood at their lowest allowed price all day"), ("data", "Which shares closed at their lowest price allowed, and for how many days at one price, is ${YET}."),
-    ("watchlist", "<b>Not here yet:</b> whether a share closed at the lowest price allowed")])
+    ("screener", "We do not know which shares stood at their lowest allowed price all day"), ("data", "Which shares closed at their lowest allowed price, and for how many days at one price, is ${YET}."),
+    ("watchlist", "We do not know which shares closed that day at their lowest allowed price")])
 def test_the_words_for_a_missing_file_stay(page, words):
     assert words in (PAGES / page / "page.js").read_text(encoding="utf-8")

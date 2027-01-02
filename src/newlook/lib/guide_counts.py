@@ -77,7 +77,7 @@ def asked(own: pd.DataFrame, history: dict, h500: dict) -> dict:
     key = disk_memo.digest("guide", version.long_file(), version.stamp(version.held("membership_history.json")), disk_memo.code_fingerprint())
 
     def count() -> dict:
-        long, reach = past_prices.daily(own, ever_members(history) | ever_members(h500), "2007-01-01")
+        long, reach = past_prices.daily(own, ever_members(history) | ever_members(h500), "2007-01-01", filed=True)
         if reach is None:
             return {}
         long = long[:reach]
@@ -91,4 +91,4 @@ def asked(own: pd.DataFrame, history: dict, h500: dict) -> dict:
                 p = past_prices.one_block(p.tail(600).dropna(axis=1, how="all"))
                 out["hard"].append([month, passed(snapshots(p, [p.index[-1]], membership=h500), [p.index[-1]])[0]])
         return out
-    return disk_memo.get("newlook_guide", key, count, slot="guide")
+    return version.counted("newlook_guide", key, count, slot="guide")

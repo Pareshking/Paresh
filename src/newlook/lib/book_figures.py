@@ -157,10 +157,31 @@ def traded_a_day(symbols, close: pd.DataFrame, volume: pd.DataFrame | None, sess
     """₹ crore of each share that change hands on a usual day: the middle of its last 20 sessions, close times shares traded."""
     if volume is None:
         return dict.fromkeys(symbols)
-    have = [s for s in symbols if s in volume.columns and s in close.columns]
-    rupees = (volume[have].tail(sessions) * close[have].reindex(volume.index[-sessions:])).dropna(how="all")
-    middle = rupees.median()[rupees.notna().sum() >= sessions // 2]
-    return {s: number(middle.get(s) / CRORE, 4) if s in middle.index else None for s in symbols}
+    from src.newlook.lib import shares
+    middle = shares.usual_day(shares.rupees_traded(close[[s for s in symbols if s in close.columns]], volume), sessions).dropna()
+    return {s: number(middle[s], 4) if s in middle.index else None for s in symbols}
+
+
+THIN = 10                # ₹ crore a day: below it a share is hard to buy or sell at the price that is printed
+
+
+def hardly_traded(traded: dict[str, float | None]) -> list[int] | None:
+    """[how many of a list's shares trade less than ₹10 crore on a usual day, of how many], when those are half of them or more; None when they are
+    fewer or nothing is known. A page says it near the top: what such a list made on paper few could have had."""
+    known = [v for v in traded.values() if v is not None]
+    n = sum(v < THIN for v in known)
+    return [n, len(known)] if known and 2 * n >= len(known) else None
+
+
+def whole_shares(prices: pd.Series, parts: int = 20) -> dict | None:
+    """The smallest sum with which each of these shares can be held in whole shares, when every one is to be an equal part: {s, p: the dearest and
+    its price, all: one share of it is a whole part, even: from here on every part comes within a tenth of its size}. What is left of a part is
+    less than one share; from nine shares in a part on it is never more than a tenth of it."""
+    known = pd.to_numeric(prices, errors="coerce").dropna()
+    if not len(known):
+        return None
+    s, p = known.idxmax(), float(known.max())
+    return {"s": s, "p": number(p, 4), "all": number(p * parts, 0), "even": number(p * parts * 9, 0)}
 
 
 def last_days(symbol: str, close: pd.DataFrame, volume: pd.DataFrame | None, sessions: int = 5) -> list[list]:
@@ -189,9 +210,12 @@ def nearest(row, rules) -> tuple[str | None, float | None]:
 
 def drawn(g) -> str:
     """How a share's growth is drawn: a dot; "edge", the far right, from a loss or almost nothing a year ago (more than eleven times
-    as much); "no figure" where there is no profit now and none a year ago, or no result, or one too small for whole crores (profits.growth)."""
+    as much); "no figure" where there is no profit now and none a year ago, or no result, or one too small for whole crores (profits.growth);
+    "not compared" where one of the two quarters bore an odd tax (profits.odd_tax)."""
     if g is None or pd.isna(g["now"]) or pd.isna(g["was"]) or (g["now"] <= 0 and g["was"] <= 0) or (g.get("small", False) and pd.isna(g["growth"])):
         return "no figure"
+    if g.get("odd", False):
+        return "not compared"
     return "edge" if g["was"] <= 0 or g["now"] / g["was"] > 11 else "dot"
 
 
@@ -365,7 +389,7 @@ def sizes(y: System, closes: pd.DataFrame, history: dict, money: dict[str, float
     lacking = [s for _, w in held[-len(spans) - 1:] for s in w.index if s not in px.columns and s in kept.columns]
     px = pd.concat([px, kept[list(dict.fromkeys(lacking))].reindex(px.index)], axis=1) if lacking else px
     before = [(d, w) for d, w in held if d <= start]
-    if spans and spans[0][0] > start and before:      # the list held when the record began, as its prices had moved it by then
+    if before and (not spans or spans[0][0] > start):      # the list held when the record began, as its prices had moved it by then; alone until the next purchase
         day, w = before[-1]
         w = w * (1 + _moves(px, w.index, day, start))
         spans.insert(0, (start, w / w.sum()))
@@ -472,7 +496,7 @@ def list_figures(y: System, *, beside: Yardstick, market: pd.Series, momentum: d
                  "easy_to_sell": {"under_30_crore_a_day": sum(v < 30 for v in under), "under_10_crore_a_day": sum(v < 10 for v in under)}
                  if under else None},
         "back": {"earned_more_of_20": int((grown["now"] > grown["was"]).sum()), "cost_over_100_times": int((sure > 100).sum()),
-                 "cost_less_than_middle_of_range": None if middle_range is None else int((sure < middle_range).sum()),
+                 "costs_known": int(sure.notna().sum()), "cost_less_than_middle_of_range": None if middle_range is None else int((sure < middle_range).sum()),
                  "middle_growth_of_list_pct": number(grown["about"].median(), 0), "middle_growth_of_range_pct": number(all_grown["about"].median(), 0)},
         "dear": {"list_middle": number(middle(pe), 0), "range_middle": number(middle_range, 0)},
         "sizes": sizes(y, closes, history, money, full), "sector": largest_sector(y),

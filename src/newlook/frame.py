@@ -14,6 +14,7 @@ import gzip
 import hashlib
 import importlib
 import json
+import threading
 from collections import OrderedDict
 from types import SimpleNamespace
 from typing import Any
@@ -33,6 +34,7 @@ TODAY_PARAM = "look"            # ?look=today opens a page in today's form
 _COMPONENTS: dict[str, Any] = {}
 _GOOD: dict[str, tuple[bytes, dict]] = code_reload.PERSISTENT.setdefault("newlook_good", {})   # the last good figures
 _PACKED: OrderedDict[str, bytes] = OrderedDict()
+_PACKING = threading.Lock()
 
 # Only this much is sent with every session; the rest is a file the browser keeps. If that file does not come, the
 # reader gets a sentence and two ways on, not an empty page.
@@ -81,7 +83,7 @@ def begin(mark: str = "") -> Look | None:
     run here (route.py).
 
     `mark`: what the owner's browser is to keep, in the switch's "owner" position."""
-    have = pages.built()
+    have, lost = pages.built(), pages.lost()
     page = have.get(pages.asked())
     if page is None or st.query_params.get(TODAY_PARAM) == "today":
         st.session_state[_TODAY] = True
@@ -96,7 +98,7 @@ def begin(mark: str = "") -> Look | None:
         "pages": {n: {"title": p.title, "what": p.what, "asks": p.asks, "files": pages.files(p)}
                   for n, p in have.items()},
         "menu": [[n, have[n].title if n in have else n.capitalize(), pages.address(n)] for n in pages.MENU],
-        "moved": pages.MOVED, "part": pages.PART,
+        "moved": pages.MOVED, "part": pages.PART, **({"lost": lost} if lost else {}),
     })
     look = Look(page)
     look.early()
@@ -118,12 +120,13 @@ def _pack(data: dict) -> tuple[str, bytes]:
     """The version of these figures, and the figures packed. The same figures are packed once."""
     packed = text(data)
     version = hashlib.sha256(packed).hexdigest()[:16]
-    if version not in _PACKED:
-        _PACKED[version] = gzip.compress(packed, compresslevel=6, mtime=0)
+    sent = _PACKED.get(version) or gzip.compress(packed, compresslevel=6, mtime=0)
+    with _PACKING:                      # two readers at once: one must not push out what the other is about to move
+        _PACKED[version] = sent
+        _PACKED.move_to_end(version)
         while len(_PACKED) > 24:
             _PACKED.popitem(last=False)
-    _PACKED.move_to_end(version)
-    return version, _PACKED[version]
+    return version, sent
 
 
 def _figures(page: pages.Page, head: dict, packed: bytes = b"", kind: str = "figures") -> None:
@@ -138,7 +141,7 @@ def mount(page: str | pages.Page, data: dict, *, kind: str = "figures", busy: st
     page = pages.built()[page] if isinstance(page, str) else page
     version, packed = _pack(data)
     head = {"v": version, "as_of": str(data.get("as_of") or "")}
-    if not page.asks and "_own" not in data:        # figures that hang on the address, or were made for one visitor, are nobody else's
+    if busy != "part" and not page.asks and "_own" not in data:        # a first part is not the last good figures; figures that hang on the address, or were made for one visitor, are nobody else's
         _GOOD[page.name] = (packed, head)
     if version != shown:
         _figures(page, {**head, "busy": busy} if busy else head, packed, kind)

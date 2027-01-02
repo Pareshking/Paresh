@@ -21,7 +21,7 @@ def _daily(values, start="2021-04-01"):
 
 
 def test_a_line_of_letters_reads_back_and_keeps_its_gaps():
-    lo, hi, s = ic.line([10, np.nan, 20, 15])
+    lo, hi, s, last = ic.line([10, np.nan, 20, 15])
     back = [None if s[i] == " " else lo + (SIGNS.index(s[i]) * 90 + SIGNS.index(s[i + 1])) / 8099 * (hi - lo) for i in range(0, len(s), 2)]
     assert back[1] is None and back[0] == 10 and back[2] == 20 and back[3] == pytest.approx(15, abs=.01)
 
@@ -99,7 +99,7 @@ def test_the_middle_company_of_indices_is_markets():
     m = earning(q, history, px, pd.Timestamp("2024-09-26"), day)
     core, sales = earned.wide(q)
     g = earned.grown(core, sales, members_on(history, m["quarter"], canonical=True), pd.Timestamp(m["quarter"]))
-    assert m["rows"][-1][2] == round(g["middle"]) and m["rows"][-1][3] == g["n"] and m["rows"][-1][1] == round(g["more"])
+    assert abs(m["rows"][-1][2] - g["middle"]) < .001 and m["rows"][-1][3] == g["n"] and m["rows"][-1][1] == round(g["more"])
 
 
 def test_what_is_not_held_is_named_and_no_day_is_written_into_the_page():

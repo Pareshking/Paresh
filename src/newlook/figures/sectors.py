@@ -33,7 +33,8 @@ VOLUME = {"Low": 0, "Normal": 1, "High": 2}
 NOT_HELD = ()              # S389: the founders' part of each company is written at night
 FILES = ("reference/nse/holidays.csv", "nse_indices_history.parquet", "nse_indices_recent.csv", "membership_history.json", "former_member_prices.parquet", "nse_market_caps.csv", "track_record.json",
          "record_books.json", "reference/screener_quarters.csv", "reference/nse_result_parts.csv", "reference/nse_classification.csv", "reference/nse_index_groups.csv", "reference/nse_sector_index_map.csv",
-         "reference/nse_finer_index_stocks.csv", "reference/nse/equity_l.csv", "reference/nse/founders.csv", "share_changes.csv")
+         "reference/nse_finer_index_stocks.csv", "reference/nse/equity_l.csv", "reference/nse/founders.csv", "share_changes.csv",
+         "reference/nse/namechange.csv", "reference/nse/symbolchange.csv", "reference/nse/isin_history.csv", "nse_prices/notes.json")      # the last four: also_known
 
 
 def _version() -> str:
@@ -122,7 +123,7 @@ def sector_indices(ix: Any, days: pd.DatetimeIndex, base: dict[int, pd.Timestamp
         s = ix.close[k].dropna() if k in ix.close else pd.Series(dtype=float)
         if s.empty or s.index[-1] != day:
             continue
-        first, year = s.index[0], s[s.index > day - pd.DateOffset(years=1)]
+        first, year = s.index[0], ic.past_year(s, day)
         old = first <= base[12]
         each = s.reindex(s.index.union(days)).ffill(limit=LATE)[days]          # a day without a close, the first one too, keeps the last before it
         since = (each / (s[:base[12]].iloc[-1] if old else s.iloc[0]) - 1) * 100
@@ -184,6 +185,15 @@ def _past(px: pd.DataFrame, ix: Any, histories: dict, groups: dict, wanted: dict
 
 
 # ── everything ────────────────────────────────────────────────────────────────
+
+def also_known(company: dict[str, str], day: pd.Timestamp) -> dict[str, list]:
+    """The other names and codes of these companies, from the one table of names (lib/listed.py), for the search: as on Screener, Watchlist, Data and Guide."""
+    from src.newlook.lib import listed
+    t = listed.Listed(pd.Series(company, dtype=object), day).table([])
+    on = [*t["on"], *([w["name"], s] for w in t["two"] for s in w["into"])]
+    oc = [*t["oc"].items(), *([w["typed"], s] for w in t["two"] for s in w["into"]), *([new, old] for old, new in t["nc"].items())]
+    return {k: [[n, s] for n, s in v if s in company] for k, v in {"nick": t["nick"], "full": t["full"], "on": on, "oc": oc}.items()}
+
 
 def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to bottom
     from src.engine.index_universe import ever_members, index_history
@@ -267,7 +277,8 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["sh"] = share_rows(r)
     listed = _held("reference/nse/equity_l.csv", ["SYMBOL", "NAME OF COMPANY"], dtype=str, skipinitialspace=True)      # a company that left the list keeps its name
     company = dict(zip(listed["SYMBOL"], listed["NAME OF COMPANY"])) | dict(zip(r["Symbol"], r["Company Name"]))
-    out["names"] = {s: names.full(s, company.get(s)) for s in sorted(named)}
+    out["names"] = {s: names.full(s, company.get(s)) for s in sorted(named, key=lambda s: (-value.get(s, 0) if value.get(s, 0) == value.get(s, 0) else 0, s))}         # the larger first: so the search offers them
+    out["find"] = also_known({s: company.get(s) for s in out["names"]}, day)
     out["short"] = {s: v for s, v in names.shorts(out["names"]).items() if s in {o["big"][0] for lv in groups for o in g[lv].values()}}
     out["sec"] = {k: names.sector(k) for k in g["sector"]}
     out["twenty"] = on_the_list(tm)

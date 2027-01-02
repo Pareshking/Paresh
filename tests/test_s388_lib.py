@@ -29,7 +29,8 @@ def test_a_number_is_rounded_once_and_missing_is_none():
     assert str(bf.number(-0.04)) == "0.0"           # never "-0.0"
 
 
-def test_a_company_has_one_name_everywhere():
+def test_a_company_has_one_name_everywhere(monkeypatch):
+    monkeypatch.setattr(names, "listed", dict)           # the companies of NSE's own list, among them the real Kovai Medical Center
     assert names.full("X", "Divi's Laboratories Ltd.") == "Divi\u2019s Laboratories"
     assert names.full("X", "CRAFTSMAN AUTOMATION LIMITED") == "Craftsman Automation" and names.full("X", None) == "X"
     assert names.full("SIGMAADV", "anything") == "Sigma Advanced Systems"
@@ -166,6 +167,17 @@ def test_the_last_days_of_a_share():
     d = days("2026-12-21", 3)
     got = bf.last_days("A", pd.DataFrame({"A": [100, 80, 64.0]}, index=d), pd.DataFrame({"A": [1e6, 1e6, 1e5]}, index=d), 2)
     assert got == [["2026-12-22", 80.0, -20.0, 8.0], ["2026-12-23", 64.0, -20.0, .64]]
+
+
+def test_a_quarter_with_an_odd_tax_gives_no_growth_of_one_company():
+    """S415, A056: Greaves Cotton paid 87 of 100 in tax: Stock and Screener said "not compared", the Dashboard drew it at −32%."""
+    from src.newlook.lib import profits
+    now, was = pd.Timestamp("2026-09-30"), pd.Timestamp("2025-09-30")
+    q = pd.DataFrame([("ODD", now, 87, "Sales"), ("ODD", was, 25, "Sales"), ("WAS", now, 25, "Sales"), ("WAS", was, -11, "Sales"), ("EVEN", now, 60, "Sales"), ("EVEN", was, 0, "Sales"),
+                      ("BANK", now, 87, "Revenue"), ("LONG", pd.Timestamp("2026-06-30"), 87, "Sales")], columns=["symbol", "quarter_end", "tax_pct", "sales_label"])
+    assert set(profits.odd_tax(q, now)["symbol"]) == {"ODD", "WAS"} and profits.odd_tax(q, None).empty
+    g = lambda a, b, odd: {"now": a, "was": b, "growth": 20.0, "odd": odd}  # noqa: E731
+    assert [bf.drawn(v) for v in (g(12, 10, False), g(12, 10, True), g(12, -3, True), g(-1, -3, True))] == ["dot", "not compared", "not compared", "no figure"]
 
 
 def test_how_a_shares_growth_is_drawn():

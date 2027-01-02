@@ -84,7 +84,7 @@
 .fx dd span b{color:var(--ink)}.ans{display:flex;gap:.5rem;flex-wrap:wrap}
 .half{display:grid;gap:.45rem;line-height:1.3}.half i{display:flex;gap:3px;block-size:1.5rem;margin-block-start:.15rem}.half u{display:block;block-size:100%;background:var(--ink);inline-size:calc(var(--w)*1%);border-radius:var(--r-mark)}.half u+u{background:none;border:2.5px solid var(--ink)}
 .rows .in{position:relative;z-index:2;background:var(--bg);padding:var(--s3) var(--gut) var(--s5);border-block-start:1px solid var(--hair)}
-.rows.empty{--tl:0rem;--tr:0rem;grid-column:1/-1}.void{position:relative;z-index:1;block-size:9.5rem}.void>.dt{inset-block-start:var(--y);position:absolute;inset-inline-start:calc(var(--x)*1%)}.void>b{position:absolute;inset-block-start:.7rem;font-size:var(--f-small)}.void>b:nth-of-type(1){inset-inline-end:calc(40% + 1rem)}.void>b:nth-of-type(2){inset-inline-start:calc(60% + 1rem)}
+.rows.empty{--tl:0rem;--tr:0rem;grid-column:1/-1}.void{position:relative;z-index:1;block-size:9.5rem}.void>.dt{inset-block-start:var(--y);position:absolute;inset-inline-start:calc(var(--x)*1%)}.void>small{position:absolute;inset-inline-start:calc(22% + 1rem);inset-block-start:48%;translate:0 -50%;color:var(--ink)}.void>b{position:absolute;inset-block-start:.7rem;font-size:var(--f-small)}.void>b:nth-of-type(1){inset-inline-end:calc(40% + 1rem)}.void>b:nth-of-type(2){inset-inline-start:calc(60% + 1rem)}
 .tools{display:grid;gap:.5rem var(--s5);align-items:center;margin-block-start:var(--s5)}.tools .fine{max-inline-size:52rem}
 .tools #pastebox:not([hidden]){display:grid;gap:.6rem;max-inline-size:44rem;grid-column:1/-1}#asks{display:grid;gap:.9rem}#asks:empty{display:none}.ask1{display:grid;gap:.5rem;align-content:start}.note1{margin-block-start:var(--s3);max-inline-size:none}
 /* the list: who is on it, what is held. The line that keeps it stays in sight for as long as the list is, once something in it is not kept */
@@ -132,7 +132,7 @@
 .rd .pap .rdot{inline-size:.55rem;block-size:.55rem;border-radius:50%;margin-inline:.35rem .4rem}
 @media (min-width:64em){.field>#foot{padding-inline-end:1rem}}
 /* on the phone what stands beside a name goes under it at the same edge when the line is full */
-@media (min-width:48em){.rw .nm{padding-block:.2rem .3rem}}
+@media (min-width:48em){.rw .nm{padding-block:.2rem .3rem}.rw .nm .tg{white-space:normal}}
 @media (max-width:47.99em){.rw .nm{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.45rem}.rw .nm small,.rw .nm .tg{margin-inline-start:0}.rw .nm .sdot{margin-inline:-.1rem;align-self:center}}
 /* on the narrowest phones a long remark beside a name may break */
-@media (max-width:22.4em){.rw .nm small,.rw .nm small+small,.rw .nm .tg+small{white-space:normal}}
+@media (max-width:22.4em){.kick .nb,.rw .nm .tg,.rw .nm small,.rw .nm small+small,.rw .nm .tg+small{white-space:normal}}

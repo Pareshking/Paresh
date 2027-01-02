@@ -1,10 +1,12 @@
-"""The Backtest page's figures: data/backtest_page.json, made by scripts/build_backtest_page_figures.py, and nothing counted here.
+"""The Backtest page's figures: data/backtest_page.json, made by scripts/build_backtest_page_figures.py, and no result counted here: only
+the shares' names are put as the other pages write them, and the shares whose sector differs there are counted (S415).
 
 The file hangs on no price app.py loads, so the page stands before those are read (`kept`). What the site cannot count yet is None in the
 file and stands under NOT_HELD; the page says "not here yet" in its place. The purchases, the month-end lists and the companies' names are
 half of the file: they travel as files of their own, which a browser keeps."""
 from __future__ import annotations
 
+import csv
 import json
 import os
 from pathlib import Path
@@ -12,7 +14,8 @@ from typing import Any
 
 import pandas as pd
 
-from src.newlook.lib import pieces, version
+from src.core.logger import logger
+from src.newlook.lib import names, pieces, version
 
 FILE = "backtest_page.json"
 # What the page needs and the file does not hold: what it is, its size, who would write it.
@@ -24,6 +27,7 @@ NOT_HELD = {
                  "data/backtest_page.json",
 }
 APART = {"BUYS": "buys", "LISTS": "lists", "NAMES": "names", "OWN": "own"}        # in files of their own
+LISTED = ("reference/nse/equity_l.csv", "indices/ind_niftytotalmarket_list.csv", "reference/nse_classification.csv")      # the names and sectors of the other pages
 OTHERS = ("codes", "sizes", "on_past_prices", "seconds", "left_out", *APART.values())      # for other pages
 
 
@@ -31,6 +35,35 @@ def _where() -> Path:
     """The file; BACKTEST_PAGE_FILES names a folder that holds another one (as for the engine's own files: src/engine/owntest/files.py)."""
     other = Path(os.environ.get("BACKTEST_PAGE_FILES") or "-") / FILE
     return other if other.is_file() else version.held(FILE)
+
+
+def _named(whole: dict) -> dict:
+    """The file with each share that is listed today named as the other pages name it. One that is gone keeps the name it had when the rules last held it."""
+    now: dict[str, str] = {}
+    for name, code, title in zip(LISTED, ("SYMBOL", "Symbol"), ("NAME OF COMPANY", "Company Name")):
+        try:
+            with version.held(name).open(encoding="utf-8-sig", newline="") as f:
+                now |= {r[code].strip(): r[title].strip() for r in csv.DictReader(f, skipinitialspace=True)}
+        except (OSError, KeyError, AttributeError) as bad:
+            logger.warning("Backtest: %s not read, its names stay as the test has them (%s).", name, type(bad).__name__)
+    told = [names.full(c, now[c]) if c in now else n for c, n in zip(whole["codes"], whole["names"], strict=True)]
+    new = dict(zip(whole["names"], told))
+    return {**whole, "names": told, "case": [[c[0], new.get(c[1], c[1]), *c[2:]] for c in whole["case"]]}
+
+
+def sectors_elsewhere(whole: dict) -> dict | None:
+    """The test puts a share that is in none of today's lists by another source than the other pages, and its limit for a sector was tested with that:
+    {how many shares stand in another sector there, of how many that both know, the one bought last}. None when no sector differs."""
+    from src.loaders.nse_classification import fetch_sector_map
+    there, last = fetch_sector_map(), {}
+    for b in sorted(whole["buys"], key=lambda b: b[1]):
+        last[b[0]] = (b[12], b[1])
+    both = {i: (names.sector(s), names.sector(there[whole["codes"][i]]), day) for i, (s, day) in last.items() if whole["codes"][i] in there}
+    other = {i: v for i, v in both.items() if v[0] != v[1]}
+    if not other:
+        return None
+    one = max(other, key=lambda i: (other[i][2], -i))
+    return {"n": len(other), "of": len(both), "one": [whole["names"][one], *other[one][:2]]}
 
 
 def older_rules_on_the_750(last: str) -> dict | None:
@@ -46,11 +79,13 @@ def older_rules_on_the_750(last: str) -> dict | None:
 def make(whole: dict) -> dict:
     """What the page's script reads, out of the whole file."""
     from src.engine.rebalance_calendar import closes_month
+    whole = _named(whole)
     about, last = whole["about"], whole["F"]["last"]
     d = {k: v for k, v in whole.items() if k not in OTHERS}
     d["about"] = {"made": about["made"][:10]}
     # a month, and with December a year, is whole when its last session is in the prices
     d["whole"] = bool(closes_month(last))
+    d["sec_other"] = sectors_elsewhere(whole)
     # the fall the Guide and the Dashboard tell since October 2021 is another list's: named beside this page's own
     d["guide"] = (whole.get("on_past_prices") or {}).get("fall", {}).get("pct")
     if d["R"]["old"].get("wider") is None:
@@ -64,7 +99,7 @@ _LAST: dict[str, tuple] = {}
 def figures(_site: Any = None) -> dict:
     from src.newlook.lib import past_prices
     path = _where()
-    at = (version.stamp(path), version.stamp(version.held(past_prices.WEEKLY.name)))
+    at = (version.stamp(path), version.stamp(version.held(past_prices.WEEKLY.name)), *(version.stamp(version.held(n)) for n in LISTED))
     if _LAST.get("page", (None,))[0] != at or not pieces.there(_LAST["page"][1]):
         _LAST["page"] = (at, make(json.loads(path.read_text(encoding="utf-8"))))
     return _LAST["page"][1]

@@ -29,14 +29,14 @@
   <div id="notices"></div>
   <div class="head">
     <div class="hl">
-      <p class="kick"><b>Screener</b> <span class="wide">Every share of three lists, by your own choice</span></p>
+      <p class="kick"><b>Screener</b> <span class="wide">Every share of three lists, by your own choice.</span> <span>No advice: shares can lose you money.</span></p>
       <h1 id="h1"></h1>
       <p class="under1" id="under1"></p>
     </div>
     <div class="side">
       <div class="find"><label for="find" class="vh">Find a share, a sector or an industry</label><svg class="ic"><use href="#i-find"/></svg><input type="search" id="find" role="combobox" aria-expanded="false" aria-controls="found" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Find a name"><div id="found" class="found" role="listbox" aria-label="Found" hidden></div></div>
       <button class="btn fbtn" type="button" id="openf"><svg class="ic"><use href="#i-bars"/></svg>Filters<span id="fcount"></span></button>
-      <div class="acts wide"><button class="tx" type="button" data-do="keep">Keep</button><button class="tx" type="button" data-do="file">File</button><button class="tx" type="button" data-do="link" title="Copies a link: it opens this choice, at the newest prices" aria-label="Link: copies a link that opens this choice, at the newest prices">Link</button></div>
+      <div class="acts wide"><button class="tx" type="button" data-do="keep">Keep this choice</button><button class="tx" type="button" data-do="file">Save as a file</button><button class="tx" type="button" data-do="link" title="It opens this choice, at the newest prices">Copy the link<span class="vh">: it opens this choice, at the newest prices</span></button></div>
     </div>
   </div>
   <div class="fa" id="fa" role="tablist" aria-label="Filters"></div>
@@ -71,7 +71,7 @@
 
 <!-- ============ folds ============ -->
 <section id="more" class="zone z3 tab-c" tabindex="-1" aria-labelledby="h-more"><div class="wrap">
-  <h2 id="h-more" class="big2">Before you lean on a row.</h2>
+  <h2 id="h-more" class="big2">Before you rely on a row.</h2>
   <details class="qa fold" id="f-moved"><summary><b>Who came into the strongest 50, and who left?</b><span data-t="moved0"></span></summary><div data-t="moved1"></div></details>
   <details class="qa fold" id="f-highs"><summary><b>Who made a new high or a new low?</b><span data-t="hl0"></span></summary><div data-t="hl1"></div></details>
   <details class="qa fold" id="f-worth"><summary><b>What is a place worth, and how long does it last?</b><span data-t="worth0"></span></summary><div data-t="worth1"></div></details>
@@ -90,8 +90,8 @@
   <details class="look" id="kinds"><summary><b>What the marks mean</b> <span>Blue: the market’s shares. Orange: on the list.</span></summary><div class="more"><h2 class="h3 deskhead">What the marks mean</h2><ul class="kinds">
     <li><i class="dk m"></i><span><b>Blue:</b> the market, and each of its shares</span></li>
     <li><i class="dk y"></i><span><b>Orange:</b> on the list. The rule holds it, on paper</span></li>
-    <li><i class="dk i"></i><span><b>Ink:</b> words, lines of the rules, and the shares you ticked</span></li>
-    <li><svg class="ic"><use href="#i-flag"/></svg><span><b>A flag beside a name:</b> read one of its figures with care. Touch it, or open the row, to see why</span></li></ul></div></details>
+    <li><i class="dk i"></i><span><b>The colour of the text:</b> words, lines of the rules, and the shares you hold</span></li>
+    <li><svg class="ic"><use href="#i-flag"/></svg><span><b>A flag beside a name:</b> read one of its figures with care. Press it, or open the row, to see why</span></li></ul></div></details>
 </div><p class="fine legal"><b>Not investment advice.</b> This is a personal website, for my own use: a test of a rule-based (quant) strategy. I am not registered with SEBI as a research analyst or an investment adviser. The ranks, the lists, the model book and every “buy” or “sell” here are what the test’s rules give, not recommendations: do not use them to buy, sell or hold any share. The returns of the model book and the backtests are on paper, and past returns do not promise future ones. Prices and figures can be late or wrong. Shares can lose you money: do your own research, or ask a SEBI-registered adviser, before you invest.</p></div></footer>
 
 <dialog id="sheet" class="sheet" aria-labelledby="sh-h"><div class="shtop"><h2 id="sh-h" class="h3"></h2><button type="button" class="xb" data-do="close" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div><div class="shin" id="shin"></div><div class="shfoot"><button type="button" class="btn solid" data-do="close" id="shgo"></button><button type="button" class="tx" data-do="clear">Clear all</button></div></dialog>

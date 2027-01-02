@@ -4,12 +4,13 @@
     python scripts/build_closes_beside.py --pack data_cache/nse_long/nse_raw_pack.parquet --long data_cache/nse_long/nse_long_close.parquet [--bse bse/bse_daily.parquet]
 
 In the job "NSE long price file", from the raw rows and the tables that build has just read; nothing is downloaded but the closes before 2010 (7 MB, once a
-week). data/closes_beside.csv every night; data/highest_close.json when the one held is WEEK days old. What the two hold and who reads them:
+week). data/closes_beside.csv every night; data/highest_close.json when the one held is WEEK days old or was counted with other corrections (S426). What the two hold and who reads them:
 src/loaders/closes_beside.py. No price of the site is touched, nor data/nse_all_time_highs.csv, which the pages fall back to without the weekly file.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import time
@@ -31,6 +32,7 @@ MISSED = ROOT / "nse_index_rebuild" / "live_price_corrections.csv"
 OTHER_HIGHS = ROOT / "data" / "nse_all_time_highs.csv"
 # The highs this count does not reach, counted once to 31 December 2026 (S368): how and from what, in the docs/archive file named in S368's row of TODO.
 KNOWN = ROOT / "nse_index_rebuild" / "highs_to_2026.csv"
+CORRECTED = (ROOT / "data" / "nse_prices" / "notes.json", MISSED, KNOWN)           # a change in one of these is counted the same night
 # NSE's own closes of November 1994 to July 1997 (nse_early_raw.parquet on the release, read once on 31 December 2026 for 256 shares) are higher than any since.
 BEFORE = ("NOCIL",)
 LEAST = {"lately": 800, "highest": 1_100}       # fewer shares than this is a fault in what was read, not news
@@ -87,10 +89,15 @@ def highest(pack: Path, long: pd.DataFrame, bse: Path | None, early: pd.DataFram
     return hc.with_known(found, known, close)
 
 
-def write_highest(table: pd.DataFrame, to: pd.Timestamp, path: Path) -> None:
+def corrections() -> str:
+    """A short name for the corrections in force: a high counted before one of them is not last week's news but a wrong figure."""
+    return hashlib.sha256(b"".join(f.read_bytes() for f in CORRECTED)).hexdigest()[:12]
+
+
+def write_highest(table: pd.DataFrame, to: pd.Timestamp, path: Path, by: str = "") -> None:
     day = lambda d: f"{d:%Y-%m-%d}"     # noqa: E731
     lines = ",\n".join(f"{json.dumps(s)}:{json.dumps([r.high, day(r.day), day(r.since), int(r.whole), int(r.sure), r.last, *([day(r.to)] if pd.notna(getattr(r, "to", None)) else [])], separators=(',', ':'))}" for s, r in zip(table.index, table.itertuples()))
-    path.write_text(f'{{"to":"{day(to)}",\n"shares":{{\n{lines}\n}}}}\n', encoding="utf-8")
+    path.write_text(f'{{"to":"{day(to)}","by":"{by}",\n"shares":{{\n{lines}\n}}}}\n', encoding="utf-8")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -113,7 +120,8 @@ def main(argv: list[str] | None = None) -> int:
         table.to_csv(a.out / cb.LATELY.name, lineterminator="\n", float_format="%.10g")
         print(f"closes of {len(table)} shares, {table.columns[0]} to {table.columns[-1]}")
     try:
-        held = pd.Timestamp(json.loads((a.out / cb.HIGHEST.name).read_text(encoding="utf-8"))["to"])
+        last = json.loads((a.out / cb.HIGHEST.name).read_text(encoding="utf-8"))
+        held = pd.Timestamp(last["to"]) if last.get("by") == corrections() else None
     except (OSError, ValueError, KeyError):
         held = None
     if held is None or (to - held).days >= WEEK:
@@ -130,7 +138,7 @@ def main(argv: list[str] | None = None) -> int:
         if len(found) < LEAST["highest"]:
             print(f"::error::only {len(found)} shares have a highest close; the file of last week stays")
             return 1
-        write_highest(found, to, a.out / cb.HIGHEST.name)
+        write_highest(found, to, a.out / cb.HIGHEST.name, corrections())
         print(f"highest close of {len(found)} shares to {to:%Y-%m-%d}: {int((found.whole & found.sure).sum())} certain, {int((~found.whole).sum())} begin later than the share, "
               f"{int((found.whole & ~found.sure).sum())} in doubt; {time.monotonic() - t:.0f} s")
     return bad

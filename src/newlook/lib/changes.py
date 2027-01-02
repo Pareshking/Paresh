@@ -27,14 +27,42 @@ OLD_NOTICE = pd.Timedelta(days=6)       # the exchange can date one action twice
 LATE = pd.Timedelta(days=5)             # the nightly check names the changes of the days to come too: one a few days old still knows this one
 
 
+def shares(factor: float | None) -> Fraction | None:
+    """How many shares one became, as the exact part it was announced with (4/3: three became four); None for what is no plain division of shares."""
+    if factor is None or factor != factor or factor <= 0:
+        return None
+    off = lambda q: abs(float(q) * factor - 1)  # noqa: E731
+    k = Fraction(1 / factor).limit_denominator(12)
+    if off(k) > .002 and off(whole := Fraction(1 / factor).limit_denominator(100)) < 2e-6:
+        k = whole           # 17 free shares for 25: 25 became 42, not the near 3 became 5 (S415)
+    return None if off(k) > .01 else k
+
+
+def of_one_day(rows: list[dict]) -> dict[tuple[str, str], list[tuple[str, float]]]:
+    """{(code, day): [(kind, factor), ...]} of the days on which a share was split and gave free shares too (Bosch, 23 December 2026: 10 rupees to 2, and three for
+    one): from NSE's list the site holds, and from `rows`, the nightly check's, for the days after it."""
+    from src.loaders import nse_prices
+    from src.loaders.nse_bundle import classify_purpose
+    each: dict[tuple[str, str], dict[str, float]] = {}
+    try:
+        a = pd.read_parquet(nse_prices.DIR / "actions.parquet", columns=["symbol", "kind", "ex_date", "price_factor"])
+        for r in a[a["kind"].isin(["split", "bonus"])].itertuples():
+            each.setdefault((r.symbol, str(r.ex_date)[:10]), {})[r.kind] = float(r.price_factor)
+    except (OSError, ValueError):
+        pass
+    for r in rows:
+        for what in map(classify_purpose, r.get("terms") or []):
+            if what["kind"] in ("split", "bonus"):
+                each.setdefault((r["symbol"], str(r.get("session") or r["ex_date"])[:10]), {})[what["kind"]] = float(what["price_factor"])
+    return {k: [(kind, v[kind]) for kind in ("split", "bonus")] for k, v in each.items() if len(v) == 2 and all(f == f for f in v.values())}
+
+
 def words(kind: str, factor: float | None, code: str = "", day=None) -> str:
     """ "1 became 20", "3 became 4", "10 became 1"; "" for what is no plain division of shares."""
     if (code, str(day)[:10]) in PARTS:
         return PARTS[code, str(day)[:10]]
-    if kind not in ("split", "bonus", "consolidation") or factor is None or factor != factor or factor <= 0:
-        return ""
-    k = Fraction(1 / factor).limit_denominator(12)
-    if abs(float(k) * factor - 1) > .01:
+    k = shares(factor) if kind in ("split", "bonus", "consolidation") else None
+    if k is None:
         return ""
     if k.denominator == 2 and k > 1:
         return f"1 became {float(k):g}"
@@ -145,17 +173,11 @@ def old_calendar(day: pd.Timestamp) -> str | None:
 
 def printed(held: dict | None) -> tuple[pd.DataFrame, pd.DataFrame]:
     """(changes, NSE's printed closes under today's codes) from what nse_prices.load() holds."""
-    from src.loaders import nse_adjusted as na
     from src.loaders import nse_prices as site
-    from src.loaders.nse_identity import auto_renames
     if held is None:
         return pd.DataFrame(columns=COLS), pd.DataFrame()
-    closes, notes = held["closes"], held["notes"]
-    renames = {**auto_renames(set(closes.columns)), **(notes.get("renames") or {})}
-    actions = na.basis_actions(held["actions"])
-    verdicts = site._action_factors(closes, site.on_trading_symbol(actions, closes, renames))[1]
-    landed: dict[str, str] = {}
-    raw = site.chain_symbols(closes, renames, [], landed)
+    joined = site.on_todays_codes(held["closes"], held["actions"], held["notes"], of=held.get("of"))
+    verdicts, raw, landed = joined.verdicts, joined.closes, joined.landed
     offer = verdicts["kind"].isin(["rights", "demerger", "scheme"])      # a split the price never moved by is a second date for one that it did
     v = verdicts[(verdicts["verdict"].isin(TAKEN) | verdicts["verdict"].isin(BESIDE) & offer) & verdicts["session"].notna()].copy()
     v["code"] = [site.landed_in(landed, s) for s in v["symbol"]]
@@ -189,7 +211,10 @@ def table(day: pd.Timestamp) -> tuple[pd.DataFrame, pd.DataFrame]:
     from src.loaders import nse_prices
     held = nse_prices.load()
     if held is not None:
-        held["closes"] = held["closes"][:day]
+        every = held["closes"]
+        held["closes"] = every[:day]
+        if len(held["closes"]) < len(every):        # cut short: no longer what load() names
+            held["of"] = None
     rows, raw = printed(held)
     end = raw.index[-1] if len(raw) else pd.Timestamp("2000-01-01")
     more = announced(rows_of(day), end, rows)

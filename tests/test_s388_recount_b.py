@@ -107,7 +107,7 @@ def test_a_share_cut_to_two_decimals_is_not_rounded_a_second_time():
     other = file.assign(above_200=46.57)
     assert sp.unrounded(other, px, members)["above_200"].tolist() == other["above_200"].tolist()
     assert sp.unrounded(file, px.iloc[:0], members.iloc[:0]).equals(file) and sp.unrounded(file.iloc[:0], px, members).empty
-    assert "sp.unrounded(b_tm, px, masks[MARKET]), sp.unrounded(b_500, px, masks[BROAD])" in inspect.getsource(market.make)
+    assert "sp.to_day(sp.unrounded(f, px, masks[k]), px, masks[k], day) for f, k in ((b_tm, MARKET), (b_500, BROAD))" in inspect.getsource(market.make)
 
 
 # ── shares with less than a year of prices ────────────────────────────────────

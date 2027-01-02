@@ -144,6 +144,7 @@ def test_the_recorded_month_furthest_from_todays_own_count_is_told():
     assert data.recounted(y) == {"month": "2026-10", "recorded": -10.5, "again": -10.0}
     y.ledger["months"].pop("2026-10")
     assert data.recounted(y) is None        # within a twentieth of a point: nothing to tell
+    assert data.recounted(NS(record={})) is None       # no record could be counted: the page is drawn all the same (S423)
 
 
 # ── what a share paid ─────────────────────────────────────────────────────────

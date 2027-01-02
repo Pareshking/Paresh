@@ -18,6 +18,7 @@ stood at 92 times on 24 December 2026 against 93 by the full count, and the midd
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -166,7 +167,11 @@ def own_business(label: str, kind, rows=()) -> str | None:
 
 
 def _median(v: list[float]) -> float:
-    return float(np.median(v))
+    """np.median of a few numbers, which takes thirty times as long to say the same."""
+    if not v or any(n != n for n in v):
+        return float("nan")
+    s, k = sorted(map(float, v)), len(v) // 2
+    return s[k] if len(s) % 2 else (s[k - 1] + s[k]) / 2
 
 
 def _good(v) -> bool:
@@ -180,12 +185,20 @@ def _steps(x: Inputs, s: str, since) -> list[float]:
 def _count_on(x: Inputs, s: str, day) -> float:
     """How many shares there were on a day, in today's shares; nan where no numbers are held."""
     held = [n for d, n in x.counts.get(s, ()) if d <= day]
-    return held[-1] * float(np.prod(_steps(x, s, day) or [1.0])) if held else np.nan
+    if not held:
+        return np.nan
+    steps = _steps(x, s, day)
+    return held[-1] * (float(np.prod(steps)) if steps else 1.0)
+
+
+@lru_cache(maxsize=256)
+def _before(end: pd.Timestamp) -> pd.Timestamp:
+    return end - pd.offsets.QuarterEnd(1)
 
 
 def _count_of(x: Inputs, s: str, end: pd.Timestamp, now: float) -> float:
     """The shares a quarter's profit was earned on: the middle of its first and its last day."""
-    at, before = _count_on(x, s, end), _count_on(x, s, end - pd.offsets.QuarterEnd(1))
+    at, before = _count_on(x, s, end), _count_on(x, s, _before(end))
     return (at + before) / 2 if _good(at) and _good(before) else at if _good(at) else now
 
 
@@ -215,8 +228,12 @@ def owners_part(q: pd.DataFrame, x: Inputs) -> pd.Series:
     Else the line stays if it is near the product, or the whole profit: in the year of a listing the shares of the day say little."""
     out = []
     near = lambda a, b, by, room: abs(a - b) <= max(by * abs(b), room)  # noqa: E731
-    for s, g in q.groupby("symbol", sort=False):
-        z, now = list(g.itertuples()), _now(x, s)
+    by: dict[str, list] = {}            # a table for each of 1,200 companies, all of its columns in it, took longer than the count
+    for r in q[[c for c in ("symbol", "quarter_end", "net_profit", "eps", "fetched", "f_owners", "f_net") if c in q]].itertuples():
+        if r.symbol == r.symbol:
+            by.setdefault(r.symbol, []).append(r)
+    for s, z in by.items():
+        now = _now(x, s)
         factor = _file_factor(x, s, z[-4:], now)
         for r in z:
             own, net, n = r.f_owners, r.f_net, _count_of(x, s, r.quarter_end, now) / factor
@@ -336,6 +353,7 @@ class _One:
             return None
         c = per(core)
         o["business_a_share"] = c
+        o["each"] = {f"{r.quarter_end:%Y-%m-%d}": (k - v / q, w) for r, k, v, q, w in zip(z, e, gone(core), n, core)}      # what `c` adds up, and the whole group's: the stock page tells by it why its charts come to another figure
         ways = dict(owners=per(core, 1.0), owners_half=per(core, 0.5) if some and not (net > 0 and 0 < f < 1) else c,
                     once_least=per(core, g, least), once_most=per(core, g, most), tax_low=per(low), tax_high=per(high), usual_tax=per(level),
                     shares=(earned - sum(gone(core))) / now if _good(now) else c)
@@ -469,6 +487,38 @@ def business_a_share(eps: float | None, net: float, x: float, over: float | None
     return eps - (net - x) / over if over else None
 
 
+LAST = 13           # the quarters a share's own are counted from: three years and the one before them
+
+
+def each_quarters_share(s: str, rows: list, x: Inputs | None, factor: float = 1.0, unsplit: bool = False) -> list[tuple[float | None, float | None]]:
+    """What the business earned for one share in each quarter of `rows`, in today's shares: (by our own file alone, by the company's filing or None where there is
+    none). The one count of it: the stock page draws it, the Screener's growth of a share is worked out from it (`growth_of`). `rows`: the last LAST quarters
+    of a company as `with_parts` gives them. The filing says what of the profit was the owners'; what is taken out of it is theirs by their usual part. Info Edge,
+    September 2026: outside owners had 26 of each 100 of the profit, after 9; by the whole profit over the profit a share they would count as new shares."""
+    over = spread_over(s, x, [r.quarter_end for r in rows], [r.net_profit for r in rows], [r.eps / factor for r in rows])
+    own, out = of_one_share(rows, [r.core for r in rows]), []
+    for r, n, v in zip(rows, over, own, strict=True):
+        net, eps = r.f_net if r.told else r.net_profit, None if not _good(r.eps) or unsplit else r.eps / factor
+        ours = business_a_share(eps, net, r.ours, n)
+        out.append((ours, None if not r.told else v / factor if v is not None and not unsplit else business_a_share(eps, net, r.core, n)))
+    return out
+
+
+def with_parts(q: pd.DataFrame, x: Inputs) -> pd.DataFrame:
+    """`q` (profits.read) with what `each_quarters_share` reads of each quarter: the profit without other income in both ways, the lines of its filing, the owners' part."""
+    q = q.join(profits.counted(q)) if "told" not in q else q
+    return q.join(profits.filing_lines(q).add_prefix("w_")).assign(f_owners=owners_part(q, x)) if q["told"].any() else q
+
+
+def growth_of(pairs: dict[pd.Timestamp, tuple], now: pd.Timestamp, was: pd.Timestamp) -> tuple[float, float] | None:
+    """(a share's business in the quarter to `was`, in the one to `now`) by one way of counting: by the filings where both have one, else by our file."""
+    a, b = pairs.get(was), pairs.get(now)
+    if a is None or b is None:
+        return None
+    k = 1 if a[1] is not None and b[1] is not None else 0
+    return None if a[k] is None or b[k] is None else (a[k], b[k])
+
+
 def first_count(rows: pd.DataFrame) -> pd.Series:
     """For the middle of a list: a loss is the dearest (infinite); one that is not clear keeps its first count."""
     why = rows["why_without"].astype(str)
@@ -525,13 +575,16 @@ def split_steps(day: pd.Timestamp, root: Path = ROOT) -> dict:
 def parted_off(day: pd.Timestamp, closes: pd.DataFrame | None, root: Path = ROOT) -> dict:
     """Parts split off within the last 14 months: NSE names the day; how much of the price was left is the step between the
     adjusted closes (`closes`) and NSE's printed ones. {symbol: [(day, part left)]}; 0 where it cannot be read."""
+    from pyarrow import parquet
+
     from src.loaders import nse_prices
 
     acts = _actions(root)
     acts = acts[(acts["kind"] == "demerger") & (acts["ex_date"] > day - pd.Timedelta(days=430)) & (acts["ex_date"] <= day)]
     path, out = nse_prices.closes_path(), {}
     have = [] if closes is None or path is None else [s for s in acts["symbol"].unique() if s in closes.columns]
-    printed = pd.read_parquet(path) if have else pd.DataFrame()
+    there = set(parquet.read_schema(path).names) if have else set()
+    printed = pd.read_parquet(path, columns=[s for s in have if s in there]) if have else pd.DataFrame()       # ten of its 3,000 columns
     for s, d in acts[["symbol", "ex_date"]].drop_duplicates().itertuples(index=False):
         k = (closes[s] / printed[s]).dropna() if s in have and s in printed.columns else None
         a, b = (None, None) if k is None else (k[:d - pd.Timedelta(days=1)], k[d:])

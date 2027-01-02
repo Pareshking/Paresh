@@ -41,9 +41,10 @@ from src.engine.owntest.settings import FIRST_BOOK  # noqa: E402
 from src.loaders import index_total_return  # noqa: E402
 
 BOTH = {"jan": "live", "old": "december"}
+# Each from the index's own high to its own low, by the closes of data/benchmarks.csv (tests/test_s415_second_look.py counts them again).
 FALLS = (("Tech crash", "2000-02-21", "2001-09-21"), ("May and June 2006", "2006-05-10", "2006-06-14"), ("World crisis", "2008-01-04", "2009-03-09"),
-         ("2011", "2010-11-05", "2011-12-20"), ("2015 to 2016", "2015-03-03", "2016-02-25"), ("2018 to 2019", "2018-01-23", "2019-08-23"),
-         ("Covid", "2020-01-17", "2020-03-23"), ("2022", "2021-10-18", "2022-06-17"), ("2024 to 2025", "2024-09-26", "2025-02-28"))
+         ("2011", "2010-11-09", "2011-12-20"), ("2015 to 2016", "2015-03-03", "2016-02-25"), ("2018", "2018-08-31", "2018-10-26"),
+         ("Covid", "2020-01-17", "2020-03-23"), ("2022", "2021-10-18", "2022-06-20"), ("2024 to 2025", "2024-09-26", "2025-02-28"))
 SOLD_BY = {"place": "below 90th place", "high": "20% below high", "both": "both", "average": "below 200-day", "list": "left the list"}
 OTHER = "another reason"
 SHOWN = ["", *SOLD_BY.values(), OTHER]

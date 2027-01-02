@@ -6,6 +6,7 @@ day, what it earned. The Screener and the stock page read these, so the two prin
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 
 import numpy as np
 import pandas as pd
@@ -78,7 +79,11 @@ def new_ones(px: pd.DataFrame, sessions: int = LATELY) -> tuple[pd.DataFrame, pd
 
 def last_day(flags: pd.DataFrame) -> dict[str, str | None]:
     """The last day each column is True."""
-    return {s: iso(d) for s, d in flags.where(flags).apply(pd.Series.last_valid_index).items()}
+    on = flags.to_numpy(dtype=bool)
+    if not len(on):
+        return dict.fromkeys(flags.columns)
+    last = len(on) - 1 - on[::-1].argmax(axis=0)
+    return {s: iso(flags.index[i]) if any_ else None for s, i, any_ in zip(flags.columns, last, on.any(axis=0))}
 
 
 def since_first(p: pd.Series) -> str:
@@ -99,7 +104,8 @@ def rupees_traded(px: pd.DataFrame, volume: pd.DataFrame | None) -> pd.DataFrame
     if volume is None:
         return pd.DataFrame(index=px.index)
     have = [s for s in px.columns if s in volume.columns]
-    return (volume[have].reindex(px.index) * px[have] / CRORE).dropna(how="all")
+    days = px.index.intersection(volume.index[volume.notna().any(axis=1)])          # a session is one for the market: a halted share asked for alone has none of its own
+    return volume[have].reindex(days) * px.loc[days, have] / CRORE
 
 
 def usual_day(rupees: pd.DataFrame, sessions: int = LATELY) -> pd.Series:
@@ -112,13 +118,13 @@ def quietest(rupees: pd.DataFrame, day: pd.Timestamp) -> dict[str, tuple[float, 
     """{share: (₹ crore on the middle day of its quietest twenty sessions in a row within the last twelve months, whether it is younger than that)}.
     A session without a trade counts as nought."""
     year = rupees[day - pd.DateOffset(years=1) + pd.Timedelta(days=1):]
-    out = {}
-    for s in year.columns:
-        first = rupees[s].first_valid_index()
-        p = year[s].fillna(0) if first is None or first < year.index[0] else year[s][first:].fillna(0)
-        if first is not None and len(p) >= LATELY:
-            out[s] = float(p.rolling(LATELY).median().min()), bool(first > year.index[0] + pd.Timedelta(days=5))
-    return out
+    if year.empty:
+        return {}
+    traded = rupees.notna().to_numpy()
+    first = rupees.index[traded.argmax(axis=0)]
+    began = year.index.to_numpy()[:, None] >= first.to_numpy()[None, :]           # nothing is counted of the days before its first
+    low = year.fillna(0).where(began).rolling(LATELY).median().min()
+    return {s: (float(v), bool(f > year.index[0] + pd.Timedelta(days=5))) for s, v, f, any_ in zip(year.columns, low, first, traded.any(axis=0)) if any_ and v == v}
 
 
 def small_line(px: pd.DataFrame, every: int = 4) -> tuple[dict[str, tuple[str, float]], list[str]]:
@@ -149,7 +155,7 @@ def earned(symbols: list[str], q: pd.DataFrame, end: pd.Timestamp, inputs: price
     before, and why there is none; what it kept of its sales; its price in times of a year's profit, by the site's one count; in how many of the last
     eight quarters it earned more than a year before; how much of the year's profit is other income."""
     q = q[q["symbol"].isin(symbols)].copy()
-    q = q.join(profits.counted(q))
+    q = price_to_profit.with_parts(q, inputs)
     q["net"] = q["f_net"].fillna(q["net_profit"]) if "f_net" in q else q["net_profit"]
     q["lender"] = q["sales_label"].astype(str).str.lower().str.startswith("revenue")
     if end is None:                 # no quarter is known: the file of results is not here (profits.read says so in the log)
@@ -158,32 +164,45 @@ def earned(symbols: list[str], q: pd.DataFrame, end: pd.Timestamp, inputs: price
     else:
         was = profits.year_before(end)
         ends = [end - pd.offsets.QuarterEnd(k) for k in range(12)][::-1]
-    by = {s: g.drop_duplicates("quarter_end", keep="last").set_index("quarter_end") for s, g in q.groupby("symbol")}
-    times = price_to_profit.table(symbols, inputs)
+    q = q.drop_duplicates(["symbol", "quarter_end"], keep="last")
+    by: dict[str, dict] = {}            # plain rows: a table for each of 1,200 companies, asked cell by cell, took most of the Screener's time
+    for r in q.itertuples(index=False):
+        by.setdefault(r.symbol, {})[r.quarter_end] = r
+    lines, asked = q.groupby("symbol").indices, q[["quarter_end", *(c for c in q if c in LINES)]].set_index("quarter_end")
+    times = price_to_profit.table(symbols, inputs).to_dict("index")
     apart = price_to_profit.growth_a_share(symbols, inputs)
     out = {}
     for s in symbols:
-        g, t = by.get(s), times.loc[s]
-        at = lambda c, d, g=g: float(g.at[d, c]) if g is not None and d in g.index and pd.notna(g.at[d, c]) else None  # noqa: E731
+        g, t = by.get(s, {}), times[s]
+        newest = next(reversed(g.values()), None)
+        at = lambda c, d, g=g: float(v) if (r := g.get(d)) is not None and (v := getattr(r, c)) is not None and v == v else None  # noqa: E731
         way = lambda a, b, at=at: "core" if at("told", a) and at("told", b) else "ours"  # noqa: E731 - two quarters by one way of counting
         n1, n0, e1, e0 = (at(c, d) for c in ("net_profit", "eps") for d in (end, was))
         (x1, x0), exact = (at(way(end, was), d) for d in (end, was)), bool(at("exact", end) and at("exact", was))
         small = x0 is not None and 0 <= x0 < profits.SMALL and not exact         # whole crores give no per cent of it (S364); nought is no loss
-        lender = bool(g["lender"].iloc[-1]) if g is not None and len(g) else False
+        lender = bool(newest.lender) if newest is not None else False
         growth = None if small else _grew(x1, x0)
         b = {"lender": lender, "sales": shown(_grew(at("sales", end), at("sales", was))), "profit": shown(growth), "exact": {"sales": _grew(at("sales", end), at("sales", was)), "profit": growth},
-             "grp": bool(g is not None and len(g) and str(g["basis"].iloc[-1]).lower().startswith("consol")),
+             "grp": newest is not None and str(newest.basis).lower().startswith("consol"),
              "profit_why": None if growth is not None else "not here yet" if not ends else "no result yet" if x1 is None else "no result a year ago" if x0 is None else "loss now" if x1 <= 0 else "loss a year ago" if x0 < 0 else "too small"}
         # the profit as filed, where it tells the other way round
         b["np1"] = b["np0"] = None
         if None not in (n1, n0, x1, x0) and not lender and ((growth > 0) != (n1 > n0) if growth is not None else (x1 <= 0 < n1) or (x0 < 0 < n0)):
             b["np1"], b["np0"] = shown(n1), shown(n0)
         b |= _a_share(growth, *(at("net", d) for d in (end, was)), e1, e0, x1, x0, apart.get(s), t, inputs, s, was, end, small)
+        if b["share"] is not None and not lender:
+            two = (e0, e1) if isinstance(t["lender"], str) else _of_the_business(s, [g[d] for d in sorted(g)], t, inputs, was, end)       # an insurer's or a holding company's stands as filed
+            b["share"], b["share_why"] = (shown((two[1] / two[0] - 1) * 100), None) if two and min(two) > 0 else (None, None if not two else "loss now" if two[1] <= 0 else "loss a year ago")
+            if b["bore"] and two:
+                b["bore"][2:] = [round(two[1], 4), round(two[0], 4)]
         b |= _kept_of_sales(g, ends, s in finance)
         v = [tuple(at(way(ends[i], ends[i - 4]), ends[j]) for j in (i, i - 4)) for i in range(4, len(ends))]
         b["q8"] = None if not v or any(x is None for pair in v for x in pair) else sum(x > 0 and x > y for x, y in v)
         b |= _in_times(t) | {"tq": t["quarter"] if isinstance(t["quarter"], str) else None}         # the newest quarter a year's profit is counted to
-        b["other_was"] = KIND.get(what_it_was(g, ends[-4:])) if (b["other"] or 0) >= TELL else None
+        b["other_was"] = None
+        if (b["other"] or 0) >= TELL:
+            whole = asked.iloc[lines[s]]
+            b["other_was"] = ODD if not lender and odd_taxes(whole, ends[-4:]) else KIND.get(what_it_was(whole, ends[-4:]))
         four = [at("net_profit", d) for d in ends[-4:]]
         b["one_quarter"] = bool(four and None not in four and sum(four) > 0 and max(four) > .5 * sum(four))
         out[s] = b
@@ -194,6 +213,26 @@ KIND = {"once": "mostly a one-time gain", "gone": "mostly from a business sold o
         "invest": "mostly interest and investments"}
 
 
+LINES = ("tax_pct", "told", "w_rate", "f_net", "f_once", "f_gone", "f_other", "f_interest", "f_dividend", "f_paper")       # what odd_taxes and what_it_was read
+ODD = "part of it an unusual tax, for which 25 of 100 is counted"
+
+
+def odd_taxes(g: pd.DataFrame, ends: list[pd.Timestamp]) -> int:
+    """In how many of the quarters `ends` the tax was under 0 or over 60 of 100: the one profit rule counts the usual 25 for them, so what it leaves out
+    of the profit is then not other income alone (Patanjali, Ambuja Cements)."""
+    z = g.reindex(ends)
+    rate = z["tax_pct"] / 100
+    if "w_rate" in z:
+        rate = z["w_rate"].where(z["told"].eq(True) & z["w_rate"].notna(), rate)
+    return int((rate.notna() & ~rate.between(*profits.SOUND)).sum())
+
+
+@lru_cache(maxsize=64)
+def _flow(end: pd.Timestamp) -> list[pd.Timestamp]:
+    """The quarters a cash flow printed for `end` tells of: the year's four in March, the half year's two in September."""
+    return [end - pd.offsets.QuarterEnd(k) for k in range(4 if end.month == 3 else 2)]
+
+
 def what_it_was(g: pd.DataFrame, ends: list[pd.Timestamp]) -> str | None:
     """What most of the other income of the four quarters `ends` was, a key of KIND; None where the filings do not tell. A one-off and a business sold
     stand on their own lines. Of the rest the cash flow of each half year and year says what was interest, dividends and a gain in price; the quarters
@@ -201,26 +240,36 @@ def what_it_was(g: pd.DataFrame, ends: list[pd.Timestamp]) -> str | None:
     f = g[g["told"]] if "f_net" in g else g.iloc[:0]
     if not set(ends) <= set(f.index):
         return None
-    z = f.loc[ends]
-    sums = {k: float(z[f"f_{k}"].fillna(0).sum()) for k in ("once", "gone", "other")}
+    parts = ("once", "gone", "other", "interest", "dividend", "paper")
+    held = {d: dict(zip(parts, r)) for d, r in zip(f.index, f[[f"f_{k}" for k in parts]].to_numpy("float64").tolist())}
+    of = lambda k, days: sum(v for d in days if (v := held[d][k]) == v)  # noqa: E731
+    sums = {k: of(k, ends) for k in ("once", "gone", "other")}
     all_, paper, earned_ = sum(v for v in sums.values() if v > 0), 0.0, 0.0
     if all_ <= 0:
         return None
     done: set[pd.Timestamp] = set()
-    for end in sorted((d for d in f.index if d.month in (3, 9)), reverse=True):        # from the newest back, no quarter twice
-        span = [end - pd.offsets.QuarterEnd(k) for k in range(4 if end.month == 3 else 2)]
+    for end in sorted((d for d in held if d.month in (3, 9)), reverse=True):        # from the newest back, no quarter twice
+        span = _flow(end)
         here = [d for d in span if d in ends and d not in done]
-        if not here or not set(span) <= set(f.index) or f.loc[end, ["f_interest", "f_dividend", "f_paper"]].isna().all():
+        if not here or any(d not in held for d in span) or all(held[end][k] != held[end][k] for k in parts[3:]):
             continue
-        line, (interest, dividend, gain) = float(f.loc[span, "f_other"].sum()), f.loc[end, ["f_interest", "f_dividend", "f_paper"]].fillna(0).astype(float)
+        line, interest, dividend, gain = of("other", span), *(of(k, [end]) for k in parts[3:])
         if line <= 0 or interest + dividend + max(gain, 0) > 1.2 * line:
             continue
-        mine = float(f.loc[here, "f_other"].sum()) / line
+        mine = of("other", here) / line
         paper, earned_, done = paper + max(gain, 0) * mine, earned_ + (interest + dividend) * mine, done | set(here)
     for k in ("once", "gone"):
         if sums[k] >= .5 * all_:
             return k
     return "paper" if paper >= .5 * all_ else "invest" if paper + earned_ >= .5 * all_ else None
+
+
+def _of_the_business(s: str, rows: list, t: dict, inputs: price_to_profit.Inputs, was, end) -> tuple[float, float] | None:
+    """What the business earned for one share in the quarter to `was` and in the one to `end`, by the count the stock page draws."""
+    last = t["last"] if isinstance(t["last"], dict) else {}
+    rows = rows[-price_to_profit.LAST:]
+    pairs = price_to_profit.each_quarters_share(s, rows, inputs, last.get("factor", 1.0), price_to_profit.UNREAD in f"{t['why_filed']}")
+    return price_to_profit.growth_of(dict(zip([r.quarter_end for r in rows], pairs, strict=True)), end, was)
 
 
 def _a_share(growth, n1, n0, e1, e0, x1, x0, apart, t, inputs, s, was, end, small: bool = False) -> dict:
@@ -249,30 +298,33 @@ def _a_share(growth, n1, n0, e1, e0, x1, x0, apart, t, inputs, s, was, end, smal
     return out | {"share": None if small else shown(((x1 / x0) / count - 1) * 100), "more": held if held is not None else (count - 1) * 100 if alone else None}
 
 
-def _kept_of_sales(g, ends, finance: bool) -> dict:
-    """What is left as profit of ₹100 sold, over four quarters and the four before, other income counted; not said of finance. `kbx`: the year before
+def _kept_of_sales(g: dict, ends: list, finance: bool) -> dict:
+    """`g`: {end of a quarter: its row}. What is left as profit of ₹100 sold, over four quarters and the four before, other income counted; not said of finance. `kbx`: the year before
     without a one-time gain, where one quarter made over half of its profit and other income stood far above its usual level."""
     out = {"keeps": None, "keeps_before": None, "kbx": None, "tiny": None}
-    if g is None or finance:
+    if not g or finance:
         return out
 
-    def four(ends_) -> pd.DataFrame | None:
-        z = g.reindex(ends_)
-        return z if z["net_profit"].notna().all() and z["sales"].notna().all() and z["sales"].sum() > 0 else None
+    def four(ends_) -> dict[str, np.ndarray] | None:
+        rows = [g.get(d) for d in ends_]
+        if None in rows:
+            return None
+        z = {c: np.array([getattr(r, c) for r in rows], dtype=float) for c in ("net_profit", "sales", "other_income")}
+        return None if np.isnan(z["net_profit"]).any() or np.isnan(z["sales"]).any() or not z["sales"].sum() > 0 else z
     now, then = four(ends[-4:]), four(ends[-8:-4])
     if now is not None:
         out["keeps"], out["tiny"] = num(now["net_profit"].sum() / now["sales"].sum() * 100), bool(now["sales"].sum() < HARDLY) or None
     if then is not None:
         year, sold, other = then["net_profit"].sum(), then["sales"].sum(), then["other_income"]
         out["keeps_before"] = num(year / sold * 100)
-        if other.notna().all() and year > 0:
-            gain = float(other.max() - other.median())
+        if not np.isnan(other).any() and year > 0:
+            gain = float(other.max() - np.median(other))
             if then["net_profit"].max() > .5 * year and gain > .25 * year:
                 out["kbx"] = num((year - gain) / sold * 100)
     return out
 
 
-def _in_times(t: pd.Series) -> dict:
+def _in_times(t: dict) -> dict:
     """The site's one count of price to profit in the page's words."""
     text = lambda c: t[c] if isinstance(t[c], str) else None  # noqa: E731 - pandas gives a missing word as NaN
     filed, without, owner = text("why_filed"), text("why_without") or "", text("lender")

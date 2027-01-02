@@ -35,17 +35,24 @@ def plain_name(n: str) -> str:
 
 
 def line(values) -> list:
-    """[lowest, highest, two signs a value]; two blanks where there is none: a line of a picture as text (line() in the page)."""
+    """[lowest, highest, two signs a value, the last value itself]; two blanks where there is none: a line of a picture as text (line() in the page).
+    The last one stands beside the picture in figures, so it is kept whole: two signs made \u22126.9 of it where the table said \u22127.0 (S415)."""
     v = np.asarray(values, dtype=float)
     if not np.isfinite(v).any():
-        return [0, 0, "  " * len(v)]
+        return [0, 0, "  " * len(v), None]
     lo, hi = float(np.nanmin(v)), float(np.nanmax(v))
     k = (hi - lo) or 1
     out = []
     for x in v:
         n = -1 if not np.isfinite(x) else int(round((x - lo) / k * 8099))
         out.append("  " if n < 0 else SIGNS[n // 90] + SIGNS[n % 90])
-    return [round(lo, 4), round(hi, 4), "".join(out)]
+    return [round(lo, 4), round(hi, 4), "".join(out), round(float(v[-1]), 6) if np.isfinite(v[-1]) else None]
+
+
+def past_year(s: pd.Series, day: pd.Timestamp) -> pd.Series:
+    """The closes of the year to `day`, from the last one on or before the same date a year back: the day the year's change is counted from, as for the shares
+    (calendar_momentum.year_window_start). Without it a change of −11.8% stood beside −11.5% from the one-year high (1 January 2027, S415)."""
+    return s[s.index[max(int(s.index.searchsorted(day - pd.DateOffset(years=1), side="right")) - 1, 0)]:day] if len(s) else s
 
 
 def change(s: pd.Series, start: pd.Timestamp, end: pd.Timestamp) -> float | None:
@@ -67,7 +74,7 @@ def every(close: pd.DataFrame, pe: pd.DataFrame, pb: pd.DataFrame, dy: pd.DataFr
         s = close[k].dropna()
         if groups.get(k) not in KINDS or s.empty:
             continue
-        first, year = s.index[0], s[s.index > day - pd.DateOffset(years=1)]
+        first, year = s.index[0], past_year(s, day)
         moved = [number(change(s, d, day), 6) if d is not None and d >= first else None for d in base.values()]
         high = change(year, year.idxmax(), day) if first <= base[12] and len(year) else None
         out.append([k, plain_name(names.get(k, k)), KINDS[groups[k]], iso(first), *(to_show(f[k].get(day)) if k in f else None for f in (pe, pb, dy)), number(high, 6), *moved,
@@ -290,7 +297,7 @@ def best_then_next(close: pd.DataFrame, names: dict, keys: list[str], against: s
         if len(a) < top:
             continue
         led = list(a.sort_values().index[-top:][::-1])
-        out.append({"led": y, "indices": len(a), "five": [names.get(k, k) for k in led], "gain": number(a[led].mean() * 100), "market": number(r.at[y, against] * 100),
+        out.append({"led": y, "indices": len(a), "five": [plain_name(names.get(k, k)) for k in led], "gain": number(a[led].mean() * 100), "market": number(r.at[y, against] * 100),
                     "next_year": number(r.loc[y + 1, led].mean() * 100), "market_next": number(r.at[y + 1, against] * 100)})
     return out
 
@@ -317,11 +324,10 @@ def middle_fall(years: dict[str, dict], first: int, last: int) -> dict[str, floa
 
 def ten_months(close: pd.Series, months: int = 10) -> dict | None:
     """The rule of a plain average of ten month-ends: held in the month after one that ended above it, else in nothing. Whole months only."""
-    day = close.index[-1]
+    from src.engine.rebalance_calendar import closes_month
     m = close.resample("ME").last().dropna()
-    m = m[m.index <= day]
-    if len(m) and m.index[-1].month == day.month and m.index[-1].year == day.year and (day + pd.offsets.BDay(1)).month == day.month:
-        m = m.iloc[:-1]             # this month is not over
+    if not closes_month(close.index[-1]):       # by NSE's calendar: October 2026 was over on Friday the 30th
+        m = m.iloc[:-1]
     avg = m.rolling(months).mean()
     above = (m > avg)[avg.notna()]
     if len(above) < 24:

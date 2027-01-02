@@ -161,8 +161,8 @@ def test_a_share_on_a_list_without_quarters_is_not_told_that_we_read_those_of_ou
 def test_a_usual_day_of_trading_says_what_it_needs():
     """Ujin Pharma, listed a week ago, and Elcid Investments, which hardly trades: both on a list of ours."""
     young = said(d__use=[None, None], lists=[], young=["small", 5, "2027-03-24"], traded=5)
-    assert young["s12"] == "What is traded on a usual day needs ten sessions with a trade; it has had five sessions."
-    assert said(d__use=[None, None], traded=2)["l5"].startswith("What is traded on a usual day needs ten sessions with a trade; it has had two sessions in the last twenty.")
+    assert young["s12"] == "What is traded on a usual day needs ten trading days with a trade; it has had five trading days."
+    assert said(d__use=[None, None], traded=2)["l5"].startswith("What is traded on a usual day needs ten trading days with a trade; it has had two trading days in the last twenty.")
     assert said(d__use=[None, None], lists=[], traded=None)["s12"].endswith("for the shares of our three lists.")
     assert said(d__use=[None, None], traded=None)["s12"] == "What is traded on a day: we do not have it."
 

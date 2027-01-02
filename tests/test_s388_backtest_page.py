@@ -107,7 +107,7 @@ def test_every_purchase_has_its_signal_its_prices_and_the_price_a_month_later():
             assert abs(100 * (price / paid - 1) - result) < .15
             assert (later is None) == (after is None) and (later is None or abs(100 * (later / price - 1) - after) < .15)
             n += 1
-    assert n > 1000 and all(f"'{c}'" in SCRIPT for c in ("Signal of", "Bought at", "Sold at", "A month after the sale", "Price a month after the sale"))
+    assert n > 1000 and all(f"'{c}'" in SCRIPT for c in ("Decided on", "Bought at", "Sold at", "A month after the sale", "Price a month after the sale"))
 
 
 def test_a_folder_can_stand_in_for_the_file(monkeypatch, tmp_path, whole):
@@ -308,7 +308,7 @@ def test_a_figure_is_sent_with_more_decimals_than_the_page_shows():
         assert len(got) > 2 and sum(abs(100 * v - round(100 * v)) > 1e-6 for v in got) >= .8 * len(got), name
 
 
-def own_words(whole: dict, ask: str) -> list:
+def own_words(whole: dict, ask: str, more: str = "") -> list:
     """What the page's own test says, asked in its own script: its settings, sets and sentences, without a browser."""
     if NODE is None:
         pytest.skip("node is not here")
@@ -318,7 +318,7 @@ def own_words(whole: dict, ask: str) -> list:
     figures = {"DATA": made["DATA"], "OWN": whole["own"], "BUYS": whole["buys"], "LISTS": whole["lists"], "NAMES": whole["names"]}
     js = "\n".join((STUB, words, f"const FIGURES = {json.dumps(figures)};", SCRIPT[:SCRIPT.index("/* THE PICTURES.")], cut("const LINK={", "const setName="), re.search(r"^const setName=.*$", SCRIPT, flags=re.M)[0],
                     cut("const side=n=>", "/* a change that takes the place of a line of the rule"), cut("const OWN=FIGURES.OWN", "/* ============ 3. KEPT"),
-                    "const ST = {d: {set: null, ch: {}}};", cut("/* three of them say something", "function paint()"), cut("function headline(R)", "/* what one run tells beside"), f"console.log(JSON.stringify({ask}))"))
+                    "const ST = {d: {set: null, ch: {}}};", cut("/* some of them say something", "function paint()"), cut("function headline(R)", "/* what one run tells beside"), more, f"console.log(JSON.stringify({ask}))"))
     done = subprocess.run([NODE, "-"], input=js, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr[-1500:]
     return json.loads(done.stdout.strip().splitlines()[-1])
@@ -353,8 +353,8 @@ def test_over_months_of_the_readers_own_the_headline_speaks_of_those(whole):
     odds = dict(lb=-1, ob=30, ls=-2, os=5, v="cannot tell")
     you, live = dict(y=20.2, t=16.0), dict(y=24.5, t=20.0)
     title, why = own_words(whole, f"headline({json.dumps(dict(kind='set', key='x', full=False, odds=odds, you=you, live=live))})")
-    assert title == "Lower, on paper." and why.startswith("20.2% a year instead of 24.5% over these months. Our own test of it, from July 1999") and "Cannot tell." in why
-    assert own_words(whole, f"headline({json.dumps(dict(kind='set', key='x', full=True, odds=odds, you=you, live=live))})")[0] == "Cannot tell."
+    assert title == "Lower, on paper." and why.startswith("20.2% a year instead of 24.5% over these months. Our own test of it, from July 1999") and "Cannot tell for sure, but behind both times." in why
+    assert own_words(whole, f"headline({json.dumps(dict(kind='set', key='x', full=True, odds=odds, you=you, live=live))})")[0] == "Cannot tell for sure, but behind both times."      # S415: "Cannot tell." over a test behind both times, once clearly, read as "may be just as good"
 
 
 def test_the_fall_since_1999_of_the_other_pages_is_this_pages(whole):

@@ -55,9 +55,9 @@ def _write(name: str, files: dict[str, bytes]) -> str | None:
     """The folder with these files, its address; None when it could not be written."""
     mark = hashlib.sha256(b"\0".join(k.encode() + v for k, v in sorted(files.items()))).hexdigest()[:12]
     folder = _made() / f"{name}-{mark}"
+    part = folder.with_name(f".{folder.name}.{time.time_ns()}")
     try:
         if not all((folder / f).is_file() for f in files):
-            part = folder.with_name(f".{folder.name}.{time.time_ns()}")
             part.mkdir(parents=True)
             for f, packed in files.items():
                 (part / f).write_bytes(packed)
@@ -66,6 +66,7 @@ def _write(name: str, files: dict[str, bytes]) -> str | None:
             _sweep(name, folder.name)
         return f"{pages.URL}/made/{folder.name}"
     except OSError as exc:
+        shutil.rmtree(part, ignore_errors=True)         # else each try on a full disk fills it further
         logger.warning("New look: %s could not be written (%s); its rows travel with the figures.", folder.name, type(exc).__name__)
         return None
 
@@ -100,7 +101,9 @@ def figures(kept: Any, make: Any, first: Any = None, show: Any = None) -> dict:
         kept.files_again()
     if not there(held):
         with compute_gate.turn("New look: the files of a page"):
-            make()          # the same figures write the same files
+            made = make()          # the same figures write the same files
+        if not there(held):        # they cannot be written here: the figures with the rows inside take the place of those that only name them
+            held = kept.instead(made)
     return held
 
 

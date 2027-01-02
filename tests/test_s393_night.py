@@ -501,15 +501,15 @@ def test_anything_else_is_another_name(named, what):
 
 
 def test_the_first_of_a_month_is_another_name(named, monkeypatch):
-    """The pages then say that the month before is over, though no new data has come."""
+    """The pages then say that the month before is over, though no new data has come; from 8 in the morning, when a job makes them anew."""
     from datetime import datetime
 
     from src.core import market_time
     days = {}
-    for day in ("2026-12-30T23:59", "2026-12-31T23:59", "2027-01-01T00:01"):
+    for day in ("2026-12-30T23:59", "2026-12-31T23:59", "2027-01-01T00:01", "2027-01-01T08:01"):
         monkeypatch.setattr(market_time, "ist_now", lambda day=day: datetime.fromisoformat(day))
         days[day] = named[2]()
-    assert days["2026-12-30T23:59"] == days["2026-12-31T23:59"] != days["2027-01-01T00:01"]
+    assert days["2026-12-30T23:59"] == days["2026-12-31T23:59"] == days["2027-01-01T00:01"] != days["2027-01-01T08:01"]
 
 
 def test_a_missing_file_has_a_name_of_its_own(named):

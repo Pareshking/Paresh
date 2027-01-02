@@ -30,11 +30,14 @@ html,body,#root{height:auto!important;min-height:100%;overflow:visible!important
 /* the line that says what it is reading, that it takes long, or that it failed */
 #ld-line{position:fixed;z-index:60;inset-inline:.75rem;inset-block-end:5.25rem;margin-inline:auto;max-inline-size:34rem;padding:.75rem 1rem;border-radius:12px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);font-size:var(--f-plain,1rem);line-height:1.4;display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between}
 #ld-line[hidden]{display:none}
+/* what the keys reach stands above that line, not under it */
+html:has(#ld-line:not([hidden])){scroll-padding-block-end:10rem!important}
 #ld-line p{flex:1 1 14rem}
 #ld-line button{font:inherit;font-weight:700;min-block-size:2.75rem;padding:0 1.1rem;border-radius:999px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
 #ld-line a{display:inline-flex;align-items:center;min-block-size:2.75rem}
 #ld-line.bad{background:color-mix(in srgb,var(--fill) 24%,var(--bg))}
-@media (min-width:48em){#ld-line{inset-block-end:1.5rem}}
+/* above the tabs, as long as they stand at the foot of the screen */
+@media (min-width:75em){#ld-line{inset-block-end:1.5rem}}
 #nl.none main{min-block-size:80vh}
 #nl.none #ld-line{inset-block-end:35vh}
 #ld-say{position:absolute;inset-block-start:0;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

@@ -114,6 +114,9 @@ BANDS = (("60% or more below", 60, None), ("50 to 60%", 50, 60), ("40 to 50%", 4
          ("10 to 20%", 10, 20), ("5 to 10%", 5, 10))
 
 
+AT_HIGH = .1                # a close no more than this many points under the year's highest one is at its high: the count of highs on Market and the Screener (S368)
+
+
 def below_highs(prices: pd.DataFrame, members: pd.DataFrame, index: pd.Series) -> dict:
     """How far each member of the day stood below its own highest close of a year, by the site's one rule for it (the last 365 days, a share
     with HIGH_52W_MIN_OBSERVATIONS closes), today and on every day since `members` begins. `prices` holds the companies that left too."""
@@ -132,9 +135,9 @@ def below_highs(prices: pd.DataFrame, members: pd.DataFrame, index: pd.Series) -
     known = gap.dropna()
     wide = int((known >= gap.iloc[-1]).sum())         # 0 on a day without the index's close: then no gap is known
     rows = [[name, int(((today <= -lo) & (today > -hi)).sum() if hi else (today <= -lo).sum())] for name, lo, hi in BANDS]
-    rows += [["under 5%", int(((today > -5) & (today < 0)).sum())], ["at its high", int((today == 0).sum())]]
+    rows += [["under 5%", int(((today > -5) & (today < -AT_HIGH)).sum())], ["at its high", int((today >= -AT_HIGH).sum())]]
     return {
-        "each": sorted(to_show(-float(v)) for v in today), "rows": rows,
+        "each": sorted(0.0 if v >= -AT_HIGH else to_show(-float(v)) for v in today), "rows": rows,
         "values": {"middle": to_show(-middle.iloc[-1]), "usual_middle": to_show(-middle.median()), "lo": to_show(-middle.quantile(.9), 1),
                    "hi": to_show(-middle.quantile(.1), 1), "as_far_on_pct_of_days": number((middle <= middle.iloc[-1]).mean() * 100),
                    "measured": len(today), "of": int(members.iloc[-1].sum()), "down_20_or_more": int((today <= -20).sum()),
@@ -212,8 +215,11 @@ def leaders(prices: pd.DataFrame, membership: dict, sectors: dict[str, str], top
 
 def by_trading_day(nsdl: pd.DataFrame, sessions: pd.DatetimeIndex) -> pd.DataFrame:
     """The depository's rows with `day`, the day the shares were traded: it reports a trade one session later, so each reporting day is
-    moved back one."""
+    moved back one. Of the days it reports after our last session only the first is that session's: with our closes two sessions behind, the later ones
+    were counted into it, and a new month's money into the old month (S415)."""
     f = nsdl.assign(date=pd.to_datetime(nsdl["date"])).sort_values("date")
+    later = f["date"] > sessions[-1]
+    f = f[~later | (f["date"] == f["date"].where(later).min())]
     at = np.searchsorted(sessions.values, f["date"].values) - 1
     return f.assign(day=sessions[np.maximum(at, 0)])[(at >= 0) & (sessions[np.maximum(at, 0)] >= f["date"].min())]
 

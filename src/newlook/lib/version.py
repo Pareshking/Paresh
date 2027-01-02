@@ -11,15 +11,16 @@ import hashlib
 import os
 import subprocess
 import time
-from datetime import datetime
+from collections.abc import Callable
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from src.core import code_reload, disk_memo
 
 ROOT = Path(__file__).resolve().parents[3]
 # What the three lists and their order are made from, whatever page asks for them (lib/systems.py; the trace of 31 December 2026).
-LISTS = ("benchmarks.csv", "corporate_actions_log.json", "highest_close.json", "membership_history.json", "nanocap_membership.json", "nse_all_time_highs.csv",
-         "nse_fo_symbols.json", "nse_market_caps.csv", "nse_tv_classification.csv", "nse_tv_classification_changes.csv",
+LISTS = ("benchmarks.csv", "corporate_actions_log.json", "highest_close.json", "membership_history.json", "nanocap_membership.json", "nse_all_time_highs.csv", "nse_trading_days.json",
+         "nse_fo_symbols.json", "nse_market_caps.csv", "reference/nse/equity_l.csv", "nse_tv_classification.csv", "nse_tv_classification_changes.csv",
          *(f"indices/ind_{n}.csv" for n in ("nanocap_list", "nifty1000_list", "nifty50list", "niftymicrocap250_list", "niftymidcap150list",
                                             "niftynext50list", "niftysmallcap250list", "niftytotalmarket_list")))
 # Read while a page is made, and no figure of it hangs on them: when the lists of members were last fetched (their files are named above).
@@ -67,15 +68,32 @@ def tools() -> tuple[str, str]:
     return numpy.__version__, pandas.__version__
 
 
+def month() -> str:
+    """The calendar's month as the names have it: it turns at 8 in the morning of the 1st. At midnight every kept page went out of date, and no job makes them
+    anew before 8:15 (NSE reference feeds), so for a night each reader had to wait for his (S415)."""
+    from src.core.market_time import ist_now
+    return f"{ist_now() - timedelta(hours=8):%Y-%m}"
+
+
+def counted(name: str, key: str, count: Callable[[], dict], slot: str) -> dict:
+    """A long count, kept until its file changes. An empty answer is not kept: the file was named and did not come, and a minute later it may (it stood
+    for a week)."""
+    got: dict = {}
+
+    def made() -> dict:
+        got.update(count() or {})
+        return got
+    return disk_memo.get(name, key, made, keep=lambda: bool(got), slot=slot) or {}
+
+
 def of(page: str, files: tuple[str, ...], *more) -> str:
     """`files`: under data/. The calendar's month is in it: on the first of a month the pages say that the month before is over
     (portfolio_view.live_month_state), though no new data has come."""
-    from src.core.market_time import ist_now
     from src.loaders import screener_cache, shared_prices
     # the published closes are named by what they hold; their note of where they came from differs from machine to machine
     watched = tuple((name, *stamp(path)) for name, path in shared_prices.watched_files().items() if not name.endswith(".revision"))
     own = tuple((f, *stamp(held(f))) for f in sorted({*files, *LISTS}))
-    return disk_memo.digest(f"newlook_{page}", screener_cache.revision(), watched, own, long_file(), f"{ist_now():%Y-%m}", *more, disk_memo.code_fingerprint(), tools())
+    return disk_memo.digest(f"newlook_{page}", screener_cache.revision(), watched, own, long_file(), month(), *more, disk_memo.code_fingerprint(), tools())
 
 
 def _when(told: str | None) -> float | None:

@@ -143,7 +143,7 @@ def test_the_selling_rules_stand_nearest_first_and_the_buying_ones_as_the_rule_r
     ({"on": False, "list__held": False, "list__among": None, "fails": ["high"]}, "For Sai Life that high sets a line of <b>\u20b91,800</b>; it closed at \u20b92,230"),
     ({"on": False, "list__held": False, "list__among": None, "fails": ["average"]}, "For Sai Life the average is <b>\u20b91,899</b>"),
     ({"on": False, "list__held": False, "list__among": None, "fails": ["average", "high"]}, "fails both"),
-    ({"on": False, "list__held": False, "price__sessions": 101, "first_check": pd.Timestamp("2027-02-25")}, "<b>cannot buy it yet.</b> It buys only what has a one-year high of at least 126 sessions. This share has 101: the first check it can pass is at the end of February"),
+    ({"on": False, "list__held": False, "price__sessions": 101, "first_check": pd.Timestamp("2027-02-25")}, "<b>cannot buy it yet.</b> It buys only what has a one-year high of at least 126 trading days. This share has 101: the first check it can pass is at the end of February"),
     ({"on": False, "lists": []}, "<b>does not hold it, and cannot buy it:</b>"),
 ])
 def test_the_rule_line_in_each_state(k, has):
@@ -161,12 +161,12 @@ def test_the_rule_line_in_each_state(k, has):
     ({}, "h1a", "0.9% below its highest close."),
     ({"price__top": [2230.0, "2026-12-30"]}, "h1a", "At its highest since it was listed."),
     ({"price__ever": "day"}, "h1a", "0.9% below its one-year high."),
-    ({"price__ever": "day"}, "l1", "The Nifty Total Market fell 0.6%. It stands 0.9% below its one-year high."),
+    ({"price__ever": "day"}, "l1", "The Nifty Total Market fell 0.6%. Sai Life stands 0.9% below its one-year high."),
     ({"price__ever": "day"}, "s1", "Its one-year high, \u20b92,250.60, was on 24 December 2026. Its highest close ever is not certain, as our records do not agree on it."),
     ({"price__ever": "day", "price__hi": [2230.0, "2026-12-30"]}, "h1a", "At its one-year high."),
     ({"price__ever": "day", "price__hi": [2230.0, "2026-12-30"]}, "s1", "Its highest close ever is not certain, as our records do not agree on it."),
     ({"price__ever": "2024-12", "price__top": [2230.0, "2026-12-30"]}, "h1a", "At its highest close since December 2024."),
-    ({"price__ever": "2024-12"}, "s1", "Its highest close, \u20b92,250.60, was on 24 December 2026; our prices begin in December 2024."),
+    ({"price__ever": "2024-12"}, "s1", "Its highest close since December 2024, \u20b92,250.60, was on 24 December 2026; our prices begin in December 2024."),
     ({}, "h8", "Over a year it earns 39% more. The rest is a higher price for that profit."),
     ({"paid__g": [-21, 39, -43]}, "h8", "Over a year it earns 39% more, and yet the price fell 21%."),
     ({"paid__g": [-21, -40, 31]}, "h8", "Over a year it earns 40% less, and the price fell 21%."),
@@ -175,7 +175,7 @@ def test_the_rule_line_in_each_state(k, has):
     ({"paid__g": [20, 0, 20]}, "h8", "Over a year it earns about the same, and the price rose 20%."),
     ({"paid__g": [18, 16, 2]}, "h8", "Over a year it earns 16% more, and the price rose 18%."),
     ({"paid": {"why": "loss"}}, "s8", "Not compared with a year ago: it made a loss then."),
-    ({"earn__times": None, "earn__timesx": None, "earn__times_why": "loss"}, "h8", "It made a loss: there are no times of profit."),
+    ({"earn__times": None, "earn__timesx": None, "earn__times_why": "loss"}, "h8", "It made a loss, so there is no profit to set its price against."),
     ({"earn": None, "d__q": []}, "h8", "What is paid for it cannot be said."),
     ({"hundred": [[80, 20, 9, -9], []]}, "h2", "In a year its business loses \u20b99 on each \u20b9100 it sells."),
     ({"hundred": [[80, 18, 1.7, .3], []]}, "k2", "Keeps less than \u20b91 of each \u20b9100 it sells"),
@@ -320,13 +320,13 @@ def test_the_notes_stand_by_their_day_and_only_the_last_six(ground, monkeypatch)
     rows = [[f"2026-{m:02d}-10", "split", .5, "ok"] for m in (9, 3, 7, 5, 8, 4, 6)] + [["2026-02-10", "split", .5, "refused"]]
     monkeypatch.setattr(stock, "changed", lambda g, s: rows)
     out = stock.notes_of(ground, "AAA", {"was": ["OLD", "Old Name", "2026-10-01", "2026-10-02"]}, p, True)
-    assert [r[0] for r in out] == [f"2026-{m:02d}-10" for m in (5, 6, 7, 8, 9)] + ["2026-10-01"] and out[0][2].startswith("A split: one share became two") and "before it OLD, Old Name" in out[-1][2]
+    assert [r[0] for r in out] == [f"2026-{m:02d}-10" for m in (5, 6, 7, 8, 9)] + ["2026-10-02"] and out[0][2].startswith("A split: one share became two") and "before it OLD, Old Name" in out[-1][2]
 
 
 def test_a_check_that_failed_opens_its_fold_and_six_months_is_a_choice():
     """Rows 37 and 48 of the approved table: the shortest view is back, and a day without a price is not left behind a closed fold."""
     whole, holes = said(missing=0)[0], said(missing=2)[0]
-    assert not whole["amiss"] and holes["amiss"] and "2 sessions without a price" in holes["checks"]
+    assert not whole["amiss"] and holes["amiss"] and "2 trading days without a price" in holes["checks"]
     page = (ROOT / "static/newlook/pages/stock/page.html").read_text(encoding="utf-8")
     assert [v for v in ("183", "365", "1096", "1826", "all") if f'name="span" value="{v}"' in page] == ["183", "365", "1096", "1826", "all"]
     assert "$('#ages').open=!!w.amiss" in (ROOT / "static/newlook/pages/stock/page.js").read_text(encoding="utf-8")

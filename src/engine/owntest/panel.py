@@ -32,6 +32,7 @@ VALUE_DAYS, VALUE_MIN = 60, 30
 USUAL_DAYS, USUAL_MIN = 20, 15      # the site's own traded value a day (liquidity.WINDOW)
 WHOLE_LIFE = 5                      # a share first dealt in later than this row of the file has its whole life on file (backtester.ath_history)
 MARKET_MIN = 100
+AT_ONCE = 500                       # reviews whose five spans are held at a time: a look every day since 1999 is 6,900 of them, 290 MB
 # NSE writes two sectors in two ways; counted as two, a book can hold more of one than its limit. Joined here only, so no live book moves.
 ONE_SECTOR = {"Oil Gas & Consumable Fuels": "Oil, Gas & Consumable Fuels",
               "Media Entertainment & Publication": "Media, Entertainment & Publication"}
@@ -94,6 +95,7 @@ class Panel:
         self._log = self._gap = self._anchor = None
         self._kept: OrderedDict[tuple, Any] = OrderedDict()
         self._room, self._keep = 0, keep
+        self.beat: Callable[[], None] | None = None                 # asks whether the reader is still there; may raise (results.own_run)
         self._masks: dict = {}
         self._long: dict[tuple, Any] = {}
         self.lock = None if tables is None else tables.lock_grid(self.dates, self.cols)
@@ -214,22 +216,24 @@ class Panel:
 
     def windows(self, at: np.ndarray, days: list[pd.Timestamp], skip: int, metric: str) -> np.ndarray:
         """The five spans' scores among the list's shares, [span, review, share], as backtester._signal_scores reads them."""
-        def make():
-            who = self.members(at, days)
-            out = np.full((len(WINDOWS), len(at), len(self.cols)), np.nan)
-            ends = [max(int(i) - skip, 0) for i in at]
-            for q, (i, j) in enumerate(zip(at, ends, strict=True)):
-                first = year_window_start(self.dates, j, months=max(WINDOWS) + 1)
-                rows, w = slice(first, j + 1), np.flatnonzero(who[q])
-                gap = self.dates[i].normalize() >= pd.Timestamp(GAP_RETURNS_FROM)
-                if gap and self._gap is None:
-                    self._gap = gap_log_returns(self.frame).to_numpy()
-                p, a, ret = (pd.DataFrame(x[rows][:, w], index=self.dates[rows]) for x in (self.px, self.anchor, self._gap if gap else self.log))
-                for n, months in enumerate(WINDOWS):
-                    raw, _ = _calendar_period_sharpe(p, ret, j - first, months, prices_anchor=a, metric=metric)
-                    out[n, q, w] = winsorised_z(raw).to_numpy()
-            return out
-        return self._hold(("z", skip, metric, _tag(at, days)), make)
+        return self._hold(("z", skip, metric, _tag(at, days)), lambda: self._spans(at, self.members(at, days), skip, metric))
+
+    def _spans(self, at: np.ndarray, who: np.ndarray, skip: int, metric: str) -> np.ndarray:
+        out = np.full((len(WINDOWS), len(at), len(self.cols)), np.nan)
+        ends = [max(int(i) - skip, 0) for i in at]
+        for q, (i, j) in enumerate(zip(at, ends, strict=True)):
+            if self.beat is not None and q % 12 == 0:
+                self.beat()
+            first = year_window_start(self.dates, j, months=max(WINDOWS) + 1)
+            rows, w = slice(first, j + 1), np.flatnonzero(who[q])
+            gap = self.dates[i].normalize() >= pd.Timestamp(GAP_RETURNS_FROM)
+            if gap and self._gap is None:
+                self._gap = gap_log_returns(self.frame).to_numpy()
+            p, a, ret = (pd.DataFrame(x[rows][:, w], index=self.dates[rows]) for x in (self.px, self.anchor, self._gap if gap else self.log))
+            for n, months in enumerate(WINDOWS):
+                raw, _ = _calendar_period_sharpe(p, ret, j - first, months, prices_anchor=a, metric=metric)
+                out[n, q, w] = winsorised_z(raw).to_numpy()
+        return out
 
     def score(self, r: Rules, at: np.ndarray, days: list[pd.Timestamp]) -> np.ndarray:
         """What each review ranks on, [review, share]; blank for a share off the list."""
@@ -240,18 +244,17 @@ class Panel:
             s[at < 252] = np.nan
         elif r.score == "calm":
             s = -self.swings(at, CALM_DAYS, CALM_MIN, carried=True)
-        else:
-            z = self.windows(at, days, r.skip, r.score)
-            total = sum(r.weights)
-            s, have = np.zeros(z.shape[1:]), np.zeros(z.shape[1:])
-            for n, w in enumerate(r.weights):
-                if w > 0:
-                    w = float(w) / total
-                    ok = ~np.isnan(z[n])
-                    s += np.where(ok, z[n], 0.0) * w
-                    have += ok * w
-            have[have == 0.0] = np.nan
-            s = s / have
+        elif len(at) <= AT_ONCE:
+            s = _weighed(self.windows(at, days, r.skip, r.score), r.weights)
+        else:                               # a part of the reviews after another: kept is what they weigh to, not the spans
+            def make():
+                who, out = self.members(at, days), np.empty((len(at), len(self.cols)))
+                for k in range(0, len(at), AT_ONCE):
+                    part = slice(k, k + AT_ONCE)
+                    out[part] = np.where(who[part], _weighed(self._spans(at[part], who[part], r.skip, r.score), r.weights), np.nan)
+                self._log = self._gap = self._anchor = None     # 160 MB only a scoring reads, and the rules ask for as much next
+                return out
+            return self._hold(("score", r.score, r.skip, tuple(r.weights), _tag(at, days)), make)
         return np.where(self.members(at, days), s, np.nan)
 
     # ── readings a rule asks for, a row a review ──────────────────────────────
@@ -545,6 +548,20 @@ class Panel:
         with np.errstate(invalid="ignore", divide="ignore"):
             back[:, w] = np.where(have > 0, out / have, np.nan)
         return back
+
+
+def _weighed(z: np.ndarray, weights) -> np.ndarray:
+    """The spans' scores as one: the weights of those a share has, brought back to a whole."""
+    total = sum(weights)
+    s, have = np.zeros(z.shape[1:]), np.zeros(z.shape[1:])
+    for n, w in enumerate(weights):
+        if w > 0:
+            w = float(w) / total
+            ok = ~np.isnan(z[n])
+            s += np.where(ok, z[n], 0.0) * w
+            have += ok * w
+    have[have == 0.0] = np.nan
+    return s / have
 
 
 def _middle(x: np.ndarray, least: int) -> np.ndarray:

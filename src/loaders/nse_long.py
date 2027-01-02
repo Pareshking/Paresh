@@ -209,23 +209,32 @@ def _fetch(name: str, base: str, cache: Path, as_of: str | None = None,
         return _stale(path, name)
 
 
-# published(): (time of the last question, the answer). The closes alone; load() and load_columns() ask each time, as before.
+# published(): (time of the last question, the answer, when R2 last gave it). The closes alone; load() and load_columns() ask each time, as before.
 PUBLISHED_RECHECK_S = 600
-_PUBLISHED: dict[str, tuple[float, str | None]] = {}
+R2_SILENT_S = 6 * 3600                  # so long the last answer of R2 stands while R2 does not answer
+_PUBLISHED: dict[str, tuple[float, str | None, float | None]] = {}
 PUBLISHED_AT: dict[str, str] = {}       # a revision -> when it was published, where R2 says it
 
 
 def published(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR) -> str | None:
     """The revision of the closes that load() would read now, without reading them: what R2's pointer names, else the release's ETag, else the
-    copy on disk; None when there is none. Asked at most every PUBLISHED_RECHECK_S,.
+    copy on disk; None when there is none. Asked at most every PUBLISHED_RECHECK_S.
+    While R2 does not answer its last answer stands, and it is asked again in a minute: the release names the same closes another way, and one question
+    that failed gave every kept page of the site a new name for ten minutes (S415). Once load() has written the release's copy here, that copy gives the name (S422).
     For the names of the new pages' figures (src/newlook/lib/version.py), which must not cost 19 MB after a restart (S393)."""
     path = Path(cache) / CLOSE_FILE
     key, now = str(path), time.monotonic()
     asked = _PUBLISHED.get(key)
     if asked is not None and now - asked[0] < PUBLISHED_RECHECK_S:
         return asked[1]
-    found = _named_on_r2() or _named_by_release(base) or _held_revision(path)
-    _PUBLISHED[key] = (now, found)
+    found, said, at = _named_on_r2(), asked[2] if asked else None, now
+    if found is not None:
+        said = now
+    elif said is not None and now - said < R2_SILENT_S and not (_held_revision(path) or "").startswith("release:"):
+        found, at = asked[1], now - PUBLISHED_RECHECK_S + 60
+    else:
+        found = _named_by_release(base) or _held_revision(path)
+    _PUBLISHED[key] = (at, found, said)
     return found
 
 

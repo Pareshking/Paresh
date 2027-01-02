@@ -72,6 +72,29 @@ def test_a_wrong_first_day_leaves_the_first_column():
     assert rp.parts(pd.DataFrame(rows)).at[0, "net"] == 75
 
 
+def test_one_long_column_alone_says_that_nobody_knows_and_never_replaces_the_quarter():
+    """J&K Bank, September 2026: sent with the quarter at 15:11 and again at 15:13 with April to September alone. Its page would have shown the half year."""
+    half = {k: 2 * v for k, v in WHOLE.items()}
+    first = _lines(1, Q2, "2026-07-01", **WHOLE) + _lines(1, Q2, "2026-04-01", **half)
+    later = [{**r, "sent": "2026-10-30 19:02:00"} for r in _lines(2, Q2, "2026-04-01", **half)]
+    got = rp.parts(pd.DataFrame(first + later)).iloc[0]
+    assert (got["net"], got["sales"], got["filed"]) == (75, 900, "2026-10-30 19:02") and pd.isna(got["days"])
+    alone = rp.parts(pd.DataFrame(later)).iloc[0]
+    assert (alone["net"], alone["days"]) == (150, 182)
+    # the job's way: a row kept since before, without the column, then the later version; and the quarter sent after it
+    kept = rp.parts(pd.DataFrame(first)).drop(columns="days")
+    got = rp.latest(pd.concat([kept, rp.parts(pd.DataFrame(later))], ignore_index=True)).iloc[0]
+    assert (got["net"], got["filed"]) == (75, "2026-10-30 19:02") and pd.isna(got["days"])
+    last = [{**r, "sent": "2026-12-07 10:00:00"} for r in _lines(3, Q2, "2026-07-01", **{**WHOLE, "net": 76})]
+    got = rp.parts(pd.DataFrame(later + last)).iloc[0]
+    assert (got["net"], got["sales"]) == (76, 900) and pd.isna(got["days"])
+
+
+def test_a_quarter_with_its_cash_flow_since_april_is_still_the_quarter():
+    flow = [{**_lines(1, Q2, "2026-04-01", sales=0)[0], "line": "AdjustmentsForInterestIncome", "value": str(15e7)}]
+    assert pd.isna(rp.parts(pd.DataFrame(_lines(1, Q2, "2026-07-01", **WHOLE) + flow)).at[0, "days"])
+
+
 def test_a_filing_is_used_only_for_the_same_quarter():
     filed = rp.parts(pd.DataFrame(_lines(1, Q2, "2026-07-01", **WHOLE)))
     assert len(rp.agree(_ours(), filed)) == 1

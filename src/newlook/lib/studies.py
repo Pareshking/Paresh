@@ -189,6 +189,8 @@ def led_again(closes: pd.DataFrame, sectors=SECTORS) -> dict | None:
     from src.engine.rebalance_calendar import closes_month
     have = [s for s in sectors if s in closes]
     year = closes[have].dropna(how="all").ffill()
+    if year.empty:                       # none of them is here today: this one sentence is left out
+        return None
     last = year.groupby(year.index.year).last()
     if year.index[-1].month < 12 or not closes_month(year.index[-1]):
         last = last.iloc[:-1]

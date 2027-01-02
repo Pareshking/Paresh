@@ -8,8 +8,8 @@
       <ul id="menu" class="menu" popover="auto"><li><a href="./">Dashboard</a></li><li><a href="actions">Actions</a></li><li><a href="screener">Screener</a></li><li><a href="portfolio">Portfolio</a></li><li><a href="market">Market</a></li><li><a href="indices">Indices</a></li><li><a href="sectors">Sectors</a></li><li><a href="watchlist">Watchlist</a></li><li><a href="#top" aria-current=page>Backtest</a></li><li><a href="data">Data</a></li><li><a href="guide">Guide</a></li></ul>
     </nav>
     <fieldset class="pick"><legend class="vh">Whose rules this page shows</legend><div class="seg" id="whose">
-      <label><input type="radio" name="whose" value="jan" checked><span><span class="wide">Rules from January 2027</span><span class="slim">From January 2027</span></span></label>
-      <label><input type="radio" name="whose" value="old"><span>Until December 2026</span></label></div></fieldset>
+      <label><input type="radio" name="whose" value="jan" checked><span><span class="wide">Rules from January 2027</span><span class="slim">Today’s rule</span></span></label>
+      <label><input type="radio" name="whose" value="old"><span><span class="wide">Rules until December 2026</span><span class="slim">Rule until Dec 2026</span></span></label></div></fieldset>
     <nav class="stops" id="stops" aria-label="Parts of this page">
       <a href="#top" aria-current="true"><b>Result</b></a>
       <a href="#still"><b>Doubts</b></a>
@@ -41,12 +41,13 @@
     <p class="say">Our judgement on <b>31 December 2026</b>: a little under half of the lead in the tests survives. Not a promise.</p>
   </div>
   <div class="expic">
-    <h3 class="exh">Chance of being ahead of the Nifty 500, after tax</h3>
+    <h3 class="exh">Chance of being ahead of the Nifty 500, after tax, if a little under half of the past lead stays</h3>
     <p class="exkeys" id="exkeys"></p>
     <figure id="c-expect" class="viz"></figure>
     <p class="fine" id="exdec" hidden></p>
   </div>
   <div class="exlines" data-only="jan">
+    <p class="fine exon">On the same guess, that a little under half of the past lead stays:</p>
     <div class="exl">
       <p><b>A year, in the middle:</b> 12 to 13% after tax; the index 9 to 10%.</p>
       <div class="exm" aria-hidden="true"><span class="exten"><em>rules</em><span class="exb" style="--a:12;--b:13"><i></i><i></i></span></span><span class="exten"><em>index</em><span class="exb m" style="--a:9;--b:10"><i></i><i></i></span></span></div>
@@ -63,7 +64,7 @@
   <div class="folds exfold">
     <details class="qa" id="f-expect"><summary><b>How we worked it out</b><span>Made-up futures from real past months and weeks.</span></summary><div><div class="more">
       <p class="say">12,000 and 40,000 made-up futures from real months and weeks since July 1999, in two separate workings, each made without sight of the other. They agree within 2 in 100 on the same lead; the spans are how far they differ on how much of it to believe.</p>
-      <p class="say"><b>Why less than half:</b> the lead before tax was <span data-t="why-half"></span>; of three momentum indices of the exchange none is clearly ahead of its own index since it began: +0.5, −0.1 and −6.0 points a year to 30 November 2026. A lead of this size takes about 65 years to stand clear of luck.</p>
+      <p class="say"><b>Why less than half:</b> the lead before tax was <span data-t="why-half"></span>; of three momentum indices of the exchange none is clearly ahead of its own index since it began: +0.5, −0.1 and −6.0 points a year to 30 November 2026. The lead we expect, about 5 points a year before tax, takes about 65 years to stand clear of luck in 8 of 10 cases. The Dashboard names fewer years, because it counts with the whole past lead and asks for less certainty.</p>
       <p class="fine">Odds are given for our own rules only: tried often enough, any setting looks good.</p>
     </div></div></details>
   </div>
@@ -100,7 +101,7 @@
     <figure id="c-fall" class="viz pic"></figure>
   </div>
   <div class="three">
-    <div class="sum"><h3 class="h4">Your sum, at that high</h3><p class="calc"><label for="sum" class="vh">A sum in rupees</label><span class="field">₹<input id="sum" inputmode="numeric" value="1,00,000" autocomplete="off"></span> <span data-t="sum"></span></p></div>
+    <div class="sum"><h3 class="h4">Your sum, at that high</h3><p class="calc"><label for="sum" class="vh">A sum in rupees</label><label class="field">₹<input id="sum" inputmode="numeric" value="1,00,000" autocomplete="off"></label> <span data-t="sum"></span></p></div>
     <div><h3 class="h4">How often</h3><p data-t="often"></p></div>
     <div><h3 class="h4">The worst months</h3><p data-t="worst"></p></div>
   </div>
@@ -194,13 +195,13 @@
   </div>
   <p class="say wide2" data-t="buys-2"></p></div>
   <p class="out" id="files"><button class="on-link lk" type="button" data-file="buys"><span class="fof">Every purchase, as a file<span class="ofs"></span></span> <svg class="ic"><use href="#i-file"/></svg></button><button class="on-link lk" type="button" data-file="lists"><span class="fof">Every month-end list, as a file<span class="ofs"></span></span> <svg class="ic"><use href="#i-file"/></svg></button><button class="on-link lk" type="button" data-file="rules">The rule, as a file <svg class="ic"><use href="#i-file"/></svg></button><a class="on-link" href="portfolio#trades">The live trades since October 2026: Portfolio <svg class="ic"><use href="#i-right"/></svg></a></p>
-  <p class="fine" id="filenote">In the files: on paper, no real money. Prices are brought to today’s number of shares after splits and bonus issues. The cost of each month’s orders is not held yet.</p>
+  <p class="fine" id="filenote">In the files: on paper, no real money. Prices are brought to today’s number of shares after splits and free shares (bonus issues). The cost of each month’s orders is not held yet.</p>
   <div class="folds">
     <details class="qa" id="f-all" data-only="jan"><summary><b>Every purchase, with a search</b><span data-t="all-s"></span></summary><div class="one1"><div class="tools"><div class="find"><label for="pf" class="vh">Find a share</label><svg class="ic"><use href="#i-find"/></svg><input type="search" id="pf" autocomplete="off" spellcheck="false" placeholder="Find a share"></div><fieldset class="chips" id="pch"><legend class="vh">Which sales to show</legend><label><input type="radio" name="sale" value="all" checked><span>Newest first</span></label><label><input type="radio" name="sale" value="wrong"><span>Most wrong</span></label><label><input type="radio" name="sale" value="right"><span>Most right</span></label></fieldset></div><p class="fine" id="pn"></p><div class="scroll tall" tabindex="0" role="region" aria-label="Purchases"><table id="t-all" class="num"></table></div></div></details>
     <details class="qa" id="f-groups" data-only="jan"><summary><b>Which rule closed each purchase, and which kinds won?</b><span data-t="groups-s"></span></summary><div class="one1"><p class="say" data-t="groups-0"></p><fieldset class="chips" id="gch"><legend class="vh">Group by</legend></fieldset><div id="t-groups"></div><p class="fine" data-t="groups-1"></p></div></details>
     <details class="qa" id="f-sell" data-only="jan"><summary><b>Did selling help?</b><span data-t="sell-s"></span></summary><div><figure id="c-sell" class="viz"></figure><div class="more"><p class="say" data-t="sell-1"></p><p class="say" data-t="sell-2"></p><p class="fine">Before costs and tax of the change. No figure yet: purchases judged the same way, one to three months later.</p></div></div></details>
     <p class="onward"><a href="portfolio#alone"><b>What if January’s list had been left alone?</b> <span>On Portfolio <svg class="ic"><use href="#i-right"/></svg></span></a></p>
-    <details class="qa" id="f-list" data-only="jan"><summary><b>What was on the list on my date?</b><span data-t="list-s"></span></summary><div class="one1"><p class="calc"><span class="field sel"><select id="lm" aria-label="Month"></select></span><span class="field sel"><select id="ly" aria-label="Year"></select></span> <span id="lhead"></span></p><ol class="lst num" id="lst"></ol><p class="fine">Worked out afterwards; not a list the site showed that day. Days between month ends, and the ranking of the day, are not held.</p></div></details>
+    <details class="qa" id="f-list" data-only="jan"><summary><b>What was on the list on my date?</b><span data-t="list-s"></span></summary><div class="one1"><p class="calc"><span class="field sel"><select id="lm" aria-label="Month"></select></span><span class="field sel"><select id="ly" aria-label="Year"></select></span> <span id="lhead"></span></p><ol class="lst num" id="lst"></ol><p class="fine" id="ltail" hidden></p><p class="fine">Worked out afterwards; not a list the site showed that day. Days between month ends, and the ranking of the day, are not held.</p></div></details>
   </div>
 </div></section>
 
@@ -213,7 +214,7 @@
   </div></div>
   <div class="folds">
     <details class="qa" id="f-chg" data-only="jan"><summary><b data-t="dots-t"></b><span>How each did before 2010, and how it did since.</span></summary><div class="one1"><p class="say">Each dot is one changed rule: further right, better before 2010; higher up, better since.</p><div class="stack"><figure id="c-chg" class="viz"></figure><p class="out"><button class="on-link lk" type="button" id="tothis"></button></p></div></div></details>
-    <details class="qa" id="f-tries" data-only="jan"><summary><b>Every change we show here, and its verdict</b><span data-t="tries-s"></span></summary><div class="one1"><div class="find"><label for="find2" class="vh">Find a change</label><svg class="ic"><use href="#i-find"/></svg><input type="search" id="find2" autocomplete="off" spellcheck="false" placeholder="Find a change"></div><div class="scroll tall" tabindex="0" role="region" aria-label="Changes"><table id="t-tries"></table></div><p class="fine" data-t="tries-1"></p><p class="fine" data-t="tries-2"></p></div></details>
+    <details class="qa" id="f-tries" data-only="jan"><summary><b>Every change we show here, and its verdict</b><span data-t="tries-s"></span></summary><div class="one1"><div class="find"><label for="find2" class="vh">Find a change</label><svg class="ic"><use href="#i-find"/></svg><input type="search" id="find2" autocomplete="off" spellcheck="false" placeholder="Find a change"></div><p class="fine">RSI: from 0 to 100, high after many days of rises. Trailing stop: sold when the price has fallen so far from its best since the purchase. Volatile: its price swings widely.</p><div class="scroll tall" tabindex="0" role="region" aria-label="Changes"><table id="t-tries"></table></div><p class="fine" data-t="tries-1"></p><p class="fine" data-t="tries-2"></p></div></details>
     <details class="qa" id="f-found"><summary><b data-t="found-t"></b><span data-t="found-s"></span></summary><div class="one1"><p class="fine" id="found-n"></p><div class="found" id="found"></div></div></details>
     <details class="qa" id="f-weights"><summary><b>Whose weights are these, and why not skip the last days?</b><span>NSE’s and MSCI’s indices use 6 and 12 months. This score adds 1, 3 and 9.</span></summary><div class="half" id="weights"></div></details>
   </div>
@@ -226,24 +227,24 @@
   <p class="q">Can it be trusted?</p>
   <h2 id="h-trust" class="big2" data-t="trust-h"></h2>
   <div class="three gaps">
-    <div><h3 class="h4">Sector labels are today’s</h3><span class="vw" data-ck="Sector limit"></span><p>They serve for every year, not the label of the day.</p></div>
+    <div><h3 class="h4">Sector labels are today’s</h3><span class="vw" data-ck="Sector limit"></span><p>They serve for every year, not the label of the day.<span data-t="sec-other"></span></p></div>
     <div><h3 class="h4">The gap between buying and selling price is not measured</h3><span class="vw" data-ck="Costs"></span><p>Of the 0.3% for a sale and its purchase about 0.22 are fees and taxes on the trade. The rest is a guess.</p></div>
     <div><h3 class="h4">Nobody outside has worked it out again</h3><span class="vw" data-ck="A second source for the result"></span><p>A second program of our own gave the same trades, within 0.1 points a year.</p></div>
   </div>
   <ul class="tenl" id="tenl"></ul>
   <div class="folds">
-    <details class="qa" id="f-ten"><summary><b>How each was checked</b><span data-t="ten-s"></span></summary><div class="one1"><div id="ten" class="ten"></div><p class="fine">The words are those of our page until December; their counts belong to its run from the end of 2009.</p></div></details>
+    <details class="qa" id="f-ten"><summary><b>How each was checked</b><span data-t="ten-s"></span></summary><div class="one1"><div id="ten" class="ten"></div><p class="fine">Their counts belong to an earlier run, which begins at the end of 2009.</p></div></details>
     <details class="qa" id="f-blind"><summary><b>What can this test not see?</b><span>What comes next. What anyone really earned. Whether you would have held on.</span></summary><div class="one1"><ul class="blind" id="blind"></ul></div></details>
   </div>
   <p class="out end"><a href="portfolio">How the list does live: Portfolio <svg class="ic"><use href="#i-right"/></svg></a><a href="guide#made">How the rule works: Guide <svg class="ic"><use href="#i-right"/></svg></a></p>
 </div></section>
 
 <footer class="foot" id="footer"><div class="wrap"><div class="ftop">
-  <details class="look" id="ages"><summary><b>How old each figure is</b> <span>Prices to <span data-t="last-long"></span>.</span></summary><div class="more"><h2 class="h3 deskhead">How old each figure is</h2><table class="ages"><tbody><tr><th>Everything on this page</th><td>A test run made on <span data-t="made"></span>, with prices to <span data-t="last-long"></span>. It is not run again every day.</td></tr><tr><th>Prices</th><td>Two files of daily closes, joined at the end of 2009</td></tr><tr><th>List</th><td>The Nifty 500 as it stood on each date, so that shares that later failed are in it</td></tr><tr><th>Falls</th><td>The lowest daily close of each week</td></tr></tbody></table></div></details>
+  <details class="look" id="ages"><summary><b>How old each figure is</b> <span>Prices to <span data-t="last-long"></span>.</span></summary><div class="more"><h2 class="h3 deskhead">How old each figure is</h2><table class="ages"><tbody><tr><th>Everything on this page</th><td>A test run made on <span data-t="made"></span>, with prices to <span data-t="last-long"></span>. It is not run again every day.</td></tr><tr><th>Prices</th><td>Two files of daily closes, joined at the end of 2009</td></tr><tr data-t="tail"></tr><tr><th>List</th><td>The Nifty 500 as it stood on each date, so that shares that later failed are in it</td></tr><tr><th>Falls</th><td>The lowest daily close of each week</td></tr></tbody></table></div></details>
   <details class="look" id="kinds"><summary><b>What the marks mean</b> <span>Orange: the rule. Blue: the Nifty 500.</span></summary><div class="more"><h2 class="h3 deskhead">What the marks mean</h2><ul class="kinds">
     <li><svg class="ln" style="color:var(--yours)"><use href="#k-replay"/></svg><span><b>Orange, dashed or striped:</b> the rule chosen at the top, worked out afterwards. Thin: the other set of rules</span></li>
     <li><i class="key mkt mk2"></i><span><b>Blue:</b> the Nifty 500, as it was</span></li>
-    <li><i class="key inkk mk2"></i><span><b>The colour of the words:</b> your own change, or a day you hold</span></li>
+    <li><i class="key inkk mk2"></i><span><b>The colour of the text:</b> your own change, or a day you marked</span></li>
     <li><i class="key grey mk2"></i><span><b>Grey:</b> random picks, other indices, changes we tried</span></li></ul></div></details>
 </div><p class="fine legal"><b>Not investment advice.</b> This is a personal website, for my own use: a test of a rule-based (quant) strategy. I am not registered with SEBI as a research analyst or an investment adviser. The ranks, the lists, the model book and every “buy” or “sell” here are what the test’s rules give, not recommendations: do not use them to buy, sell or hold any share. The returns of the model book and the backtests are on paper, and past returns do not promise future ones. Prices and figures can be late or wrong. Shares can lose you money: do your own research, or ask a SEBI-registered adviser, before you invest.</p></div></footer>
 

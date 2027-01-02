@@ -21,6 +21,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.core import once
 from src.core.logger import logger
 from src.loaders import result_parts
 
@@ -37,6 +38,10 @@ def read(path: Path = QUARTERS) -> pd.DataFrame:
     """The company results the site holds, one row per company and quarter, oldest first; beside them, as `f_...`, the parts of the profit from the
     company's own filing where it is the same quarter (nse_result_parts.csv in the same folder; no such columns without the file). No rows, and a line
     in the log, where the file is not here or holds its heading alone: then no quarter is known (`quarter_of`), and each page says so."""
+    return once.of(("quarters", str(path)), lambda: _read(path)).copy(deep=False)
+
+
+def _read(path: Path) -> pd.DataFrame:
     try:
         q = pd.read_csv(path, parse_dates=["quarter_end", "fetched"])
     except (OSError, ValueError) as exc:
@@ -94,17 +99,19 @@ def without_other_income(q: pd.DataFrame, only: pd.Series | None = None) -> pd.S
         return out
     second = q["net_profit"] - other * (1 - USUAL_TAX)
     mended = (q["pbt"] - other) * (1 - USUAL_TAX)
-    calm = out.where(~odd)
-    odd = odd if only is None else odd & only
-    own = {s: g for s, g in q[q["symbol"].isin(q.loc[odd, "symbol"].unique())].groupby("symbol")["quarter_end"]}
-    for i in q.index[odd]:
-        ends = own[q.at[i, "symbol"]]
-        near = calm[ends.index[(ends - q.at[i, "quarter_end"]).abs() <= NEAR]].dropna()
-        usual = float(near.median()) if len(near) >= 3 else np.nan
+    calm = out.where(~odd).to_numpy()
+    odd = (odd if only is None else odd & only).to_numpy()
+    own, name, ends = q.groupby("symbol").indices, q["symbol"].to_numpy(), q["quarter_end"].to_numpy()
+    second, mended, filed_, out_ = second.to_numpy(), mended.to_numpy(), q["net_profit"].to_numpy(), out.to_numpy(copy=True)
+    for i in np.flatnonzero(odd):
+        rows = own[name[i]]
+        near = calm[rows[np.abs(ends[rows] - ends[i]) <= NEAR.to_timedelta64()]]
+        near = near[~np.isnan(near)]
+        usual = float(np.median(near)) if len(near) >= 3 else np.nan
         a, b = second[i], mended[i]
-        unlike = b < 0 < q.at[i, "net_profit"] and a > 0 and usual > 0 and abs(a - usual) < abs(b - usual)
-        out[i] = a if unlike else b
-    return out
+        unlike = b < 0 < filed_[i] and a > 0 and usual > 0 and abs(a - usual) < abs(b - usual)
+        out_[i] = a if unlike else b
+    return pd.Series(out_, index=q.index, name=out.name)
 
 
 def counted(q: pd.DataFrame, only: pd.Series | None = None) -> pd.DataFrame:
@@ -160,6 +167,27 @@ def quarter_of(q: pd.DataFrame, day, enough: float = 0.6) -> pd.Timestamp | None
         if end + pd.Timedelta(days=60 if end.month == 3 else 45) <= day and (q["quarter_end"] == end).sum() >= enough * n:
             return end
     return None
+
+
+def as_filed(tax, other, before) -> bool | str:
+    """Whether a quarter or a year (its tax in 100, other income, profit before tax) has no profit of its business to be compared: "tax" where the tax was under
+    0 or over 60 of 100 and the rule counted the usual 25, True where a line it needs is missing and only the filed profit is known."""
+    if not all(v is not None and v == v for v in (tax, other)):
+        return True
+    return False if SOUND[0] <= tax / 100 <= SOUND[1] else "tax" if before is not None and before == before else True
+
+
+def odd_tax(q: pd.DataFrame, end: pd.Timestamp | None) -> pd.DataFrame:
+    """The rows of the quarter to `end` and of the same one a year before whose tax was under 0 or over 60 of 100, finance left out: the one profit rule
+    counts the usual 25 for it, so what is left is a fair part of a year's profit but no profit to compare. Of such a company no page gives a per cent
+    (Stock, Screener, Dashboard: "not compared"); the middle of many keeps it."""
+    if end is None:
+        return q.iloc[:0]
+    two = q[q["quarter_end"].isin([end, year_before(end)]) & ~q["sales_label"].astype(str).str.lower().str.startswith("revenue")]
+    rate = two["tax_pct"] / 100
+    if "f_net" in two:
+        rate = filing_lines(two)["rate"].fillna(rate)
+    return two[rate.notna() & ~rate.between(*SOUND)]
 
 
 def growth(q: pd.DataFrame, end: pd.Timestamp | None) -> pd.DataFrame:

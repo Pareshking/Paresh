@@ -52,7 +52,8 @@ def figures(site: Any) -> dict:
 # ── the calendar ──────────────────────────────────────────────────────────────
 
 def calendar(day: pd.Timestamp) -> dict:
-    """The next check and the close the list is bought at, the ones after, and the days the exchange is shut."""
+    """The next check and the close the list is bought at, the ones after, and the days the exchange is shut, from the first of `day`'s month on:
+    the page counts the month's trading days with them."""
     from src.engine.rebalance_calendar import next_rebalance
     from src.loaders.nse_calendar import not_a_session
     dates, d = [], day
@@ -60,7 +61,7 @@ def calendar(day: pd.Timestamp) -> dict:
         check, fill = next_rebalance(d)
         dates.append([bf.iso(check), bf.iso(fill)])
         d = pd.Timestamp(fill) + pd.Timedelta(days=1)
-    shut = [d for d in pd.date_range(day, day + pd.Timedelta(days=130)) if d.weekday() < 5 and not_a_session(d.date())]
+    shut = [d for d in pd.date_range(day.replace(day=1), day + pd.Timedelta(days=130)) if d.weekday() < 5 and not_a_session(d.date())]
     held = price_to_profit._held(lambda: pd.read_csv(ROOT / "data" / "reference" / "nse" / "holidays.csv", parse_dates=["date"]).set_index("date")["description"],
                                  "holidays.csv", "only the holidays of a fixed date are known", {})
     return {"dates": dates, "shut": [[bf.iso(d), str(held.get(d) or not_a_session(d.date()) or "Market closed")] for d in shut],
@@ -191,10 +192,14 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     # prices that reach back: NSE's long file, then the site's own closes
     wide = _wide(lists)
     own = former_members.with_former_members(tm.deep, history)
-    long, reach = past_prices.daily(own, ever_members(history) | ever_members(h500), "2008-01-01")
+    long, reach = past_prices.daily(own, ever_members(history) | ever_members(h500), "2008-01-01", filed=True)
     m_mask = member_mask(history, long.index[long.index >= mf.SINCE], [c for c in long.columns if c in ever_members(history)])
     if not history:                     # today's companies are those of the list; who was in on another day is not known
         m_mask = pd.DataFrame(True, index=long.index[-1:], columns=[s for s in tm.ranking["Symbol"] if s in long.columns])
+    b_tm = breadth("total_market")
+    b_tm = b_tm[:day] if b_tm is not None else pd.DataFrame()
+    b_tm = sp.to_day(sp.unrounded(b_tm, long, m_mask), long, m_mask, day) if len(b_tm) else b_tm      # as Market reads it: the file's two decimals are not rounded again
+    long = past_prices.on_ours(long, own)       # the shares' changes, lists and highs: by the closes of every page
 
     # profits: the last quarter beside the same one a year before, and what a share costs for a year's profit
     q = profits.read()
@@ -206,6 +211,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     for s, v in by_share.items():
         if s in growth.index:
             growth.loc[s, ["growth", "about"]] = v
+    growth["odd"] = growth.index.isin(profits.odd_tax(q, quarter)["symbol"])        # S415, A056: no per cent of one company, as on Stock and Screener
 
     store = benchmark_indices.read()
     momentum = {k: benchmark_indices.series(k, frame=store)[:day] for k in bf.MOMENTUM}
@@ -249,9 +255,6 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
         out[k] = made
 
     # the market
-    b_tm = breadth("total_market")
-    b_tm = b_tm[:day] if b_tm is not None else pd.DataFrame()
-    b_tm = sp.unrounded(b_tm, long, m_mask) if len(b_tm) else b_tm      # as Market reads it: the file's two decimals are not rounded again
     depth = mf.below_highs(long, m_mask, market) if reach and history else mf.below_highs(long, m_mask.tail(1), market)
     if not (reach and history):       # without the long file or the lists of members today is known, a usual day is not
         depth["values"].update(usual_middle=None, lo=None, hi=None, usual_down_20_pct=None, as_far_on_pct_of_days=None, gap_one_day_in=None)
@@ -324,7 +327,8 @@ def twins(lists: dict[str, systems.System]) -> dict | None:
     a, b = lists["total_market"], lists["nifty_1000"]
     start = max(bf.live_start(a)[0], bf.live_start(b)[0])
     x, z = (y.series.equity[start:].pct_change().dropna() for y in (a, b))
-    return {"shared": len(set(a.book["Symbol"]) & set(b.book["Symbol"])), "link": bf.number(x.corr(z), 2), "since": bf.iso(start)}
+    made = [bf.number((y.series.equity.iloc[-1] / y.series.equity[:start].iloc[-1] - 1) * 100) for y in (a, b)]
+    return {"shared": len(set(a.book["Symbol"]) & set(b.book["Symbol"])), "link": bf.number(x.corr(z), 2), "since": bf.iso(start), "made": made}
 
 
 def _growers(times: pd.DataFrame, growth: pd.DataFrame, range_: list[str]) -> dict | None:

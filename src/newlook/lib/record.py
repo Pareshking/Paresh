@@ -115,6 +115,8 @@ def months(y: System, index: pd.Series, mom: pd.Series, n500: pd.Series) -> list
         if a is None or inside.empty:
             continue
         b = pd.Timestamp(inside.index[-1])
+        if a == b < y.as_of and not row:             # bought at the last close of a month: the record has no day in it, it begins with the next
+            continue
         own = row.get("strategy")
         kind = OUT if row and row.get("origin") != "recorded" else LIVE if row else RUNNING if p == this and not bf.whole_month(y.as_of) else WAITING
         mine = float(own) * 100 if own is not None else live[str(p)]["list"] if str(p) in live else None
@@ -151,8 +153,8 @@ def starts(y: System, index: pd.Series, start: pd.Timestamp) -> list[list]:
 
 # ── what each share brought ───────────────────────────────────────────────────
 
-def frame(y: System) -> pd.DataFrame:
-    """The closes of every share the record ever held, on the record's own days."""
+def frame(y: System, filled: bool = True) -> pd.DataFrame:
+    """The closes of every share the record ever held, on the record's own days. `filled`: a day without a trade carries the close before it."""
     from src.loaders import former_members
     wanted = sorted(set(y.record["tradebook"]["Symbol"].astype(str)))
     px = y.series.marks if y.series.marks is not None else y.deep
@@ -161,7 +163,7 @@ def frame(y: System) -> pd.DataFrame:
         lack = [s for s in wanted if s not in out.columns and more is not None and s in more.columns]
         if lack:
             out = pd.concat([out, more[lack].reindex(px.index)], axis=1)
-    return out.ffill()
+    return out.ffill() if filled else out
 
 
 def costs(y: System) -> dict[pd.Timestamp, float]:

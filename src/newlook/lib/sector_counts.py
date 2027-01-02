@@ -67,7 +67,7 @@ def month_by_month(moves: Moves, members, ends: list[pd.Timestamp], group: dict[
 
 def dealt_blind(change: pd.Series, sizes: list[int], leads: list[float], deals: int = 4000) -> dict | None:
     """The same companies dealt out by chance into groups of the same sizes: how far the best group then leads, and whether the first and the last
-    place of the real groups reach further than all but one deal in twenty."""
+    place of the real groups reach further than all but one deal in twenty: `first` and `last` are [the real lead, the lead it was tested against]."""
     if len(change) < sum(sizes) or not sizes:
         return None
     rng, v, middle = np.random.default_rng(371), np.sort(change.to_numpy("float32")), change.median()      # sorted: the order of the shares is not the day's
@@ -75,8 +75,9 @@ def dealt_blind(change: pd.Series, sizes: list[int], leads: list[float], deals: 
     cut = np.cumsum([0, *sorted(sizes)])
     z = np.stack([np.median(dealt[:, a:b], axis=1) - middle for a, b in zip(cut, cut[1:])], axis=1)
     best, last = z.max(axis=1), z.min(axis=1)
-    return {"groups": len(sizes), "best": to_show(np.median(best)), "last": to_show(np.median(last)), "first_holds": bool(max(leads) > np.quantile(best, .95)),
-            "last_holds": bool(min(leads) < np.quantile(last, .05))}
+    first, end = [max(leads), float(np.quantile(best, .95))], [min(leads), float(np.quantile(last, .05))]
+    return {"groups": len(sizes), "best": to_show(np.median(best)), "first": [to_show(v, 4) for v in first], "last": [to_show(v, 4) for v in end], "first_holds": bool(first[0] > first[1]),
+            "last_holds": bool(end[0] < end[1])}
 
 
 def with_and_without(value: pd.Series, change: pd.Series, largest: str) -> list:
@@ -116,10 +117,11 @@ PARTS = (("2010 to mid-2015", "2010-01-01", "2015-06-30"), ("mid-2015 to 2020", 
 def lead_lasts(moves: Moves, members, group: dict[str, str], enough: int = 8) -> dict[str, dict]:
     """At each month's end: the three leading groups of the last six months against the three weakest, over the six months that follow (the middle
     company of each group of `enough` or more). In separate half-years, and by every monthly start."""
+    from src.engine.rebalance_calendar import closes_month
     days = pd.Series(moves.days, moves.days)
     ends = list(days.groupby([moves.days.year, moves.days.month]).max())
-    if len(ends) and (moves.days[-1] + pd.offsets.BDay(1)).month == moves.days[-1].month:
-        ends = ends[:-1]                    # this month is not over
+    if ends and not closes_month(moves.days[-1]):    # by NSE's calendar: March 2026 was over on the 30th, before a holiday
+        ends = ends[:-1]
     rows = []
     for i, d in enumerate(ends):
         if i < 6 or i + 6 >= len(ends) or d < pd.Timestamp("2010-01-01") or not (who := members(d)):

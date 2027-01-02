@@ -314,6 +314,12 @@
    "before": "2025-06-06",
    "factor": 0.6666666666666666,
    "evidence": "1:2 bonus, record date 6 Jun 2025 (Business Standard 29 May 2025, 'Shilchar Technologies fixes record date for bonus issue'); shares 76,26,800 -> 1,14,40,200; BSE close 8287.75 -> 6007.75, Screener and source B adjusted by 2/3. Shilchar traded only on BSE until NSE listed it on 24 Nov 2025, so no NSE list carries the bonus and NSE's file holds no close before it: the factor applies to the BSE closes in data/reference/weekly_fill_extra.parquet (scripts/build_weekly_fill_extra.py reads it from here; it was typed in that script until S264 C10-037, owner 4 Dec 2026)."
+  },
+  {
+   "symbol": "GENUSPOWER",
+   "before": "2026-02-06",
+   "factor": 0.98,
+   "evidence": "Demerger of the strategic investment business to Genus Prime Infra (BSE 532425, already listed), 1 share (Rs 2) for every 6 held, ex-date and record date 6 Feb 2026 (NSE's daily action file: DEMERGER); 5,07,76,631 shares allotted on 10 Apr 2026. The price rose 3.3% that day, so it is priced by the other share's close: 32.14 on BSE on 6 Feb 2026 is Rs 5.36 a share held; factor C / (C + V), C 262.35. Screener takes out 0.982. https://nsearchives.nseindia.com/corporate/GENUSPOWER_10042026211616_07DisclosureAllotmentofSharessigned.pdf (S331; live 2 Jan 2027, S426)"
   }
  ],
  "special_sessions": {

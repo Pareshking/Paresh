@@ -242,10 +242,10 @@ def test_the_watchlist_tells_of_which_day_its_calendar_is():
     cals = [{"meet": "2027-02-14", "list": "2027-01-21"}, {"meet": "2027-02-14", "list": "2027-01-21", "old": "2026-12-23"}, {"meet": "2027-02-14", "list": "2027-01-14", "listed": "2026-12-24"}, {"meet": "2027-02-14"}]
     got = said(f"const {line};" + cut("watchlist", "function dates(){", "  const day0=D.to,N=ago(day0,end)") + f"}}\ndates();const out=[T_.dueh,T_.duen].map(t=>t{PLAIN});", [dict(D=dict(to="2026-12-31", last_year=1, cal=c)) for c in cals], PUT + frame)
     assert [h for h, _ in got] == ["Nothing is announced for your shares.", "Nothing was announced for your shares by 23 December.", "Nothing was announced for your shares by 24 December.", "No meeting is announced for your shares."]
-    assert [n for _, n in got] == ["The calendar reaches 14 February for meetings and 21 January for dividends, splits and other ex-dates, as announced so far.",
-                                   "The calendar reaches 14 February for meetings announced by 23 December and 21 January for dividends, splits and other ex-dates, as announced so far.",
-                                   "The calendar reaches 14 February for meetings and 14 January for dividends, splits and other ex-dates, as announced by 24 December.",
-                                   "The calendar reaches 14 February for meetings, as announced so far; dividends, splits and other ex-dates could not be read."]
+    assert [n for _, n in got] == ["The calendar reaches 14 February for meetings and 21 January for the days on which a dividend, a split or the like takes effect, as announced so far.",
+                                   "The calendar reaches 14 February for meetings announced by 23 December and 21 January for the days on which a dividend, a split or the like takes effect, as announced so far.",
+                                   "The calendar reaches 14 February for meetings and 14 January for the days on which a dividend, a split or the like takes effect, as announced by 24 December.",
+                                   "The calendar reaches 14 February for meetings, as announced so far; the days on which a dividend, a split or the like takes effect are missing today."]
 
 
 # ── the index's file: the trading days ────────────────────────────────────────

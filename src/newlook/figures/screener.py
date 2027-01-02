@@ -46,6 +46,9 @@ OPEN = ("s", "n", "sec", "size", "c1", "c3", "c6", "c12", "ahead1", "ahead6", "a
         "stuck", "mix", "dd", "d50", "d200", "room", "full", "lender", "ind", "yn", "then", "pday", "bore", "np1", "np0", "past")
 
 
+ODD_TAX = "not compared"
+
+
 def _version() -> str:
     return version.of("screener", FILES)
 
@@ -135,6 +138,22 @@ def lines(t: dict, rules) -> tuple[float | None, str | None]:
 
 # ── a month ago ───────────────────────────────────────────────────────────────
 
+def own_days(px: pd.DataFrame, index: pd.Series, day: pd.Timestamp, months: tuple[int, ...]) -> dict[str, dict[int, float]]:
+    """{share that did not trade on a day its change is counted from or to: the market's change between the share's own closes}, as on its own page: a
+    change from the close of a week before is not set against the market's from the day itself."""
+    px = px[:day]
+    firsts = {m: px.index[max(px.index.searchsorted(day - pd.DateOffset(months=m), side="right") - 1, 0)] for m in months}
+    out = {}
+    for s in px.columns[px.loc[[*firsts.values(), px.index[-1]]].isna().any()] if len(px) and len(index) else []:
+        p = px[s].dropna()
+        if p.empty:
+            continue
+        last, end = p.index[-1], everybody.market_at(index, p.index[-1])
+        start = {m: p[:last - pd.DateOffset(months=m)] for m in months}
+        out[s] = {m: float(end / index.asof(a.index[-1]) - 1) * 100 if len(a) else float("nan") for m, a in start.items()}
+    return out
+
+
 def fitted(px: pd.DataFrame, rupees: pd.DataFrame, index: pd.Series, day: pd.Timestamp) -> dict[str, set[str] | None]:
     """{share: the steps of the filters it fitted at the closes of `day`}, by the tests of today; None with fewer than 63 closes then."""
     from src.core.config import HIGH_52W_MIN_OBSERVATIONS
@@ -149,6 +168,7 @@ def fitted(px: pd.DataFrame, rupees: pd.DataFrame, index: pd.Series, day: pd.Tim
     was = {m: q[:day - pd.DateOffset(months=m)].ffill().iloc[-1] for m in (1, 3, 6, 12)}
     moved = {m: (last / was[m] - 1) * 100 for m in was}
     ix = everybody.market_moved(index, day, (1, 6, 12))
+    own = own_days(q, index, day, (1, 6, 12))
     usual = shares.usual_day(rupees[:day])
     out: dict[str, set[str] | None] = {}
     for s in px.columns:
@@ -164,7 +184,7 @@ def fitted(px: pd.DataFrame, rupees: pd.DataFrame, index: pd.Series, day: pd.Tim
         for m, vs in ((1, (10, 25)), (3, (10, 25)), (6, (25, 50, 100)), (12, (25, 50, 100))):
             g = moved[m][s]
             if pd.notna(g):
-                o |= ({f"c{m}d"} if g < 0 else set()) | {f"c{m}u{v}" for v in vs if g >= v} | ({f"ahead{m}"} if m != 3 and g > ix[m] else set())
+                o |= ({f"c{m}d"} if g < 0 else set()) | {f"c{m}u{v}" for v in vs if g >= v} | ({f"ahead{m}"} if m != 3 and g > own.get(s, ix)[m] else set())
         o |= {f"traded{v}" for v in (5, 10, 30, 100) if usual.get(s, 0) >= v}
         out[s] = o
     return out
@@ -172,12 +192,12 @@ def fitted(px: pd.DataFrame, rupees: pd.DataFrame, index: pd.Series, day: pd.Tim
 
 # ── the rows ──────────────────────────────────────────────────────────────────
 
-def _first_day(s: str, sh: listed.Listed, px: pd.DataFrame, day: pd.Timestamp) -> str | None:
-    """That a share was listed within the year, by the exchange's own date; one whose prices reach further back was traded elsewhere before."""
-    first, on = px[s].first_valid_index(), sh.nse["first"].get(s)
+def _first_day(s: str, sh: listed.Listed, first: pd.Timestamp, day: pd.Timestamp) -> str | None:
+    """That a share was listed within the year, by the exchange's own date; one whose prices (from `first` on) reach further back was traded elsewhere before."""
+    on = sh.nse["first"].get(s)
     ago = day - pd.DateOffset(years=1)
     if on is None or pd.isna(on):               # a trust stands on another list of the exchange: its first price tells
-        return f"listed {iso(first)}" if first is not None and first > ago else None
+        return f"listed {iso(first)}" if first > ago else None
     if on <= ago:
         return None
     return ("listed " if first >= on - pd.Timedelta(days=3) else "listed here, traded elsewhere before ") + iso(on)
@@ -205,52 +225,60 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
     then = fitted(px, rupees, index, month)
     q = profits.read()
     end = profits.quarter_of(q, day)
-    sector = {**fetch_sector_map(), **{s: t.get("Industry") for s, t in of.items() if not fetch_sector_map().get(s)}}
+    sector = fetch_sector_map()
+    sector = {**sector, **{s: t.get("Industry") for s, t in of.items() if not sector.get(s)}}
     short = {s: names.sector(sector.get(s)) for s in of}
     inputs = price_to_profit.site_inputs(day, last_close(px, day), px)
     money = shares.earned([s for s in of], q, end, inputs, {s for s in of if short[s] == "Finance"})
+    not_compared(money, q, end)
     held = fetch_levels_map()
     levels = {s: [v for c in ("NSE_Industry", "NSE_Basic_Industry") if (v := held.get(c, {}).get(s))] for s in of}
     fine = sorted({v for vs in levels.values() for v in vs})
     nth = {v: i for i, v in enumerate(fine)}
     mix = best_mix_now(tm.prices, tm.ranking, tm.system)
     ix = everybody.market_moved(index, day, (1, 3, 6, 12))
+    own = own_days(px, index, day, (1, 3, 6, 12))
     rules, out, edge = tm.rules, {}, {}
     back = {n: o for o, n in sh.new_code.items()}
+    large = all_.changed[(all_.changed["kind"] == "dividend") & (all_.changed["status"] == "ok") & (all_.changed["date"] > day - pd.DateOffset(years=1)) & (all_.changed["date"] <= day)]
+    paid = {back.get(s, s): iso(d) for s, d in zip(large["code"], large["date"])}            # the fall of that day stands in our closes, as Data says (its first fault)
     delivery = {back.get(s, s) for s, v in sh.nse["series"].items() if v in listed.FOR_DELIVERY}
+    there = px.notna().to_numpy()                # of each share's closes the first, the last and how many
+    spans = {s: (px.index[a], px.index[len(px) - 1 - z], int(n)) for s, a, z, n in zip(px.columns, there.argmax(axis=0), there[::-1].argmax(axis=0), there.sum(axis=0)) if n}
     for s, t in of.items():
-        if s not in px.columns or not px[s].notna().any():
+        if s not in spans:
             continue
-        m, below, p = money[s], shown(t["% High"]), px[s].dropna()
+        m, below, mk, (first, last, closes) = money[s], shown(t["% High"]), own.get(s, ix), spans[s]
         young, ret = below is None, {k: None if pd.isna(t[f"{k}M Return"]) else float(t[f"{k}M Return"]) * 100 for k in MONTHS}
+        p = px[s].dropna() if young else None
         room, line = lines(t, rules)
         exact = {"below": t["% High"], **{f"c{k}": ret[k] for k in (1, 3, 6, 12)}, **m.pop("exact"), "traded": usual.get(s)}
         fails = [w for w, ok in (("high", t["Near 52W High"]), ("average", t["Above 50 EMA"])) if not bool(ok)]
         gone = [k for d, k in inputs.parted.get(s, ()) if d > day - SPLITS]
         full = s in main
         b = dict(m, s=s, n=sh.name(s), sec=short[s], size=shares.size_of(t.get("Indices")), below=below, close=num(t["CMP"], 2), value=num(t["Market Cap (Cr)"], 0),
-                 **{f"c{k}": shown(ret[k]) for k in MONTHS}, **{f"vs{k}": None if ret[k] is None else shown(ret[k] - ix[k]) for k in (1, 3, 6, 12)},
-                 **{f"ahead{k}": None if ret[k] is None or ix[k] != ix[k] else int(ret[k] > ix[k]) for k in (1, 6, 12)}, traded=shown(usual.get(s)), busy=int(t["Volume"] == "High"),
+                 **{f"c{k}": shown(ret[k]) for k in MONTHS}, **{f"vs{k}": None if ret[k] is None else shown(ret[k] - mk[k]) for k in (1, 3, 6, 12)},
+                 **{f"ahead{k}": None if ret[k] is None or mk[k] != mk[k] else int(ret[k] > mk[k]) for k in (1, 6, 12)}, traded=a_day(usual.get(s)), busy=int(t["Volume"] == "High"),
                  high=None if young else high.get(s), low=None if young else low.get(s), yn=shares.since_first(p) if young else "", passes=int(not fails), fails=fails,
                  full=int(full), stuck=0, since=None, last=None, mix=int(mix.rank[s]) if full and s in mix.rank.index else None, dd=num(t["Max DD 12M"]), d50=shown(t["% 50 EMA"], 2), d200=shown(t.get("% 200 EMA"), 2),
                  room=room, line=line, past=int(room is not None and room < 0), ind=[nth[v] for v in dict.fromkeys(levels[s])],
-                 then=None if then[s] is None else sum(1 << i for i, k in enumerate(STEPS) if k in then[s]), pday=None if p.index[-1] == day else iso(p.index[-1]),
+                 then=None if then[s] is None else sum(1 << i for i, k in enumerate(STEPS) if k in then[s]), pday=None if last == day else iso(last),
                  # what an opened row and the file say besides
-                 day=num(usual_move.get(s)), hdate=str(t["52W High Date"])[:10] if not young else None, hi=num(t["52W High"], 2), sess=len(p), sp=spark[s][0], lo=spark[s][1],
+                 day=num(usual_move.get(s)), hdate=str(t["52W High Date"])[:10] if not young else None, hi=num(t["52W High"], 2), sess=closes, sp=spark[s][0], lo=spark[s][1],
                  e50=shown(t["CMP"] / (1 + t["% 50 EMA"] / 100), 2), e200=None if pd.isna(t.get("% 200 EMA")) else shown(t["CMP"] / (1 + t["% 200 EMA"] / 100), 2),
                  **{f"sh{k}": shown(t[f"{k}M Sharpe"], 3) for k in MONTHS}, **{f"dd{k}": num(t[f"Max DD {k}M"]) for k in (1, 3, 6, 9)}, filled=num(t["FFill %"]), nh1=None if young else int(many.at[s, "1M"]),
                  nh3=None if young else int(many.at[s, "3M"]), per=int(t["Horizons Scored"]), pers=num(t.get("Persistence")), top=num(p.max(), 2) if young else None, tdate=iso(p.idxmax()) if young else None,
                  quiet=None, quiet1=None, below20=None, score=num(t["Score"], 4))
         if s in quiet:
             v = min(quiet[s][0], float(usual.get(s)) if pd.notna(usual.get(s)) else quiet[s][0])
-            b["quiet"], b["quiet1"] = num(v, 1 if v < 9.95 else 0), int(quiet[s][1])
+            b["quiet"], b["quiet1"] = a_day(v) if v < .1 else num(v, 1 if v < 9.95 else 0), int(quiet[s][1])
         if not young and pd.notna(later.get(s)):
             soon = (float(t["CMP"]) / max(float(later[s]), float(t["CMP"])) - 1) * 100
             b["below20"] = shown(soon) if soon - float(t["% High"]) >= 5 else None
         if not full:            # the profit of a share outside the 750 is not checked: its growth alone is said
             b |= {k: None for k in ("share", "share_why", "bore", "keeps", "keeps_before", "kbx", "tiny", "times", "timesx", "times_why", "times_wo", "times_kind", "q8", "profit_why", "other", "other_was")} | {"loss_without_other": False}
-        b["marks"] = old_prices(b["pday"], t["FFill %"]) + shares.flags(b, place_from=int(t["Horizons Scored"]), listed=_first_day(s, sh, px, day),
-                                                                         split_off=min(gone) if gone else None, delivery=s in delivery, full=full)
+        b["marks"] = old_prices(b["pday"], t["FFill %"]) + shares.flags(b, place_from=int(t["Horizons Scored"]), listed=_first_day(s, sh, first, day),
+                                                                         split_off=min(gone) if gone else None, delivery=s in delivery, full=full) + ([f"a very large dividend of {paid[s]}"] if s in paid else [])
         for k, steps in EDGES.items():
             v, e = b[k], exact[k]
             if v is not None and e is not None and pd.notna(e) and any((v >= x) != (e >= x) for x in steps) or (v is not None and v == 0 and e is not None and e < 0):
@@ -263,6 +291,27 @@ def rows(lists: dict[str, systems.System | None], all_: everybody.Everybody, px:
     if mix.why:
         logger.info("New look: Best mix is not on the Screener (%s).", mix.why)
     return out, {"end": end, "ix": {str(k): num(v) for k, v in ix.items()}, "edge": edge, "fine": fine, "spark": ends, "filed": filed, "grew": [sum(a >= 20 and b >= 20 for a, b in grew.values()), len(grew)]}
+
+
+def a_day(crore) -> float | int | None:
+    """What is traded a day, ₹ crore. Under ten lakh as it is, and the page says it in lakh: "0.0" would say that nothing is."""
+    return num(crore, 4) if crore is not None and 0 < crore < .1 else shown(crore)
+
+
+def not_compared(money: dict[str, dict], q: pd.DataFrame, end: pd.Timestamp | None) -> None:
+    """Takes out of `money` (shares.earned) the growth of a profit whose quarter, or the one a year before, bore a tax under 0 or over 60 of 100: the
+    one profit rule counts the usual 25 for it, so what is left is no profit to compare. The stock page says "not compared" of the same quarters.
+    A loss as filed stays one. Beside it stand the two profits as filed."""
+    if end is None:
+        return
+    two = q[q["quarter_end"].isin([end, profits.year_before(end)])]
+    for s in profits.odd_tax(q, end)["symbol"].unique():
+        m = money.get(s)
+        if m is None or not (m["profit_why"] is None or (m["np1"] is not None and m["profit_why"] in ("loss now", "loss a year ago"))):
+            continue
+        filed = two[two["symbol"] == s].drop_duplicates("quarter_end", keep="last").set_index("quarter_end")["net_profit"]
+        m |= {"profit": None, "profit_why": ODD_TAX, "share": None, "share_why": ODD_TAX, "bore": None, "np1": shown(filed.get(end)), "np0": shown(filed.get(profits.year_before(end))),
+              "exact": m["exact"] | {"profit": None}}
 
 
 def quarters_of(row: dict[str, dict]) -> list[list]:
@@ -299,6 +348,8 @@ def highest(lists: dict, px: pd.DataFrame, sh: listed.Listed, day: pd.Timestamp)
     if long is None or long.empty:
         long = px.iloc[:, :0]
     long = long[:day]
+    late = px[px.index > long.index[-1]] if len(long) else px.iloc[:0]                          # the exchange's long file is a day or more behind on most evenings
+    long = pd.concat([long, late.reindex(columns=long.columns).dropna(how="all")])
     nothing = {"ev": None, "evd": None, "evw": "day", "ath": None}
     out: dict[str, dict] = {}
     for s, high, on, below, source in zip(whole["Symbol"], whole["ATH"], whole["ATH Date"], whole.get("% ATH", whole["ATH"]), whole.get("ATH Source", whole["ATH"])):
@@ -428,7 +479,7 @@ def make(site: Any, first: bool = False) -> dict:
     for s, b in row.items():                    # one price all day, the lowest allowed: since when, and what still changed hands
         n = limits.run(s, "L", True)
         if n:
-            b |= {"stuck": 1, "since": iso(pd.DatetimeIndex(all_.sessions)[pd.DatetimeIndex(all_.sessions) <= day][-n]), "last": num(rupees[s].get(day), 2) if s in rupees else None}
+            b |= {"stuck": 1, "since": iso(pd.DatetimeIndex(all_.sessions)[pd.DatetimeIndex(all_.sessions) <= day][-n]), "last": a_day(rupees[s].get(day)) if s in rupees else None}
     order = {SHORT[k]: [q for q in in_order(y) if q[0] in row] for k, y in have.items()}
     for k, y in have.items():                   # the places two and six months ago, and those among the shares that passed: in each list its own, for the file
         for s, *ago in zip(y.ranking["Symbol"], *(y.ranking.get(f"Rank (-{m}M)", pd.Series(float("nan"), index=y.ranking.index)) for m in (2, 6))):

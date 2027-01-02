@@ -63,6 +63,21 @@ def at(s: pd.Series, day: pd.Timestamp | None, digits: int = 1) -> float | None:
     return to_show(v.iloc[-1], digits) if len(v) else None
 
 
+def big_day(s: pd.Series, day: pd.Timestamp, limit: float = 3, gap: int = 365) -> dict | None:
+    """The move of `day` when it is `limit` percent or more and no day of the year before moved as far the same way (16 days from 2015 to
+    2026); `since`: the last day that did, None when none did since the closes begin. Such a day is the page's headline (S422)."""
+    move = (s / s.shift(1) - 1).dropna() * 100
+    if not len(move) or move.index[-1] != day or abs(move.iloc[-1]) < limit:
+        return None
+    now = move.iloc[-1]
+    before = move.iloc[:-1]
+    as_far = before[before <= now] if now < 0 else before[before >= now]
+    since = as_far.index[-1] if len(as_far) else None
+    if since is not None and (day - since).days < gap or since is None and (day - s.index[0]).days < gap:
+        return None
+    return {"pct": number(now), "since": iso(since), "begins": s.index[0].year}
+
+
 def year_on_year(s: pd.Series, day: pd.Timestamp | None) -> float | None:
     if day is None or not len(s[:day - pd.DateOffset(years=1)]):
         return None
@@ -128,7 +143,7 @@ def earning(q: pd.DataFrame, history: dict, prices: pd.DataFrame, since: pd.Time
         both = a.notna() & b.notna()
         if both.sum() < 100:
             continue
-        rows.append([iso(d), number((a > b)[both].mean() * 100, 0), number(((a / b - 1) * 100)[both & (b > 0)].median(), 0), int(both.sum())])
+        rows.append([iso(d), number((a > b)[both].mean() * 100, 0), number(((a / b - 1) * 100)[both & (b > 0)].median(), 4), int(both.sum())])
     twelve = core.four()
     base = None if since is None else max((d for d in twelve.index if d - pd.Timedelta(days=45) <= since), default=None)     # the quarter that ended with the record
     fifths = None
@@ -139,7 +154,7 @@ def earning(q: pd.DataFrame, history: dict, prices: pd.DataFrame, since: pd.Time
         ok = (a > 0) & b.notna()
         if ok.sum() >= 200:
             group = pd.qcut((b / a - 1)[ok], 5, labels=False)
-            fifths = {"rows": [number(v, 0) for v in moved[ok].groupby(group).median()], "of": int(ok.sum())}
+            fifths = {"rows": [number(v, 4) for v in moved[ok].groupby(group).median()], "of": int(ok.sum())}
     return {"rows": rows[-9:], "quarter": iso(end), "fifths": fifths, "core": twelve} if rows else None
 
 
@@ -343,7 +358,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     if not all(histories.values()):
         logger.warning("New look, Market: who was in the indices is not known (membership_history.json): nothing is counted over their companies.")
     own = former_members.with_former_members(tm.deep, histories[MARKET])
-    px, reach = past_prices.daily(own, set().union(*(ever_members(h) for h in histories.values())), "2008-01-01")
+    px, reach = past_prices.daily(own, set().union(*(ever_members(h) for h in histories.values())), "2008-01-01", filed=True)
     masks = {k: member_mask(h, px.index[px.index >= pd.Timestamp(h["baseline"]["date"])] if h else px.index, [c for c in px.columns if c in ever_members(h)])
              for k, h in histories.items()}
     today, sessions = masks[MARKET].iloc[-1], px.index
@@ -356,6 +371,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["index"] = mf.index_today(market, market.index[-1]) if len(market) else None
     out["index500"] = None if not len(broad) else {"close": number(broad.iloc[-1], 2), "below": number((broad.iloc[-1] / broad.max() - 1) * 100), "one_day": number((broad.iloc[-1] / broad.iloc[-2] - 1) * 100)}
     out["moved"] = sp.of_the_day(px, today, day)
+    out["big_day"] = big_day(broad, day)
     out["wait"] = None if not len(broad) else {"rows": ip.below_record(broad), "waits": ip.waits(broad), "record": iso(broad.idxmax()), "since": iso(broad.index[0]),
                    "others": {n: iso(until(closes.get(k), day).idxmax()) for n, k in SIZES if k in closes and len(until(closes.get(k), day))}}
     for name, count in (("year", ip.by_year), ("falls", ip.ten_falls), ("quick", ip.quick_falls), ("years_kept", ip.years_kept), ("start", ip.by_start), ("saving", ip.saving), ("loss", ip.seen_a_loss)):
@@ -374,7 +390,11 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
 
     # how many shares rise
     b_tm, b_500 = (f[:day] if (f := breadth(u)) is not None else pd.DataFrame(columns=["above_200", "above_50"], index=pd.DatetimeIndex([]), dtype=float) for u in ("total_market", "nifty500"))
-    b_tm, b_500 = sp.unrounded(b_tm, px, masks[MARKET]), sp.unrounded(b_500, px, masks[BROAD])
+    above, can = sp.above_average(px)
+    recent = px[day - pd.DateOffset(months=27):][[c for c in px.columns if c in today.index[today]]]
+    hi, lo, _ = mq._hl_flags(recent) if len(recent.columns) else (recent, recent, None)
+    b_tm, b_500 = (sp.to_day(sp.unrounded(f, px, masks[k]), px, masks[k], day) for f, k in ((b_tm, MARKET), (b_500, BROAD)))
+    px = past_prices.on_ours(px, own)           # the counts above are the file's; the changes of the shares from here on are those of every page
     line = lambda f, i, cut: [[iso(d), to_show(i[d], 1), to_show(f.at[d, "above_200"], 1), to_show(f.at[d, "above_50"], 1)] for d in cut if d in i.index]  # noqa: E731
     wide = ip.thinned(b_500["above_200"]).index if len(b_500) else []
     out["breadth"] = {
@@ -408,7 +428,6 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
                   "cases": sp.gaps(gap, px, masks[BROAD], broad)} if len(gap) else None
 
     # sizes
-    above, can = sp.above_average(px)
     level = {k: until(closes.get(k), day) for _, k in SIZES}
     quarter = profits.quarter_of(q, day)
     start = None if quarter is None else mf.on_or_before(sessions, quarter)
@@ -459,8 +478,6 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     sums = earn.pop("core") if earn else None
     in_first = [s for s in members[12] if ind and groups.get(s) == ind[0][0]]
     out["leads"] = leading_sector(ind, closes, pe, sums, quarter, in_first if ind and ind[0][0] not in NARROWER else members[12], ago[12], day)
-    recent = px[day - pd.DateOffset(months=27):][[c for c in px.columns if c in today.index[today]]]
-    hi, lo, _ = mq._hl_flags(recent) if len(recent.columns) else (recent, recent, None)
     fresh = sp.lately_new(hi, lo, list(today.index[today]), groups) if len(recent.columns) else {}
     out["sectors"] = {"rows": [[names.sector(k), m, n] for k, m, n in ind], "fresh": {names.sector(k): v for k, v in fresh.items()}}
     out["earning"] = earn

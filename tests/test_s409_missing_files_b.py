@@ -203,6 +203,7 @@ def test_market_says_the_day_of_a_count_of_shares_that_is_late(world, monkeypatc
     counted = pd.DataFrame({"above_200": 60.0, "above_50": 50.0}, index=DAYS[:DAYS.get_loc("2026-12-24") + 1])
     counted.loc["2024-01-02":"2024-02-01", "above_200"] = counted.loc["2026-10-08":, "above_200"] = 35.0
     monkeypatch.setattr("src.engine.pit_breadth.load", lambda *_: counted)
+    monkeypatch.setattr("src.newlook.lib.share_past.to_day", lambda file, *_: file)          # nor can the day be counted from its prices (S415)
     spell, signs = words_of_market(market(world), "breadthSpell", "sevenSigns")
     assert "has not been back at 55 since: 56 trading days to 24 December. In" in spell and "so far" not in spell
     assert "now" in signs and signs.count("on 24 December ") == 2, signs
@@ -358,8 +359,8 @@ def data_page(**other) -> dict[str, str]:
 
 def test_data_with_all_its_files():
     told = data_page()
-    assert told["steps"].startswith("None is needed now. 1 looked like a split") and "1 of the 2 paid in 12 months" in told["div"] and "begins on 14 October 2021." in told["begin"]
-    assert told["failedw"].startswith("Today’s members are in it") and "Only 263 of today’s 500 traded then." in told["failedn"]
+    assert told["steps"].startswith("No price needs such a correction now. 1 looked like a split") and "1 of the 2 paid in 12 months" in told["div"] and "begins on 14 October 2021." in told["begin"]
+    assert told["failedw"] == "Counted with today’s members the past looks better than it was, mostly because they are in it for having grown. Leaving out the failed ones adds about 2 points a year." and "Only 263 of today’s 500 traded then." in told["failedn"]
 
 
 def test_data_says_what_it_cannot_know():
@@ -390,7 +391,7 @@ def past_of_the_guide(monkeypatch, tmp_path, history: dict, h500: dict) -> dict:
     monkeypatch.setattr(disk_memo, "get", lambda name, key, build, **_: build())
     monkeypatch.setattr(version, "held", lambda name: tmp_path / name)
     monkeypatch.setattr(version, "long_file", lambda: "1")
-    monkeypatch.setattr(past_prices, "daily", lambda *_: (own, days[-1]))
+    monkeypatch.setattr(past_prices, "daily", lambda *_, **__: (own, days[-1]))
     return guide_counts.asked(own, history, h500)
 
 

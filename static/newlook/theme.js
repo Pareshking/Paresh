@@ -18,8 +18,17 @@ const sg=(v,p=1)=>v==null?NA:(Math.abs(v)<.5*10**-p?'':v>0?'+':'\u2212')+bigNum(
 const un=(v,p=1)=>v==null?NA:bigNum(v,p)+'%';
 const pt=v=>Math.abs(v).toFixed(1);
 const NUM=['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'],num=n=>NUM[n]??String(n),cap=s=>s[0].toUpperCase()+s.slice(1);
-/* the chosen list in an address, the same three words on every page: ?list=total, nifty1000, small. listWord(k): the word to write. listAsked(): what the address asks for, or null; older words are still understood */
-const listWord=k=>({tm:'total',n1000:'nifty1000'})[k]||k,listAsked=(v=new URLSearchParams(location.search).get('list'))=>({total:'tm',tm:'tm',total_market:'tm',nifty1000:'n1000',n1000:'n1000',nifty_1000:'n1000',small:'small',smaller_companies:'small'})[v]||null;
+/* the list of smaller companies chose from others until December 2026: 11 of the 17 sold on 31 December left for that alone (S415) */
+const SMALLPOOL='Until December 2026 this list chose from companies worth ₹2,000 crore or more outside the 750; since the check of 30 December from those worth ₹1,000 crore or more outside the Nifty 1000.';
+/* the chosen list in an address, the same three words on every page: ?list=total, nifty1000, small. listWord(k): the word to write. listAsked(): what the address asks for, or null; older words are still understood, in any letters, and those of the site before (?sys=nano, 1000) */
+/* hashId(): the part of a page the address names, '' when it names none or cannot be read (a % that is no code stopped eight pages) */
+const hashId=()=>{try{return decodeURIComponent(location.hash.slice(1))}catch{return ''}};
+const listWord=k=>({tm:'total',n1000:'nifty1000'})[k]||k,listAsked=(v=(q=>q.get('list')||q.get('sys'))(new URLSearchParams(location.search)))=>({750:'tm',1000:'n1000',nano:'small',total:'tm',tm:'tm',total_market:'tm',nifty1000:'n1000',n1000:'n1000',nifty_1000:'n1000',small:'small',smaller_companies:'small'})[String(v||'').toLowerCase()]||null;
+/* the list a reader chose goes with him: kept in his browser for the other pages, and written into the address, so that Back, a reload and a link he sends open it (S415). listFirst(): what a page starts
+   with: the list of the address; where the address says nothing the one this entry of the history was seen with (Back: another list may have been chosen since, S422), then the kept one, which it then says;
+   else Total Market, which every link to a part of a page or a choice means */
+const listKeep=k=>{try{localStorage.setItem('list',k)}catch{}const u=new URL(location.href);u.searchParams.delete('sys');u.searchParams.set('list',listWord(k));try{history.replaceState({...history.state,list:k},'',u);const f=window.__newlook;if(f)f.S.search=location.search/* the page is drawn with it already: a tap on a tab draws nothing again */}catch{}};
+const listFirst=()=>{let k=listAsked();if(!k&&!location.search&&!location.hash){k=listAsked(history.state?.list||'');if(!k){try{k=listAsked(localStorage.getItem('list')||'')}catch{}if(k)listKeep(k);else try{history.replaceState({...history.state,list:'tm'},'',location.href)}catch{}}}return k||'tm'};
 /* a number with the commas of India and p figures after the point: the same words as toLocaleString('en-IN',{both digits: p}) (2 million numbers compared, ties among them), without its rules, which take a phone 15 ms to read for each p */
 const NFIN=[],inIN=(v,p=0)=>{const a=Math.abs(v),s=a+'';if(!(a<1e13)||s.includes('e'))return(NFIN[p]??=new Intl.NumberFormat('en-IN',{minimumFractionDigits:p,maximumFractionDigits:p})).format(v);
   let[i,f='']=s.split('.');if(f.length>p){const up=f[p]>'4';f=f.slice(0,p);if(up){const n=(+(i+f)+1+'').padStart(p+1,'0');i=n.slice(0,n.length-p);f=p?n.slice(-p):''}}else f=f.padEnd(p,'0');
@@ -29,7 +38,7 @@ const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
 const cr=v=>'\u20B9'+(v<10?v.toFixed(1):Math.round(v).toLocaleString('en-IN'))+'\u00a0Cr';
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const ico=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
+const ico=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const howto=t=>`<p class="read"><b>How to read it:</b> ${t}</p>`,capt=t=>`<p class="read">${cap(t)}</p>`;
 const phone=matchMedia('(max-width:47.99em)');
 /* a list that holds no share at all, as at the end of October 2008: e is emptied() of src/newlook/lib/book_figures.py. The same words on Dashboard, Actions and Portfolio */
@@ -81,7 +90,7 @@ const QUEUE=(()=>{
   const wait=p=>{holds++;const ok=()=>{holds--;next()};p.then(ok,ok)};
   /* what was measured before the letters came is measured once more with them: on the screen and above it at once, the rest in its turn */
   let late=null;const letters=(h,f,read)=>{if(document.fonts.status==='loaded')return;if(!late){late=[];wait(document.fonts.ready.then(()=>{L.push(...late);late=null;down(innerHeight)}))}late.push({h,f,read,own:1})};
-  const target=()=>{try{return location.hash.length>1&&document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}};
+  const target=()=>{const h=hashId();return h&&document.getElementById(h)};
   /* the script has ended. A plain visit: what is on the screen is drawn just before the browser paints, as a task of its own. A visit to a part, a way back or a reload: everything down to there at once, before the browser looks for the place */
   queueMicrotask(()=>{first=false;wait(document.fonts.ready.then(()=>{}));const n=performance.getEntriesByType?.('navigation')[0]?.type,e=target(),back=n&&n!=='navigate';let begun=false;
     const start=()=>{if(begun)return;begun=true;down(innerHeight);if(back){sort();run(L.filter(q=>!q.s))}else if(e)to(e);next()};
@@ -154,6 +163,12 @@ function frame(host,o){
     /* the letters came later: the room is measured once more, with them */
     if(keep)QUEUE.letters(host,m=>host.contains(rd)?keep(m):null,()=>host.contains(rd)&&read())}},read);
 }
+/* a tall picture on a phone: when the line of figures above it has left the screen, a touch brings that line to the upper edge, over the picture; nothing else moves. It goes back when
+   the touched place leaves the screen or something else is touched (S422: fourteen pictures of 578 to 854 px were read blind) */
+const barFoot=()=>Math.max(0,$('#bar')?.getBoundingClientRect().bottom||0),nearRd=h=>{$('.rd',h).style.insetBlockStart=barFoot()+'px'};
+addEventListener('pointerdown',e=>{const h=e.target.closest?.('figure.viz');$$('.rd-far').forEach(q=>q.closest('figure')!==h&&q.classList.remove('rd-far'));const r=h&&phone.matches&&e.target.closest('.plot')&&$('.rd:not(.held)',h);if(!r||r.parentElement!==h)return;
+  if(r.classList.contains('rd-far')||r.getBoundingClientRect().top<barFoot()){r.classList.add('rd-far');nearRd(h)}},{capture:true,passive:true});
+addEventListener('scroll',()=>$$('.rd-far').forEach(q=>{const h=q.closest('figure'),c=$('.cur',h)?.getBoundingClientRect();if(!c||!c.height||c.bottom<q.getBoundingClientRect().bottom||c.top>innerHeight)q.classList.remove('rd-far');else nearRd(h)}),{passive:true});
 let uid=0;
 function under(host,o){
   if(!o.how&&!o.cap&&!o.table&&!o.turns)return;
@@ -166,7 +181,7 @@ function under(host,o){
 function folded(t0,label){
   const wr=el('div','scroll');wr.tabIndex=0;wr.setAttribute('role','region');wr.setAttribute('aria-label','Figures: '+label.split(/[.:]/)[0]);
   wr.fill=()=>{const t=el('table'),hd=el('tr');t0.head.forEach(h=>{const c=el('th','',h);c.scope='col';hd.append(c)});const th=el('thead');th.append(hd);t.append(th);
-    const tb=el('tbody');t0.rows.forEach(r=>{const tr=el('tr');r.forEach((v,i)=>{const c=el(i?'td':'th','',v);if(!i)c.scope='row';tr.append(c)});tb.append(tr)});t.append(tb);wr.append(t)};
+    const tb=el('tbody');t0.rows.forEach(r=>{const tr=el('tr');r.forEach((v,i)=>{const c=el(i?'td':'th','',v);if(!i)c.scope='row';tr.append(c)});tb.append(tr)});t.append(tb);wr.append(t);wr.classList.toggle('short',[...tb.rows].every(r=>r.cells[0].textContent.length<15))};
   return wr;
 }
 /* ---------- drawing: small pieces of SVG as text. x to the right, y down, both in px ---------- */
@@ -183,27 +198,35 @@ const dot=(x,y,c,r=5)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r
 /* a line's end or reading point: a small upright bar, because a round dot is always one share */
 const tip=(x,y,c)=>`<rect x="${(x-2.5).toFixed(1)}" y="${(y-7).toFixed(1)}" width="5" height="14" rx="2" style="fill:${c};stroke:var(--bg);stroke-width:2;paint-order:stroke"/>`;
 /* the shares the reader ticked, kept on this device under one name for the whole site; each is ringed wherever it is drawn */
-let mine=new Set(JSON.parse(store.get('mine')||'[]'));
+/* a list the browser kept: lines without the form of one are left out; null: none is kept */
+const keptList=k=>{try{const v=JSON.parse(store.get(k)||'null');return Array.isArray(v)?v.filter(x=>k==='mine'?typeof x==='string':typeof x?.c==='string'):null}catch{return null}};
+let mine=new Set(keptList('mine')||[]);
+/* another tab changed them: taken over here, or the next tick would write this tab's older list over it (S415) */
+addEventListener('storage',e=>{if(e.key!=='mine'&&e.key!==null)return;const a=keptList('mine')||[];mine.clear();a.forEach(c=>mine.add(c));document.querySelectorAll('[data-mine]').forEach(c=>c.classList.toggle('on',mine.has(c.dataset.mine)));document.querySelectorAll('input[data-hold]').forEach(i=>i.checked=mine.has(i.dataset.hold))});
 const ring=(s,x,y,r)=>`<circle class="mine${mine.has(s)?' on':''}" data-mine="${s}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/>`;
 /* the one list of the reader's shares. mine: the codes he holds. The Watchlist keeps its own rows beside it ('watch': {c code, h held, d day it was put in}); a page that changes mine calls keepMine(day of the prices), and both are written, so that no page forgets what another was told */
-const keepMine=on=>{store.set('mine',JSON.stringify([...mine]));let w=null;try{w=JSON.parse(store.get('watch')||'null')}catch{}if(!Array.isArray(w)){if(!mine.size)return;w=[]}
+const keepMine=on=>{store.set('mine',JSON.stringify([...mine]));let w=keptList('watch');if(!w){if(!mine.size)return;w=[]}
   w.forEach(x=>{x.h=mine.has(x.c)});mine.forEach(c=>{if(!w.some(x=>x.c===c))w.push({c,h:true,d:on})});store.set('watch',JSON.stringify(w))};
 /* a share's name as a link to its own page: the class .nl. Its address stands here, once. more: what else the link carries, as 'data-go="…"'; small: a second line inside it */
 const toShare=c=>'stock?stock='+encodeURIComponent(c);
 const shareLink=(c,name,small='',more='')=>`<a class="nl" href="${toShare(c)}" ${more}><span>${name}</span>${small?`<small>${small}</small>`:''}</a>`;
 /* signs a page may not have in its own drawer: a file to take along (never the arrow down, which means "further down this page"), the glass of a field */
 {const S={'i-file':'<symbol id="i-file" viewBox="0 0 20 20"><path d="M4.5 2.4h7l4 4.2v11h-11Z M11.3 2.6v4.2h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.4 10.6h5.2M7.4 13.8h5.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>','i-find':'<symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>'},d=$('symbol')?.parentNode;if(d)for(const k in S)if(!document.getElementById(k))d.insertAdjacentHTML('beforeend',S[k])}
+/* the words of a picture of many shares, for who listens: the first three, and where the others are read; two thousand letters in one breath help nobody */
+const firstOf=(A,n=3)=>A.slice(0,n).join('; ')+(A.length>n?`. All ${A.length}, one by one, with the slider.`:'.');
 /* ---------- a field that finds a share while one types ----------
    seekBox(id, what it is for, words in the empty field) gives the markup; seek(host,{find,pick,none,miss}) wakes it.
    find(letters only, as typed) gives rows {k: code, html}; pick(row, input); none(as typed) the words when nothing fits; miss(as typed), if wanted, when one leaves or presses Enter with nothing found.
    finder([[code, name], …]) is a find() for a page's own shares: the exact code or name first, then what begins with the word, then a later word of a name */
-const seekBox=(id,label,hint='Name or code')=>`<div class="seek" id="${id}"><label class="vh" for="${id}-q">${label}</label>${ico('find').replace('<svg','<svg aria-hidden="true"')}<input id="${id}-q" type="text" role="combobox" aria-expanded="false" aria-controls="${id}-l" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="${hint}"><div class="hits" id="${id}-l" role="listbox" aria-label="Shares found" hidden></div></div>`;
+const seekBox=(id,label,hint='Name or code')=>`<div class="seek" id="${id}"><label class="vh" for="${id}-q">${label}</label>${ico('find')}<input id="${id}-q" type="text" role="combobox" aria-expanded="false" aria-controls="${id}-l" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="${hint}"><div class="hits" id="${id}-l" role="listbox" aria-label="Shares found" hidden></div></div>`;
 const finder=(all,row=(c,n)=>`<b>${n}</b> <small>${c}</small>`)=>{const L=t=>t.toLowerCase().replace(/&amp;|&/g,'and').replace(/[^a-z0-9]/g,''),W=t=>t.toLowerCase().replace(/&amp;|&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim(),R=all.map(([c,n])=>({k:c,html:row(c,n),c:L(c),n:L(n),w:' '+W(n)}));
   return(q,raw)=>{const w=W(raw),O=new Set();[r=>r.c===q,r=>r.n===q,r=>r.c.startsWith(q)||r.n.startsWith(q),r=>r.w.includes(' '+w)].forEach(f=>R.forEach(r=>f(r)&&O.add(r)));return[...O]}};
 function seek(host,o){
-  const inp=$('input',host),hits=$('.hits',host),bare=t=>t.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');let on=-1,rows=[];
+  const inp=$('input',host),hits=$('.hits',host),bare=t=>t.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');let on=-1,rows=[],later;
+  /* what was found is said as well, once the typing rests: a list that appears is silent */const tell=n=>{clearTimeout(later);later=setTimeout(()=>{const s=$('#say');if(s&&!hits.hidden)s.textContent=n?n+' found':hits.textContent},500)};
   const shut=()=>{hits.hidden=true;inp.setAttribute('aria-expanded',false)};
-  const show=()=>{const q=bare(inp.value),all=q?o.find(q,inp.value.trim()):[];rows=all.slice(0,6);on=-1;hits.hidden=!q;inp.setAttribute('aria-expanded',!!q);inp.removeAttribute('aria-activedescendant');hits.innerHTML=rows.length?(all.lead?`<p class="no">${all.lead}</p>`:'')+rows.map((r,i)=>`<button type="button" role="option" id="${hits.id}${i}" data-i="${i}" tabindex="-1">${r.html}</button>`).join(''):q?`<p>${o.none?o.none(inp.value.trim()):'No share found.'}</p>`:''};
+  /* a word in another script has no letter we know: it is said, not met with silence */const other=()=>!bare(inp.value)&&/\p{L}/u.test(inp.value);
+  const show=()=>{const q=bare(inp.value),odd=other(),all=q?o.find(q,inp.value.trim()):[];rows=all.slice(0,6);on=-1;hits.hidden=!q&&!odd;inp.setAttribute('aria-expanded',!!q||odd);inp.removeAttribute('aria-activedescendant');hits.innerHTML=rows.length?(all.lead?`<p class="no">${all.lead}</p>`:'')+rows.map((r,i)=>`<button type="button" role="option" id="${hits.id}${i}" data-i="${i}" tabindex="-1">${r.html}</button>`).join(''):q?`<p>${o.none?o.none(inp.value.trim()):'No share found.'}</p>`:odd?'<p>Nothing found. Names and codes are here in English letters only.</p>':'';tell(all.lead?0:all.length)};
   const go=i=>{const r=rows[i];if(!r)return;shut();o.pick(r,inp)};
   const mark=()=>{$$('button',hits).forEach((b,i)=>b.setAttribute('aria-selected',i===on));on<0?inp.removeAttribute('aria-activedescendant'):inp.setAttribute('aria-activedescendant',hits.id+on)};
   inp.addEventListener('input',show);inp.addEventListener('focus',()=>inp.value&&show());
@@ -218,6 +241,10 @@ const HALO=(w=4)=>`paint-order:stroke;stroke:var(--bg);stroke-width:${w}px;strok
    one navigation list: in a row where it fits, behind a button where it does not */
 function header(){
   const menu=$('#menu'),site=$('#site'),hdr=$('#bar');let hw=0;
+  /* a link of the menu to a part of this page: the menu does not stay over it */
+  menu.addEventListener('click',e=>{if(e.target.closest('a')&&menu.matches(':popover-open'))menu.hidePopover()});
+  /* nor over what the Tab key reaches after its last link */
+  menu.addEventListener('focusout',e=>{const to=e.relatedTarget;if(to&&!menu.contains(to)&&!to.matches('.menu-btn')&&menu.matches(':popover-open'))menu.hidePopover()});
   function fit(){const W=hdr.clientWidth;if(W===hw)return;hw=W;menu.removeAttribute('popover');hdr.classList.add('is-wide');const ok=menu.scrollWidth<=menu.clientWidth+1;hdr.classList.toggle('is-wide',ok);if(!ok)menu.setAttribute('popover','auto');
     /* the part of the header that scrolls away; what is left is the page's own choice */
     document.documentElement.style.setProperty('--navh',(ok||phone.matches?site.offsetHeight:0)+'px')}
@@ -249,11 +276,14 @@ function slimBar(){
    a touch on a link inside the page notes how far the reader was; Back puts him there again, not at the top of the last tab. Two frames later, so that it comes after the browser's own jump and a page's */
 addEventListener('click',e=>{if(e.target.closest?.('a[href^="#"]'))try{history.replaceState({...history.state,y:scrollY},'')}catch{}},true);
 addEventListener('popstate',e=>{const y=e.state?.y;if(y!=null)requestAnimationFrame(()=>requestAnimationFrame(()=>scrollTo({top:y,behavior:'instant'})))});
+/* a table wider than its box says so, in a line above it, at every width */
+const sideways=boxes=>boxes.forEach(t=>{const p=el('p','fine','More columns to the right: push the table sideways.'),o=new ResizeObserver(()=>{p.hidden=t.scrollWidth<=t.clientWidth+1});p.hidden=true;t.before(p);o.observe(t);if(t.firstElementChild)o.observe(t.firstElementChild)});
 /* ---------- tabs ----------
    the tab of the part being read is marked. A tab's link names its part; more: parts that belong to a tab without being its link, as [['market','.deep']] */
 function tabs(more=[]){
   const links=$$('.stops a'),spots=[...links.map(a=>[a.hash.slice(1),a.hash]),...more];
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>{const on=a.hash==='#'+e.target.dataset.stop;on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')})}),{rootMargin:'-45% 0px -54% 0px'});
+  const mark=h=>links.forEach(a=>a.hash===h?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')),atTop=()=>scrollY<10&&links[0]/* a short first part: the line at 45% of the screen is in the second already */;
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)mark(atTop()?links[0].hash:'#'+e.target.dataset.stop)}),{rootMargin:'-45% 0px -54% 0px'});
   spots.forEach(([id,s])=>{const e=$(s);e.dataset.stop=id;io.observe(e)});
   /* the tabs and the slim bar take the colour of the part they lie on */
   const parts=[...$$('.zone,.zone~:is(aside,figure),:is(aside,figure):has(~.zone)'),$('.foot')].filter(Boolean),tone=e=>e.dataset.tone||(e.matches('.deep')?'deep':e.matches('.s2')?'z2':['z1','z2','z3'].find(z=>e.classList.contains(z))||'z1');
@@ -261,5 +291,5 @@ function tabs(more=[]){
   /* a picture with a ground of its own (lies) counts before the part it stands in */
   LIES=e=>eyes.forEach(o=>o.observe(e));$$('.lies,.under[data-tone]').forEach(LIES);
   /* at the very top the bar lies on no part: it takes the first one's colour, after a jump too */
-  addEventListener('scroll',()=>{const h=$('#bar');if(scrollY<h.offsetHeight)h.dataset.on=tone(parts[0])},{passive:true});
+  addEventListener('scroll',()=>{const h=$('#bar');if(scrollY<h.offsetHeight)h.dataset.on=tone(parts[0]);if(atTop())mark(links[0].hash)},{passive:true});
 }

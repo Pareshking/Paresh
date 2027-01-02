@@ -48,12 +48,13 @@ import threading
 import time
 from collections import OrderedDict
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 from collections.abc import Iterable
 
 import numpy as np
 import pandas as pd
 
+from src.core import once
 from src.loaders import nse_adjusted as na
 
 DIR = Path(__file__).resolve().parents[2] / "data" / "nse_prices"
@@ -261,11 +262,18 @@ def closes_path(directory: Path | str = DIR) -> Path | None:
 
 
 def load(directory: Path = DIR) -> dict[str, Any] | None:
-    """{"closes", "actions", "notes"} or None when nothing is committed."""
+    """{"closes", "actions", "notes", "of": the state of the three files} or None when nothing is committed."""
     directory = Path(directory)
     path = closes_path(directory)
     if path is None:
         return None
+    state = (str(path), str(directory), _file_stamp(directory))
+    held = once.of(("nse prices", state), lambda: _read(path, directory))
+    return None if held is None else {"closes": held["closes"].copy(deep=False), "actions": held["actions"].copy(deep=False),
+                                      "notes": copy.deepcopy(held["notes"]), "of": state}
+
+
+def _read(path: Path, directory: Path) -> dict[str, Any] | None:
     try:
         closes = pd.read_parquet(path)
         actions = pd.read_parquet(directory / "actions.parquet")
@@ -543,10 +551,50 @@ def _action_factors(closes: pd.DataFrame, moved: pd.DataFrame) -> tuple[pd.DataF
 
 
 def adjusted_close(closes: pd.DataFrame, actions: pd.DataFrame, symbols: Iterable[str],
-                   *, notes: dict[str, Any] | None = None
+                   *, notes: dict[str, Any] | None = None, of: tuple | None = None
                    ) -> tuple[pd.DataFrame, dict[str, Any]]:
-    """(adjusted closes for `symbols`, a report of what was and was not found)."""
-    notes = notes or {}
+    """(adjusted closes for `symbols`, a report of what was and was not found). `of`: what load() names the three it read, so that one making
+    which asks for the shares of three lists adjusts the whole file once (src/core/once.py)."""
+    close, landed, priced, found = once.of(of and ("nse adjusted", of), lambda: _all_adjusted(closes, actions, notes or {}, of))
+    wanted = list(dict.fromkeys(symbols))
+    # A name asked for by its old symbol gets the joined series of its successor.
+    source = {s: s if s in close.columns else landed_in(landed, s) for s in wanted}
+    close = close.copy(deep=False)
+    for s, at in source.items():
+        if at != s and at in close.columns:
+            close[s] = close[at]
+    have = set(priced.index[priced.to_numpy()])
+    cols = [s for s, at in source.items() if at in have]
+    out = close[cols].sort_index().astype("float32")
+    report = {
+        "symbols_wanted": len(wanted),
+        "symbols_priced": len(cols),
+        "unpriced": sorted(set(wanted) - set(cols)),
+        "sessions": int(len(out)),
+        "first_session": str(out.index[0].date()) if len(out) else None,
+        "last_session": str(out.index[-1].date()) if len(out) else None,
+        **copy.deepcopy(found),
+    }
+    return out, report
+
+
+class Joined(NamedTuple):
+    """NSE's closes as printed, each old code joined to the one it became, and its actions against them. Nobody may write into it."""
+    closes: pd.DataFrame
+    landed: dict[str, str]          # {an old code: the one it was joined into}
+    factors: pd.DataFrame           # of the actions, under the codes of their day
+    verdicts: pd.DataFrame
+    renames: dict[str, Any]
+    not_joined: list[str]
+    actions_moved: int              # how many actions stand under an older code
+
+
+def on_todays_codes(closes: pd.DataFrame, actions: pd.DataFrame, notes: dict[str, Any], *, of: tuple | None = None) -> Joined:
+    """What `adjusted_close` and the pages' list of changes (newlook/lib/changes.py) both begin with; `of` as there."""
+    return once.of(of and ("nse on today's codes", of), lambda: _on_todays_codes(closes, actions, notes))
+
+
+def _on_todays_codes(closes: pd.DataFrame, actions: pd.DataFrame, notes: dict[str, Any]) -> Joined:
     # Renames: NSE's symbol-change list and ISINs (nse_identity), each joined
     # only where the series meet; the ledger in notes.json overrides them.
     from src.loaders.nse_identity import auto_renames
@@ -561,26 +609,19 @@ def adjusted_close(closes: pd.DataFrame, actions: pd.DataFrame, symbols: Iterabl
     not_joined: list[str] = []
     landed: dict[str, str] = {}
     raw = chain_symbols(closes, renames, not_joined, landed)
+    return Joined(raw, landed, factors, verdicts, renames, not_joined, actions_moved)
+
+
+def _all_adjusted(closes: pd.DataFrame, actions: pd.DataFrame, notes: dict[str, Any], of: tuple | None = None
+                  ) -> tuple[pd.DataFrame, dict[str, str], pd.Series, dict[str, Any]]:
+    """(adjusted closes of every symbol in the file, {old symbol: the one it was joined into}, which of them have a close, the rest of the report)."""
+    raw, landed, factors, verdicts, renames, not_joined, actions_moved = on_todays_codes(closes, actions, notes, of=of)
     joined = join_landed(factors, landed, product=True)
     # Before the adjustment: a correction that disagrees with the applied factor takes its place.
     corrections, superseded, replacing = uncovered(notes.get("corrections"), joined, renames)
     close = na.adjust(raw, joined)
     close = correct(close, corrections)
-    wanted = list(dict.fromkeys(symbols))
-    # A name asked for by its old symbol gets the joined series of its successor.
-    for s in wanted:
-        succ = landed_in(landed, s)
-        if s not in close.columns and succ in close.columns:
-            close[s] = close[succ]
-    cols = [s for s in wanted if s in close.columns and close[s].notna().sum() > 0]
-    out = close[cols].sort_index().astype("float32")
-    report = {
-        "symbols_wanted": len(wanted),
-        "symbols_priced": len(cols),
-        "unpriced": sorted(set(wanted) - set(cols)),
-        "sessions": int(len(out)),
-        "first_session": str(out.index[0].date()) if len(out) else None,
-        "last_session": str(out.index[-1].date()) if len(out) else None,
+    return close, landed, close.notna().any(), {
         "corporate_action_steps": int(len(na.events(factors))),
         "rights_issues": verdicts.loc[verdicts["kind"] == "rights", "verdict"].value_counts().to_dict(),
         "actions_moved_to_old_symbol": actions_moved,
@@ -590,7 +631,6 @@ def adjusted_close(closes: pd.DataFrame, actions: pd.DataFrame, symbols: Iterabl
         "renames_not_joined": not_joined,
         "renames_landed": dict(sorted(landed.items())),
     }
-    return out, report
 
 
 # ── the frame the engine runs on ─────────────────────────────────────────────
@@ -652,6 +692,14 @@ def screener_store() -> pd.DataFrame | None:
     return frame
 
 
+def _closes_of(store: pd.DataFrame) -> tuple[pd.DataFrame, set, pd.DataFrame]:
+    """(the store's closes by day, the shares with one, the store itself: held with them, so that its id() stays its own)"""
+    close = store.xs("Close", axis=1, level=-1)
+    close.index = pd.DatetimeIndex(close.index).normalize()
+    close = close[~close.index.duplicated(keep="last")]
+    return close, set(close.columns[close.notna().any().to_numpy()]), store
+
+
 def blend_screener(base: pd.DataFrame, store: pd.DataFrame | None, extra: Iterable[str] = ()
                    ) -> tuple[pd.DataFrame, dict[str, Any]]:
     """Screener's closes wherever it has one; `base` (NSE's, adjusted) only where it has none.
@@ -667,12 +715,10 @@ def blend_screener(base: pd.DataFrame, store: pd.DataFrame | None, extra: Iterab
     if store is None or store.empty or not isinstance(store.columns, pd.MultiIndex):
         return base, {"screener": False}
     try:
-        close = store.xs("Close", axis=1, level=-1)
+        close, held, _store = once.of(("closes of the store", id(store)), lambda: _closes_of(store))
     except Exception:  # noqa: BLE001
         return base, {"screener": False}
-    close.index = pd.DatetimeIndex(close.index).normalize()
-    close = close[~close.index.duplicated(keep="last")]
-    cols = [c for c in base.columns if c in close.columns and close[c].notna().any()]
+    cols = [c for c in base.columns if c in held]
     if not cols:
         return base, {"screener": False}
     shared = close[cols].reindex(base.index)
@@ -683,8 +729,7 @@ def blend_screener(base: pd.DataFrame, store: pd.DataFrame | None, extra: Iterab
     out = out.where(out.notna(), n)   # combine_first on two frames of one shape: the same cells in a fifth of the time
     result = base.astype(float).copy()
     result[cols] = out
-    only = [c for c in dict.fromkeys(extra) if c not in base.columns and c in close.columns
-            and close[c].notna().any()]
+    only = [c for c in dict.fromkeys(extra) if c not in base.columns and c in held]
     if only:
         result = pd.concat([result, close[only].reindex(base.index).astype(float)], axis=1)
     from_screener = float(shared.notna().to_numpy().sum()) / max(int(n.notna().to_numpy().sum()), 1)
@@ -797,7 +842,7 @@ def _basis_frame_uncached(other: pd.DataFrame, history: dict | None, *, months: 
         return None, {"used": False, "why": "no NSE price file is committed"}
     core = list(other.columns)
     symbols = core + [s for s in former_members.symbols_needed(history, core) if s not in set(core)]
-    nse, report = adjusted_close(data["closes"], data["actions"], symbols, notes=data["notes"])
+    nse, report = adjusted_close(data["closes"], data["actions"], symbols, notes=data["notes"], of=data.get("of"))
     if nse.empty:
         return None, {"used": False, "why": "no symbol could be priced from NSE"}
     as_of = pd.Timestamp(other.index[-1])
@@ -860,7 +905,7 @@ def middle_close(symbols: Iterable[str]) -> pd.DataFrame | None:
         if data is None:
             return None
         out, _report = adjusted_close(data["closes"], data["actions"], symbols,
-                                      notes=data["notes"])
+                                      notes=data["notes"], of=data.get("of"))
     except Exception as exc:  # noqa: BLE001 - a middle source must never take the app down
         # Said, so a broken middle source (a schema change in actions.parquet, a bad notes.json)
         # is not a silent fall to Screener alone (S264 C02-025).

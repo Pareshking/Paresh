@@ -15,6 +15,7 @@ import pandas as pd
 from src.core import datasets, disk_memo
 from src.core.config import INDICES_LOCAL
 from src.core.logger import logger
+from src.newlook import pages
 from src.newlook.lib import changes, data_checks, everybody, owner_tools, packed, paid, past_prices, pieces, price_to_profit, profits, version
 from src.newlook.lib import market_figures as mf
 from src.newlook.lib.book_figures import iso, number
@@ -75,6 +76,16 @@ def owners() -> dict:
 
 # ── the files ─────────────────────────────────────────────────────────────────
 
+def read_by(file: str, told: str) -> str:
+    """The pages that read a file of data/, from what each new page says it reads (its FILES), so that the page a late file touches is the one a reader finds it on
+    (S415: the institutions' file was put down to the Dashboard, which has no figure of it; Market has). `told` is today's pages' word for it
+    (core/datasets.py): it stands for what every page reads; "" for a file that today's Dashboard alone reads."""
+    from importlib import import_module
+    titles = {n: p.title for n, p in pages.built().items()}
+    have = [titles[p] for p in (*pages.MENU, "stock") if p in titles and p != "data" and file in getattr(import_module(f"src.newlook.figures.{p}"), "FILES", ())]
+    return told if told.startswith("Every page") or file in version.LISTS else ", ".join(have) or ("" if told == "Dashboard" else told)
+
+
 def file_rows() -> list[list]:
     """[name, daily, weekly or monthly, when it is brought up to date, how late it may be, its last date, who reads it], in the order the jobs run."""
     from src.loaders.nse_prices import closes_path
@@ -84,7 +95,7 @@ def file_rows() -> list[list]:
         if not path.exists() and d.file.endswith("nse_prices/closes.parquet"):
             path = closes_path() or path        # not in the repository: the published copy is what the pages read
         last = datasets.read_date(str(path), d.how, str(version.held(d.frozen_into.removeprefix("data/"))) if d.frozen_into else None)
-        out.append([d.name, d.kind, datasets.updates(d), d.lag, iso(last), d.readers])
+        out.append([d.name, d.kind, datasets.updates(d), d.lag, iso(last), read_by(d.file.removeprefix("data/"), d.readers)])
     return out
 
 
@@ -233,7 +244,8 @@ def steps_marked(path: str) -> list[dict] | None:
 
 def recounted(y) -> dict | None:
     """The finished live month whose recorded figure and today's own count of it lie furthest apart: [month, recorded, counted again]."""
-    curve = y.record["equity_curve"]
+    if (curve := (y.record or {}).get("equity_curve")) is None:          # no month of the record could be counted again
+        return None
     ends = curve.groupby(curve.index.to_period("M")).last()
     now = ends.pct_change() * 100
     rows = [(abs(now[p] - v["strategy"] * 100), m, v["strategy"] * 100, float(now[p])) for m, v in (y.ledger.get("months") or {}).items()
@@ -345,14 +357,15 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
     exchanges_code = shares.new_code
     paid_of = {s: paid.year(s, g, all_.ranked[s], by.get(s, none), printed.get(s, printed.get(exchanges_code.get(s, ""))), day, s in two)
                for s, g in pays.groupby("code") if s in group and s in all_.ranked.columns}
-    part = [v[0] / cmp_[s] * 100 for s, v in paid_of.items() if group[s] == 0 and v[0] is not None and s in here]      # of today's price
+    lowered = {s: x[0] for s, g in pays.groupby("code") if s in paid_of and (x := paid.against_today(g, by.get(s, none), day))}
+    part = [lowered.get(s, v[0]) / cmp_[s] * 100 for s, v in paid_of.items() if group[s] == 0 and v[0] is not None and s in here]      # of today's price
 
     before = theirs[:day].iloc[:-1].ffill(limit=5).iloc[-1]
     rows: dict[str, Any] = {s: [strip[s], cmp_.get(s) if s in here else None, number(before[s], 2), beside.get(s, 0), high.get(s, 0), two.get(s, 0), paid_of.get(s, 0),
                                 0 if s in here else iso(all_.ranked[s].last_valid_index()), int(s in here and s in seen)] for s in ours.columns}
     for r in rows.values():
         r[1] = number(r[1], 2)
-    rows |= everybody.beside_rows(shares, all_.beside, sessions, all_.waiting)
+    rows |= everybody.beside_rows(shares, everybody.unranked(all_), sessions, all_.waiting)
     everybody.send_on(rows, all_.names, printed)
 
     log = load_announced()

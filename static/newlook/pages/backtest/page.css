@@ -177,6 +177,8 @@ h1 em.paper{white-space:nowrap;text-decoration-color:var(--yours);text-decoratio
 .row span small{display:block}
 #answer>.viz{margin-block-start:var(--s4)}
 .say .lk{display:inline;min-block-size:0;padding-block:.65rem}
+/* links inside a sentence: the line keeps its height, the finger its room */
+#weights .lk{padding-block:0;position:relative}#weights .lk::after{content:"";position:absolute;inset:-.6rem 0}
 .late{background:var(--fill);color:var(--onfill);padding:.1rem .4rem 0;border-radius:var(--r-small)}.asof .late{display:block}#ages .late{color:var(--onfill);white-space:nowrap}
 .sells .w::after,.second .w::after{inset-block:-.95rem}
 @media (max-width:22.4em){.bt .seg label>span{font-size:var(--f-min);font-stretch:86%;padding-inline:.15rem}#bch,#pch{flex-wrap:wrap}#bch label,#pch label{flex:auto}.acts .btn{font-size:var(--f-note);padding-inline:.3rem}}
@@ -310,3 +312,11 @@ html:has(#sheet[open]){overflow:hidden;scrollbar-gutter:stable}
 @media (max-width:22.4em){.ostat{min-block-size:9.3rem}.own .oo{column-gap:.5rem}.oacts{gap:0 .8rem}}
 @media (forced-colors:active){.oo>input:checked{border-color:Highlight}.ochip{border:1px solid}}
 .orun.going i{background-size:var(--p,0%) 100%;transition:background-size .9s linear}
+/* ---- the audit of 1 January 2027 (S415) ---- */
+.exon{grid-column:1/-1}
+.otab thead th small,#t-tries thead th small{display:block;font-size:var(--f-min);font-weight:var(--w-text);color:var(--ink2);line-height:1.2}
+/* on the phone a finger finds 44 px at each number of one's own: the name with its ring, then the field */
+@media (max-width:47.99em){
+  .oo.own .ol{gap:.5rem;padding-block-start:.55rem}.oo.own>input{margin-block-start:.6rem}
+  .oo.own .ol>label{position:relative;justify-self:start}.oo.own .ol>label::after{content:"";position:absolute;inset:-.95rem -1rem -.5rem -2.2rem}
+}

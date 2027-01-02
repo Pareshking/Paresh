@@ -8,7 +8,6 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from src.core.config import CRORE
 from src.engine.breadth import ema_warmup
 from src.engine.peer_index import on_or_before, window_return
 from src.newlook.lib.book_figures import iso, number, to_show
@@ -101,6 +100,30 @@ def unrounded(file: pd.DataFrame, prices: pd.DataFrame, members: pd.DataFrame) -
         again = (held * of / 100).round() / of * 100
         out[f"above_{span}"] = again.where((again - held).abs() < .0051, held)
     return out
+
+
+def to_day(file: pd.DataFrame, prices: pd.DataFrame, members: pd.DataFrame, day: pd.Timestamp) -> pd.DataFrame:
+    """breadth_history.csv carried to `day`: the file is made again some minutes after the closes of an evening are in, and until then a page said "the count has
+    not arrived" of a day whose closes it held and two other pages had counted (1 January 2027, S415). The days after the file's last one are counted
+    here by the file's own rules: the shares above their two averages, and the new one-year highs and lows. A day on which fewer than half of
+    the members have a price stays missing."""
+    from src.engine.market_questions import _hl_flags
+    if not len(file):
+        return file
+    days = members.index[(members.index > file.index[-1]) & (members.index <= day)]
+    if not len(days):
+        return file
+    m, new = members.loc[days], pd.DataFrame(index=days)
+    for span in (200, 50):
+        new[f"above_{span}"] = share_of(*above_average(prices, span), m)
+    year = prices.loc[prices.index[max(prices.index.get_loc(days[0]) - 300, 0)]:days[-1]]
+    highs, lows, can = _hl_flags(year, members.reindex(year.index))
+    enough = can.sum(axis=1)[days] * 2 >= m.sum(axis=1)
+    for name, f in (("highs", highs), ("lows", lows), ("total", can)):
+        if f"hl252_{name}" in file:
+            new[f"hl252_{name}"] = f.sum(axis=1)[days].where(enough)
+    new = new.dropna(subset=["above_200"])
+    return pd.concat([file, new.reindex(columns=file.columns)]) if len(new) else file
 
 
 def spells(share: pd.Series, below: float, back: float) -> dict:
@@ -210,7 +233,7 @@ def kept_for(prices: pd.DataFrame, members: pd.DataFrame, index: pd.Series, year
                 seen.append(((r < 0).mean() * 100, r.median(), i))
         if seen:
             x = np.median(np.array(seen), axis=0)
-            out.append({"years": y, "below": number(x[0], 0), "middle": number(x[1], 0), "index": number(x[2], 0), "starts": len(seen)})
+            out.append({"years": y, "below": number(x[0], 0), "middle": number(x[1], 4), "index": number(x[2], 4), "starts": len(seen)})
     return out
 
 
@@ -300,9 +323,9 @@ def ten_made(value: pd.Series, change: pd.Series, top: int = 10) -> int | None:
     return None if len(v) < .9 * len(change) or gain.sum() <= 0 else int(number(gain.head(top).sum() / gain.sum() * 100, 0))
 
 
-def traded(close: pd.DataFrame, volume: pd.DataFrame, symbols, sessions: int = 21) -> float | None:
-    """₹ crore traded a day in the middle one of `symbols`, on average over the last `sessions` trading days."""
-    cols = [s for s in symbols if s in close.columns and s in volume.columns]
-    money = (close[cols].tail(sessions) * volume[cols].reindex(close.index[-sessions:])) / CRORE
-    each = money.mean().dropna()
+def traded(close: pd.DataFrame, volume: pd.DataFrame, symbols, sessions: int = 20) -> float | None:
+    """₹ crore traded on a usual day in the middle one of `symbols`: of each share the middle of its last `sessions` trading days, as every other page
+    counts it. The average of the days made ₹52 Cr of what the Screener calls ₹31 Cr: a few large days weigh in it (S415)."""
+    from src.newlook.lib import shares
+    each = shares.usual_day(shares.rupees_traded(close[[s for s in symbols if s in close.columns]], volume), sessions).dropna()
     return number(each.median(), 0) if len(each) >= .8 * len(list(symbols)) else None
