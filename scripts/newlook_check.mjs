@@ -80,7 +80,8 @@ const grounds = p => p.evaluate(async () => {
   scrollTo({ top: 0, behavior: 'instant' }); return [...said];
 });
 // The host lays its own marks over the bottom right of every page, 137 x 46 px for a visitor, 139 x 41 for the owner. On 2 January 2027 the button that
-// runs a test of one's own stood under them, and no check here had looked (S431): at the page's end and in every sheet nothing to press may stand there.
+// runs a test of one's own stood under them, and no check here had looked (S431): at the page's end and in every sheet nothing to press may stand there,
+// and no words either, for neither can be scrolled away.
 const corner = p => p.evaluate(async () => {
   const said = [], look = (where, root) => {
     for (const e of root.querySelectorAll('a[href],button,input,select,summary,label')) {
@@ -93,8 +94,22 @@ const corner = p => p.evaluate(async () => {
       }
     }
   };
-  const was = scrollY; scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }); await new Promise(f => setTimeout(f, 500)); look('at the end of the page', document);
-  for (const d of document.querySelectorAll('#nl dialog')) { if (d.open) continue; d.showModal(); await new Promise(f => setTimeout(f, 400)); look(`in the sheet #${d.id}`, d); d.close(); await new Promise(f => setTimeout(f, 300)); }
+  const words = (where, root) => {
+    for (const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); w.nextNode();) {
+      const t = w.currentNode, e = t.parentElement; if (!t.data.trim() || !e.checkVisibility() || getComputedStyle(e).visibility === 'hidden') continue;
+      const r = document.createRange(); r.selectNodeContents(t);
+      for (const q of r.getClientRects()) {
+        const x = Math.max(q.left, innerWidth - 140), y = Math.max(q.top, innerHeight - 46), w1 = Math.min(q.right, innerWidth) - x, h = Math.min(q.bottom, innerHeight) - y;
+        if (w1 <= 3 || h <= 3) continue;
+        const seen = document.elementFromPoint(x + w1 / 2, y + h / 2); if (!seen || !(e.contains(seen) || seen.contains(e))) continue;
+        said.push(`the words "${t.data.replace(/\s+/g, ' ').trim().slice(0, 40)}" ${where} stand under the host's marks at the bottom right`); break;
+      }
+    }
+  };
+  const was = scrollY;      // a page that grows while it is read (the Screener's rows) has its end only when it grows no more
+  for (let i = 0, h = 0; i < 20 && h !== document.documentElement.scrollHeight; i++) { h = document.documentElement.scrollHeight; scrollTo({ top: h, behavior: 'instant' }); await new Promise(f => setTimeout(f, 500)); }
+  look('at the end of the page', document); words('at the end of the page', document.querySelector('#nl'));
+  for (const d of document.querySelectorAll('#nl dialog')) { if (d.open) continue; d.showModal(); await new Promise(f => setTimeout(f, 400)); look(`in the sheet #${d.id}`, d); d.querySelectorAll('footer,.ofoot,.shfoot').forEach(f => words(`in the sheet #${d.id}`, f)); d.close(); await new Promise(f => setTimeout(f, 300)); }
   scrollTo({ top: was, behavior: 'instant' }); return said;
 });
 const done = async () => { await b.close(); console.log(bad.length ? `${bad.length} faults` : 'no fault'); process.exit(bad.length ? 1 : 0); };

@@ -41,7 +41,11 @@ mock-up and approval is recorded in its row of section 7 and in TODO S151.
    section 8.
 6. **Verify on the running app**: Chromium at 412 and 1400 px, no element past
    the right edge outside a scroll box; `scripts/headless_smoke.py`; full tests.
-7. Record what changed in `CHANGELOG.md`, what is left in `docs/TODO.md`, and
+7. **Press every control in every state** (user, 2 Jan 2027: "One have view, other don't", S432): list the
+   switches, tabs, chips, folds and sheets from the code, put each in each state on a phone and a computer,
+   and compare: what has a picture or a figure in one state has it in the other, or says why not; the control
+   stays where the finger is.
+8. Record what changed in `CHANGELOG.md`, what is left in `docs/TODO.md`, and
    any new rule here.
 
 ## 2. Content
@@ -286,6 +290,10 @@ every page.
 
 ## 6. Streamlit traps met on the Dashboard
 
+- **The host's own marks lie over the bottom right of the window, on phone and computer:** 137 x 46 px for a
+  visitor, 139 x 41 px for the owner ("Manage app"). Nothing to press and no words stand there where they cannot be scrolled away: fixed
+  parts, sheets, the end of a page. One measure, `--mark` in `static/newlook/theme.css`; `scripts/newlook_check.mjs`
+  looks in three browsers (user, 2 Jan 2027: "Button hidden", "Add check", S431).
 - A `<style>` block whose CSS comment contains tag-shaped text (`<p>`) is
   dropped whole by DOMPurify; 119 KB of CSS vanished (19 Nov).
 - The theme forces `h1`–`h6` font and colour with `!important`; page headings
