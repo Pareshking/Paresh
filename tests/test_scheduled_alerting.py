@@ -78,7 +78,7 @@ def test_a_green_run_can_close_the_issue_and_report_its_warnings():
     assert "scripts/alert_green_scan.py" in runs
     scan = (ROOT / "scripts/alert_green_scan.py").read_text(encoding="utf-8")
     assert "/annotations" in scan, "a warning on a green run must be read back"
-    assert 'annotation_level") == "warning"' in scan
+    assert 'annotation_level") in ("warning", "failure")' in scan      # a failed step that may fail as well (S430)
     assert '"issue", "close"' in scan, "a recovered workflow must close its issue"
     # The failure path stays immediate and reachable only on a failure.
     assert "'failure'" in jobs["alert"]["if"]
