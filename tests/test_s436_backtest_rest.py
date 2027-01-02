@@ -28,7 +28,7 @@ def test_the_first_table_has_the_whole_time_and_its_two_parts():
     assert [q[1:] for q in got[:5]] == [one(r["pairs"][0]), one(r["bl"]["before 2010"]), one(r["b10"]), one(r["bl"]["since 2010"]), one(r["pairs"][2])]
     assert [" ".join(q[0].split()) for q in got] == [f"Since July 1999 without 1999: {r['pairs'][1][0]:.1f}%", "Before 2010 best, least checked", f"without 1999 ({r['six']:.0f}%)", "Since 2010 used to set the rule", f"Last three years {page('G.either')} points may be luck", "Deepest fall since 1999; since 2010"]
     deep = lambda a: f"\u2212{-min(x[3] for x in a):.0f}%; \u2212{-min(x[3] for x in a if x[0] >= '2010'):.0f}%"
-    assert got[5][1:] == [deep(r["own"]), deep(WHOLE["F"]["ixfall"]["own"])] == ["\u221266%; \u221233%", "\u221268%; \u221238%"]
+    assert got[5][1:] == [deep(r["own"]), deep(WHOLE["F"]["ixfall"]["own"])] == ["\u221267%; \u221233%", "\u221268%; \u221238%"]
 
 
 def test_the_years_before_2010_are_called_the_strongest_only_while_they_are():

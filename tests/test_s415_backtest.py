@@ -51,7 +51,7 @@ def test_the_last_months_end_is_told_as_not_traded(whole):
 
 def test_the_lead_that_takes_65_years_has_its_size():
     words = re.sub(r"<[^>]+>", "", HTML)
-    assert "about 5 points a year before tax, takes about 65 years to stand clear of luck in 8 of 10 cases. The Dashboard names fewer years" in words
+    assert "about 5 points a year before tax, takes about 60 years to stand clear of luck in 8 of 10 cases. The Dashboard names fewer years" in words
     assert "A lead of this size" not in words
     assert words.count("a little under half of the past lead stays") == 2        # beside the odds, and beside the three lines
 

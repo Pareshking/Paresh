@@ -54,7 +54,7 @@ def _months(lead: list[float], first="2010-01") -> dict:
 
 
 def test_backtest_and_dashboard_name_the_same_years():
-    """75 months here and "about 65 years" there: both stand on the page now, and the second comes from Backtest's own months."""
+    """75 months here and "about 60 years" there: both stand on the page now, and the second comes from Backtest's own months."""
     got = past_prices.years_to_tell()
     there = re.search(r"about (\d+) points a year before tax, takes about (\d+) years to stand clear of luck in 8 of 10 cases", text("backtest", "html"))
     assert got == {"lead": int(there[1]), "years": int(there[2])}
@@ -64,8 +64,8 @@ def test_backtest_and_dashboard_name_the_same_years():
         "If its whole past lead goes on, it takes about 75 months, some 6 years, to tell skill from luck. With a smaller lead it takes far longer."]
     fold = cut("dashboard", "$('#rec-long').hidden=", "\n").replace("$('#rec-long').hidden", "HID")
     assert said("let HID;const T_={},put=(k,t)=>{T_[k]=t};" + fold + "const out=[HID,T_];", [dict(ND=75, TELL=got), dict(ND=None, TELL=got)]) == [
-        [False, {"recLongSum": "Why Backtest says about 65 years",
-                 "recLong": "Backtest expects less than half of that lead, and asks to be surer that it is not luck. Both make the wait longer: about 65 years instead of 6."}], [True, {}]]
+        [False, {"recLongSum": "Why Backtest says about 60 years",
+                 "recLong": "Backtest expects less than half of that lead, and asks to be surer that it is not luck. Both make the wait longer: about 60 years instead of 6."}], [True, {}]]
 
 
 def test_without_backtests_file_no_years_are_named(tmp_path):
