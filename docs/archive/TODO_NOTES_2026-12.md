@@ -530,6 +530,9 @@ Moved from the row on 28 Dec: merged in #860-#863, #865, #866; the items they le
 
 ## S339
 
+**Read again, 2 Jan 2027, after the page was rebuilt:** [what is done, the choices, a recommendation](S339_BACKTEST_ON_R2_2027-01-02.md). The new page opens a run from July 1999 without
+counting and without R2; recommended: no copies on R2, two faults beside it mended. Waits for the user's yes. The plan below stands until then.
+
 **The plan, 27 Dec 2026.** Owner: "We should have cached Backtest in R2 and keep one copy. Remove old copy weekly"; then, to the two-copy plan below, "With your
 recommendation".
 
