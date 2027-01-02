@@ -37,15 +37,13 @@ def test_what_changed_and_when_is_what_the_record_is_run_on():
 
 
 def test_what_changed_in_the_rules_is_told_by_the_guide():
-    """S453 (the user, 2 January 2027): the page does not tell it any more; it says nothing that denies it, and its one link goes to the Guide. Each fact of the fold stands in the archive."""
+    """S453 (the user, 2 January 2027): the page does not tell it any more; it says nothing that denies it, and its one link goes to the Guide, which tells each change."""
     assert "same rules" not in PAGE and "ask('made'" not in PAGE and '#made' not in PAGE and PAGE.count('href="guide#changed"') == 1
-    kept = (Path(portfolio.__file__).resolve().parents[3] / "docs/archive/S453/RULES_CHANGED.md").read_text(encoding="utf-8")
-    got = portfolio.rule_figures(pd.Timestamp("2027-01-28"))
-    for fact in ("The costs are the same in every month, the rules are not.", "Until November 2026 every share was set back to 5% of the money each month; since then only in March and September, and at the other checks none may pass 15%.",
-                 "Since the ranking of 30 November 2026 only companies of the 750 are scored, an average counts from 30 closes on, and the one-year high is that of 365 days.",
-                 f"a share was kept down to {got['old']['place']}th place, while it was above its {got['old']['average']}-day average and no more than {got['old']['price']}% below its one-year high.",
-                 "October was recorded on 3 November 2026, November on 1 December 2026, December on 1 January 2027."):
-        assert fact in kept, fact
+    guide = (Path(portfolio.__file__).resolve().parents[3] / "static/newlook/pages/guide/page.js").read_text(encoding="utf-8")
+    told = guide[guide.index("['changed','Have the rules changed?'"):guide.index("['cash','Does it move to cash?'")]
+    for head in ("Selling.", "Which limits did better?", "Buying.", "Parts of the money.", "Counting.", "Smaller companies."):
+        assert f"<b>{head}</b>" in told, head
+    assert "The costs are the same throughout." in told and "RU.old.line" in told and "RU.old.keep" in told
 
 
 def test_how_a_share_that_has_grown_is_cut_back():
