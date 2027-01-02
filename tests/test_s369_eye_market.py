@@ -93,3 +93,28 @@ def test_what_a_frame_means_is_said_where_the_first_one_stands():
     """One row is framed in nine pictures and nobody said why (M31)."""
     assert "Framed: the month read out above; touch another." in JS and "<b>A frame round a row, a month or a year:</b>" in HTML
     assert HTML.index('class="chips per"') < HTML.index('id="c-breadth"')                    # both choices stand over the picture they change
+
+
+def test_the_index_behind_healthcare_has_its_own_name(world):  # noqa: F811
+    """"Its medicine index" stood beside "Healthcare" on Sectors: it is the Nifty Pharma, and it holds medicine makers only."""
+    leads = {"name": "Healthcare", "word": "medicine", "index": "Nifty Pharma", "rows": [["2026-01-01", 100, 100], ["2027-01-01", 138, 92]], "price": 38, "profit": -8, "middle": 20}
+    answer, index = words_of_market({**market(world), "leads": leads}, "sectorAnswer", "sectorIndex")
+    assert plain(answer).startswith("Healthcare, by price only: the profit behind the Nifty Pharma fell.")
+    assert plain(index) == "The Nifty Pharma, medicine makers only, is up 38% over the last 12 months. The profit behind it fell 8%; the middle medicine company earned 20% more."
+    answer, index = words_of_market({**market(world), "leads": {**leads, "name": "Power", "word": "power", "index": None}}, "sectorAnswer", "sectorIndex")
+    assert plain(answer).startswith("Power, by price only: the profit behind its index fell.") and plain(index).startswith("The power index is up 38% ")
+    from src.newlook.figures.market import NARROWER
+    assert all(len(v) == 4 and v[3].startswith("Nifty ") for v in NARROWER.values())
+
+
+def test_every_wait_has_the_year_it_began_in():
+    """Only the two longest said "from 2000", "from 2008"; over the others stood a bare 17, 16, 13 (row 34)."""
+    piece = JS[JS.index("W.forEach(v=>{const now=v===LAST,long"):JS.index("return{h,svg:up+")]
+    assert piece.count("from,'n'") == 5 and "sm||e-a<50?from:'from '+from" in piece, "long, running (phone, narrow, wide), short"
+
+
+def test_the_sentence_and_the_table_have_one_figure_and_a_sign_stays_with_it(world):  # noqa: F811
+    """"Put in \u20b913.3 lakh Cr" stood over "+13.35", and a line ended in "+" with "\u20b90.26 lakh Cr" on the next."""
+    say, table = words_of_market({**market(world), "flow": flow()}, "moneySay", "moneyTable")
+    assert "sold \u20b93.89 lakh Cr" in plain(say) and "put in \u20b913.35 lakh Cr" in plain(say) and "+13.35" in plain(table) and "3.89" in table
+    assert not re.search(r"(:mi\(v\)\)|'\+'|'\\u2212')\+('\\u20B9'|R\$)", JS), "a sign is joined to the rupee sign by signed()"
