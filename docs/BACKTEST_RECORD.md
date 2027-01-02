@@ -351,6 +351,7 @@ About 4,400 rule sets were read by S317 to S329, after about 5,000 in October to
 | Dips, losers, value, quality, low volatility | None beats momentum. Gold as a fifth: 2 points less a year, a fall of 27% for 33% |
 | Stocks that slip out and come back | 23.0% in the next year against 26.3% for new names |
 | Results days | A bad reaction is followed by a weak month (t -5.4), worth 0.4 a year in a book of 20 |
+| Earnings momentum **by the price's move around the result, the only measure tried** (S360, 1 Jan 2027; rule fixed first): the weaker half of the list dropped, neither bought nor kept | **Does not pass.** Nifty 500 after costs: +2.0 a year in 2010-18, **-2.9 in 2019-26**, -0.3 over all; beats 903 of 1,000 random halves, 950 asked. Kept from buying only, looked at and not the test: +2.8 over all, +1.3 over five review days, no better than a random half in 2010-18: only months to come can settle it. [Result](archive/S360_EARNINGS_MOMENTUM_RESULT_2027-01-01.md). **SUE, the surprise in profit itself, is not tested: open, S465** |
 
 **Open, and worth something only when it comes:** the months from January 2027, another country's list, dated company profits, surveillance lists, pledges, India VIX.
 

@@ -130,7 +130,7 @@ def rekey(store: pd.DataFrame | None, aliases: dict[str, str] | None = None
 
 
 def withheld(path: Path | None = None) -> pd.DataFrame:
-    """key, first, last, evidence: rows the app's copy leaves out (S290)."""
+    """key, first, last, evidence, ratios ("kept": P/E, P/B and yield of those days were right): rows the app's copy leaves out (S290)."""
     p = WITHHELD if path is None else path
     if not p.exists():
         return pd.DataFrame(columns=["key", "first", "last", "evidence"])
@@ -165,10 +165,28 @@ def replaced(path: Path | None = None, withheld_path: Path | None = None) -> pd.
     return t[inside].reset_index(drop=True)
 
 
-def add_replaced(rows: pd.DataFrame, path: Path | None = None, withheld_path: Path | None = None) -> pd.DataFrame:
+RATIOS = ["pe", "pb", "div_yield"]
+
+
+def _ratios_of(t: pd.DataFrame, printed: pd.DataFrame, withheld_path: Path | None) -> pd.DataFrame:
+    """P/E, P/B and yield of the replaced days `t`, in its order: NSE's print where the withheld table says `ratios` kept, else empty. NSE counts them
+    from the members, so a level printed wrong need not make them wrong: on 4 May 2017, the first right day of Low Volatility 30, its P/E rose 0.3%, as
+    the right level did, and the printed level 4.7% (F113)."""
+    w = withheld(withheld_path)
+    w = w[w["ratios"].eq("kept")] if "ratios" in w.columns else w.iloc[0:0]
+    had = t[["date", "key"]].merge(printed.reindex(columns=["date", "key", *RATIOS]), on=["date", "key"], how="left")[RATIOS].astype("float64")
+    inside = np.zeros(len(t), dtype=bool)
+    for r in w.itertuples():
+        inside |= ((t["key"] == r.key) & t["date"].between(r.first, r.last)).to_numpy()
+    had.loc[~inside] = np.nan
+    return had.set_axis(t.index)
+
+
+def add_replaced(rows: pd.DataFrame, path: Path | None = None, withheld_path: Path | None = None, printed: pd.DataFrame | None = None) -> pd.DataFrame:
     """`rows` (app-copy columns) with the replacement closes in place, for the keys `rows`
     holds and inside each key's first and last day there (a series is never extended): any
-    row on a replaced day is dropped and the replacement added, close only, not derived.
+    row on a replaced day is dropped and the replacement added, not derived, with the P/E,
+    P/B and yield of `printed` (default `rows`) where those were right (`_ratios_of`).
     Running it twice gives the same frame (a history frozen with the rows in it)."""
     t = replaced(path, withheld_path)
     if t.empty or rows.empty:
@@ -180,7 +198,7 @@ def add_replaced(rows: pd.DataFrame, path: Path | None = None, withheld_path: Pa
         return rows
     pairs = pd.MultiIndex.from_frame(t[["date", "key"]])
     keep = rows[~pd.MultiIndex.from_frame(rows[["date", "key"]]).isin(pairs)]
-    add = t[["date", "key", "close"]].assign(pe=np.nan, pb=np.nan, div_yield=np.nan, derived=False)
+    add = t[["date", "key", "close"]].join(_ratios_of(t, rows if printed is None else printed, withheld_path)).assign(derived=False)
     out = pd.concat([keep, add[[c for c in rows.columns if c in add.columns]]], ignore_index=True)
     out["derived"] = out["derived"].astype(bool)
     return out.sort_values(["date", "key"]).reset_index(drop=True)
@@ -425,8 +443,8 @@ def compact(store: pd.DataFrame, keys: set[str] | None = None, withheld_path: Pa
     if "derived" not in s.columns:
         s = s.assign(derived=False)
     lf = live_from(s)
-    s = drop_withheld(s[s["date"] >= s["key"].map(lf)], withheld_path)
-    s = add_replaced(s[COMPACT_COLUMNS], replaced_path, withheld_path)
+    s = s[s["date"] >= s["key"].map(lf)]
+    s = add_replaced(drop_withheld(s, withheld_path)[COMPACT_COLUMNS], replaced_path, withheld_path, printed=s)
     return s[COMPACT_COLUMNS].sort_values(["date", "key"]).reset_index(drop=True)
 
 

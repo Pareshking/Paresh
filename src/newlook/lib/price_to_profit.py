@@ -52,7 +52,7 @@ class Inputs:
     price: pd.Series                            # the close of `day`, in today's shares
     shares_now: pd.Series                       # in crore
     sector: pd.DataFrame                        # index symbol: Sector, Industry, Basic_Industry
-    listed: dict = field(default_factory=dict)  # symbol: its first day on NSE
+    listed: dict = field(default_factory=dict)  # symbol: the first day it could be bought (`first_days`)
     steps: dict = field(default_factory=dict)   # symbol: [(ex-date, how many shares one became)], oldest first
     parted: dict = field(default_factory=dict)  # symbol: [(day a part was split off, the part of the price that was left)]
     counts: dict = field(default_factory=dict)  # symbol: [(from, shares in crore)], in the shares of that day
@@ -607,6 +607,15 @@ def _shares_of(caps: pd.DataFrame, prices: pd.Series, closes: pd.DataFrame | Non
     return pd.to_numeric(c["MarketCap"], errors="coerce") / close
 
 
+def first_days(listed: dict, day: pd.Timestamp, closes: pd.DataFrame | None) -> dict:
+    """{symbol: the first day it could be bought}: NSE's day of listing, or an earlier close. A company that came from NSE's platform for small companies or
+    from BSE is no new one: what it earned before that day was earned on the shares of that time, as with any other company. Swaraj Suiting, on the main
+    board since 13 August 2026, on the small one since March 2022, read as 18.1 times its filed profit; it is 15.8. Only the last 14 months matter here."""
+    out = {s: d for s, d in listed.items() if d == d}
+    young = [s for s, d in out.items() if day - pd.Timedelta(days=430) < d <= day and closes is not None and s in closes.columns]
+    return out | {s: min(out[s], first) for s in young if (first := closes[s].first_valid_index()) is not None}
+
+
 def site_inputs(day, prices: pd.Series, closes: pd.DataFrame | None = None, root: Path = ROOT) -> Inputs:
     """The count's inputs from the files the site holds. `prices`: each share's close of `day`, in today's shares;
     `closes`: the adjusted daily closes, for parts split off. A file the night did not bring costs its own part: without the market values a company whose
@@ -630,5 +639,5 @@ def site_inputs(day, prices: pd.Series, closes: pd.DataFrame | None = None, root
     return Inputs(day=day, unknown=None if steps is not None else "not clear: the list of splits is not here", 
                   unread=(changes.known_to(day, root) or pd.Timestamp(0)) < day, sorted=len(kinds) > 0, quarters=profits.read(root / "data" / "reference" / "screener_quarters.csv"),
                   price=prices, shares_now=_shares_of(caps, prices, closes, day) / CRORE, sector=kinds,
-                  listed={s: d for s, d in listed.items() if d == d}, steps=steps or {}, parted=parted or {},
+                  listed=first_days(listed, day, closes), steps=steps or {}, parted=parted or {},
                   counts={s: share_counts.from_listing(h, listed.get(s)) for s, h in counts.items()})

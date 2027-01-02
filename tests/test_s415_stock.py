@@ -415,3 +415,24 @@ def test_what_is_paid_has_its_small_picture_without_a_year_ago_too():
     drawn = "minis();return at('#m3').innerHTML"
     both = page(f, drawn)
     assert both.count("<rect") == 2 and "the middle one" not in page(f | {"MIDDLE": {}}, drawn)
+
+
+def test_a_filing_in_another_unit_is_not_shown_as_the_newest_quarter():
+    """India Motor Parts, June 2026: sales of 2.34 crore for 234. In the results season such a figure would stand on the page until our quarters have it."""
+    d = pd.DataFrame({"symbol": "IMPAL", "quarter_end": [T("2025-06-30"), T("2025-09-30"), T("2026-03-31"), T("2026-06-30")], "group": True, "filed": "2026-08-10 12:00",
+                      "sales": [190., 201., 196.69, 2.34], "net": [20., 21., 20., .25], "pbt": 1., "days": None})
+    assert stock.newest_filed(NS(filed=d), {"IMPAL"}, T("2026-03-31")) is None
+    right = stock.newest_filed(NS(filed=d.assign(sales=[190., 201., 196.69, 234.])), {"IMPAL"}, T("2026-03-31"))
+    assert right["sales"] == 234. and right["sales0"] == 190.
+    assert stock.newest_filed(NS(filed=d.assign(sales=[1.9, 201., 196.69, 234.])), {"IMPAL"}, T("2026-03-31"))["net0"] is None        # nor set beside one of a year ago
+
+
+def test_a_banks_profit_has_its_part_of_other_companies_in_it():
+    """Kotak, September 2026: 5,634 crore in the bank's form, 5,645 with its associates, the figure it names; a year before 4,446 and 4,468. Growth 26.3%, not 26.7%."""
+    from src.loaders import result_parts
+    row = lambda **x: {"sales": 100., "lent": 100., "assoc": 11.31, "pbt": 7530.3, "tax": 1896.23, "net": 5634.07, **x}  # noqa: E731
+    d = result_parts.with_associates(pd.DataFrame([row(), row(lent=40.), row(net=5645.38), row(assoc=None)]))
+    assert d["net"].tolist() == [5645.38, 5634.07, 5645.38, 5634.07]            # a bank; no bank; a form that has them in; none to add
+    k = result_parts.read()
+    k = k[k["symbol"] == "KOTAKBANK"].set_index("quarter_end")["net"]
+    assert round((k[T("2026-09-30")] / k[T("2025-09-30")] - 1) * 100, 1) == 26.3

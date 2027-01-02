@@ -55,6 +55,8 @@ jobs:
       # The indices with dividends, for the Backtest (S331, owner 27 Dec 2026) and the style indices of Indices (S461). A refusal or a figure that changed is a
       # warning: the page then says the comparison with dividends is not shown, once the file is a week behind a run.
       - name: Fetch NSE's index levels with dividends
+        timeout-minutes: 5
+        continue-on-error: true      # a slow site must not cost the night its other files
         run: python scripts/sync_index_total_return.py || echo "::warning::NSE's index levels with dividends were not updated; the committed file is used."
 
       # Today's index lists from two NSE hosts against data/membership_history.json, recorded daily in

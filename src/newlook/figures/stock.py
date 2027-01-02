@@ -802,14 +802,24 @@ def group_filed(g: Ground, codes: set[str], end: pd.Timestamp) -> bool:
     return t is not None and bool((t["symbol"].isin(codes) & (t["quarter_end"] == end) & t["group"].astype(bool)).any())
 
 
+UNIT = 20       # sales so many times the company's usual, or so small a part of them, are in another unit: of 9,294 filings four were, each a hundredth
+
+
+def in_the_usual_unit(its: pd.DataFrame) -> pd.DataFrame:
+    """The filings of one company without those typed in another unit: India Motor Parts sent June 2026 with every figure a hundredth, so its sums agree
+    and only its other quarters tell (sales of 2.34 crore after 196.69)."""
+    usual = its.loc[its["sales"] > 0, "sales"].median()
+    return its[~((its["sales"] > 0) & ((its["sales"] > UNIT * usual) | (its["sales"] * UNIT < usual)))]
+
+
 def newest_filed(g: Ground, codes: set[str], end: pd.Timestamp) -> dict | None:
     """The company's newest quarter in its own filings where our quarters do not have it (`end`: the last of ours): its profit and its sales, and those of the
     same quarter a year before, in \u20b9 crore. Our quarters are written later than the filings, and of some companies not at all (TCI Express). A filing
-    that does not say whether its figures are the quarter's or the year's so far (`days`) tells nothing here."""
+    that does not say whether its figures are the quarter's or the year's so far (`days`) tells nothing here, nor does one in another unit."""
     if g.filed is None:
         return None
     its = g.filed[g.filed["symbol"].isin(codes)]
-    its = its[its["days"].isna()] if "days" in its else its
+    its = in_the_usual_unit(its[its["days"].isna()] if "days" in its else its)
     t = its[its["quarter_end"] > end]
     if t.empty:
         return None

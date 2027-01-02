@@ -124,3 +124,25 @@ def test_the_nightly_run_does_not_name_the_filled_days_as_waiting_for_a_freeze(t
     # compact() reads the committed groups table; High Beta is a stock index there.
     assert KEY in ni.stock_index_keys()
     assert ni.unfrozen_changes(store, history=h).empty
+
+
+def test_a_level_printed_wrong_keeps_the_ratios_that_were_right():
+    """Low Volatility 30 from October 2016 to May 2017: with the right closes the whole of its P/E, P/B and yield had gone from Indices for seven months.
+    NSE counts them from the members; at the end of the misprint they moved as the right level did. High Beta's fortnight stays without them."""
+    w = ni.withheld().set_index("key")["ratios"].fillna("").to_dict()
+    assert w == {KEY: "", "nifty100_low_volatility_30": "kept", "nifty100_equal_weight": "kept"}
+    h = ni.read_compact()
+    g = h[h["key"] == "nifty100_low_volatility_30"].set_index("date").loc["2016-10-05":"2017-05-04"]
+    assert len(g) == 143 and g[["pe", "pb", "div_yield"]].notna().all().all() and g["close"].pct_change().iloc[[1, -1]].abs().max() < .004
+    assert g.at[pd.Timestamp("2017-05-03"), "close"] == 7209.68 and g.at[pd.Timestamp("2017-05-03"), "pe"] == 23.35
+    assert h[(h["key"] == KEY) & h["date"].between("2014-07-14", "2014-08-01")]["pe"].isna().all()
+    assert ni.add_replaced(h).equals(h)
+
+
+def test_the_copy_made_from_the_store_has_them_too(tmp_path):
+    """Else the night's check would name 143 changed rows every evening."""
+    lv, days = "nifty100_low_volatility_30", pd.to_datetime(["2016-10-05", "2016-10-06", "2017-05-04"])
+    store = pd.DataFrame({"date": days, "name": "x", "key": lv, "close": [6908.91, 6621.23, 7231.96], "pe": [24.75, 24.27, 23.42], "pb": 4.3, "div_yield": 1.5, "derived": False})
+    c = ni.compact(store, {lv})
+    held = c[c["date"] == days[1]].iloc[0]
+    assert (held["close"], held["pe"], held["pb"], held["div_yield"]) == (6890.54, 24.27, 4.3, 1.5)
