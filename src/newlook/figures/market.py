@@ -523,7 +523,7 @@ def make(site: Any) -> dict:        # noqa: PLR0915 - the page from top to botto
     out["stuck"] = stuck if stuck and pd.Timestamp(stuck["to"]) >= day - pd.Timedelta(days=STUDY_OLD) else None
     out["deep"] = [[*r, ((out["stuck"] or {}).get("worst_day") or {}).get("of_100", {}).get(r[0])] for r in out["deep"]]
 
-    health = _read("momentum_health.csv")
+    health = mf.with_the_index(_read("momentum_health.csv"), broad)
     out["strong"] = strongest(health, px, histories[BROAD], broad, day) if health is not None else None
     if out["strong"]:
         out["strong"]["inside"] = inside_sizes(_read("strong_by_size.csv"), day)

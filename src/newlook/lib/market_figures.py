@@ -10,6 +10,7 @@ from src.core.config import CRORE
 from src.core.logger import logger
 from src.engine.metrics import drawdown
 from src.engine.peer_index import on_or_before, window_return
+from src.engine.rebalance_calendar import closes_month
 from src.newlook.lib.book_figures import iso, number, to_show
 
 # Left out of what the companies of an index earned and sold, on Market and Indices (the owner's decision of 25 November 2026, kept with its reason in
@@ -290,6 +291,18 @@ def without_a_close(ranking: pd.DataFrame) -> dict:
 # ── strong shares, lately and by the market's weather ─────────────────────────
 
 YEAR_COUNTS = 11            # months: the first year of the file, 2010, has eleven
+
+
+def with_the_index(health: pd.DataFrame | None, broad: pd.Series) -> pd.DataFrame | None:
+    """The monthly file of the strongest shares with the index filled in where it has none: the job of 1 January had December's shares, and not
+    yet the index's close of the 31st, so the page stopped in November (S436). From the index's own closes, whole months only, the file's recipe."""
+    if health is None or not len(broad) or not {"month", "nifty500"} <= set(health):
+        return health
+    last = broad.groupby(broad.index.to_period("M")).last()
+    made = last.pct_change(fill_method=None) * 100
+    made = made[(made.index < broad.index[-1].to_period("M")) | closes_month(broad.index[-1])]
+    made = made[[p - 1 in last.index for p in made.index]]
+    return health.assign(nifty500=health["nifty500"].fillna(pd.Series(pd.PeriodIndex(health["month"], freq="M"), index=health.index).map(made).astype(float)))
 
 
 def strong_lately(health: pd.DataFrame) -> dict | None:
