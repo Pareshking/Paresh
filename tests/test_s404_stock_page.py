@@ -32,7 +32,7 @@ const PIC={},SEEN=new Map,stub=s=>{const e={id:/^#[\w-]+$/.test(s)?s.slice(1):''
   getBoundingClientRect:()=>({left:0,right:0,top:0,width:0,height:0}),getClientRects:()=>[]};for(const k of ['append','prepend','after','before','remove','replaceChildren','removeAttribute','addEventListener','insertAdjacentHTML'])e[k]=()=>{};
   e.toggleAttribute=(k,v)=>{e[k]=!!v};Object.defineProperty(e,'parentElement',{get:()=>at(s+'<')});return e},at=s=>SEEN.get(s)??SEEN.set(s,stub(s)).get(s);
 const document={querySelector:at,querySelectorAll:s=>[at(s)],createElement:at,getElementById:i=>at('#'+i)},matchMedia=()=>({matches:false,addEventListener(){}}),location={search:'',href:'http://x.y/stock'},history={},
-  getComputedStyle=()=>({paddingLeft:'50',paddingRight:'50',paddingTop:'0',paddingBottom:'0'}),QUEUE={do(){},later(){}},frame=(h,o)=>{PIC[h.id]=o};
+  getComputedStyle=()=>({paddingLeft:'50',paddingRight:'50',paddingTop:'0',paddingBottom:'0'}),QUEUE={do(){},later(){}},mine=new Set,frame=(h,o)=>{PIC[h.id]=o};
 const told=n=>at(`[data-t="${n}"]`).innerHTML??'';
 /* every word and bar of a picture, where it stands */
 const seen=(id,w,g=0)=>{const o=PIC[id],d=o.draw(w,g),a=t=>Object.fromEntries([...t.matchAll(/([\w-]+)="([^"]*)"/g)].map(m=>[m[1],m[2]]));
@@ -217,7 +217,7 @@ def test_the_small_words():
     assert page(share([quarter(e, 2.5) for e in ENDS[-3:]], y), "what='share';by='y';pairs();return PIC['c-quarters'].how").startswith("full is the business") is True
     assert page(share([quarter(e, 2.5) for e in ENDS[-3:]]), "return[SPAN_()]") == ["three quarters"]
     t = [[f"2026-12-{d:02d}", 1.2] for d in range(1, 29)]
-    assert page(share([quarter(ENDS[-1], 2.5)], times=t) | {"PAID": {"AAA": {}}}, "times();return PIC['c-times'].tip(3).r[0].slice(1).join(' ')") == "1 time a year\u2019s profit"
+    assert page(share([quarter(ENDS[-1], 2.5)], times=t) | {"PAID": {"AAA": {}}}, "times();return PIC['c-times'].tip(3).r[0].slice(1).join(' ')") == "1 time a year\u2019s profit, without other income"
 
 
 # ── 15. words over words ──────────────────────────────────────────────────────

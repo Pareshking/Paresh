@@ -138,7 +138,7 @@ function aside() {
   const r = line.getBoundingClientRect(), top = Math.max(0, $('header')?.getBoundingClientRect().bottom || 0) + 8;
   const free = what => {const B = $$(what).filter(e => !line.contains(e)).map(e => e.getBoundingClientRect()).filter(b => b.width && b.height && b.right > r.left && b.left < r.right); let y = r.top;
     for (let hit; y >= top && (hit = B.filter(b => b.bottom > y - 6 && b.top < y + r.height + 6)).length;) y = Math.min(...hit.map(b => b.top)) - 7 - r.height; return y >= top ? y : null};
-  const press = 'a[href], button, input, select, textarea, summary', y = free(press + ', [tabindex="0"]') ?? free(press);
+  const press = 'a[href], button, input:not(.scrub), select, textarea, summary', y = free(press + ', .scrub, [tabindex="0"]') ?? free(press);
   if (y != null && y < r.top) line.style.insetBlockEnd = innerHeight - y - r.height + 'px';
 }
 const stop = () => {S.timers.forEach(clearTimeout); S.timers = []};

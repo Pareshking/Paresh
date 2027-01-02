@@ -128,3 +128,94 @@ def test_data_says_a_fault_before_the_picture_only_where_it_stands_under_it():
 def test_the_price_picture_says_that_its_scale_is_cut():
     js = page_js("stock")
     assert "The scale starts above \\u20B90, so a fall looks larger than it is." in js and "['starts above \\u20B90']" in js
+
+
+@pytest.mark.skipif(not NODE, reason="needs node")
+def test_the_guide_answers_a_whole_question_with_a_question():
+    """"how do I sell" opened the word "Room", because "how far a share can still fall" has a "how" in it; the right answer stood third."""
+    js = page_js("guide")
+    words = re.sub(r"\$\{[^{}]*\}", "20", js[js.index("const WORDS=["):js.index("put('wordh'")])
+    tell, bare = js[js.index("const MORE={"):js.index("const BOTH=")], js[js.index("const bare="):js.index(",FQ=FOLD")]
+    asked = ["how do I sell", "when does it sell", "what is a split", "what is momentum", "sell", "what is ITC"]
+    got = node(f"""const RU={{}},D={{}},N=750,DA='data',inr=String,cap=s=>s,ico=()=>'',safe=s=>s,fullName=k=>k,noLtd=s=>s,nm=s=>s,hunt=q=>q.toLowerCase()==='itc'?[{{k:'ITC'}}]:[],NM={{ITC:1}},T2={{}},NAMES={{n:[['ITC']]}},BOTH=()=>[],
+      T10=[{{id:'leave',q:'When does the rule sell a share?',k:'',a:'',b:''}}],FQ=[['sell','Can I always sell at the price shown?','',''],['others','How is this different from other momentum indices?','','']];
+      {bare};{words}
+      {tell};console.log(JSON.stringify({json.dumps(asked)}.map(q=>{{const o=find(q,q)[0];return o.k||o.co}})))""")
+    assert got == ["leave", "leave", "splitword", "momentum", "limit", "ITC"]          # one word alone still opens the word
+
+
+def test_the_years_by_the_older_rules_are_counted_from_the_records_own_months(tmp_path, monkeypatch):
+    """"The new rule made 25.3% a year, the older 23.8%" beside a record of 17.2% in the same years: the Guide says both, the second from Portfolio's own months."""
+    from src.newlook.figures import guide
+    held = tmp_path / "track_record.json"
+    held.write_text(json.dumps({"months": {"2025-12": {"strategy": .5}, "2026-01": {"strategy": .21}, "2026-12": {"strategy": .9}}}), encoding="utf-8")
+    monkeypatch.setattr(guide.past_prices, "counted", lambda *a: {"months": [["2025-11", 10.0], ["2025-12", -10.0]]})
+    monkeypatch.setattr(guide.version, "held", lambda name: held)
+    got = guide.kept_months(pd.Timestamp("2027-01-01"))          # a month that stands in both is counted once; December 2026 has the new rules
+    assert (got["from"], got["to"]) == ("2025-11", "2026-01") and got["a_year"] == pytest.approx(((1.1 * .9 * 1.21) ** 4 - 1) * 100, abs=.06)
+    monkeypatch.setattr(guide.past_prices, "counted", lambda *a: None)
+    assert guide.kept_months(pd.Timestamp("2027-01-01")) is None and "D.kept?" in page_js("guide")
+
+
+def test_a_limit_past_the_last_share_that_is_counted_says_that_it_sells_none():
+    """Aryaman Financial: "past 90th of the 85 shares it counts" can never come."""
+    from tests.test_s388_stock import said
+    few, many = (json.dumps(said(list__ranked=85, list__among=13, list__buffer=b), ensure_ascii=False) for b in (90, 40))
+    assert "but counts only 85 shares now, so that limit sells none" in few and "13th of only 85: it sells none now" in few
+    assert "sells none" not in many and "27 places away" in many
+
+
+def test_a_company_with_years_only_is_told_by_its_years():
+    from types import SimpleNamespace as NS
+
+    from src.newlook.lib import stock_words
+    f = lambda *nets: NS(lists=[1], young=None, filed=None, later=None, next_result=None, unread=[], d={"group": False, "y": [{"e": f"Mar {2027 - len(nets) + i}", "net": n} for i, n in enumerate(nets)]})  # noqa: E731
+    w: dict = {}
+    stock_words._no_quarters(w, f(45, 38))
+    w = {k: v.replace("\u00a0", " ") for k, v in w.items()}
+    assert w["k2"] == "A profit of \u20b938 Cr in its last year" and w["l2"] == "To March 2026, after \u20b945 Cr the year before. We have its years, not its quarters."
+    stock_words._no_quarters(w, f(-40, -70))
+    w = {k: v.replace("\u00a0", " ") for k, v in w.items()}
+    assert w["k2"] == "A loss of \u20b970 Cr in its last year" and "after a loss of \u20b940 Cr" in w["l2"]
+    stock_words._no_quarters(w, f(None))
+    assert w["k2"] == "No quarters here"
+    js = page_js("stock")
+    assert "$('#byset').hidden=" in js and "unit=lakh_?'\\u20B9 lakh':'\\u20B9 Cr'" in js          # the years as a picture; small sums in lakh, not as 0.03
+
+
+def test_the_stock_page_chooses_over_the_picture_and_reads_the_change():
+    """The choice of what lies over the price stood 800 px under the first one; and no place said how much a share made in the chosen time."""
+    html, js = (ROOT / "static/newlook/pages/stock/page.html").read_text(encoding="utf-8"), page_js("stock")
+    assert html.index('class="chips span"') < html.index('class="chips over"') < html.index('id="c-life"')
+    assert "if(ov!=='market'&&P[0].c>0)x.push(['',tm(p.c/P[0].c),'since '+day(P[0].t,{y:1})])" in js
+    assert re.search(r'id="backto"[^>]*>.{0,120}hidden', html, re.S), "the way to the Screener has no arrow back unless one came from a page"
+
+
+def test_the_watchlist_begins_with_the_field_and_its_table_says_what_it_is_for():
+    js = page_js("watchlist")
+    assert "$('#first .lead-band').append($('#add'))" in js and "cmp.textContent='Compare them in figures'" in js
+    assert "None moved more than ${mk}%:</b> that would be a large move." in js and "$('.stops').append" not in js
+
+
+def test_the_line_about_the_figures_lies_over_nothing_that_can_be_pressed():
+    """"The rest of this page is still being read." lay over the button "Add these" of the Watchlist for two seconds."""
+    from tests.test_s388_newlook_frame import _node
+    got = _node("""{
+      const box = (top, h, left = 0, w = 300) => ({left, right: left + w, top, bottom: top + h, width: w, height: h}), at = r => ({getBoundingClientRect: () => r});
+      globalThis.innerHeight = 800; const out = [];
+      for (const [press, read] of [[[], []], [[box(690, 44)], []], [[box(690, 44), box(640, 44)], []], [[box(690, 44, 500)], []], [[box(690, 44)], [box(300, 380)]], [[box(690, 44)], [box(60, 620)]], [[box(60, 740)], []]]) {
+        const line = {hidden: false, style: {insetBlockEnd: ''}, contains: () => false, getBoundingClientRect: () => box(676, 40)};
+        S.root = {className: '', querySelector: q => q === '#ld-line' ? line : at(box(0, 50)), querySelectorAll: q => [...press, ...(q.includes('tabindex') ? read : [])].map(at)};
+        aside(); const y = line.style.insetBlockEnd ? 800 - parseFloat(line.style.insetBlockEnd) - 40 : 676;
+        out.push([y, press.some(b => b.left < 300 && b.bottom > y && b.top < y + 40)]);
+      }
+      console.log(JSON.stringify(out))}""")
+    # free already; over one button; over two; a button beside it; over the picture too where there is room; else over the picture, never the button; a full screen: it stays, and a press goes through
+    assert got == [[676, False], [643, False], [593, False], [676, False], [253, False], [643, False], [676, True]]
+    assert "#ld-line{pointer-events:none}#ld-line :is(a,button){pointer-events:auto}" in (ROOT / "static/newlook/frame.css").read_text(encoding="utf-8")
+
+
+def test_a_size_has_the_exchanges_own_name_on_the_guide():
+    from src.newlook.figures import guide
+    assert [n for n, _ in guide.GROUPS] == ["Nifty 50", "Next 50", "Midcap 150", "Smallcap 250", "Microcap 250"]
+    assert not any(re.search(r"\d+ (?:middle-sized|small|micro|largest)\b", text(page)) for page in (*PAGES, "data"))

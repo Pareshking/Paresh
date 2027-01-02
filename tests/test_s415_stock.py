@@ -1,6 +1,7 @@
 """S415, the stock page: what the audit of 1 January 2027 found, each mended for all shares. The share it was seen on is named beside each."""
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from types import SimpleNamespace as NS
 
@@ -395,7 +396,8 @@ def test_one_figure_for_the_profit_a_share_above_and_in_the_picture():
     q = [quarter(e, 1.3, 1.25) for e in ENDS[:-1]] + [quarter(ENDS[-1], 2.24, 2.02, alt={"ex": 2.05, "x": 20.5})]
     assert "1.25 to 2.02; as filed" in page(share(q), "return twoProfits().h6")
     large = [quarter(e, 13.0, 12.5, x=900.0) for e in ENDS[:-1]] + [quarter(ENDS[-1], 15.4, 15.2, x=905.0, alt={"ex": 15.21, "x": 905.5})]
-    assert "ts own business \u20b915.20 after 12.50" in page(share(large), "return twoProfits().s6")
+    rows = page(share(large), "return twoProfits().rows6")          # a table of its own since S448, no sentence
+    assert re.search("Its own business: .{3,20}</th><td><b>\u20b915.20</b></td><td>\u20b912.50</td>", rows), rows
 
 
 def test_the_largest_move_after_a_result_has_its_figure():
