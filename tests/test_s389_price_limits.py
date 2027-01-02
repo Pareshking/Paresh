@@ -96,7 +96,7 @@ def asked(files):
 
 def run(tmp_path, p, monkeypatch, files=None):
     monkeypatch.setattr(job, "LEAST_SHARES", 2)
-    monkeypatch.setattr(job, "study", lambda *a: None)
+    monkeypatch.setattr(job, "study", lambda *a, **k: None)
     monkeypatch.setattr(job.Evening, "__init__", lambda self, ask=None: self.__dict__.update(ask=asked(files or {}), held={}, closed=False))
     assert job.main(["--pack", str(p), "--out", str(tmp_path)] + ([] if files is not None else ["--no-fetch"])) == 0
     return {k: tmp_path / k for k in ("at_limit.csv", "at_limit_history.parquet", "price_limits.json")}
