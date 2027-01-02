@@ -48,8 +48,8 @@ The user: "All these worked out, live rules etc not required in any pages, my fa
 | Before | Now | Still found |
 |---|---|---|
 | "In 2025 the rules used until December 2026 lost 27.9%." | "In 2025 the portfolio lost 27.9%." | |
-| Column "Rules from Jan 2027": **+15.0% a year 2022 to 2025 (+75%), +23.8% Nov 2021 to Nov 2026 (+196%)** | gone; "The portfolio" and "The market" stay | +23.8%: Dashboard, Guide. **+15.0%, +75%, +196%: on no page**, kept in `RULES_CHANGED.md` |
-| Box: "worked out, not recorded. Before tax. … Both were chosen by people who had seen part of these years." | gone | "Before tax": first screen. **Who chose the rules: on no page**, kept in `RULES_CHANGED.md` |
+| Column "Rules from Jan 2027": **+15.0% a year 2022 to 2025 (+75%), +23.8% Nov 2021 to Nov 2026 (+196%)** | gone; "The portfolio" and "The market" stay | All of it: Guide, `guide#changed` |
+| Box: "worked out, not recorded. Before tax. … Both were chosen by people who had seen part of these years." | gone | "Before tax": first screen. Who chose the rules: Guide, `guide#changed` |
 | 2026 as two pieces; column "Kind"; broken rims | One full bar for each year | |
 | "Backtest has −14.5% for 2025 …; by the older ones −14.0%" | gone | Backtest, years |
 | "Live to 30 November it beat …"; "Both by the rules until December 2026." | "From October to 30 November it beat …"; the other sentence gone | Guide |

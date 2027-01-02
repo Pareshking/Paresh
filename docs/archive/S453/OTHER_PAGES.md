@@ -24,7 +24,7 @@ Dashboard, Actions, stock page, Screener, Guide, Data, Indices, Sectors, Market.
 | Both selling prices in the sentence beside the orange bar | The nearer one, and 90th place | Both, with their distance: fold "The rules and their prices" |
 | "… bought before the live record began; that month was worked out afterwards" | The day of purchase: "since 1 September 2026" | The one line on Portfolio; Guide |
 | "(on paper, no real money)" | "In the paper portfolio" | Guide; foot of every page |
-| "The rule for the Nifty 1000 holds it too, since 2 November 2026" | "The Nifty 1000 portfolio holds it too." | The day: that portfolio's page |
+| "The rule for the Nifty 1000 holds it too, since 2 November 2026" | "The Nifty 1000 portfolio holds it too." | **The day of a single share: on no page.** That portfolio's page names the day it first bought, 2 November 2026 |
 | "of the 219 shares it counts", for a held share | "it is 1st now" | A share that is not held still says it; fold |
 | Number of the smaller companies, in the sentence | "the paper portfolio of smaller companies" | Guide, "What are the three portfolios?" |
 | "The rule from January 2027"; places "worked out with the new rule" | "It counts since the check of 30 December 2026; before that day there was another."; "counted with today's rule" | Guide |
