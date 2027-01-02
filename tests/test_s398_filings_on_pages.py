@@ -100,6 +100,13 @@ def test_who_bore_a_large_one_off_is_read_from_the_outside_owners():
     assert price_to_profit.of_one_share(rows(20.), [100.] * 8) == pytest.approx([8.] * 8)                      # the year's own business: 80 on 10 crore shares
 
 
+def test_a_year_of_loss_does_not_invent_outside_owners():
+    """Symphony, January to March 2026: a one-off of 157 crore, a loss of 218. All of it is its owners', and a share's business earned 4.25 rupees; its picture showed a loss of 4.74,
+    for its filed quarters came to a loss together and a quarter of everything went to owners there are not."""
+    rows = [NS(quarter_end=e, f_net=n, f_owners=n, eps=n / 6.867, net_profit=n, w_before=50., w_once=w) for e, n, w in zip(ENDS[-4:], (42., -218., 40., 24.), (0., -156.75, 0., 0.))]
+    assert price_to_profit.of_one_share(rows, [18., 29.25, 30., 18.]) == pytest.approx([v / 6.867 for v in (18., 29.25, 30., 18.)])
+
+
 def test_a_wrong_owners_line_is_found_by_the_profit_a_share():
     """10 crore shares. Kirloskar Brothers' filing of June 2025 has the outside owners' part in the owners' line; PI Industries' another profit in it."""
     part = lambda owners, eps=9., net=100.: price_to_profit.owners_part(quarters(told=1, net=net, owners=owners).assign(eps=eps), inputs(quarters())).iloc[-1]  # noqa: E731

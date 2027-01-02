@@ -708,25 +708,16 @@ def other_part(e: dict) -> str:
 
 def two_counts(f: SimpleNamespace, t: float | None) -> str:
     """The one sentence of a share whose times of today's price (`t`, by price_to_profit: each quarter's part in `f.each`) and whose profit a share in the charts of this page
-    come to two figures. A tax under 0 or over 60 of 100 is the one cause (Madhya Bharat: 50 and 62; gone by itself once both count it alike), a tax of 35 to 60 or the part of
-    outside owners the other (Raymond Lifestyle: 470 and 239). "" where both read the same."""
+    come to two figures. What the whole group made is one count in both (S459); what part them are the outside owners' part and the number of shares (HCG: 181 and 203).
+    "" where both read the same."""
     q, each = f.d["q"][-4:], getattr(f, "each", None) or {}
     if t is None or len(q) < 4 or any(r["ex"] is None or r["e"] not in each for r in q):
         return ""
     close, year = f.price["close"], sum(r["ex"] for r in q)
-    told = lambda profit: times(close / profit) if profit > 0 else "a loss"  # noqa: E731
-    by_chart = told(year)
-    if by_chart == times(t):
+    by_chart = times(close / year) if year > 0 else ""
+    if by_chart == times(t) or year > 0 and abs(close / year / t - 1) <= .01:
         return ""
-    it = f"it would be {by_chart}" if year > 0 else "these four quarters made a loss"
-    # the tax is the cause where the whole group's profit of that quarter is another one too, by more than whole crores round it
-    odd = [r for r in q if r["asfiled"] == "tax" and not r.get("odd") and abs(r["x"] - each[r["e"]][1]) > .51]
-    if odd and told(sum(v for v, _ in each.values()) + sum(r["ex"] - each[r["e"]][0] for r in odd)) != times(t):
-        ends = [r["e"] for r in odd]
-        said = [quarter(e) + ("" if e[:4] == after[:4] else " " + e[:4]) for e, after in zip(ends, [*ends[1:], "    "])]
-        return f" The {times(t)} above count the tax of {and_(said) if len(ends) < 3 else number(len(ends)) + ' of these quarters'} as it was; by the charts of its profit, which count 25 of 100 there, {it}."
-    return f" By the charts of its profit {it}: the two take other income out in slightly different ways, in its tax and in what of it belongs to outside owners." \
-        if year <= 0 or abs(close / year / t - 1) > .01 else ""
+    return f" By the charts of its profit {f'it would be {by_chart}' if by_chart else 'these four quarters made a loss'}: the two count the outside owners\u2019 part and the number of shares in slightly different ways."
 
 
 def _paid(w: dict, f: SimpleNamespace, n: str) -> None:
