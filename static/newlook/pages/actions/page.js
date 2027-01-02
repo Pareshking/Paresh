@@ -34,7 +34,7 @@ const when=d=>{const n=between(NOW,d).length;return n===1&&!isPast(d)?'at the ne
 
 /* ---------- the portfolio that is shown: one shape for all three ---------- */
 let LIST='tm',L=null,TM=true,EARLY,CHECK,AFTER,PLAN,QUIET,FREE,NEAR,LOW,MONTH,MONTH3,CHANGE;
-const LISTS={tm:['total_market','Total Market'],n1000:['nifty_1000','Nifty 1000'],small:['smaller_companies','Smaller companies']};
+const LISTS={tm:['total_market','Total Market'],n1000:['nifty_1000','Nifty 1000'],n500:['nifty_500','Nifty 500'],small:['smaller_companies','Smaller companies']};
 function take(v){LIST=v;TM=v==='tm';L=F.lists[LISTS[v][0]];if(!L||!L.state)return;
   EARLY=L.state==='early';CHECK=L.state==='check';AFTER=L.state==='after';
   const row=q=>({c:q.s,p:q.p,h:q.h,a:q.a,i:q.i,z:q.z,n:q.n,was:ago(q.m),was3:ago(q.q),room:Math.min(q.h??999,q.a??999)});
@@ -271,7 +271,7 @@ function model(){const host=$('#c-model');if(!host?.closest('details').open)retu
    mt_holdings_v1 is the name and the form today's site saves under ("SYMBOL" or "SYMBOL@price", commas between): such a list opens here. The counts stand beside it, under a name of their own */
 const KEY='mt_holdings_v1',KEYQ='mt_holdings_count_v1',KEYS='mt_holdings_shared';const SYM=/^[A-Z0-9][A-Z0-9&._-]{0,29}$/;/* what can be a symbol of the exchange: nothing else is taken from a file or from what the browser kept */let MINE=[],BAD=[],EDIT=false,NOTE='',GONE=null;/* GONE: what was held before all of it was forgotten, for Undo */
 /* which shares: the one list of every page (mine, theme.js), read and written here. How many and at what price: beside it, as today's site saves them. A list saved before the pages shared one is put together with it once (KEYS says that it was) */
-const U750=[...ALL.values()],BES=F.beside||{},PLACE={smaller_companies:n=>`of ${n} smaller companies`,nifty_1000:()=>'of the Nifty 1000'},besides=s=>BES[s]?nth(BES[s][2])+' '+PLACE[BES[s][1]](BES[s][3]):'',known=s=>ALL.has(s),clean=s=>s.toUpperCase().replace(/\b(LTD|LIMITED)\b\.?/g,'').replace(/[^A-Z0-9&]+/g,' ').trim();
+const U750=[...ALL.values()],BES=F.beside||{},PLACE={smaller_companies:n=>`of ${n} smaller companies`,nifty_1000:()=>'of the Nifty 1000',nifty_500:()=>'of the Nifty 500'},besides=s=>BES[s]?nth(BES[s][2])+' '+PLACE[BES[s][1]](BES[s][3]):'',known=s=>ALL.has(s),clean=s=>s.toUpperCase().replace(/\b(LTD|LIMITED)\b\.?/g,'').replace(/[^A-Z0-9&]+/g,' ').trim();
 const parts=t=>t.replace(/(\d),(?=\d{2,3}(?!\d))/g,'$1').split(/[\n,;]+/).map(p=>p.trim()).filter(Boolean)/* a comma between digits belongs to the number: 1,200 */;
 /* what one of the 750 was called before, or is called: zomato finds Eternal, as in the other pages’ searches. And the whole names of the shares the two other lists rank */
 const WAS=new Map([...Object.entries(F.nick||{}).map(([n,s])=>[clean(n),[null,s]]),...Object.entries(F.was||{}).map(([n,s])=>[clean(n),[n,s]])]),BN=new Map(Object.entries(BES).map(([s,r])=>[clean(r[0]),s]));

@@ -59,6 +59,7 @@ const MKT='Nifty Total Market';
 const LISTS={
   total_market:{name:'Total Market',word:'total'},
   nifty_1000:{name:'Nifty 1000',word:'nifty1000',sys:'1000'},
+  nifty_500:{name:'Nifty 500',word:'nifty500',sys:'500'},
   smaller_companies:{name:'Smaller companies',mid:'smaller-companies',word:'small',sys:'nano'}
 };
 for(const k in LISTS){const L=Object.assign(LISTS[k],D.lists[k]?.reading?{reading:1,lost:1,none:1}:D.lists[k]||{lost:1,none:1});if(L.none)continue;L.by=Object.fromEntries(L.h.map(h=>[h.s,h]));L.from=L.of.toLocaleString('en-IN');
@@ -929,7 +930,7 @@ function render(){
 }
 /* the list the address names, by the word every page writes (total, nifty1000, small), by the older ones or by today's site's (?sys=); else the one chosen last, on any page */
 listFirst();
-const P0=new URLSearchParams(location.search),named=q=>KEYS.find(k=>q&&(LISTS[k].word===q||k===q||LISTS[k].sys===q||q==={total_market:'tm',nifty_1000:'n1000'}[k]));
+const P0=new URLSearchParams(location.search),named=q=>KEYS.find(k=>q&&(LISTS[k].word===q||k===q||LISTS[k].sys===q||q==={total_market:'tm',nifty_1000:'n1000',nifty_500:'n500'}[k]));
 {const k=named(P0.get('list'))||named(P0.get('sys'))||named(store.get('list'));if(k){cur=k;$(`input[name=list][value=${k}]`).checked=true}}
 /* what is folded on the phone stands open on a larger screen. One heading, two places: above the fall on the phone, under it on the computer */
 const wideNow=folds(w=>$(w?'#slot-wide':'#slot-phone').append($('#fall-words')));

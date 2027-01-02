@@ -117,8 +117,8 @@
 @media (max-width:47.99em){.pf .wrap>.part:not(:first-child){margin-block-start:var(--s8)}.twenty .mini thead th{max-inline-size:4.4rem}.start>*{min-inline-size:0}.start{grid-template-columns:minmax(0,1fr)}}
 .tabs-wait .stops:not(:focus-within){translate:0 110%}
 .only-small,.only-n1000{display:none}
-:root[data-list=small] .only-small,:root[data-list=n1000] .only-n1000{display:block}
-:root[data-list=small] .only-tm,:root[data-list=n1000] .only-tm{display:none!important}
+:root[data-list=small] .only-small,:root[data-list=n1000] .only-n1000,:root[data-list=n500] .only-n500{display:block}
+:root[data-list=small] .only-tm,:root[data-list=n1000] .only-tm,:root[data-list=n500] .only-tm{display:none!important}
 .can{display:grid;gap:var(--s5) var(--cgap);margin-block-start:var(--s5)}
 .h4{font-size:var(--f-h4);line-height:1.2;font-weight:var(--w-strong)}
 .can>div{display:grid;gap:var(--s2);align-content:start}
