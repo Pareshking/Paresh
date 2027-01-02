@@ -46,3 +46,22 @@ def test_a_share_that_ended_says_so():
     """NSE Indices, 3 December 2026: "scheme of amalgamation of Hindware Home Innovation Ltd. into Hindware Ltd.\""""
     assert changes.words("demerger", None, "HINDWAREAP", pd.Timestamp("2026-12-11")) == "merged into Hindware Ltd."
     assert changes.words("demerger", None, "HINDWAREAP", pd.Timestamp("2025-12-11")) == "" and changes.words("demerger", None, "VEDL", "2026-04-30") == "four parts split off"
+
+
+def test_the_smaller_october_gives_its_reason_and_another_month_does_not():
+    """F110: recorded without STL Networks, which had no prices on 3 November 2026."""
+    odd = {"month": "October", "at": "2026-10", "printed_pct": -5.7, "own_shares_pct": -6.6}
+    said = data_page(again_small=odd)["mistake"]
+    assert "The smaller companies’ October was recorded at −5.7%; its shares give −6.6%. One of the 20, STL Networks, had no prices here then and was left out; it fell 21%." in said
+    other = data_page(again_small={**odd, "month": "March", "at": "2027-03"})["mistake"]
+    assert "March was recorded at −5.7%" in other and "STL Networks" not in other
+    assert "smaller" not in data_page(again_small=None)["mistake"]
+
+
+def test_only_ranked_shares_are_counted_at_their_lowest_price():
+    """BLS Polymers, on no list of ours, made 15 of 14 on 1 January 2027."""
+    code = open(data.__file__, encoding="utf-8").read()
+    assert "for s in all_.ranked.columns if s in group} if limits.known" in code
+    page = open("static/newlook/pages/data/page.js", encoding="utf-8").read()
+    assert "shares ranked here" in page and "shares of our lists" not in page
+    assert "rest:{h:'Not today: the days round the change',r:[" in page

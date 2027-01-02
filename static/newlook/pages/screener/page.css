@@ -208,7 +208,7 @@
   .chosen .ch{flex:auto;padding-inline:.4rem;font-stretch:84%}.wishrow .under1.has{margin-block-end:.15rem}
   
   .tb th,.tb td{padding-inline-start:.3rem}.tb thead button{font-size:var(--f-small);font-stretch:82%}.tb thead small{font-size:var(--f-min);font-stretch:80%}.tb th small .dk{inline-size:.55rem;block-size:.55rem;margin:0 .3rem 0 0;vertical-align:.02em}
-  .tb tbody td,.tb tbody th{block-size:2.95rem}.tb tbody th{padding-block-end:.25rem}.st .hb{inline-size:min(88%,3.2rem)}.st .lw a{font-stretch:76%}.st .then{font-stretch:82%;white-space:normal;text-wrap:balance}.st .k-value,.st .k-close{font-stretch:82%}.tb thead th{padding-block-end:.15rem}
+  .tb tbody td,.tb tbody th{block-size:2.95rem}.tb tbody th{padding-block-end:.25rem}.st .hb{inline-size:min(88%,3.2rem)}.st .lw a{font-stretch:76%}.st .then{font-stretch:82%;white-space:normal;text-wrap:balance}.st .k-value,.st .k-close{font-stretch:82%}.st .k-size{white-space:normal;font-size:var(--f-small);font-stretch:82%;line-height:1.15}.tb thead th{padding-block-end:.15rem}
   .nm{line-height:1.12}.nm a{font-stretch:90%}
   /* the arrow at the row's end stands inside the page's margin, as every other thing */
   .tb tr.r>td:last-child,.tb thead tr>*:last-child,.n5 td:last-child{padding-inline-end:.85rem}.tb tr.r>td:last-child::after{inset-inline-end:.1rem}.tb tbody th small{font-stretch:90%}
@@ -231,7 +231,7 @@
 }
 @media (max-width:22.4em){.tb thead small,.st .then{font-stretch:75%}.nm a{font-stretch:80%}.st .lw a{font-stretch:75%;letter-spacing:-.01em}.tb thead tr>*{padding-inline-start:.15rem}.find input{padding-inline:2.1rem .3rem}.find>.ic{inset-inline-start:.6rem}.fa,.tb{font-stretch:90%}.tb thead button{font-size:var(--f-min);font-stretch:80%}.ways span{display:none}.f12{gap:0 .6rem}.scr .sets label>span,.scr #lists label>span{padding-inline:.15rem;font-stretch:88%}.bl{grid-template-columns:7rem minmax(0,1fr) 2rem;gap:.4rem}.scr #maps span{font-stretch:84%;padding-inline:.1rem}}
 @media (prefers-reduced-motion:no-preference){.told{transition:opacity .2s}.bar~main .tb thead th{transition:inset-block-start var(--m-bar) ease-out}}
-@media (max-width:47.99em){.scr .bar.away:not(:has(:focus-visible))~main{--top:0px!important}}
+@media (max-width:47.99em){.scr .bar.away~main{--top:0px!important}}.scr .bar:is(.full,:has(:is(.site,.pick,.asof) :focus-visible,.menu:popover-open))~main{--top:calc(var(--barh,0px) - 1px)!important}/* the head of the table stands under the whole bar when that comes back */
 @media print{.head .side,.fa,.fb,.after,.scr .stops{display:none}.tb thead th{position:static}}
 
 /* the ready choices stay in one row down to 1200 px: the line under them says that the list is on paper and needs its place */

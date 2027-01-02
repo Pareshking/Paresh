@@ -285,7 +285,7 @@ function pairs(){
     table:isQ?{head:['Quarter',bank?'Income, \u20B9 Cr':'Sales, \u20B9 Cr','On a year before',...(bank?[]:['Operating profit','On a year before']),bank?'Profit':'Profit from the business','On a year before',...(bank?[]:[cap(OI),'Profit as filed']),'A share, our count','Reported'],rows:T8.map(r=>[qs(r.e),n0(r.sales),gq(r,q=>q.sales,bank?0:null),...(bank?[]:[n0(r.op),gq(r,q=>q.op)]),n0(drawn(r,'net')[0]),gq(r,q=>q.x,1),...(bank?[]:[asf(r)?NA:n0(r.net-r.x),n0(r.net)]),r.eps==null?NA:inr(r.eps,2),r.a?day(r.a,{y:1}):NA])}
       :{head:['Year','From the business',cap(OI),'As filed','On the year before'],rows:rows.slice().reverse().map(r=>{const[a,b]=drawn(r,k),q=k==='sales'||asf(r)?[fm(a),NA,fm(b)]:[fm(a),fm(b-a),fm(b)];return[r.e==='TTM'?'12 months '+TO_(1):r.e,...q,cmp(r,1)||(k!=='sales'&&(r.odd||prev(r,1)?.odd)?'one-off':NA)]})},
     draw(w,g){
-      const ph=w<600,h=ph?316:470,top=ph?44:56,bot=h-(isQ?(ph?70:52):34),L=g,Rr=w-g,Vv=rows.map(r=>drawn(r,k)),tops=Vv.map(([a,b],i)=>asf(rows[i])?Math.max(0,b):Math.max(0,a)+(b-a>0?b-a:0)),so=tops.slice().sort((a,b)=>b-a);
+      const ph=w<600,h=ph?316:470,top=ph?44:56,L=g,Rr=w-g,Vv=rows.map(r=>drawn(r,k)),low=!isQ&&Vv.at(-1)[0]<0?20:0/* a loss has its figure under the bar, over the years */,bot=h-(isQ?(ph?70:52):34)-low,tops=Vv.map(([a,b],i)=>asf(rows[i])?Math.max(0,b):Math.max(0,a)+(b-a>0?b-a:0)),so=tops.slice().sort((a,b)=>b-a);
       const cut=so[0]>so[1]*2.2?so[1]*1.32:null,mx=cut||so[0],mi=Math.min(0,...Vv.map(v=>v[0])),y=v=>bot-(Math.min(v,cut?mx*1.06:1e12)-mi)/(mx-mi||1)*(bot-top);let s='';const pts=[],X=[];
       let groups;if(isQ){groups=[];rows.forEach((r,i)=>{const m=r.e.slice(5,7);(groups.find(q=>q.m===m)||groups[groups.push({m,a:[]})-1]).a.push(i)});groups.sort((a,b)=>a.a.at(-1)-b.a.at(-1))}else groups=[{a:rows.map((r,i)=>i)}];
       const most=Math.max(...groups.map(q=>q.a.length)),gg=isQ?(ph?14:48):0,gw=(Rr-L-gg*(groups.length-1))/groups.length,bw=Math.min(isQ?(ph?36:112):N<5?(ph?74:190):104,gw/most-(ph?4:isQ?7:14)),pit=isQ?bw+(ph?4:7):N<5?Math.min(gw/most,300):Math.min(gw/most,bw*1.9);
@@ -295,10 +295,13 @@ function pairs(){
         q.a.forEach((i,j)=>{const r=rows[i],[a,b]=Vv[i],xb=x0+j*pit+(pit-bw)/2,lastOf=j===q.a.length-1,cls=lastOf?'now':j===q.a.length-2&&isQ?'was':isQ?'was2':'was',f=a,A=y(Math.max(0,f)),B=y(Math.min(0,f));s+=r.odd&&k!=='sales'?hatch(xb,A,bw,Math.max(1.5,B-A),!lastOf):rc(xb,A,bw,Math.max(1.5,B-A),cls);
           if(!asf(r)&&k!=='sales'&&b-a>0)s+=hatch(xb,y(Math.max(0,a)+b-a),bw,y(Math.max(0,a))-y(Math.max(0,a)+b-a),!lastOf);
           if(cut&&tops[i]>mx){const yb=y(mx)+16;s+=`<path d="M${xb-5} ${yb+5}l${bw+10} -9v7l${-(bw+10)} 9Z" style="fill:var(--bg)"/>`+T(at(xb+bw/2,fm(tops[i])),y(mx*1.06)-7-(lastOf&&over(i)?17:0),fm(tops[i]),'v','middle',halo)}
-          X[i]=[xb,Math.min(A,y(tops[i]))];pts[i]=[xb+bw/2,(A+B)/2];s+=T(xb+bw/2,bot+18,isQ?'\u2019'+r.e.slice(2,4):r.e==='TTM'?(ph?'now':TO_(1)):'\u2019'+r.e.slice(6),lastOf?'n':'','middle')});
+          X[i]=[xb,Math.min(A,y(tops[i])),B];pts[i]=[xb+bw/2,(A+B)/2];s+=T(xb+bw/2,bot+18+low,isQ?'\u2019'+r.e.slice(2,4):r.e==='TTM'?(ph?'now':TO_(1)):'\u2019'+r.e.slice(6),lastOf?'n':'','middle')});
         const li=q.a.at(-1),c=isQ?cmp(rows[li],4):null,c1=c&&/^[+\u2212]|^the/.test(c)?c:null;
         if(isQ){s+=T(x0+pit*q.a.length/2,h-(ph?27:8),ph?Q3(rows[li].e)[1]:Q3(rows[li].e)[0],'nm','middle');if(c&&ph){const own=gw+gg-3,tight=wide(c)>own;/* two long ones side by side on the narrowest phone: smaller, and where that is not enough shorter */s+=T(x0+pit*q.a.length/2,h-7,tight&&wide(c,14)>own?c.replace(' times','\u00d7'):c,'v','middle',tight?'style="font-size:var(--pic-word)"':'')}else if(!ph){const yi=y(Vv[li][0]),deep=room(li);if(deep){s+=T(X[li][0]+bw/2,yi+(deep>1?26:22),fm(Vv[li][0]),deep>1?'bg inv':'inv','middle');if(c1){const in_=wide(c1)<bw-4;s+=T(X[li][0]+bw/2,in_?yi+(deep>1?46:40):X[li][1]-9,c1,in_?'inv':'v','middle',in_?'':halo)}}else if(c||!(cut&&tops[li]>mx))s+=T(X[li][0]+bw/2,X[li][1]-9,c||fm(Vv[li][0]),'v','middle',halo)}}
-        else{const t=fm(Vv[li][0]),inn=room(li);if(inn||over(li)||!(cut&&tops[li]>mx))s+=T(inn?X[li][0]+bw/2:at(X[li][0]+bw/2,t),inn?y(Vv[li][0])+21:X[li][1]-9,t,inn?'inv':'v','middle',inn?'':halo)}});
+        else{const t=fm(Vv[li][0]),inn=room(li);if(inn||over(li)||!(cut&&tops[li]>mx)){
+          /* a figure wider than its bar stands clear of the bars beside it too: over them, or under them at a loss (T8) */
+          const xm=X[li][0]+bw/2,cx=inn?xm:at(Math.max(xm,Math.min(xm+12,(X[li-1]?.[0]??-99)+bw+2+wide(t)/2)),t),by_=q.a.filter(i=>i===li||Math.abs(X[i][0]+bw/2-cx)<(bw+wide(t))/2+1&&!(cut&&tops[i]>mx)),yt=inn?y(Vv[li][0])+21:low?Math.max(...by_.map(i=>X[i][2]))+17:Math.min(...by_.map(i=>X[i][1]))-9;
+          if(!inn&&!low&&yt<X[li][1]-16)s+=VL(xm,yt+4,X[li][1]-3);s+=T(cx,yt,t,inn?'inv':'v','middle',inn?'':halo)}}});
       s+=H(L,Rr,y(0),'base');
       return{h,svg:s+'<g class="cur"></g>',pts,top:0,bot:h,cur:i=>`<rect x="${(X[i][0]-4).toFixed(1)}" y="${(X[i][1]-4).toFixed(1)}" width="${(bw+8).toFixed(1)}" height="${(Math.max(y(0),y(Math.min(0,Vv[i][0])))-X[i][1]+8).toFixed(1)}" rx="4" style="fill:none;stroke:var(--ink);stroke-width:2.5"/>`}}});
 }
@@ -491,6 +494,7 @@ function twoProfits(){
   return{h6:`Profit a share: ${two}.`,s6:s6(`${Q} against a year before. ${told}`+(m[0]===same&&Math.abs(b.x/a.x-1)>=.05?` In all ${inr(b.x)} Cr after ${n0(a.x)}, spread over ${b.x>a.x?'more':'fewer'} shares.`:'')),l2:[/for each share$/.test(w.k2)?`${Q}, without other income; as filed ${f[0]}.`:`Profit a share, ${Q}: ${two}.`,w.l2x].filter(Boolean).join(' ')}}
 /* ---------- the whole page for one company ---------- */
 /* the list a share outside the 750 stands in: every way out takes it along, to the plan, the Screener, the menu. ?list= says from which list one came, when it stands there too */
+{const l=listAsked();if(l)listHold(l)}
 const LISTIN=()=>{const L=META.lists||{},l=listAsked();return l in L?l:L.tm?'':L.small?'small':L.n1000?'n1000':''};
 const LISTQ={'':'',n1000:'?list=nifty1000',small:'?list=small'},DASHQ={'':'',n1000:'?list=nifty_1000',small:'?list=smaller_companies'};
 /* the row of its sector on Sectors: that page opens it by its name there */
@@ -553,14 +557,12 @@ function render(){
   $('#lendfold').open=(d.y.at(-1)?.lend||0)>=30;
   test();QUEUE.do($('#m1'),()=>minis());life();three();place();hundred();stepsC();pairs();if(d.rd.length)rdays($('#c-rd'));area();times();money();cash();lend();owners();traded();
 }
-/* the open table of a picture stays open when its choice changes: else it shut, and what stands under it jumped away from the finger */
-const openTable=(id,fn)=>()=>{const on=$(id+' .figs')?.getAttribute('aria-expanded')==='true';fn();if(on)$(id+' .figs')?.click()};
 HOLD='figure.viz,.fiveband'; // when the choice changes, the picture one looks at stays where it is
 if(!known)other();else{
 const fold=folds();fold();render();header();
-$$('[name=span]').forEach(r=>r.addEventListener('change',()=>{span=r.value;change(openTable('#c-life',life),'The line now shows '+r.nextElementSibling.innerText)}));
-$$('[name=over]').forEach(r=>r.addEventListener('change',()=>{over=r.value;change(openTable('#c-life',life),'The picture now shows '+r.nextElementSibling.innerText/* of its long and its short word the one that is seen */)}));
-$$('[name=by],[name=what]').forEach(r=>r.addEventListener('change',()=>{by=$('[name=by]:checked').value;what=$('[name=what]:checked').value;change(openTable('#c-quarters',pairs),WHAT()[what][0]+(by==='q'?', by quarter':', by year'))}));
+$$('[name=span]').forEach(r=>r.addEventListener('change',()=>{span=r.value;change(life,'The line now shows '+r.nextElementSibling.innerText)}));
+$$('[name=over]').forEach(r=>r.addEventListener('change',()=>{over=r.value;change(life,'The picture now shows '+r.nextElementSibling.innerText/* of its long and its short word the one that is seen */)}));
+$$('[name=by],[name=what]').forEach(r=>r.addEventListener('change',()=>{by=$('[name=by]:checked').value;what=$('[name=what]:checked').value;change(pairs,WHAT()[what][0]+(by==='q'?', by quarter':', by year'))}));
 /* on the watchlist is not "I hold it": the share goes among the Watchlist's own rows, unheld; taken off, it is held no more either, and a second press brings back what it was */
 {const b=$('#watch'),k=Wd().codes[0],rows=()=>keptList('watch')||[...mine].map(c=>({c,h:true,d:''})),on=()=>rows().some(x=>x.c===k&&!x.o),say=()=>b.setAttribute('aria-pressed',on());let was=null;say();
   b.addEventListener('click',()=>{const w=rows(),r=on()?w.find(x=>x.c===k):null;store.set('watch',JSON.stringify([...w.filter(x=>x.c!==k),...(r?[]:[was??{c:k,h:false,d:AS_OF}])]));if(r)was=r;const h=r?false:!!was?.h;if(mine.has(k)!==h){h?mine.add(k):mine.delete(k);store.set('mine',JSON.stringify([...mine]))}say()})}

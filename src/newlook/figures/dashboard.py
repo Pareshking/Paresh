@@ -126,7 +126,7 @@ def restated(y: systems.System) -> dict | None:
             continue
         own = (float(curve[m["to"]]) / float(curve[m["from"]]) - 1) * 100
         if m["from"] >= start and abs(own - m["list"]) >= .5:
-            return {"month": f"{m['month']:%B}", "printed_pct": bf.number(m["list"]), "own_shares_pct": bf.number(own)}
+            return {"month": f"{m['month']:%B}", "at": str(m["month"]), "printed_pct": bf.number(m["list"]), "own_shares_pct": bf.number(own)}
     return None
 
 

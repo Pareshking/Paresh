@@ -33,12 +33,13 @@ def test_the_frame_tells_a_wrong_address_and_keeps_the_line():
 
 # ── the chosen list goes with the reader ──────────────────────────────────────
 
-def listed(address: str, kept: str | None, state: dict | None = None) -> list:
+def listed(address: str, kept: str | None, state: dict | None = None, kept_after: bool = False) -> list | str:
     """[the list a page starts with, its address after]. `state`: what this entry of the browser's history was seen with."""
     a = THEME.index("const listWord=")
     words = THEME[a:THEME.index("\n", THEME.index("const listFirst=", a))]
-    stubs = "let A='';const location={get search(){return new URL(A).search},get hash(){return new URL(A).hash},get href(){return A}},history={state:STATE,replaceState:(s,t,u)=>{history.state=s;A=String(u)}},localStorage={getItem:()=>KEPT,setItem:(k,v)=>{KEPT=v}};"
-    return said("A=U;" + words + ";const out=[listFirst(),A];", [dict(U=address, KEPT=kept, STATE=state)], stubs)[0]
+    stubs = "let A='',NOW;const location={get search(){return new URL(A).search},get hash(){return new URL(A).hash},get href(){return A}},history={state:STATE,replaceState:(s,t,u)=>{history.state=s;A=String(u)}},localStorage={getItem:()=>NOW??KEPT,setItem:(k,v)=>{NOW=v}};"
+    got = said("A=U;" + words + ";const out=[listFirst(),A,NOW??KEPT];", [dict(U=address, KEPT=kept, STATE=state)], stubs)[0]
+    return got[2] if kept_after else got[:2]
 
 
 def test_a_page_opened_from_the_menu_shows_the_list_chosen_last_and_says_so_in_its_address():
@@ -46,6 +47,14 @@ def test_a_page_opened_from_the_menu_shows_the_list_chosen_last_and_says_so_in_i
     assert listed("https://x.in/actions", None) == ["tm", "https://x.in/actions"]
     assert listed("https://x.in/actions?list=nifty1000", "small") == ["n1000", "https://x.in/actions?list=nifty1000"]
     assert listed("https://x.in/portfolio#months", "small") == ["tm", "https://x.in/portfolio#months"]       # a link to a part means the Total Market
+    assert listed("https://x.in/screener#find", "small") == ["small", "https://x.in/screener?list=small#find"]      # "Find a share" of the menu means none (D1)
+
+
+def test_the_list_of_a_link_goes_along_from_there():
+    """Opened by a link with ?list=small, the page showed Smaller companies and every page of its menu Total Market (D7)."""
+    assert listed("https://x.in/?list=small", None, None, kept_after=True) == "small"
+    assert listed("https://x.in/", "small", {"list": "tm"}, kept_after=True) == "tm"                          # after Back: what stands on the screen
+    assert listed("https://x.in/portfolio#months", "small", None, kept_after=True) == "small"                 # a link to a part is no choice
 
 
 def test_back_shows_the_list_this_page_was_seen_with_and_a_link_names_it():
