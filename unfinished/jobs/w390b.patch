@@ -1,0 +1,1977 @@
+diff --git a/scripts/canonical_parity_check.py b/scripts/canonical_parity_check.py
+index f86dc6d9..4e8ff65a 100644
+--- a/scripts/canonical_parity_check.py
++++ b/scripts/canonical_parity_check.py
+@@ -94,7 +94,7 @@ class RaisedWarnings:
+ from src.core.config import (  # noqa: E402
+     DEFAULT_LOOKBACK_WEIGHTS, RANKINGS_SNAPSHOT_URL, SCREENER_STORE_URL,
+ )
+-from src.engine import freeze_bundle, pipeline, rebalance_calendar, systems  # noqa: E402
++from src.engine import buy_after_sale, freeze_bundle, pipeline, rebalance_calendar, systems  # noqa: E402
+ from src.engine.actions import plan_rebalance  # noqa: E402
+ from src.engine.backtest_export import research_kwargs  # noqa: E402
+ from src.engine.backtester import hold_cap_on, run_backtest  # noqa: E402
+@@ -425,13 +425,16 @@ def _run_checks(checks: dict[str, dict]) -> int | None:
+     books = res.get("month_books") or {}
+     labels = record_sector_map(sorted({s for bk in books.values() for s in bk["Symbol"]}))
+     breaches = []
++    # A share that could not be sold, or not cut back (S390), stands beside the book the caps were applied to: it is no breach of theirs.
++    stuck = {x["month"]: {*x["locked"], *x["uncut"]} for x in res.get("waits") or []}
+     for month, bk in books.items():
+         w = pd.to_numeric(bk["Weight %"], errors="coerce").fillna(0.0)
+-        by_ind = pd.Series(w.values, index=[labels.get(s, "Other") for s in bk["Symbol"]]).groupby(level=0).sum()
++        capped = ~bk["Symbol"].isin(stuck.get(month, ()))
++        by_ind = pd.Series(w.values, index=[labels.get(s, "Other") for s in bk["Symbol"]])[capped.values].groupby(level=0).sum()
+         # From the 30 Nov 2026 signal kept holdings run to `hold_cap` (owner,
+         # 8 Nov 2026); months before keep the 5% cap (track_record.config_for_month).
+         stock_cap = config_for_month(TRACK_RECORD_CONFIG, month).get("hold_cap") or TRACK_RECORD_CONFIG["stock_cap"]
+-        if (w.max() > stock_cap * 100 + TOL_PCT
++        if (w[capped].max() > stock_cap * 100 + TOL_PCT
+                 or by_ind.max() > TRACK_RECORD_CONFIG["sector_cap"] * 100 + TOL_PCT
+                 or w.sum() > 100 + TOL_PCT):
+             breaches.append({"month": month, "max_stock": round(float(w.max()), 4),
+@@ -459,6 +462,7 @@ def _run_checks(checks: dict[str, dict]) -> int | None:
+             "parity_research_default", basis, _benchmark_close=bench, sector_map=sec, **research_kwargs(),
+             _membership=membership, backtest_months=months_to_cover(basis.index[-1], start),
+             stateful_history=True, history_start=start.start_time, _actions=[],
++            _after_sale=buy_after_sale.for_run(RECORD_CONFIG, basis),      # None while the switch is off (S390)
+         )
+         rr = compare_monthly_ledger(ledger, r["equity_curve"], r["benchmark"], accepted=accepted)
+         record("research_default", bool(rr["passed"]), counts=rr["counts"])
+@@ -595,6 +599,12 @@ def _plan_matches_record(rank: pd.DataFrame, meta: dict, res: dict, system: str,
+         rank = _plan_labels(rank, system, ranked_on)
+     prior = books[keys[-2]]["Symbol"].tolist()
+     lb = res["live_book"].set_index("Symbol")
++    # Under "buy only after a sale" (S390) the plan is compared with the book the review chose, not with what the price limits let through of it:
++    # what was held before it, and its weights, as the run tells them.
++    review = next((x for x in reversed(res.get("waits") or []) if pd.Timestamp(x["signal"]) == signal), None)
++    if review is not None:
++        prior = list(review["before"])
++        lb = pd.DataFrame({"Weight %": {s: w * 100 for s, w in review["plan"].items()}})
+     off = off_list_sells(prior, system, signal)
+     ranked = rank[~rank["Symbol"].astype(str).isin(off)] if off else rank
+     cfg, keep = live_config_at(signal), rules_at(signal)
+diff --git a/scripts/research/after_sale_tables.py b/scripts/research/after_sale_tables.py
+new file mode 100644
+index 00000000..f08f9cc8
+--- /dev/null
++++ b/scripts/research/after_sale_tables.py
+@@ -0,0 +1,124 @@
++"""S390: "New buy only after existing shares sold": what it changes, told by the program's own record run (model_record.record_run_uncached), each record
++run twice, as it is and with the rule (engine/buy_after_sale.py, whose switch is off). Read only; two tables:
++
++1. the past: every month the rule would have changed, chained from the record's first month on the rule's own books, no stored book held;
++2. the book of one month (`--book`): every month before it held as it is stored, the rule from that month on.
++
++The Recommendation is a practice book and not under the switch; it is shown because it was counted (docs/archive/S390_LOCKED_SHARES_2027-01-01.md).
++
++    python scripts/research/after_sale_tables.py [screener_prices.parquet] [--from 2026-01] [--book 2027-01] [--json out.json]
++"""
++from __future__ import annotations
++
++import argparse
++import io
++import json
++import logging
++import sys
++from pathlib import Path
++from unittest import mock
++
++import pandas as pd
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
++from src.engine import buy_after_sale, model_record as mr, track_record as tr  # noqa: E402
++from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_COMBINED, SYSTEM_NANO  # noqa: E402
++from src.loaders import extra_universe_loader as xl, price_source, screener_loader  # noqa: E402
++from src.loaders.indices_loader import fetch_indices_data  # noqa: E402
++from src.loaders.price_loader import fetch_benchmark_history  # noqa: E402
++
++PRACTICE = tr.SHADOWS["recommendation"]
++RECORDS = {"Nifty 750": SYSTEM_750, "Nifty 1000": SYSTEM_1000, "Ultra Nano": SYSTEM_NANO, "Combined": SYSTEM_COMBINED, "Recommendation": None}
++
++
++def members(system: str) -> list[str]:
++    core = fetch_indices_data(["NIFTY TOTAL MARKET"])["Symbol"].unique().tolist()
++    more = {SYSTEM_750: lambda: [], SYSTEM_1000: lambda: list(xl.nifty_1000_members()["Symbol"])}.get(system, lambda: list(xl.members()["Symbol"]))()
++    return list(dict.fromkeys(more if system == SYSTEM_NANO else core + more))
++
++
++def record_run(name: str, closes: pd.DataFrame, bench: pd.Series, since: str | None, stored: bool) -> dict:
++    """The record's run as its page makes it, with the rule from `since` on (None: without it), its frozen months held as `stored` or struck again."""
++    system, books = RECORDS[name] or SYSTEM_750, mr.freeze_bundle.load_books() if stored else {}
++    given = {"RECORD_CONFIG": {**(PRACTICE.config if RECORDS[name] is None else tr.RECORD_CONFIG), **({buy_after_sale.KEY: since} if since else {})}}
++    if RECORDS[name] is None:
++        given["inception"], books = lambda system: PRACTICE.inception, {system: books.get("shadow")}
++    px = closes[[s for s in members(system) if s in closes.columns]].astype(float)
++    with mock.patch.multiple(mr, **given), mock.patch.object(mr.freeze_bundle, "load_books", lambda *a: books):
++        return mr.record_run_uncached(px, bench, system)
++
++
++def months(r: dict) -> pd.Series:
++    """Each month's return in %, the one in progress last."""
++    m, live = tr.calendar_month_returns(r["equity_curve"]).copy(), r["live_meta"]
++    if live.get("strategy_mtd") is not None:
++        m[pd.Period(live["mtd_period"], "M")] = live["strategy_mtd"]
++    return 100 * m.sort_index()
++
++
++def told(review: dict, sessions: pd.DatetimeIndex) -> list[str]:
++    """What waited at one review, for whom, and how many sessions: a sentence each."""
++    def late(day) -> str:
++        n = int(((sessions > review["fill"]) & (sessions <= day)).sum())
++        return f"{n} session{'s' * (n != 1)}"
++
++    out = []
++    for d in review["deals"]:
++        sold = list(d["sold"])
++        for b in d["bought"]:
++            instead = "" if b["share"] == b["planned"] else f", and {b['share']} was bought in its place ({b['why']})"
++            whom = f"for {sold.pop(0)}" if sold else "at its upper limit"
++            out.append(f"{b['planned']} waited {late(d['day'])}, {whom}{instead}")
++        out += [f"{s} sold {late(d['day'])} later" for s in sold]
++    return out + [f"{b['share']} still waits" for b in review["still"]["waiting"]] + [f"{s} still locked" for s in review["still"]["locked"]]
++
++
++def main() -> int:
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("store", nargs="?", help="Screener's store as a file; without it, the published one")
++    ap.add_argument("--from", dest="since", default="2026-01", help="table 1: the first book month under the rule")
++    ap.add_argument("--book", default="2027-01", help="table 2: the month whose book is told")
++    ap.add_argument("--json", help="write both tables' figures here too")
++    a = ap.parse_args()
++    logging.disable(logging.INFO)
++    store = a.store or io.BytesIO(price_source.fetch_screener_store_bytes()[0])
++    closes, bench, kept = screener_loader.closes(pd.read_parquet(store)), fetch_benchmark_history(period="5y"), {}
++    print(f"Prices to {closes.index[-1]:%d %b %Y}, the benchmark to {bench.index[-1]:%d %b %Y}\n\n1. THE PAST, every month the rule changes, in %")
++    for name in RECORDS:
++        off, on = (record_run(name, closes, bench, since, False) for since in (None, a.since))
++        x, y = (m[m.index < pd.Period(a.book, "M")] for m in map(months, (off, on)))
++        sessions, kept[name] = on["equity_curve"].index, {"past": {str(p): [x[p], y[p]] for p in x.index}}
++        for w in on["waits"]:
++            p = pd.Period(w["month"], "M")
++            if p in x.index and abs(x[p] - y[p]) > 5e-5:
++                print(f"  {name:15}{p:%b %Y}{x[p]:9.2f} -> {y[p]:7.2f}   {'; '.join(told(w, sessions)) or 'nothing waited: the book before it was another one'}")
++        total = [100 * float((1 + m / 100).prod() - 1) for m in (x, y)]
++        kept[name]["start to date"] = total
++        print(f"  {name:15}{len(x):2} months {total[0]:7.1f} -> {total[1]:7.1f}")
++    print(f"\n2. THE BOOK OF {a.book}, from the books held before it")
++    for name in RECORDS:
++        off, on = (record_run(name, closes, bench, since, True) for since in (None, a.book))
++        w = next((w for w in on.get("waits") or [] if w["month"] == a.book), None)
++        if w is None:
++            print(f"  {name}: no book of that month")
++            continue
++        p, late = pd.Period(a.book, "M"), [b["share"] for b in w["waiting"]]
++        gone = [float(months(r).get(p, float("nan"))) for r in (off, on)]
++        kept[name]["book"] = {"month": gone, "locked": w["locked"], "sells": w["sells"], "bought": [s for s in w["buys"] if s not in late], "waiting": w["waiting"],
++                              "deals": [{"day": f"{d['day']:%Y-%m-%d}", "sold": d["sold"], "bought": d["bought"]} for d in w["deals"]], "still": w["still"],
++                              "shares": len(on["live_book"])}
++        locked = ", ".join(f"{s} {100 * x:.1f}%" for s, x in w["locked"].items()) or "none"
++        print(f"  {name}: {len(w['locked'])} of {len(w['sells'])} sales locked on {w['fill']:%d %b} ({locked})\n"
++              f"    bought that evening: {', '.join(kept[name]['book']['bought']) or 'none'}\n"
++              f"    waiting: {', '.join(b['share'] + (' (upper limit)' if b['for'] == 'limit' else '') for b in w['waiting']) or 'none'}")
++        for d in w["deals"]:
++            print(f"    {d['day']:%d %b}: sold {', '.join(d['sold']) or 'none'}; bought {', '.join(b['share'] for b in d['bought']) or 'none'}")
++        print(f"    still waiting: {', '.join(b['share'] for b in w['still']['waiting']) or 'none'}; still locked: {', '.join(w['still']['locked']) or 'none'}; {len(on['live_book'])} shares held\n"
++              f"    the month to {on['live_meta']['as_of']:%d %b}: {gone[0]:.2f}% -> {gone[1]:.2f}%")
++    if a.json:
++        Path(a.json).write_text(json.dumps(kept, indent=1, default=str))
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/scripts/update_track_record.py b/scripts/update_track_record.py
+index f6576a88..edf53bfc 100755
+--- a/scripts/update_track_record.py
++++ b/scripts/update_track_record.py
+@@ -64,7 +64,7 @@ from src.engine.index_universe import index_history  # noqa: E402
+ from src.engine.systems import unpriced_members  # noqa: E402,F401  (also read as utr.unpriced_members)
+ from src.engine import membership as membership_mod  # noqa: E402
+ from src.engine.membership import describe  # noqa: E402
+-from src.engine import freeze_bundle  # noqa: E402
++from src.engine import buy_after_sale, freeze_bundle  # noqa: E402
+ from src.engine import rebalance_calendar  # noqa: E402
+ from src.loaders import former_members, nse_prices, price_source  # noqa: E402
+ from src.loaders import extra_universe_loader as xl  # noqa: E402
+@@ -169,7 +169,7 @@ def _code_sha() -> str:
+ def _archive_months(added, ledger, *, system_key, as_of, frame, benchmark, membership,
+                     store_bytes, store_source, kwargs, sector_map, actions, backtest_months,
+                     cfg, fingerprint, result, force, publish=True, publisher=None,
+-                    books_path=None, sector_before=None, no_buy_list=None):
++                    books_path=None, sector_before=None, no_buy_list=None, after_sale=None):
+     """Build and publish one evidence bundle per added month (S185); return the books.
+ 
+     Raises on any failure, before anything is written. On success each added
+@@ -204,7 +204,7 @@ def _archive_months(added, ledger, *, system_key, as_of, frame, benchmark, membe
+                          "benchmark": float(bench.loc[period]) if period in bench.index else None,
+                          "ledger_strategy": row["strategy"], "ledger_benchmark": row["benchmark"],
+                          "ledger_alpha": row["alpha"]},
+-                book=book_rows, code_sha=code_sha, no_buy_list=no_buy_list,
++                book=book_rows, code_sha=code_sha, no_buy_list=no_buy_list, after_sale=after_sale,
+             )
+             revision = publisher(data, system=system_key, month=month, code_sha=code_sha,
+                                  workdir=Path(tmp)) if publish else None
+@@ -258,7 +258,7 @@ def _books_formed_then(result: dict, pinned: dict, added: list[str], *, system:
+     stored_days = {f"{pd.Timestamp(start):%Y-%m-%d}" for start in (pinned or {})}
+     for month in sorted(added):
+         before = str(pd.Period(month, freq="M") - 1)
+-        books = sorted({f"{rebalance_calendar.fill_book(pd.Timestamp(r['Period Start'])):%Y-%m}"
++        books = sorted({f"{freeze_bundle.period_month(r['Period Start'], r.get(freeze_bundle.REVIEW)):%Y-%m}"
+                         for r in freeze_bundle.month_book(tradebook, month)
+                         if f"{pd.Timestamp(r['Period Start']):%Y-%m-%d}" not in stored_days})
+         why = None
+@@ -618,9 +618,11 @@ def main() -> int:
+     # C10-047; {} until the first), and nano's NSE sector from the January 2027 book (S226), earlier books kept
+     # on the labels they were struck with (model_record.record_cap).
+     sector_map, sector_before = record_cap(adj_close.columns, system, cfg)
++    # "Buy only after a sale" (S390): the closes at a price limit its months read. None while the switch is off.
++    after_sale = buy_after_sale.for_run(cfg, adj_close)
+     try:
+         result = run_backtest(
+-            f"trackrecord_{system}{f'_shadow_{book.key}' if book else ''}_{as_of:%Y%m%d}_{months}",
++            f"trackrecord_{system}{f'_shadow_{book.key}' if book else ''}_{as_of:%Y%m%d}_{months}{buy_after_sale.digest(after_sale)}",
+             adj_close,
+             **run_kwargs,
+             sector_map=sector_map,
+@@ -630,6 +632,7 @@ def main() -> int:
+             _membership=membership,
+             _actions=actions,
+             _no_buy_list=no_buy,
++            _after_sale=after_sale,
+         )
+     except IndexListMissing as exc:
+         print(f"✗ refusing to freeze {book.name if book else system}: {exc}, and its rules buy nothing from that index")
+@@ -707,6 +710,9 @@ def main() -> int:
+     # carried BSE closes (S89). A --force rebuild is the deliberate exception.
+     refusal = pin_refusal or freeze_refusal(parity)
+     aliases = (membership or {}).get("aliases")
++    # A day on which the book changed between two reviews is stored, but it is no month's book (S390): the gate compares the reviews'.
++    evenings = freeze_bundle.later_evenings(freeze_bundle.load_books(books_path).get(freeze_bundle.system_key(ledger_file))) if pinned else set()
++    pinned = {day: weights for day, weights in pinned.items() if day not in evenings}
+     if refusal and not pin_refusal and added and not args.force:
+         refusal = _new_book_gate(refusal, parity, result, pinned, added, aliases=aliases,
+                                  system=freeze_bundle.system_key(ledger_file), archive_dir=args.archive_dir)
+@@ -717,6 +723,9 @@ def main() -> int:
+                                    archive_dir=args.archive_dir, prior=prior_months, aliases=aliases, strict=False)
+         if moved:
+             refusal = f"the new book is not the one formed at the time ({moved})"
++    # A month is frozen on the exchange's own list of who closed at a limit, never on one worked out or missing (S390).
++    if added and not refusal and (unread := buy_after_sale.months_without_limits(result, added)):
++        refusal = "no list of the shares at their price limit for " + "; ".join(f"{m}: {', '.join(days)}" for m, days in unread.items())
+     if refusal and added and not args.force:
+         print(f"✗ refusing to freeze {', '.join(added)}: {refusal}")
+         return 1
+@@ -770,7 +779,7 @@ def main() -> int:
+                 frame=adj_close, benchmark=benchmark, membership=membership,
+                 store_bytes=store_bytes, store_source=store_source, kwargs=run_kwargs,
+                 sector_map=sector_map, sector_before=sector_before, actions=actions, backtest_months=months, cfg=cfg,
+-                fingerprint=fingerprint, result=result, force=args.force, no_buy_list=no_buy,
++                fingerprint=fingerprint, result=result, force=args.force, no_buy_list=no_buy, after_sale=after_sale,
+                 publish=not args.no_archive, books_path=books_path,
+                 publisher=freeze_bundle.local_publisher(args.archive_dir) if args.archive_dir else None,
+             )
+diff --git a/src/core/config.py b/src/core/config.py
+index 9cf4a4d5..24e63330 100644
+--- a/src/core/config.py
++++ b/src/core/config.py
+@@ -220,6 +220,12 @@ DEFAULT_LOOKBACK_WEIGHTS: Final[list[float]] = [0.10, 0.30, 0.30, 0.20, 0.10]
+ DEFAULT_SECTOR_CAP: Final[float] = 0.40  # hard; owner 2026-10-02
+ DEFAULT_STOCK_CAP: Final[float] = 0.05
+ DEFAULT_TRANSACTION_COST_BPS: Final[float] = 30.0
++# A new share is bought only for an old one that could really be sold (S390; user, 1 January 2027: "New buy only after existing shares sold").
++# OFF until the user says yes; with it off every figure is what it was. What it does: src/engine/buy_after_sale.py. The first book month it governs,
++# never an earlier one than February 2027: to January 2027 every month is frozen or under way. February's book is struck on the evening of 29 January 2027,
++# so the switch is turned on before that evening; later than that, with the next month here.
++BUY_AFTER_SALE: Final[bool] = False
++BUY_AFTER_SALE_FROM: Final[str] = "2027-02"
+ # The statutory part of a round trip, as the Backtest and the Guide quote it ("about 22 bps": STT 0.1% each
+ # side and stamp duty 0.015% on the buy, with exchange and SEBI fees and GST; docs/BACKTEST_REQUIREMENTS.md,
+ # S123). One definition for the pages that quote it (S264 C08-022).
+diff --git a/src/engine/backtester.py b/src/engine/backtester.py
+index 3890e348..a123d9dc 100644
+--- a/src/engine/backtester.py
++++ b/src/engine/backtester.py
+@@ -30,7 +30,7 @@ from src.engine.calendar_momentum import (
+     GAP_RETURNS_FROM, anchor_frame, daily_log_returns, gap_log_returns, period_sharpe_at, winsorised_z,
+ )
+ from src.engine.corporate_actions import adjust_prices
+-from src.engine import compute_gate, liquidity, rebalance_calendar
++from src.engine import buy_after_sale, compute_gate, liquidity, rebalance_calendar
+ from src.engine.membership import changes_in_force, members_on
+ from src.engine.portfolio import INV_VOL_WINDOW, apply_caps, inverse_volatility
+ from src.engine.track_record import calendar_month_returns
+@@ -883,6 +883,30 @@ def _fixed_buys(target: pd.Series, standing: pd.Series, prev_holdings, hold_cap:
+     return out
+ 
+ 
++_DEAL_ACTIONS = {"SELL": ("🔴 SELL (Exit)", "🔴 SOLD"), "BUY": ("🟢 BUY (Entry)", "🟢 BOUGHT"), "HOLD": ("⚪ HOLD (Retained)", "⚪ HELD")}
++
++
++def _sale_waits(reason: str) -> str:
++    return f"Sale waits, at its lowest price allowed: {reason}"
++
++
++def _deal_lines(deal: buy_after_sale.Deal, prices: pd.DataFrame, positions: dict[str, dict[str, Any]], reasons: dict[str, str]) -> list[tuple]:
++    """(SELL, BUY or HOLD, the share, its position, its close, its weight in %, why) for the whole book of an evening between two reviews (S390): the sales
++    that finished, the shares bought for them, and what is held on. `positions` moves with it. `reasons`: why the review sold what it sold."""
++    day, new, out = prices.index[deal.idx], {b["share"]: b["place"] for b in deal.bought}, []
++    for s in deal.sold:
++        out.append(("SELL", s, positions.pop(s, {}), _fill_price(prices, s, deal.idx), 0.0, reasons.get(s, "Rebalance Exit")))
++    for s in [*new, *(x for x in deal.weights.index if x not in new)]:
++        price, weight = _fill_price(prices, s, deal.idx), float(deal.weights[s]) * 100
++        if s in new:
++            positions[s] = {"entry_date": day, "entry_price": price, "entry_idx": deal.idx, "entry_weight": weight, "entry_rank": new[s],
++                            "signal_date": prices.index[deal.idx - 1]}
++            out.append(("BUY", s, positions[s], price, weight, f"New Momentum Leader (Rank #{new[s]})"))
++        else:
++            out.append(("HOLD", s, positions.get(s, {}), price, weight, _sale_waits(reasons[s]) if s in reasons else "Held on as another sale finished"))
++    return out
++
++
+ def _book_return(
+     weights: pd.Series,
+     prices_ff: pd.DataFrame,
+@@ -953,6 +977,20 @@ def _closed_month_leg(
+                         columns=["strategy", "gross", "benchmark"], dtype=float)
+ 
+ 
++def _month_leg(prices_ff: pd.DataFrame, bench_values: np.ndarray, start_idx: int, end_idx: int,
++               strikes: list[tuple[int, pd.Series, float, bool]]) -> pd.DataFrame:
++    """_closed_month_leg for a month in which the book changed more than once (S390): `strikes`, (row, weights, cost, later), in order. A review's cost
++    is taken on the first session after it, one of a later evening on that evening, as the accrual loop takes them."""
++    rows = []
++    for j in range(start_idx + 1, end_idx + 1):
++        at, held, cost, later = [x for x in strikes if x[0] < j][-1]
++        gross = _book_return(held, prices_ff, at, j - 1, j)
++        net = gross - (cost if not later and j == at + 1 else 0.0)
++        net -= (1.0 + gross) * sum(c for idx, _w, c, then in strikes if then and idx == j)
++        rows.append((net, gross, float(bench_values[j]) if j < len(bench_values) and not np.isnan(bench_values[j]) else 0.0))
++    return pd.DataFrame(rows, index=prices_ff.index[start_idx + 1:end_idx + 1], columns=["strategy", "gross", "benchmark"], dtype=float)
++
++
+ def _drift_holdings(
+     prev_weights: pd.Series,
+     prices: pd.DataFrame,
+@@ -1332,6 +1370,7 @@ def run_backtest(
+     _no_buy_list: dict[str, Any] | None = None,
+     cost_from: tuple[tuple[str, float], ...] | None = None,
+     _buy_gate: pd.DataFrame | None = None,
++    _after_sale: dict[str, Any] | None = None,
+ ) -> dict[str, Any] | None:
+     """
+     Executes a walk-forward momentum backtest with zero look-ahead bias and friction modeling.
+@@ -1399,6 +1438,10 @@ def run_backtest(
+     the latest entry on or before its day; before the first, and with None, ``cost_bps``. No live record sets it.
+     ``_buy_gate``: the same runs (S334): a True/False frame of the shares that may be bought at each signal; one held may
+     stay. ``extra_gate`` in mode "entry", but not hashed by the cache: its fingerprint goes in ``prices_hash``.
++    ``_after_sale``: buy_after_sale.for_run's answer (S390, off): from its first book month a new share is bought only for an old
++    one really sold, so a book can change again between two reviews. Each such evening is a rebalance of its own in the
++    tables, its rows marked with the "Review" they belong to, and ``waits`` tells each review's story. Not hashed: its digest
++    goes in ``prices_hash``. None is every run without the rule.
+     """
+     if _buy_gate is not None and extra_gate is not None:
+         raise ValueError("_buy_gate and extra_gate are not given together")
+@@ -1419,6 +1462,9 @@ def run_backtest(
+         raise ValueError(f"ath_min_years must be between {_lo:g} and {_hi:g}, not {ath_min_years!r}")
+     if exit_ema_period is not None and int(exit_ema_period) < 2:
+         raise ValueError(f"exit_ema_period must be at least 2, not {exit_ema_period!r}")
++    if _after_sale is not None and (rebal_freq != SESSIONS_PER_MONTH or score_skip or liquidity_floor_cr or cost_from or ath_pct is not None
++                                    or exit_ath_pct is not None or no_buy_index is not None or extra_gate is not None or _buy_gate is not None):
++        raise ValueError("_after_sale is the record's rule: it is not built for the research settings given with it")
+     # Separate rules for KEEPING a holding (owner, 9 Oct 2026). A stock not held
+     # must pass the entry rules; a held one stays eligible while it passes these.
+     # All None: one set of rules for both, exactly as before.
+@@ -1665,6 +1711,37 @@ def run_backtest(
+     scheme_neutralised_seen = False
+     cap_cash_max = 0.0  # largest share a hard cap left uninvested at a reported rebalance
+ 
++    def _ranking_between(i: int) -> tuple[pd.Series, pd.Series, pd.Series, int, dict[str, str]]:
++        """The ranking of row i's close for a purchase on the session after it (S390): every share's score, whether it may be bought, whether
++        one held may stay, the place it is kept to, and the sectors. The loop's own lines below, on the list of the day itself: between two
++        reviews the next list is not in force yet. tests/test_s390_buy_after_sale.py holds it to the loop's."""
++        close, high = prices.iloc[i], _high_at(i)
++        own, kept_to, _span, _near, _far = _keep_rule(_sessions[i])
++        buy = (close > _ema_at(i, ema)) & (close >= high * high_pct) & (close > 0)
++        stay = ((close > _ema_at(i, ema_exit)) & (close >= high * (exit_high_pct if exit_high_pct is not None else high_pct)) & (close > 0)
++                if own else buy)
++        members = _index_mask(_membership, prices.columns, _sessions[i], _lists)
++        if members is not None:
++            buy, stay = buy & members, stay & members
++        scores = _signal_scores(
++            prices, log_ret, i, WINDOWS, norm_w, anchor=prices_anchor, metric=score_method, members=members, on=_sessions[i],
++            members_from=members_only_scoring_from, gap_ret=gap_ret, gap_from=gap_returns_from, legacy_start=_legacy(i),
++        )
++        return scores, buy, stay, kept_to, _cap_map(_sessions[i])
++
++    sale_rule = None if _after_sale is None else buy_after_sale.Rule(
++        _after_sale, prices.columns, _sessions, prices.to_numpy(dtype=float), ff_values, lru_cache(maxsize=4)(_ranking_between),
++        sector_slots(top_n, stock_cap, sector_cap), sector_cap, cost_bps / 10000.0, SAME_COMPANY, pins)
++
++    def _next_fill(i: int) -> int:
++        """The row after the last one a book filled at row i is held to: the next review's fill, or the end of the prices."""
++        return min((k + 1 for k in all_signal_idx if k + 1 > i), default=len(prices))
++
++    def _whole(w: pd.Series) -> pd.Series:
++        full = pd.Series(0.0, index=prices.columns)
++        full[w.index] = w.values
++        return full
++
+     for i, start_idx in enumerate(rebal_dates):
+         # Three distinct indices, previously collapsed into two:
+         #   start_idx  T    -- the signal date; every filter and score reads it
+@@ -1770,12 +1847,14 @@ def run_backtest(
+         )
+         # A stored book (S185 phase 2) is the book this fill struck: held as stored.
+         pin = pins.get(prices.index[fwd_start].normalize()) if pins else None
+-        if pin is not None:
++        governed = sale_rule is not None and sale_rule.governs(dates[start_idx])
++        if pin is not None and not governed:
+             pin_day = f"{prices.index[fwd_start]:%Y-%m-%d}"
+             pinned = _pin_names(pin, holdings, full_ranked)
+             if pinned != holdings:
+                 pins_changed.append(pin_day)
+             holdings = pinned
++        chosen = holdings          # the book that decides who is sold; under S390 a locked share is held beside it
+ 
+         # ── Portfolio Weighting ──────────────────────────────────────────────
+         wts = _compute_weights(
+@@ -1822,12 +1901,24 @@ def run_backtest(
+             else:
+                 wts = _let_winners_run(wts, standing_weights, prev_holdings, hold_cap,
+                                        cap_map or None, sector_cap)
++        if governed:                     # S390: what the evening's price limits let through of it
++            month = buy_after_sale.Month(sale_rule, signal=start_idx, fill=fwd_start, plan=wts, standing=standing_weights, held=prev_holdings,
++                                         places=list(full_ranked.index))
++            holdings, wts = list(month.weights.index), month.weights
++            if pin is not None:
++                pin_day = f"{prices.index[fwd_start]:%Y-%m-%d}"
++                pinned = _pin_names(pin, holdings, full_ranked)
++                if pinned != holdings:
++                    pins_changed.append(pin_day)
++                holdings = pinned
+         if pin is not None:
+             pinned_wts = _pin_weights(pin, holdings, wts)
+             if pinned_wts is not wts and pin_day not in pins_changed:
+                 pins_changed.append(pin_day)
+             wts = pinned_wts
+             pins_applied.append(pin_day)
++            if governed:
++                month.hold(wts)
+         full_w, turnover_period, friction_drag = _step_portfolio_allocation(
+             wts, standing_weights, prices.columns, _cost_on(cost_from, cost_bps, dates[fwd_start])
+         )
+@@ -1846,29 +1937,38 @@ def run_backtest(
+         # held between those two prints earned.
+         p_start_dt = prices.index[fwd_start]
+         p_end_dt = prices.index[exit_idx]
++        deals = month.deals(min(_next_fill(fwd_start), last_sim_idx + 1)) if governed else []
++        pins_applied += [f"{prices.index[d.idx]:%Y-%m-%d}" for d in deals if pin is not None]
+         in_report_window = (not stateful_history) or _held_from(start_idx) >= window_start
+         period_lbl = (
+             f"{p_start_dt:%d %b %Y} → {p_end_dt:%d %b %Y}"
+             if p_start_dt
+             else f"Period {i+1}"
+         )
++        # The review's own rows end where the book next changes: at a sale that finished later (S390), else with the period.
++        rows_lbl = f"{p_start_dt:%d %b %Y} → {prices.index[deals[0].idx]:%d %b %Y}" if deals else period_lbl
+ 
+         # Record Exits & Closed Round-Trip Returns
+-        for s in exits:
+-            p_exit = _fill_price(prices, s, fwd_start)
+-            reason = _exit_reason(
++        reasons: dict[str, str] = {}
++        broken: dict[str, tuple[str, ...]] = {}
++        for s in (x for x in prev_holdings if x not in chosen):
++            reasons[s] = _exit_reason(
+                 s, full_ranked, keep_ema, keep_high,
+                 exit_span, exit_high, keep_to,
+                 index_mask=idx_mask, liq_mask=liq_mask, signal_date=dates[start_idx],
+                 near_ath=keep_ath, ath_pct=exit_ath,
+-                new_book=holdings, sector_map=cap_map or None,
++                new_book=chosen, sector_map=cap_map or None,
+                 max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if cap_map else None,
+             )
+-            sale_rules[s, f"{p_start_dt:%d %b %Y}"] = _rules_broken(
++            broken[s] = _rules_broken(
+                 s, full_ranked, _p, keep_ema, keep_high, keep_to, keep_ath=keep_ath, index_mask=idx_mask,
+-                liq_mask=liq_mask, new_book=holdings, sector_map=cap_map or None,
++                liq_mask=liq_mask, new_book=chosen, sector_map=cap_map or None,
+                 max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if cap_map else None,
+             )
++        for s in exits:
++            p_exit = _fill_price(prices, s, fwd_start)
++            reason = reasons.get(s, "Rebalance Exit")
++            sale_rules[s, f"{p_start_dt:%d %b %Y}"] = broken.get(s, ("other",))
+ 
+             pos = open_positions.pop(s, None)
+             if pos:
+@@ -1914,7 +2014,7 @@ def run_backtest(
+ 
+             trade_records.append(
+                 {
+-                    "Period": period_lbl,
++                    "Period": rows_lbl,
+                     "Period Start": p_start_dt,
+                     "Action": "🔴 SELL (Exit)",
+                     "Symbol": s,
+@@ -1942,7 +2042,7 @@ def run_backtest(
+ 
+             trade_records.append(
+                 {
+-                    "Period": period_lbl,
++                    "Period": rows_lbl,
+                     "Period Start": p_start_dt,
+                     "Action": "🟢 BUY (Entry)",
+                     "Symbol": s,
+@@ -1963,19 +2063,46 @@ def run_backtest(
+             unrealized_ret = _round_trip_return(p_entry, p_curr)
+             trade_records.append(
+                 {
+-                    "Period": period_lbl,
++                    "Period": rows_lbl,
+                     "Period Start": p_start_dt,
+                     "Action": "⚪ HOLD (Retained)",
+                     "Symbol": s,
+                     "Price": p_curr,
+                     "Return %": unrealized_ret,
+                     "Weight %": w_val,
+-                    "Reason / Signal": f"Buffer Zone Retention (Rank #{rk})",
++                    "Reason / Signal": _sale_waits(reasons[s]) if s in reasons else f"Buffer Zone Retention (Rank #{rk})",
+                 }
+             )
+ 
+         prev_holdings = holdings
+ 
++        # Each later evening on which a locked sale finished, or a waiting share could be bought (S390): a rebalance of its own.
++        for n, deal in enumerate(deals):
++            d_dt = prices.index[deal.idx]
++            d_end = prices.index[deals[n + 1].idx] if n + 1 < len(deals) else p_end_dt
++            for action, s, pos, price, w_val, why in _deal_lines(deal, prices, open_positions, reasons):
++                p_entry = pos.get("entry_price", float("nan"))
++                ret_pct = 0.0 if action == "BUY" else _round_trip_return(p_entry, price)
++                if action == "SELL":
++                    entry_dt = pos.get("entry_date", d_dt)
++                    sale_rules[s, f"{d_dt:%d %b %Y}"] = broken.get(s, ("other",))
++                    closed_trades.append({
++                        "Month": f"{d_dt:%b %Y}", "Symbol": s, "Entry Date": f"{entry_dt:%d %b %Y}", "Entry Price": p_entry,
++                        "Exit Date": f"{d_dt:%d %b %Y}", "Exit Price": price, "Return %": ret_pct, "Holding (Days)": (d_dt - entry_dt).days,
++                        "Reason for Exit": why, "Status": "Closed", "Sector": sec_map.get(s, ""),
++                        "Entry Signal Date": pos.get("signal_date", pd.NaT), "Entry Rank": pos.get("entry_rank", float("nan")),
++                        "Entry Weight %": pos.get("entry_weight", float("nan")), "Exit Signal Date": dates[start_idx],
++                        "Exit Rank": full_ranked.index.get_loc(s) + 1 if s in full_ranked.index else float("nan"),
++                    })
++                trade_records.append({
++                    "Period": f"{d_dt:%d %b %Y} → {d_end:%d %b %Y}", "Period Start": d_dt, "Action": _DEAL_ACTIONS[action][0], "Symbol": s,
++                    "Price": price, "Return %": ret_pct, "Weight %": w_val, "Reason / Signal": why, "Review": p_start_dt,
++                })
++            if buy_size is not None:
++                acct *= (1.0 + _book_return(prev_weights, prices_ff, prev_fill_idx, prev_fill_idx, deal.idx)) * (1.0 - deal.cost)
++            prev_weights, prev_fill_idx, prev_holdings = _whole(deal.weights), deal.idx, list(deal.weights.index)
++        changed_at = {deal.idx: deal for deal in deals}
++
+         # ── Measure Held Returns (fill at T+1 through the closing fill) ──────
+         # The first accrual day is T+2: the position was bought at the T+1
+         # close, so the T+1 bar itself belongs to whoever held it before.
+@@ -2020,6 +2147,14 @@ def run_backtest(
+ 
+             # Deduct friction on the first rebalance day
+             net_r = gross_r - (friction_drag if d_idx == 0 else 0.0)
++            if j in changed_at:          # S390: traded at this close, each side charged its half, and another book from here on
++                net_r -= (1.0 + gross_r) * changed_at[j].cost
++                held_cols, held_w = list(changed_at[j].weights.index), changed_at[j].weights.to_numpy(dtype=float)
++                cash = max(1.0 - float(held_w.sum()), 0.0)
++                held_pos = prices_ff.columns.get_indexer(held_cols)
++                base_px = ff_values[j, held_pos]
++                base_ok = np.isfinite(base_px) & (base_px > 0)
++                book_value_prev = cash + float(held_w.sum())
+             bench_r = float(bench_values[j]) if not np.isnan(bench_values[j]) else 0.0
+ 
+             strat_gross_daily.append(gross_r)
+@@ -2043,11 +2178,12 @@ def run_backtest(
+                     "Strategy Net": s_ret_c,
+                     "Benchmark": b_ret_c,
+                     "Alpha vs Benchmark": s_ret_c - b_ret_c,
+-                    "Turnover %": turnover_period * 100,
+-                    "Cost Drag %": friction_drag * 100,
+-                    "Holdings": len(holdings),
+-                    "Buys": len(entries),
+-                    "Sells": len(exits),
++                    # With the later evenings of the same review (S390), if any.
++                    "Turnover %": (turnover_period + sum(d.cost for d in deals) / (cost_bps / 10000.0 or 1.0)) * 100,
++                    "Cost Drag %": (friction_drag + sum(d.cost for d in deals)) * 100,
++                    "Holdings": len(prev_holdings),
++                    "Buys": len(entries) + sum(len(d.bought) for d in deals),
++                    "Sells": len(exits) + sum(len(d.sold) for d in deals),
+                 }
+             )
+ 
+@@ -2206,19 +2342,22 @@ def run_backtest(
+     cost_next = 0.0
+     fill_idx: int | None = None
+     fill_cost: dict[pd.Period, float] = {}
++    # Every change of the book from the last in-window one on: (row, weights, cost, a later evening of its review?) (S390).
++    strikes: list[tuple[int, pd.Series, float, bool]] = [] if prev_fill_idx is None else [(prev_fill_idx, prev_weights, 0.0, False)]
++    deals, review_dt = [], None
+ 
+     for _n, rebal_idx in enumerate(pending):
+         if _n:
+             # A second pending fill: the book struck at the first is the one it trades out of.
+             prev_holdings, prev_weights, prev_fill_idx = list(book), book_wts, fill_idx
+             if acct_next is not None:
+-                if weight_reset_months and rebal_signal_dt.month in weight_reset_months:
++                if weight_reset_months and rebal_signal_dt.month in weight_reset_months and not deals:
+                     base_acct = acct_next
+                 # The first fill's cost leaves the account before this fill sizes its buys, as the loop's
+                 # `acct *= (1.0 - friction_drag)` does, so Actions sizes them as the record will (S264 D2-004;
+                 # owner, 11 Dec 2026: "Fix now"). The reset base above is the account before that cost, as there.
+                 acct = acct_next * (1.0 - cost_next)
+-            earlier_changes.append({"fill_date": rebal_fill_dt, "changes": _changes_frame(change_rows)})
++            earlier_changes.append({"fill_date": rebal_fill_dt, "changes": _changes_frame(change_rows)} | ({"review": review_dt} if deals else {}))
+             change_rows = []
+             live_ranks = {}
+         _pp = prices.iloc[rebal_idx]
+@@ -2287,12 +2426,14 @@ def run_backtest(
+         ) if not p_ranked.empty else []
+         # The month in progress is pinned the same way, should a stored book name its fill.
+         p_pin = pins.get(rebal_fill_dt.normalize()) if pins else None
+-        if p_pin is not None:
++        p_governed = sale_rule is not None and sale_rule.governs(rebal_signal_dt)
++        if p_pin is not None and not p_governed:
+             p_pin_day = f"{rebal_fill_dt:%Y-%m-%d}"
+             p_pinned = _pin_names(p_pin, new_holdings, p_ranked)
+             if p_pinned != new_holdings:
+                 pins_changed.append(p_pin_day)
+             new_holdings = p_pinned
++        p_chosen = new_holdings          # as in the loop above: who is sold; a locked share is held beside it (S390)
+         new_wts = _compute_weights(
+             new_holdings, log_ret, rebal_idx, weight_method,
+             sector_map=p_cap_map, stock_cap=stock_cap, sector_cap=sector_cap,
+@@ -2315,17 +2456,40 @@ def run_backtest(
+             else:
+                 new_wts = _let_winners_run(new_wts, standing_p, prev_holdings, hold_cap,
+                                            p_cap_map or None, sector_cap)
++        if p_governed:
++            month = buy_after_sale.Month(sale_rule, signal=rebal_idx, fill=fill_idx, plan=new_wts, held=prev_holdings, places=list(p_ranked.index),
++                                         standing=_drift_holdings(prev_weights, prices_ff, prev_fill_idx, fill_idx))
++            new_holdings, new_wts = list(month.weights.index), month.weights
++            if p_pin is not None:
++                p_pin_day = f"{rebal_fill_dt:%Y-%m-%d}"
++                p_pinned = _pin_names(p_pin, new_holdings, p_ranked)
++                if p_pinned != new_holdings:
++                    pins_changed.append(p_pin_day)
++                new_holdings = p_pinned
+         if p_pin is not None:
+             p_pinned_wts = _pin_weights(p_pin, new_holdings, new_wts)
+             if p_pinned_wts is not new_wts and p_pin_day not in pins_changed:
+                 pins_changed.append(p_pin_day)
+             new_wts = p_pinned_wts
+             pins_applied.append(p_pin_day)
++            if p_governed:
++                month.hold(new_wts)
++        deals = month.deals(min(_next_fill(fill_idx), len(prices))) if p_governed else []
++        pins_applied += [f"{prices.index[d.idx]:%Y-%m-%d}" for d in deals if p_pin is not None]
+ 
+         sold = [s for s in prev_holdings if s not in new_holdings]
+         bought = [s for s in new_holdings if s not in prev_holdings]
+         held = [s for s in new_holdings if s in prev_holdings]
+ 
++        reasons = {s: _exit_reason(
++            s, p_ranked, p_keep_ema, p_keep_high,
++            p_exit_span, p_exit_high, p_keep_to,
++            index_mask=p_idx_mask, liq_mask=p_liq,
++            signal_date=prices.index[rebal_idx],
++            near_ath=p_keep_ath, ath_pct=p_exit_ath,
++            new_book=p_chosen, sector_map=p_cap_map or None,
++            max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if p_cap_map else None,
++        ) for s in prev_holdings if s not in p_chosen}
+         for s in sold:
+             pos = positions.pop(s, {})
+             exit_price = _fill_price(prices, s, fill_idx)
+@@ -2341,15 +2505,7 @@ def run_backtest(
+                     "Exit Price": exit_price,
+                     "Return %": _round_trip_return(entry_price, exit_price),
+                     "Weight %": 0.0,
+-                    "Reason": _exit_reason(
+-                        s, p_ranked, p_keep_ema, p_keep_high,
+-                        p_exit_span, p_exit_high, p_keep_to,
+-                        index_mask=p_idx_mask, liq_mask=p_liq,
+-                        signal_date=prices.index[rebal_idx],
+-                        near_ath=p_keep_ath, ath_pct=p_exit_ath,
+-                        new_book=new_holdings, sector_map=p_cap_map or None,
+-                        max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if p_cap_map else None,
+-                    ),
++                    "Reason": reasons.get(s, "Rebalance Exit"),
+                 }
+             )
+ 
+@@ -2397,6 +2553,7 @@ def run_backtest(
+                     "Return %": _round_trip_return(entry_price, mark),
+                     "Weight %": float(new_wts.get(s, 0.0)) * 100,
+                     "Reason": (
++                        _sale_waits(reasons[s]) if s in reasons else
+                         f"Buffer Zone Retention (Rank #{live_ranks.get(s, '–')})"
+                     ),
+                 }
+@@ -2413,6 +2570,27 @@ def run_backtest(
+         fill_cost[_book_month_of(rebal_idx)] = cost_next
+         book = new_holdings
+         book_wts = new_wts
++        review_dt = rebal_fill_dt
++        strikes.append((fill_idx, book_wts, cost_next, False))
++        # Each later evening on which a locked sale finished, or a waiting share could be bought (S390): the same move as a second pending fill's.
++        for n, deal in enumerate(deals):
++            earlier_changes.append({"fill_date": rebal_fill_dt, "changes": _changes_frame(change_rows)} | ({"review": review_dt} if n else {}))
++            prev_holdings, prev_weights, prev_fill_idx = list(book), book_wts, fill_idx
++            if acct_next is not None:
++                if n == 0 and weight_reset_months and rebal_signal_dt.month in weight_reset_months:
++                    base_acct = acct_next
++                acct_next *= (1.0 - cost_next) * (1.0 + _book_return(book_wts, prices_ff, fill_idx, fill_idx, deal.idx))
++            cost_next, fill_idx, rebal_fill_dt = deal.cost, deal.idx, prices.index[deal.idx]
++            book, book_wts, change_rows = list(deal.weights.index), deal.weights, []
++            strikes.append((fill_idx, book_wts, cost_next, True))
++            live_ranks = {**live_ranks, **{b["share"]: b["place"] for b in deal.bought}}
++            for action, s, pos, price, weight, why in _deal_lines(deal, prices, positions, reasons):
++                entry_price, to = pos.get("entry_price", float("nan")), price if action == "SELL" else _fill_price(prices, s, as_of_idx)
++                change_rows.append({
++                    "Action": _DEAL_ACTIONS[action][1], "Symbol": s, "Industry": sec_map.get(s, "–"), "Rank at Signal": live_ranks.get(s, "–"),
++                    "Entry Date": pos.get("entry_date"), "Entry Price": entry_price, "Exit Price": to,
++                    "Return %": _round_trip_return(entry_price, to), "Weight %": weight, "Reason": why,
++                })
+ 
+     # Month to date (owner, 2026-09-27: "what works and what didn't for the
+     # current month"). From the last close of the previous month for a name
+@@ -2604,6 +2782,19 @@ def run_backtest(
+         pre_fill = float((1.0 + before_fill).prod() - 1.0)
+         mtd_from_idx = prior_close_idx
+ 
++    # S390: the book changed between two reviews in the month in progress, so it is valued day by day over every change, as the loop above values it.
++    if sale_rule is not None and any(later and idx > prior_close_idx for idx, _w, _c, later in strikes):
++        began = prior_close_idx if strikes[0][0] <= prior_close_idx else strikes[0][0]
++        leg = _month_leg(prices_ff, bench_values, began, as_of_idx, strikes)
++        if closed_leg is not None:
++            closed_leg = leg
++        strategy_mtd, strategy_mtd_gross = (float((1.0 + leg[c]).prod() - 1.0) for c in ("strategy", "gross"))
++        mtd_cost = sum(c for idx, _w, c, later in strikes if began <= idx < as_of_idx or (later and idx == as_of_idx))
++        pre_fill, mtd_from_idx = float((1.0 + leg["gross"][leg.index <= prices.index[pending[0] + 1]]).prod() - 1.0), began
++        if benchmark_level is not None:
++            b0, b1 = benchmark_level.iloc[began], benchmark_level.iloc[as_of_idx]
++            benchmark_mtd = float(b1) / float(b0) - 1.0 if pd.notna(b0) and pd.notna(b1) and float(b0) > 0 else None
++
+     # The curve's last three calendar months, as the freeze writes them off it: a month
+     # closed but not yet frozen is read from here, not dropped (S286).
+     curve_months: dict[str, dict[str, float | None]] = {}
+@@ -2644,7 +2835,7 @@ def run_backtest(
+         "n_bought": sum(1 for r in change_rows if r["Action"] == "🟢 BOUGHT"),
+         "n_sold": sum(1 for r in change_rows if r["Action"] == "🔴 SOLD"),
+         "n_held": sum(1 for r in change_rows if r["Action"] == "⚪ HELD"),
+-    }
++    } | ({} if sale_rule is None or rebal_signal_dt is None else {"review_fill": review_dt})
+ 
+     if stateful_history:
+         # Thousands of rows on a few hundred dates: each date is read once (S311, audit U02-07).
+@@ -2691,9 +2882,11 @@ def run_backtest(
+         "month_changes": changes_df,
+         # Every pending fill's changes in fill order, the last one `month_changes` (S309 L6): what
+         # model_record.with_live_month adds to the trade history.
+-        "pending_changes": (earlier_changes + [{"fill_date": rebal_fill_dt, "changes": changes_df}]
++        "pending_changes": (earlier_changes + [{"fill_date": rebal_fill_dt, "changes": changes_df} | ({"review": review_dt} if deals else {})]
+                             if rebal_fill_dt is not None else []),
+         "live_meta": live_meta,
++        # Each review under S390's rule: what it planned, what was locked and what waits, and each later evening's trades.
++        **({} if sale_rule is None else {"waits": sale_rule.waits}),
+         "stats": ({} if pending_only else _calculate_backtest_metrics(
+             eq_strat_net, eq_strat_gross, eq_bench, dates, strat_net_daily,
+             monthly_df, prices, rebal_dates, _membership, pit_periods,
+diff --git a/src/engine/buy_after_sale.py b/src/engine/buy_after_sale.py
+new file mode 100644
+index 00000000..e055ee2d
+--- /dev/null
++++ b/src/engine/buy_after_sale.py
+@@ -0,0 +1,268 @@
++"""A new share is bought only for an old one that could really be sold (S390; user, 1 January 2027: "New buy only after existing shares sold, let's say
++this month total 3 buy and 3 sell, 1 sell locked in circuit, we will buy and 2 and wait for circuit to go, once 3rd sell finished we will buy remaining 1").
++
++OFF: core/config.BUY_AFTER_SALE. What it earned and cost when counted: docs/archive/S390_LOCKED_SHARES_2027-01-01.md; how it is built:
++docs/archive/S390_LIVE_2027-01-02.md. The engine (backtester.run_backtest) asks this file two things, and everything else stays the engine's.
++
++On the evening of a review (`Month`)
++  - A share the review sells that closed at the lowest price the exchange allowed that day ("L") is locked: it stays, at the weight it stands at.
++  - As many of the new shares wait as sales are locked: the lowest in the ranking. The others are bought, one for each finished sale.
++  - A new share that closed at the highest price allowed ("H") could not be bought: it waits too, beside them, and takes nobody's turn.
++  - A share kept is not cut back while at "L" nor added to while at "H". Short of cash, every purchase is cut in the same measure.
++On each evening after it, until the next review (`Month.deals`)
++  - A locked share is sold at the first close at which it is traded and not at "L". Until then its money stays in it and earns what it earns.
++  - Each sale frees one waiting purchase, the best ranked first. It is the share of the plan, unless by the ranking of the evening before it is to be
++    sold, or stands at "H" today: then the next of that ranking that may be bought (the counted reading R1). With nothing to buy the money waits.
++  - It costs what it was planned to, or an equal part of the cash where there is less; never more than the sector limit leaves. Half the round trip's cost
++    is charged on each side, on its own day.
++What still waits at the next review is judged afresh there. A day whose limits are not on file finishes no sale and is named in `waits`.
++"""
++from __future__ import annotations
++
++import hashlib
++import json
++from collections.abc import Callable
++from dataclasses import dataclass, field
++from typing import Any
++
++import numpy as np
++import pandas as pd
++
++from src.engine import rebalance_calendar
++
++KEY = "buy_after_sale_from"        # in the record's configuration, only when the switch is on: the first book month
++TINY = 1e-12
++
++
++def for_run(cfg: dict[str, Any], prices: pd.DataFrame, limits: Any = None) -> dict[str, Any] | None:
++    """run_backtest's `_after_sale`: {"from", "closed": {day: {share: "L" or "H"}}, "worked_out": [day]}, for the sessions of `prices` from the first review
++    the rule governs. None while the configuration has no such rule or no such review has been filled: then nothing at all differs from a run without it.
++
++    `closed` holds the sessions on file only: the exchange counts a limit from the close it printed the day before, so its list is right on the day of a
++    demerger too, whose fall the prices here leave out. The last session's list comes later in the night than its prices: until then it is worked out
++    (`_worked_out`) and the day named in `worked_out`."""
++    since, days = cfg.get(KEY), pd.DatetimeIndex(prices.index)
++    if not since or not len(days):
++        return None
++    signal = rebalance_calendar.signal_day(pd.Period(since, "M") - 1, days, cfg.get("fill_rule_from", rebalance_calendar.LAST_SESSION_FILL_FROM))
++    days = days[:0] if signal is None else days[days > signal]
++    if not len(days):
++        return None
++    if limits is None:
++        from src.loaders import price_limits
++
++        limits = price_limits.AtLimit(days[-1])
++    closed = {d: v for d, v in limits.sides(prices.columns, days[0]).items() if pd.Timestamp(d) in days}
++    last, guessed = f"{days[-1]:%Y-%m-%d}", []
++    if last not in closed and len(prices) > 1 and limits.as_of == prices.index[-2]:
++        closed[last], guessed = _worked_out(prices, limits), [last]
++    return {"from": str(since), "closed": closed, "worked_out": guessed}
++
++
++def _worked_out(prices: pd.DataFrame, limits: Any) -> dict[str, str]:
++    """Who closed at a limit on the last session, from its closes, those of the day before and the limits the exchange named that evening
++    (price_limits.by_close: 35 of 45 found, none wrongly). Asked of the prices as they are here and of those NSE printed: a split moves the price the limit
++    is counted from, a demerger does not, and only one of the two stands still on such a day."""
++    from src.loaders import nse_prices, price_limits
++
++    printed = (nse_prices.load() or {}).get("closes")
++    pairs = [prices.iloc[-2:]] + ([printed.loc[prices.index[-2:]]] if printed is not None and prices.index[-2:].isin(printed.index).all() else [])
++    out = {}
++    for s in map(str, prices.columns):
++        band = (limits.shares.get(s) or {}).get("band")
++        side = next((x for p in pairs if s in p.columns and (x := price_limits.by_close(float(p[s].iloc[0]), float(p[s].iloc[1]), band))), "")
++        if side:
++            out[s] = side
++    return out
++
++
++def digest(given: dict[str, Any] | None) -> str:
++    """For the cache key of a run: "" without the rule, so that key is the one it always was."""
++    return "" if given is None else "_" + hashlib.sha256(json.dumps(given, sort_keys=True).encode()).hexdigest()[:16]
++
++
++def months_without_limits(result: dict[str, Any] | None, months: list[str]) -> dict[str, list[str]]:
++    """{month: [days]} of `months` with a day on which the rule had to guess or to wait for want of the exchange's limits: no month is frozen on one."""
++    return {w["month"]: days for w in (result or {}).get("waits") or [] if w["month"] in months and (days := sorted({*w["unknown"], *w["worked_out"]}))}
++
++
++@dataclass
++class Deal:
++    """One evening between two reviews on which a sale finished or a waiting share was bought. `weights`: the whole book after it. `cost`: of the book's
++    value before it."""
++    idx: int
++    weights: pd.Series
++    cost: float
++    sold: list[str]
++    bought: list[dict[str, Any]]
++
++
++@dataclass
++class Rule:
++    """What a run knows, as `Month` asks for it. `printed`, `filled`: the closes, and with the last one carried forward (rows x columns of `columns`).
++    `ranking(row)`: (each share's score at that close, may it be bought, may one held stay, the place it is kept to, each share's sector or {})."""
++    given: dict[str, Any]
++    columns: pd.Index
++    days: pd.DatetimeIndex
++    printed: np.ndarray
++    filled: np.ndarray
++    ranking: Callable[[int], tuple[pd.Series, pd.Series, pd.Series, int, dict[str, str]]]
++    sector_slots: int
++    sector_cap: float
++    cost: float                                     # of a round trip, as a fraction
++    same_company: dict[str, str] = field(default_factory=dict)       # two share lines of one company take one place
++    stored: dict[pd.Timestamp, dict[str, float]] = field(default_factory=dict)
++    waits: list[dict[str, Any]] = field(default_factory=list)
++
++    def governs(self, signal) -> bool:
++        return rebalance_calendar.book_month(signal) >= pd.Period(self.given["from"], "M")
++
++    def sides(self, i: int) -> dict[str, str] | None:
++        """{share: "L" or "H"} at the close of row i; None when nobody knows."""
++        return self.given["closed"].get(f"{self.days[i]:%Y-%m-%d}")
++
++    def grown(self, money: dict[str, float], a: int, b: int) -> dict[str, float]:
++        """`money` put into each share at the close of row a, at that of row b; a share without a price keeps its value, as in the engine."""
++        pos = self.columns.get_indexer(list(money))
++        with np.errstate(divide="ignore", invalid="ignore"):
++            k = self.filled[b, pos] / self.filled[a, pos]
++        return {s: m * (float(g) if np.isfinite(g) and g > 0 else 1.0) for (s, m), g in zip(money.items(), k, strict=True)}
++
++    def traded(self, s: str, i: int) -> bool:
++        return s in self.columns and bool(self.printed[i, self.columns.get_loc(s)] > 0)
++
++
++class Month:
++    """One review under the rule, and the evenings after it."""
++
++    def __init__(self, rule: Rule, *, signal: int, fill: int, plan: pd.Series, standing: pd.Series, held: list[str], places: list[str]):
++        """`plan`: the weights the review chose. `standing`: the old book as it stands at the fill. `places`: the review's ranking, best first."""
++        self.rule, self.fill, before = rule, fill, {s: float(standing.get(s, 0.0)) for s in held}
++        sides, rank = rule.sides(fill), {s: n for n, s in enumerate(places)}
++        at = (sides or {}).get
++        w = {s: float(x) for s, x in plan.items()}
++        new = sorted((s for s in w if before.get(s, 0.0) <= TINY), key=lambda s: rank.get(s, len(rank)))
++        self.sells = [s for s in held if s not in w]
++        locked = [s for s in self.sells if before[s] > TINY and at(s) == "L"]
++        self.full = max((w[s] for s in new), default=0.0)               # what a new share costs, for one the plan did not name
++        late = new[-len(locked):] if locked else []
++        self.slots = [{"share": s, "money": w[s], "why": "sale" if s in late else "limit"} for s in new if s in late or at(s) == "H"]
++        stays = {s: before[s] for s in w if before.get(s, 0.0) > TINY and ((w[s] < before[s] and at(s) == "L") or (w[s] > before[s] and at(s) == "H"))}
++        self.locked = {s: fill for s in locked}
++        if locked or self.slots or stays:
++            w |= stays
++            for b in self.slots:
++                w.pop(b["share"])
++            over = sum(w.values()) + sum(before[s] for s in locked) - 1.0
++            if over > TINY:                                     # the locked money is not there to spend: every purchase gives the same part of itself
++                more = {s: w[s] - before.get(s, 0.0) for s in w if w[s] > before.get(s, 0.0)}
++                part = min(1.0, over / sum(more.values())) if more else 0.0
++                w |= {s: w[s] - x * part for s, x in more.items()}
++            w |= {s: before[s] for s in locked}
++            struck = pd.Series(w, dtype=float)
++            struck.attrs = dict(plan.attrs)
++        else:
++            struck = plan                                       # nothing waits: the review's own book, to the last bit
++        self.weights = struck
++        day = rule.days
++        self.log = {"month": str(rebalance_calendar.book_month(day[signal])), "signal": day[signal], "fill": day[fill], "before": list(held), "buys": new,
++                    "sells": self.sells, "plan": {s: float(x) for s, x in plan.items()}, "book": {s: float(x) for s, x in struck.items()},
++                    "locked": {s: before[s] for s in locked}, "uncut": list(stays), "waiting": [{"share": b["share"], "for": b["why"]} for b in self.slots], "deals": [],
++                    "unknown": [] if sides is not None else [f"{day[fill]:%Y-%m-%d}"], "worked_out": []}
++        self._seen(fill)
++        rule.waits.append(self.log)
++
++    def _seen(self, i: int) -> None:
++        day = f"{self.rule.days[i]:%Y-%m-%d}"
++        if day in self.rule.given.get("worked_out", []):
++            self.log["worked_out"].append(day)
++
++    def hold(self, weights: pd.Series) -> None:
++        """A frozen month's book, held as it was stored (freeze_bundle.pins): its later deals are the stored ones too, and nothing is chosen again."""
++        self.weights, self.slots, self.locked = weights, None, {}
++        self.log["book"] = {s: float(x) for s, x in weights.items()}
++
++    def deals(self, end: int) -> list[Deal]:
++        """Every deal at the closes of the rows after the fill and before row `end`, in order."""
++        self.money, self.at = {s: float(x) for s, x in self.weights.items()}, self.fill
++        self.cash = max(1.0 - sum(self.money.values()), 0.0)
++        out = []
++        for i in range(self.fill + 1, end):
++            deal = self._stored(i) if self.slots is None else self._evening(i) if self.locked or self.slots else None
++            if deal is not None:
++                out.append(deal)
++                self.log["deals"].append({"day": self.rule.days[i], "sold": deal.sold, "bought": deal.bought, "cost": deal.cost})
++        self.log["still"] = {"locked": list(self.locked), "waiting": [{"share": b["share"], "for": b["why"]} for b in self.slots or []]}
++        return out
++
++    def _struck(self, i: int, worth: float, sold: list[str], bought: list[dict[str, Any]]) -> Deal:
++        """The book as it now stands, with what the day cost since it was worth `worth`."""
++        after = self.cash + sum(self.money.values())
++        self.at = i
++        return Deal(i, pd.Series({s: m / after for s, m in self.money.items()}, dtype=float), 1.0 - after / worth, sold, bought)
++
++    def _stored(self, i: int) -> Deal | None:
++        rule, book = self.rule, self.rule.stored.get(self.rule.days[i].normalize())
++        if book is None:
++            return None
++        was, half = rule.grown(self.money, self.at, i), rule.cost / 2
++        worth = self.cash + sum(was.values())
++        sold, bought = [s for s in was if s not in book], [s for s in book if s not in was]
++        # The stored weights are of the book after its costs: half a round trip of what was sold and of what was spent.
++        after = (worth - half * sum(was[s] for s in sold)) / (1.0 + half / (1.0 - half) * sum(book[s] for s in bought))
++        self.money, self.cash = {s: x * after for s, x in book.items()}, after * max(1.0 - sum(book.values()), 0.0)
++        return self._struck(i, worth, sold, [{"share": s, "planned": None, "why": "stored", "place": None} for s in bought])
++
++    def _evening(self, i: int) -> Deal | None:
++        rule, sides = self.rule, self.rule.sides(i)
++        self._seen(i)
++        if sides is None:                               # not known is not the same as not at its limit
++            self.log["unknown"].append(f"{rule.days[i]:%Y-%m-%d}")
++            return None
++        half, money = rule.cost / 2, rule.grown(self.money, self.at, i)
++        worth = self.cash + sum(money.values())
++        sold = [s for s in self.locked if rule.traded(s, i) and sides.get(s) != "L"]
++        for s in sold:
++            self.cash += money.pop(s) * (1.0 - half)
++            self.locked.pop(s)
++        for b in [b for b in self.slots if b["why"] == "sale"][:len(sold)]:
++            b["why"] = "free"
++        shut = lambda s: not rule.traded(s, i) or sides.get(s) == "H"  # noqa: E731
++        bought, planned = [], {b["share"] for b in self.slots}
++        for b in [b for b in self.slots if b["why"] == "free" or (b["why"] == "limit" and not shut(b["share"]))]:
++            share, why, place, room = self._choose(b["share"], i - 1, money, worth, planned, shut)
++            parts = sum(x["why"] in ("free", "limit") for x in self.slots)
++            spend = min(b["money"] if share == b["share"] else self.full, self.cash / parts, room)
++            if share is None or spend <= TINY:
++                continue                                # nothing may be bought: its money waits, and the next evening asks again
++            money[share], self.cash = spend * (1.0 - half), self.cash - spend
++            self.slots.remove(b)
++            bought.append({"share": share, "planned": b["share"], "why": why, "place": place})
++        if not sold and not bought:
++            return None
++        self.money = money
++        return self._struck(i, worth, sold, bought)
++
++    def _choose(self, share: str, row: int, money: dict[str, float], worth: float, planned: set[str],
++                shut: Callable[[str], bool]) -> tuple[str | None, str, int | None, float]:
++        """(the share to buy for the waiting `share` or None, why it is another one, its place, what its sector's limit leaves for it), by the ranking at
++        the close of `row`."""
++        score, buy, stay, keep_to, sector = self.rule.ranking(row)
++        may = buy | (stay & score.index.isin([*money, share]))
++        order = score[may & score.notna()].sort_values(ascending=False).index
++        place = {s: n + 1 for n, s in enumerate(order)}
++        company = self.rule.same_company.get
++        lines = {company(s) for s in money} - {None}
++
++        def room(s: str) -> float:
++            return self.rule.sector_cap * worth - sum(m for x, m in money.items() if sector.get(x, "Other") == sector.get(s, "Other")) if sector else worth
++
++        why = "rule" if place.get(share, keep_to + 1) > keep_to else "limit" if shut(share) else "sector" if room(share) <= TINY else ""
++        if not why:
++            return share, why, place[share], room(share)
++        held = [sector.get(s, "Other") for s in money]
++        for s in order:
++            if (buy[s] and s not in money and s not in self.sells and s not in planned and not shut(s) and company(s) not in lines
++                    and (not sector or held.count(sector.get(s, "Other")) < self.rule.sector_slots) and room(s) > TINY):
++                return s, why, place[s], room(s)
++        return None, why, None, 0.0
+diff --git a/src/engine/freeze_bundle.py b/src/engine/freeze_bundle.py
+index 276688d7..87fce6bd 100644
+--- a/src/engine/freeze_bundle.py
++++ b/src/engine/freeze_bundle.py
+@@ -25,6 +25,8 @@ input of the exact `run_backtest` call that struck the month, and its outputs.
+                          checked later, not only its output
+     no_buy_list.json     only for a book that reads one (S329, the practice book
+                          "Best mix"): the dated list of the index it does not buy
++    after_sale.json      only for a run under "buy only after a sale" (S390, off): the
++                         closes at a price limit it read (run_backtest's `_after_sale`)
+ 
+ The bundle is a zip with fixed timestamps and sorted members, filed on R2 under
+ `record/freezes/<system>` for its month, as an immutable revision (protected in
+@@ -60,7 +62,16 @@ DATASET_ROOT = "record/freezes"
+ FIXED_TIME = (1980, 1, 1, 0, 0, 0)  # zip timestamps: the same inputs give the same bytes
+ MEMBERS = ("frame.parquet", "benchmark.parquet", "membership.json", "screener_store.parquet")
+ NO_BUY_LIST = "no_buy_list.json"   # beside MEMBERS, only where the run was given one
++AFTER_SALE, AFTER_SALE_VERSION = "after_sale.json", 5   # the same (S390); a bundle without it stays what version 4 is
+ BOOK_COLUMNS = ["Period", "Period Start", "Action", "Symbol", "Price", "Weight %", "Return %"]
++# The day of the review a row belongs to, only on the rows of a later evening of it, when a locked sale finished (S390). Its book
++# month is the review's: the evening itself can fall in the half of a month in which a review buys the next month's book.
++REVIEW = "Review"
++
++
++def period_month(start, review=None) -> pd.Timestamp:
++    """The first day of the book month of the period from `start` (rebalance_calendar.fill_book), read from its review where it has one (S390)."""
++    return rebalance_calendar.fill_book(start if review is None or pd.isna(review) else review)
+ 
+ 
+ def system_key(ledger_file: str | Path) -> str:
+@@ -131,12 +142,15 @@ def month_book(tradebook: pd.DataFrame | None, month: str) -> list[dict[str, Any
+     if before:
+         keep.add(before[-1])
+     month_start = first.normalize()
+-    keep = {s for s in keep if rebalance_calendar.fill_book(s) <= month_start}
++    review = tb.groupby("Period Start")[REVIEW].first().to_dict() if REVIEW in tb.columns else {}
++    keep = {s for s in keep if period_month(s, review.get(s)) <= month_start}
+     rows = tb[tb["Period Start"].isin(keep)]
+-    cols = [c for c in BOOK_COLUMNS if c in rows.columns]
++    cols = [c for c in (*BOOK_COLUMNS, REVIEW) if c in rows.columns]
+     out = rows[cols].sort_values(["Period Start", "Symbol", "Action"]).reset_index(drop=True)
+     out["Period Start"] = out["Period Start"].dt.strftime("%Y-%m-%d")
+-    return [_jsonable(r) for r in out.to_dict(orient="records")]
++    if REVIEW in out.columns:
++        out[REVIEW] = pd.to_datetime(out[REVIEW]).dt.strftime("%Y-%m-%d")
++    return [_jsonable({k: v for k, v in r.items() if k != REVIEW or isinstance(v, str)}) for r in out.to_dict(orient="records")]
+ 
+ 
+ def holdings(book: list[dict[str, Any]]) -> dict[str, list[str]]:
+@@ -171,12 +185,13 @@ def build(*, system: str, month: str, as_of: pd.Timestamp, frame: pd.DataFrame,
+           actions: list, backtest_months: int, cfg: dict[str, Any], fingerprint: str,
+           results: dict[str, float | None], book: list[dict[str, Any]],
+           code_sha: str, sector_before: dict[str, dict[str, str]] | None = None,
+-          no_buy_list: dict | None = None) -> bytes:
++          no_buy_list: dict | None = None, after_sale: dict | None = None) -> bytes:
+     """The bundle's bytes. Deterministic: the same inputs give the same sha256.
+ 
+     `sector_before`: the labels the cap read before each recorded TradingView change (run_backtest's
+     argument, S264 C10-047), kept beside sector_map so the replay caps as the freeze did.
+-    `no_buy_list`: run_backtest's `_no_buy_list` (S329), None for every book without that rule."""
++    `no_buy_list`: run_backtest's `_no_buy_list` (S329), None for every book without that rule; `after_sale`: its
++    `_after_sale` (S390), the same."""
+     members = {
+         "frame.parquet": _parquet_bytes(frame),
+         "benchmark.parquet": _parquet_bytes(benchmark.rename("close").to_frame()),
+@@ -185,9 +200,11 @@ def build(*, system: str, month: str, as_of: pd.Timestamp, frame: pd.DataFrame,
+     }
+     if no_buy_list is not None:
+         members[NO_BUY_LIST] = json.dumps(no_buy_list, sort_keys=True, default=str).encode()
++    if after_sale is not None:
++        members[AFTER_SALE] = json.dumps(after_sale, sort_keys=True).encode()
+     defaults = run_defaults(kwargs)
+     meta = {
+-        "bundle_version": BUNDLE_VERSION,
++        "bundle_version": BUNDLE_VERSION if after_sale is None else AFTER_SALE_VERSION,
+         "system": system,
+         "month": month,
+         "as_of": pd.Timestamp(as_of).strftime("%Y-%m-%d"),
+@@ -239,6 +256,7 @@ def read(data: bytes) -> dict[str, Any]:
+         "membership": json.loads(raw["membership.json"]),
+         "screener_store": raw["screener_store.parquet"],
+         "no_buy_list": json.loads(raw[NO_BUY_LIST]) if NO_BUY_LIST in raw else None,
++        "after_sale": json.loads(raw[AFTER_SALE]) if AFTER_SALE in raw else None,
+     }
+ 
+ 
+@@ -311,8 +329,8 @@ def replay(bundle: dict[str, Any]) -> dict[str, Any]:
+ 
+     meta = bundle["meta"]
+     rb = meta["run_backtest"]
+-    # The list is not in run_backtest's cache key (underscore-named), so its hash goes in with the frame's.
+-    frame_sha = meta["members"]["frame.parquet"][:16] + meta["members"].get(NO_BUY_LIST, "")[:16]
++    # These two are not in run_backtest's cache key (underscore-named), so their hashes go in with the frame's.
++    frame_sha = "".join(meta["members"].get(name, "")[:16] for name in ("frame.parquet", NO_BUY_LIST, AFTER_SALE))
+     result = run_backtest(
+         f"freeze_replay_{meta['system']}_{meta['month']}_{frame_sha}",
+         bundle["frame"],
+@@ -325,6 +343,7 @@ def replay(bundle: dict[str, Any]) -> dict[str, Any]:
+         _membership=bundle["membership"],
+         _actions=rb["actions"],
+         _no_buy_list=bundle.get("no_buy_list"),
++        _after_sale=bundle.get("after_sale"),
+     )
+     if result is None:
+         raise RuntimeError("the bundle's backtest produced no result")
+@@ -355,18 +374,24 @@ def held_books(result: dict[str, Any] | None) -> dict[str, dict[str, float]]:
+     The books of the tradebook's periods (names bought or held), and the book formed at the last signal
+     (`live_book`, with `live_meta`'s fill), which a freeze at a month's start has formed but not yet run a
+     month on: the book the next month will be struck on (S185 phase 2: the gate compares it, owner 10 Dec 2026).
++    A book that changed again after its review (S390) counts as the review struck it: what the later evenings made of it
++    depends on how far the run's prices reach.
+     """
+     out: dict[str, dict[str, float]] = {}
+     tb = (result or {}).get("tradebook")
+     if tb is not None and len(tb) and {"Period Start", "Action", "Symbol", "Weight %"} <= set(tb.columns):
+         tb = tb.assign(**{"Period Start": pd.to_datetime(tb["Period Start"])})
++        if REVIEW in tb.columns:
++            tb = tb[tb[REVIEW].isna()]
+         held = tb[tb["Action"].astype(str).str.contains("BUY|HOLD")]
+         for start, rows in held.groupby("Period Start"):
+             out[f"{rebalance_calendar.fill_book(start):%Y-%m}"] = _named(rows["Symbol"], rows["Weight %"])
+     live = (result or {}).get("live_book")
+-    fill = ((result or {}).get("live_meta") or {}).get("fill_date")
++    meta = (result or {}).get("live_meta") or {}
++    fill = meta.get("review_fill", meta.get("fill_date"))
+     if fill is not None and live is not None and len(live) and {"Symbol", "Weight %"} <= set(live.columns):
+         out[f"{rebalance_calendar.fill_book(fill):%Y-%m}"] = _named(live["Symbol"], live["Weight %"])
++    out.update({w["month"]: dict(w["book"]) for w in (result or {}).get("waits") or []})
+     return dict(sorted(out.items()))
+ 
+ 
+@@ -526,6 +551,11 @@ def pins(system_books: dict[str, Any] | None,
+     return dict(sorted(out.items()))
+ 
+ 
++def later_evenings(system_books: dict[str, Any] | None) -> set[str]:
++    """The stored days on which a book changed between two reviews (S390). `pins` holds each as a book of its own, which is no month's book."""
++    return {str(row["Period Start"]) for entry in (system_books or {}).values() for row in (entry or {}).get("book") or [] if row.get(REVIEW)}
++
++
+ def pins_digest(pinned: dict[str, dict[str, float]] | None) -> str:
+     """A short digest of `pins`' output, for a cache key that must change with the stored books."""
+     return _sha(json.dumps(pinned or {}, sort_keys=True).encode())[:16]
+diff --git a/src/engine/model_record.py b/src/engine/model_record.py
+index 8bdcac01..18b1de6f 100644
+--- a/src/engine/model_record.py
++++ b/src/engine/model_record.py
+@@ -9,7 +9,7 @@ import pandas as pd
+ import streamlit as st
+ 
+ from src.core.disk_memo import value_fingerprint
+-from src.engine import freeze_bundle
++from src.engine import buy_after_sale, freeze_bundle
+ from src.engine.backtester import run_backtest
+ from src.engine.corporate_actions import load_events
+ from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_NANO
+@@ -323,12 +323,13 @@ def record_run_uncached(adj_close: pd.DataFrame, benchmark_close: pd.Series | No
+         from src.core.logger import logger
+         logger.warning("%s: stored books not held (%s)", system, exc)
+         pinned = None
++    after_sale = buy_after_sale.for_run(cfg, prices)          # None while the switch is off (S390)
+     result = run_backtest(
+         # The membership too (S233): it is passed as _membership, which the cache does not hash, so a
+         # membership change with the same prices served the old run until a pull cleared the cache.
+         f"trackrec_{system}_{known_fingerprint(prices)}_{actions_digest(events)}_{months}"
+         f"_{value_fingerprint(membership)[:16]}"
+-        f"_{_benchmark_key(benchmark_close, start)}",
++        f"_{_benchmark_key(benchmark_close, start)}{buy_after_sale.digest(after_sale)}",
+         prices,
+         **run_backtest_kwargs(cfg),
+         sector_map=sector_map,
+@@ -347,6 +348,7 @@ def record_run_uncached(adj_close: pd.DataFrame, benchmark_close: pd.Series | No
+         pinned_books=pinned,
+         # Combined's record ends with December 2026: no January book on the 31 Dec night (S309 L9).
+         last_book=str(last_month(system)) if last_month(system) is not None else None,
++        _after_sale=after_sale,
+     )
+     result = result or {}
+     if system == SYSTEM_1000 and result:
+@@ -417,6 +419,8 @@ def with_live_month(result: dict) -> dict:
+     as_of = meta.get("as_of")
+     fills = [(f["fill_date"], f["changes"]) for f in (result.get("pending_changes") or [])
+              if f.get("fill_date") is not None and isinstance(f.get("changes"), pd.DataFrame)]
++    # A later evening of a review, when a locked sale finished (S390): the day of the review it belongs to, kept beside its rows.
++    review_of = {pd.Timestamp(f["fill_date"]): f["review"] for f in (result.get("pending_changes") or []) if f.get("review") is not None}
+     if not fills:
+         fills = [(meta.get("fill_date"), result.get("month_changes"))]
+     fills = [(pd.Timestamp(f), c) for f, c in fills
+@@ -441,6 +445,7 @@ def with_live_month(result: dict) -> dict:
+                 "Return %": r.get("Return %"),
+                 "Weight %": r.get("Weight %"),
+                 "Reason / Signal": r.get("Reason"),
++                **({"Review": review_of[fill]} if fill in review_of else {}),
+             })
+     live = pd.DataFrame(rows)
+     starts = {f for f, _ in fills}
+diff --git a/src/engine/rank_history.py b/src/engine/rank_history.py
+index 4c276cd8..b76b0981 100644
+--- a/src/engine/rank_history.py
++++ b/src/engine/rank_history.py
+@@ -133,11 +133,17 @@ def month_books(prices: pd.DataFrame, tradebook: pd.DataFrame, *, membership=Non
+     Rows: every name bought or retained at the month's signal date. Columns hold the
+     start and end rank, whether each gate held at start and end, and what the next
+     rebalance did (HOLD, SELL, or "Held to date" for the month in progress).
++
++    A month's book is the one its review struck. A locked share sold on a later evening of it (S390, the rows with
++    a "Review") reads "Sold" with that sale's reason; what was bought for it is in the trade history alone.
+     """
+     if tradebook is None or tradebook.empty:
+         return {}
+     tb = tradebook.copy()
+     tb["Period Start"] = pd.to_datetime(tb["Period Start"])
++    later = tb.iloc[0:0]
++    if "Review" in tb.columns:
++        later, tb = tb[tb["Review"].notna()], tb[tb["Review"].isna()]
+     sig = _signal_dates(prices, tb)
+     starts = sorted(sig)
+     last_day = prices.index[-1]
+@@ -152,6 +158,9 @@ def month_books(prices: pd.DataFrame, tradebook: pd.DataFrame, *, membership=Non
+         a, b = at[sig[s]], at[ends[s]]
+         recs = []
+         fates = {f["Symbol"]: f for f in reversed(nxt.to_dict("records"))}
++        if len(later):
++            gone = later[(pd.to_datetime(later["Review"]) == s) & later["Action"].str.contains("SELL", na=False)]
++            fates |= {f["Symbol"]: f for f in gone.to_dict("records")}
+         for r in book.to_dict("records"):
+             sym = r["Symbol"]
+             fate = fates.get(sym)
+diff --git a/src/engine/track_record.py b/src/engine/track_record.py
+index 61036db6..84f70cc1 100644
+--- a/src/engine/track_record.py
++++ b/src/engine/track_record.py
+@@ -34,7 +34,7 @@ import numpy as np
+ import pandas as pd
+ 
+ from src.core.logger import logger
+-from src.core.config import BENCHMARK_SYMBOL, RISK_FREE_RATE, SESSIONS_PER_YEAR
++from src.core.config import BENCHMARK_SYMBOL, BUY_AFTER_SALE, BUY_AFTER_SALE_FROM, RISK_FREE_RATE, SESSIONS_PER_YEAR
+ from src.engine import rebalance_calendar
+ from src.engine.calendar_momentum import GAP_RETURNS_FROM
+ from src.engine.metrics import hit_rate, max_drawdown
+@@ -169,6 +169,10 @@ LATER_EXIT = {"exit_ema_period": 200, "buffer_n": 90}
+ # so one run crosses the change: signals before it sell below the 50-day average or past `buffer_n` 40.
+ RECORD_CONFIG: dict[str, Any] = {**TRACK_RECORD_CONFIG, "exit_rule_from": LATER_SIGNAL,
+                                  "exit_ema_period": LATER_EXIT["exit_ema_period"], "exit_buffer_n": LATER_EXIT["buffer_n"]}
++# "New buy only after existing shares sold" (S390): a key, and so a fingerprint of its own, only when the switch is on (core/config.py). A BOOK MONTH
++# (BOOK_MONTH_KEYS), read by engine/buy_after_sale.for_run; not a run_backtest setting. The practice books do not take it.
++if BUY_AFTER_SALE:
++    RECORD_CONFIG["buy_after_sale_from"] = BUY_AFTER_SALE_FROM
+ # Every dated change to the live rules, oldest first: (its first book month, the settings it changes). A later change is added
+ # here, and the Backtest page then opens on it by itself (user, 26 Dec 2026, S334). `live_config_at` and RECORD_CONFIG
+ # still name theirs one by one.
+@@ -580,9 +584,9 @@ FORWARD_DATED_KEYS = ("members_only_scoring_from", "hold_cap_from", "ema_warmup_
+ FORWARD_DATED_COMPANIONS = {"hold_cap_from": ("hold_cap", "buy_size", "weight_reset_months"),
+                             "exit_rule_from": ("exit_ema_period", "exit_buffer_n")}
+ # Rules that start with a book month ("2027-01": the January 2027 book and every one after it): the fill rule,
+-# as run_backtest takes it, and nano's NSE sector cap, which model_record.record_cap reads. Left out of the
+-# fingerprint of every month before that one.
+-BOOK_MONTH_KEYS = ("fill_rule_from", "nse_sector_cap_from")
++# as run_backtest takes it, nano's NSE sector cap, which model_record.record_cap reads, and the purchases that wait
++# for a sale (buy_after_sale.for_run). Left out of the fingerprint of every month before that one.
++BOOK_MONTH_KEYS = ("fill_rule_from", "nse_sector_cap_from", "buy_after_sale_from")
+ 
+ 
+ def config_for_month(cfg: dict[str, Any], period) -> dict[str, Any]:
+diff --git a/src/loaders/price_limits.py b/src/loaders/price_limits.py
+index 76b9774f..aad955e7 100644
+--- a/src/loaders/price_limits.py
++++ b/src/loaders/price_limits.py
+@@ -269,6 +269,18 @@ class AtLimit:
+         e = e[e["date"] == pd.Timestamp(day)]
+         return None if e.empty else (str(e["side"].iloc[-1]), bool(e["all_day"].iloc[-1]))
+ 
++    def sides(self, symbols, since) -> dict[str, dict[str, str]]:
++        """{session on file from `since` on: {share, by today's code: "L" or "H"}}, for `symbols`. A session that is not a key is not on file."""
++        since = pd.Timestamp(since)
++        out: dict[str, dict[str, str]] = {f"{d:%Y-%m-%d}": {} for d in sorted(self.held) if d >= since}
++        lately = frozenset(self.events.loc[self.events["date"] >= since, "symbol"])
++        for s in map(str, symbols):
++            if not lately.isdisjoint(self._codes(s)):
++                e = self.of(s)
++                for d, side in e.loc[e["date"] >= since, ["date", "side"]].itertuples(index=False):
++                    out[f"{d:%Y-%m-%d}"][s] = str(side)
++        return out
++
+     def run(self, symbol: str, side: str = "L", all_day: bool | None = None) -> int:
+         """On how many sessions running, up to `day`, it closed at that limit. Needs the calendar of sessions."""
+         if self._calendar is None or not self.known or self._last.isdisjoint(self._codes(symbol)):
+diff --git a/tests/test_let_winners_run.py b/tests/test_let_winners_run.py
+index 72a4b526..65027f50 100644
+--- a/tests/test_let_winners_run.py
++++ b/tests/test_let_winners_run.py
+@@ -160,7 +160,8 @@ def test_a_book_month_rule_governs_the_months_the_engine_applies_it_to():
+     from src.engine.track_record import BOOK_MONTH_KEYS, TRACK_RECORD_CONFIG as cfg, config_for_month
+     # nse_sector_cap_from is a book month too (S226/S198 (e), 5 Dec 2026): Nano Cap's cap on NSE's sector from the
+     # January 2027 book, so October to December keep the fingerprints they were frozen under.
+-    assert set(BOOK_MONTH_KEYS) == {"fill_rule_from", "nse_sector_cap_from"}
++    # buy_after_sale_from is one too, and in the configuration only once the switch of S390 is on (test_s390_buy_after_sale.py).
++    assert set(BOOK_MONTH_KEYS) == {"fill_rule_from", "nse_sector_cap_from", "buy_after_sale_from"}
+     for month in pd.period_range("2026-06", "2027-12", freq="M"):
+         assert ("fill_rule_from" in config_for_month(cfg, month)) == rc.last_session_fill(month, cfg["fill_rule_from"])
+ 
+diff --git a/tests/test_s390_buy_after_sale.py b/tests/test_s390_buy_after_sale.py
+new file mode 100644
+index 00000000..840e47c2
+--- /dev/null
++++ b/tests/test_s390_buy_after_sale.py
+@@ -0,0 +1,610 @@
++"""S390: a new share is bought only for an old one that could really be sold (src/engine/buy_after_sale.py; user, 1 January 2027). OFF until the user says
++yes: with the switch off nothing differs, and whatever it says no month to January 2027 does. Then the rule itself, on made-up prices."""
++from __future__ import annotations
++
++import json
++
++import numpy as np
++import pandas as pd
++import pytest
++
++from src.core import config
++from src.engine import backtester as bt, buy_after_sale as bas, freeze_bundle as fb, model_record as mr, track_record as tr
++from src.engine.rank_history import month_books
++from src.loaders import nse_calendar
++from tests._synthetic import index_walk, walk
++
++T = pd.Timestamp
++DAYS = pd.DatetimeIndex([d for d in pd.bdate_range("2025-05-01", "2027-05-14") if d.year != 2027 or not nse_calendar.not_a_session(d.date())])
++N, COST = 8, 0.003
++ON = {**tr.RECORD_CONFIG, bas.KEY: "2027-02"}
++FEB, MARCH, APRIL = T("2027-01-29"), T("2027-02-26"), T("2027-03-31")           # the evenings February's, March's and April's books are struck on
++
++
++@pytest.fixture(scope="module", autouse=True)
++def covered():
++    with pytest.MonkeyPatch.context() as m:
++        m.setattr(nse_calendar, "covers", lambda year: True)
++        yield
++
++
++@pytest.fixture(scope="module")
++def px():
++    return walk(len(DAYS), 40, 21, index=DAYS, drift=0.0006, vol=0.022, width=2)
++
++
++@pytest.fixture(scope="module")
++def bench():
++    return index_walk(DAYS, 12, drift=0.0003, vol=0.01, level=1000)
++
++
++def after(px, stuck=(), since="2027-02", **more):
++    """run_backtest's `_after_sale` by hand: `stuck` is (share, "L" or "H", first day, last day) ...; on every other day nobody stands at a limit."""
++    days = {f"{d:%Y-%m-%d}": {} for d in px.index if d >= (pd.Period(since, "M") - 1).start_time}
++    for s, side, a, b in stuck:
++        for d in days:
++            if T(a) <= T(d) <= T(b):
++                days[d][s] = side
++    return {"from": since, "closed": days, "worked_out": [], **more}
++
++
++def run(px, bench, given=None, pins=None, months=6, **kw):
++    settings = {**tr.run_backtest_kwargs(tr.RECORD_CONFIG), "top_n": N, "buffer_n": 12, "exit_buffer_n": 14, "sector_cap": 1.0, **kw}
++    end = px.index[-1]
++    return bt.run_backtest.__wrapped__(f"{end}{bas.digest(given)}", px, **settings, sector_map={}, _benchmark_close=bench.loc[:end], backtest_months=months,
++                                       stateful_history=True, history_start=T("2026-10-01"), _actions=[], pinned_books=pins, _after_sale=given)
++
++
++def rows(r, day, kind):
++    tb = r["tradebook"]
++    return list(tb.loc[(pd.to_datetime(tb["Period Start"]) == T(day)) & tb["Action"].str.contains(kind), "Symbol"])
++
++
++def same(a, b, where="run", but=()):
++    """Two things a run tells, to the last bit, an unknown number equal to an unknown one."""
++    if isinstance(a, dict):
++        assert list(k for k in a if k not in but) == list(k for k in b if k not in but), where
++        for k in a:
++            if k not in but:
++                same(a[k], b[k], f"{where} > {k}", but)
++    elif isinstance(a, (list, tuple)):
++        assert len(a) == len(b), where
++        for n, (x, y) in enumerate(zip(a, b, strict=True)):
++            same(x, y, f"{where} > {n}", but)
++    elif isinstance(a, (pd.DataFrame, pd.Series)):
++        (pd.testing.assert_frame_equal if isinstance(a, pd.DataFrame) else pd.testing.assert_series_equal)(a, b, check_exact=True, obj=where)
++    else:
++        assert type(a) is type(b) and (a == b or (a != a and b != b)), f"{where}: {a!r} {b!r}"
++
++
++@pytest.fixture(scope="module")
++def plain(px, bench):
++    return run(px, bench)
++
++
++@pytest.fixture(scope="module")
++def february(plain):
++    """(what February's review sells, what it buys in rank order, with nothing locked)."""
++    sold, bought = rows(plain, FEB, "SELL"), rows(plain, FEB, "BUY")
++    assert len(sold) == len(bought) == 3, "the made-up market must give the review something to do"
++    return sold, bought
++
++
++# ---- the switch
++
++def test_the_switch_is_off_and_its_first_month_is_february_2027_or_later():
++    assert config.BUY_AFTER_SALE is False, "live only after the user's yes (S390)"
++    assert pd.Period(config.BUY_AFTER_SALE_FROM, "M") >= pd.Period("2027-02", "M"), "every month to January 2027 is frozen or under way"
++    assert bas.KEY not in tr.RECORD_CONFIG and bas.for_run(tr.RECORD_CONFIG, pd.DataFrame(index=DAYS)) is None
++    assert bas.digest(None) == "", "the cache keys are the ones they were"
++
++
++def test_only_the_months_it_governs_carry_it_in_their_fingerprint():
++    for m in pd.period_range("2026-01", "2027-06", freq="M"):
++        a, b = (tr.config_fingerprint_for_month(c, m) for c in (tr.RECORD_CONFIG, ON))
++        assert (a == b) == (m < pd.Period("2027-02", "M")), m
++    assert tr.run_backtest_kwargs(ON) == tr.run_backtest_kwargs(tr.RECORD_CONFIG), "it is not a setting of the run: the engine is given the limits themselves"
++
++
++@pytest.mark.parametrize("end", [f"{d:%Y-%m-%d}" for d in pd.Series(DAYS, DAYS)["2026-10":"2027-01"].resample("ME").last()] + ["2027-01-28", "2027-05-14"])
++def test_no_month_to_january_2027_changes_whatever_the_switch_says(px, bench, end):
++    """Every share is locked on every day, and still: the months, their books and their trades are the same to the last bit."""
++    frame = px.loc[:end]
++    off = run(frame, bench, months=8)
++    given = bas.for_run(ON, frame, limits=Everyone(frame))
++    on = run(frame, bench, given, months=8)
++    if T(end) < FEB:
++        assert given is None
++        same(off, on)
++    for k in ("equity_curve", "equity_gross", "benchmark"):
++        pd.testing.assert_series_equal(off[k].loc[:"2027-01-31"], on[k].loc[:"2027-01-31"], check_exact=True)
++    m = pd.period_range("2026-10", "2027-01", freq="M")
++    a, b = (tr.calendar_month_returns(r["equity_curve"]) for r in (off, on))
++    pd.testing.assert_series_equal(a[a.index.isin(m)], b[b.index.isin(m)], check_exact=True)
++    for month in m.astype(str):
++        x, y = (fb.month_book(r["tradebook"], month) for r in (off, on))
++        assert [{k: v for k, v in q.items() if k != "Period"} for q in x] == [{k: v for k, v in q.items() if k != "Period"} for q in y]
++    if T(end) == FEB:             # January has closed tonight and February's book is struck at the same close
++        for k in ("strategy_mtd", "strategy_mtd_gross", "benchmark_mtd", "mtd_period", "mtd_cost", "mtd_basis"):
++            assert off["live_meta"][k] == on["live_meta"][k], k
++        pd.testing.assert_frame_equal(off["live_meta"]["closed_leg"], on["live_meta"]["closed_leg"], check_exact=True)
++        assert on["waits"][0]["locked"], "and February's is another one"
++
++
++class Everyone:
++    """The exchange's lists on a day when every share stands at its lowest price allowed."""
++    as_of, shares = None, {}
++
++    def __init__(self, px):
++        self.px = px
++
++    def sides(self, symbols, since):
++        return {f"{d:%Y-%m-%d}": dict.fromkeys(map(str, symbols), "L") for d in self.px.index if d >= since}
++
++
++def test_with_nobody_at_a_limit_the_rule_changes_nothing(px, bench, plain):
++    r = run(px, bench, after(px))
++    same(plain, r, but=("waits", "review_fill"))
++    assert [w["month"] for w in r["waits"]] == ["2027-02", "2027-03", "2027-04", "2027-05"] and not any(w["locked"] or w["waiting"] or w["deals"] for w in r["waits"])
++
++
++# ---- the money, counted a second time
++
++def counted(px, r, start=FEB):
++    """The account in shares and cash from the February review on, from the trades the run names alone: {day: its value}."""
++    px, half, fee, base, slots, line = px.ffill(), COST / 2, 0.0, 1.0, [], {}
++    w0 = {w["fill"]: w for w in r["waits"]}
++    deals = {d["day"]: (w, d) for w in r["waits"] for d in w["deals"]}
++    before = r["tradebook"]
++    before = before[(pd.to_datetime(before["Period Start"]) < start) & ~before["Action"].str.contains("SELL")]
++    last = before[before["Period Start"] == before["Period Start"].max()]
++    p0 = px.loc[last["Period Start"].iloc[0]]
++    units = {s: w / 100 / p0[s] for s, w in zip(last["Symbol"], last["Weight %"])}
++    cash, value = 1 - sum(last["Weight %"]) / 100, None
++    for d in px.index[px.index >= start]:
++        p = px.loc[d]
++        if d in deals:
++            w, deal = deals[d]
++            full = max((w["plan"][s] for s in w["buys"]), default=0.0) * base
++            for s in deal["sold"]:
++                cash += units.pop(s) * p[s] * (1 - half)
++                next(iter(b for b in slots if b["for"] == "sale"), {})["for"] = "free"
++            for b in deal["bought"]:
++                parts = sum(x["for"] != "sale" for x in slots)
++                spend = min(w["plan"][b["planned"]] * base if b["share"] == b["planned"] else full, cash / parts)
++                units[b["share"]], cash = spend * (1 - half) / p[b["share"]], cash - spend
++                slots = [x for x in slots if x["share"] != b["planned"]]
++        worth = cash + sum(u * p[s] for s, u in units.items())
++        if value is not None:
++            line[d] = worth / value - 1 - fee
++        value, fee = worth, 0.0
++        if d in w0:
++            w, old = w0[d], {s: u * p[s] / worth for s, u in units.items()}
++            fee = sum(abs(w["book"].get(s, 0) - old.get(s, 0)) for s in {*w["book"], *old}) / 2 * COST
++            units, cash, base = {s: x * worth / p[s] for s, x in w["book"].items()}, worth * (1 - sum(w["book"].values())), worth
++            slots = [dict(b) for b in w["waiting"]]
++    return pd.Series(line)
++
++
++def agrees(px, r):
++    """The run's own daily returns are those of the account counted in shares and cash."""
++    mine, theirs = counted(px, r), r["equity_curve"].pct_change().dropna()
++    both = mine.index.intersection(theirs.index)
++    assert len(both) > 20
++    np.testing.assert_allclose(mine[both].to_numpy(), theirs[both].to_numpy(), rtol=0, atol=1e-12)
++
++
++def test_one_sale_locked_two_bought_and_the_last_one_waits_for_it(px, bench, february):
++    sold, bought = february
++    s, last, open_ = sold[0], bought[-1], T("2027-02-10")
++    r = run(px, bench, after(px, [(s, "L", FEB, "2027-02-09")]))
++    w = r["waits"][0]
++    assert w["buys"] == bought and w["sells"] == sold and list(w["locked"]) == [s] and w["waiting"] == [{"share": last, "for": "sale"}]
++    assert rows(r, FEB, "BUY") == bought[:-1] and rows(r, FEB, "SELL") == sold[1:] and s in rows(r, FEB, "HOLD")
++    assert w["deals"] == [{"day": open_, "sold": [s], "bought": [{"share": last, "planned": last, "why": "", "place": w["deals"][0]["bought"][0]["place"]}],
++                           "cost": pytest.approx(w["deals"][0]["cost"])}]
++    assert rows(r, open_, "SELL") == [s] and rows(r, open_, "BUY") == [last]
++    # the locked money stayed in the share, at the weight it stood at, and earned the share's own return
++    standing = w["locked"][s]
++    day = T("2027-02-09")
++    held = r["tradebook"].query("Symbol == @s and `Period Start` == @FEB").iloc[0]
++    assert held["Weight %"] == pytest.approx(standing * 100) and "Sale waits" in held["Reason / Signal"]
++    gross = r["equity_gross"]
++    others = sum(x * px[q][day] / px[q][FEB] for q, x in w["book"].items())
++    assert gross[day] / gross[FEB] == pytest.approx(others + 1 - sum(w["book"].values()), abs=1e-12)
++    # one way, half the cost each side, on the day itself
++    after_sale = standing * px[s][open_] / px[s][FEB]
++    assert w["deals"][0]["cost"] == pytest.approx(COST / 2 * (after_sale + min(w["plan"][last], after_sale * (1 - COST / 2) + 1 - sum(w["book"].values())))
++                                                  / (sum(x * px[q][open_] / px[q][FEB] for q, x in w["book"].items()) + 1 - sum(w["book"].values())), rel=1e-9)
++    agrees(px, r)
++    closed = r["closed_trades"].query("Symbol == @s and Status == 'Closed'").iloc[-1]
++    assert closed["Exit Date"] == "10 Feb 2027" and closed["Exit Price"] == px[s][open_]
++
++
++def test_every_sale_locked_buys_nothing_and_a_common_opening_buys_them_in_rank_order(px, bench, february):
++    sold, bought = february
++    r = run(px, bench, after(px, [(s, "L", FEB, "2027-02-04") for s in sold]))
++    w = r["waits"][0]
++    wait = bought[-len(sold):]
++    assert [b["share"] for b in w["waiting"]] == wait and rows(r, FEB, "SELL") == [] and rows(r, FEB, "BUY") == bought[:-len(sold)]
++    assert [(d["day"], d["sold"], [b["share"] for b in d["bought"]]) for d in w["deals"]] == [(T("2027-02-05"), sold, wait)]
++    agrees(px, r)
++
++
++def test_two_sales_that_finish_on_different_days_free_one_purchase_each_best_rank_first(px, bench, february):
++    sold, bought = february
++    r = run(px, bench, after(px, [(sold[0], "L", FEB, "2027-02-16"), (sold[1], "L", FEB, "2027-02-02")]))
++    d = r["waits"][0]["deals"]
++    assert [(x["day"], x["sold"], [b["planned"] for b in x["bought"]]) for x in d] == [
++        (T("2027-02-03"), [sold[1]], [bought[-2]]), (T("2027-02-17"), [sold[0]], [bought[-1]])]
++
++
++def test_a_purchase_at_its_upper_limit_waits_beside_and_takes_no_turn(px, bench, february):
++    sold, bought = february
++    first = bought[0]
++    r = run(px, bench, after(px, [(first, "H", FEB, "2027-02-01")]))
++    w = r["waits"][0]
++    assert w["waiting"] == [{"share": first, "for": "limit"}] and rows(r, FEB, "BUY") == bought[1:] and not w["locked"]
++    assert [(d["day"], d["sold"], [b["share"] for b in d["bought"]]) for d in w["deals"]] == [(T("2027-02-02"), [], [first])]
++    assert sum(w["book"].values()) <= 1 - w["plan"][first] + 1e-12, "its money waited as cash"
++    agrees(px, r)
++    # with a sale locked as well, the sale frees the one that waits for it, not this one
++    r = run(px, bench, after(px, [(first, "H", FEB, "2027-02-08"), (sold[0], "L", FEB, "2027-02-01")]))
++    assert [(d["day"], [b["planned"] for b in d["bought"]]) for d in r["waits"][0]["deals"]] == [(T("2027-02-02"), [bought[-1]]), (T("2027-02-09"), [first])]
++
++
++def test_a_share_still_locked_at_the_next_review_stays_and_the_review_judges_afresh(px, bench, february):
++    """One is to be sold again and waits again; another has earned its place back by then and is simply kept. Neither purchase of February is owed any more."""
++    sold, bought = february
++    again = set()
++    for s in sold:
++        r = run(px, bench, after(px, [(s, "L", FEB, "2027-03-09")]))
++        feb, mar = r["waits"][:2]
++        assert feb["deals"] == [] and feb["still"] == {"locked": [s], "waiting": [{"share": bought[-1], "for": "sale"}]}
++        assert s in mar["before"] and bought[-1] not in mar["before"] and bought[-1] not in rows(r, FEB, "BUY")
++        if s in mar["sells"]:
++            again.add(True)
++            assert list(mar["locked"]) == [s] and [b["share"] for b in mar["waiting"]] == mar["buys"][-1:]
++            assert mar["deals"][0]["day"] == DAYS[DAYS > "2027-03-09"][0] and mar["deals"][0]["sold"] == [s]
++        else:
++            again.add(False)
++            assert not mar["locked"] and not mar["waiting"] and s in rows(r, MARCH, "HOLD")
++        agrees(px, r)
++    assert again == {True, False}
++
++
++@pytest.mark.parametrize("why", ["rule", "limit"])
++def test_a_planned_share_that_may_not_be_bought_that_evening_gives_way_to_the_next_of_the_ranking(px, bench, february, why):
++    """R1, the counted reading: the share of the plan, unless the ranking of the evening before would sell it, or nobody sells it today."""
++    sold, bought = february
++    last, open_ = bought[-1], T("2027-02-10")
++    frame, stuck = px.copy(), [(sold[0], "L", FEB, "2027-02-09")]
++    if why == "rule":
++        frame.loc["2027-02-09":, last] *= .5            # below its average of 200 days at the close the purchase is chosen on
++    else:
++        stuck.append((last, "H", open_, open_))
++    r = run(frame, bench, after(px, stuck))
++    w = r["waits"][0]
++    got, = w["deals"][0]["bought"]
++    assert got["planned"] == last and got["why"] == why and got["share"] not in {last, *w["before"], *w["book"]}
++    assert w["still"] == {"locked": [], "waiting": []} and last not in r["tradebook"].query("`Period Start` < @MARCH and Action.str.contains('BUY')")["Symbol"].tolist()[-1:]
++    agrees(frame, r)
++
++
++def test_the_purchase_is_chosen_the_evening_before_and_from_that_days_own_list(px, bench, february):
++    """What the planned share does on the day it is bought is not known when it is chosen; and it is bought only while it is a member of the index."""
++    sold, bought = february
++    last, given = bought[-1], after(px, [(sold[0], "L", FEB, "2027-02-09")])
++    frame = px.copy()
++    frame.loc["2027-02-10":, last] *= .5
++    assert run(frame, bench, given)["waits"][0]["deals"][0]["bought"][0]["share"] == last
++    index = {"baseline": {"date": "2025-01-01", "symbols": list(px.columns)}, "changes": [{"date": "2027-02-09", "added": [], "removed": [last]}]}
++    for day, why in (("2027-02-09", "rule"), ("2027-02-10", "")):
++        index["changes"][0]["date"] = day
++        got, = run(px, bench, given, _membership=index)["waits"][0]["deals"][0]["bought"]
++        assert got["why"] == why and (got["share"] == last) == (why == ""), day
++
++
++def test_a_share_that_opens_on_the_evening_of_the_next_review_is_that_reviews_to_sell(px, bench, february):
++    s = february[0][1]
++    given = after(px, [(s, "L", FEB, "2027-02-25")])
++    for frame in (px, px.loc[:MARCH]):
++        r = run(frame, bench, given)
++        assert r["waits"][0]["deals"] == [] and r["waits"][0]["still"]["locked"] == [s] and s in r["waits"][1]["sells"] and not r["waits"][1]["locked"]
++
++
++def test_the_ranking_between_two_reviews_is_the_reviews_own(px, bench, monkeypatch):
++    """Asked for the day of a review's own signal, it is the list the review chose from: the same shares in the same order, kept to the same place."""
++    seen, asked = [], []
++    chosen, month = bt._select_holdings, bas.Month
++    monkeypatch.setattr(bt, "_select_holdings", lambda ranked, held, top, keep, **k: seen.append((list(ranked.index), list(held), keep)) or chosen(ranked, held, top, keep, **k))
++
++    class Asks(month):
++        def __init__(self, rule, *, signal, held, **k):
++            score, buy, stay, keep, _sectors = rule.ranking(signal)
++            may = (buy | (stay & score.index.isin(held))) & score.notna()
++            asked.append((list(score[may].sort_values(ascending=False).index), list(held), keep))
++            super().__init__(rule, signal=signal, held=held, **k)
++
++    monkeypatch.setattr(bas, "Month", Asks)
++    run(px, bench, after(px, since="2026-11"))
++    assert len(asked) >= 5 and asked == seen[-len(asked):]
++
++
++def test_a_share_that_is_not_traded_is_not_sold_and_one_gone_by_the_review_goes_at_its_last_price(px, bench, february):
++    """A suspended share closes at no limit, and nobody can sell it. At the next review a sold share without a price is booked at its last one, as the record does."""
++    s = february[0][0]
++    hole = px.copy()
++    hole.loc["2027-02-03":"2027-02-11", s] = np.nan
++    r = run(hole, bench, after(px, [(s, "L", FEB, "2027-02-02")]))
++    assert [(d["day"], d["sold"]) for d in r["waits"][0]["deals"]] == [(T("2027-02-12"), [s])]
++    agrees(hole, r)
++    gone = px.copy()
++    gone.loc["2027-02-03":, s] = np.nan
++    r = run(gone, bench, after(px, [(s, "L", FEB, "2027-02-02")]))
++    assert r["waits"][0]["deals"] == [] and s in rows(r, MARCH, "SELL")
++    sale = r["closed_trades"].query("Symbol == @s and Status == 'Closed'").iloc[-1]
++    assert sale["Exit Price"] == px[s][T("2027-02-02")] and sale["Exit Date"] == "26 Feb 2027"
++
++
++def test_on_a_demerger_day_the_exchanges_limit_decides_not_the_price_that_stands_still(px, bench, february):
++    """The prices leave a demerger's fall out, so the share seems not to move on a day on which it closed at its lowest price allowed (S426)."""
++    s = february[0][0]
++    still = px.copy()
++    still.loc["2027-02-04", s] = still.loc["2027-02-03", s]
++    r = run(still, bench, after(px, [(s, "L", FEB, "2027-02-04")]))
++    assert r["waits"][0]["deals"][0]["day"] == T("2027-02-05")
++
++
++@pytest.mark.parametrize("seed", [3, 11, 29])
++def test_never_more_shares_than_the_book_holds(bench, seed):
++    frame = walk(len(DAYS), 40, seed, index=DAYS, drift=0.0006, vol=0.025, width=2)
++    rng = np.random.default_rng(seed)
++    given = after(frame)
++    for d in given["closed"]:
++        given["closed"][d] = {s: ("L" if rng.random() < .7 else "H") for s in frame.columns if rng.random() < .5}
++    r = run(frame, bench, given)
++    tb = r["tradebook"]
++    held = tb[tb["Action"].str.contains("BUY|HOLD")].groupby("Period Start")
++    assert held.size().max() <= N and held["Weight %"].sum().max() <= 100 + 1e-9 and tb["Weight %"].min() >= 0
++    assert any(w["deals"] for w in r["waits"]) and len(r["live_book"]) <= N
++    agrees(frame, r)
++
++
++# ---- a day whose limits are not known, or worked out
++
++def test_a_day_without_the_exchanges_list_finishes_nothing_and_no_month_is_frozen_on_it(px, bench, february):
++    s = february[0][0]
++    given = after(px, [(s, "L", FEB, "2027-02-08")])
++    del given["closed"]["2027-02-09"]
++    given["worked_out"] = ["2027-02-10"]
++    r = run(px, bench, given)
++    assert r["waits"][0]["deals"][0]["day"] == T("2027-02-10")
++    assert bas.months_without_limits(r, ["2027-02"]) == {"2027-02": ["2027-02-09", "2027-02-10"]}
++    assert bas.months_without_limits(r, ["2027-01", "2027-03"]) == {} == bas.months_without_limits({}, ["2027-02"])
++    del given["closed"]["2027-01-29"]
++    r = run(px, bench, given)
++    assert r["waits"][0]["unknown"] == ["2027-01-29"] and not r["waits"][0]["locked"]
++
++
++def test_the_last_session_is_worked_out_from_the_closes_until_its_list_is_here(monkeypatch):
++    days = DAYS[(DAYS >= "2027-01-20") & (DAYS <= "2027-02-02")]
++    frame = pd.DataFrame({"LOW": 100.0, "SPLIT": 10.0, "DEMERGED": 60.0, "FREE": 100.0, "NONE": 100.0}, index=days)
++    frame.loc[days[-1]] = [95.0, 9.5, 60.0, 97.0, 80.0]
++    printed = frame.assign(SPLIT=100.0, DEMERGED=80.0)
++    printed.loc[days[-1], ["SPLIT", "DEMERGED"]] = [9.5, 64.0]       # 1 share into 10; 20% down from the close printed the day before
++
++    class Lists:
++        as_of, shares = days[-2], {"LOW": {"band": 5}, "SPLIT": {"band": 5}, "DEMERGED": {"band": 20}, "FREE": {"band": 5}, "NONE": {"band": None}}
++
++        def sides(self, symbols, since):
++            return {f"{d:%Y-%m-%d}": {} for d in days[:-1] if d >= since}
++
++    from src.loaders import nse_prices
++    monkeypatch.setattr(nse_prices, "load", lambda *a: {"closes": printed})
++    got = bas.for_run(ON, frame, limits=Lists())
++    assert got["worked_out"] == ["2027-02-02"] and list(got["closed"]) == ["2027-01-29", "2027-02-01", "2027-02-02"]
++    assert got["closed"]["2027-02-02"] == {"LOW": "L", "SPLIT": "L", "DEMERGED": "L"}
++    Lists.as_of = days[-3]                       # the evening's list of limits is not that of the day before: nothing is known of today
++    assert "2027-02-02" not in bas.for_run(ON, frame, limits=Lists())["closed"]
++
++
++def test_the_closes_at_a_limit_are_read_by_todays_codes(tmp_path):
++    from src.loaders import price_limits as pl
++
++    (tmp_path / "at.csv").write_text("date,symbol,series,side,all_day,by\n2027-01-28,OLD,EQ,L,0,x\n2027-01-29,OLD,EQ,L,1,x\n2027-02-01,NEW,EQ,H,0,x\n"
++                                     "2027-02-01,ELSE,EQ,L,0,x\n")
++    a = pl.AtLimit("2027-02-01", None, pd.DataFrame({"old": ["OLD"], "new": ["NEW"], "date": [T("2027-02-01")]}), recent=tmp_path / "at.csv",
++                   history=tmp_path / "none.parquet", now=tmp_path / "none.json")
++    assert a.sides(["NEW", "QUIET"], "2027-01-29") == {"2027-01-29": {"NEW": "L"}, "2027-02-01": {"NEW": "H"}}
++
++
++# ---- the sector limit and two share lines of one company, on a rule of its own
++
++def _month(sector, same=None, slots=2, cap=.5, plan=None):
++    cols = pd.Index(list("ABCDEF"))
++    flat = np.full((4, 6), 10.0)
++    score = pd.Series([1.0, 2, 3, 6, 5, 4], index=cols)            # D first, then E, F, C, B, A
++    yes = pd.Series(True, index=cols)
++    rule = bas.Rule({"from": "2027-02", "closed": {"2027-01-29": {"A": "L"}, "2027-02-01": {}, "2027-02-02": {}}}, cols, DAYS[DAYS >= "2027-01-28"][:4], flat, flat,
++                    lambda i: (score, yes & (cols != "D"), yes, 6, sector), slots, cap, COST, same or {})
++    return rule, bas.Month(rule, signal=0, fill=1, plan=pd.Series(plan or {"B": .5, "D": .5}), standing=pd.Series({"A": .5, "B": .5}), held=["A", "B"], places=list("DEFCBA"))
++
++
++def test_the_next_of_the_ranking_keeps_to_the_sector_limit_and_to_one_line_of_a_company():
++    sectors = dict(zip("ABCDEF", ["x", "y", "z", "y", "y", "z"]))
++    rule, m = _month(sectors, cap=.8)
++    rule.given["closed"]["2027-02-01"] = {"D": "H"}                 # the planned share cannot be bought: E is next, and its sector has a place left ...
++    got = m.deals(3)[0]
++    assert [b["share"] for b in got.bought] == ["E"] and got.weights["E"] == pytest.approx(.3, abs=1e-3), "... and as much money as its limit leaves"
++    rule, m = _month(sectors)
++    rule.given["closed"]["2027-02-01"] = {"D": "H"}
++    assert [b["share"] for b in m.deals(3)[0].bought] == ["F"], "none is left there"
++    rule, m = _month(sectors, slots=1)
++    rule.given["closed"]["2027-02-01"] = {"D": "H"}
++    assert [b["share"] for b in m.deals(3)[0].bought] == ["F"]
++    rule, m = _month({}, same={"B": "one", "E": "one"})
++    rule.given["closed"]["2027-02-01"] = {"D": "H"}
++    assert [b["share"] for b in m.deals(3)[0].bought] == ["F"]
++
++
++def _quiet(plan, standing, closed, ranks="ABCDEF"):
++    """A month in which no price moves: what is left is the rule's own arithmetic."""
++    cols = pd.Index(list("ABCDEF"))
++    flat = np.full((4, 6), 10.0)
++    score = pd.Series({s: -n for n, s in enumerate(ranks)}, dtype=float).reindex(cols)
++    yes = pd.Series(True, index=cols)
++    rule = bas.Rule({"from": "2027-02", "closed": dict(zip(["2027-01-29", "2027-02-01", "2027-02-02"], closed))}, cols, DAYS[DAYS >= "2027-01-28"][:4], flat, flat,
++                    lambda i: (score, yes, yes, 6, {}), 20, 1.0, 0.0)
++    return bas.Month(rule, signal=0, fill=1, plan=pd.Series(plan), standing=pd.Series(standing), held=list(standing), places=list(ranks))
++
++
++def test_money_that_is_short_is_shared_by_the_purchases_it_is_for():
++    # B and C are locked with 10% each; D, E and F were to cost 30% each: D is bought out of what is there, E and F share what the two sales bring
++    m = _quiet({"A": .1, "D": .3, "E": .3, "F": .3}, {"A": .1, "B": .1, "C": .1}, [{"B": "L", "C": "L"}, {}, {}], "ADEFBC")
++    assert dict(m.weights) == {"A": .1, "D": .3, "B": .1, "C": .1}
++    got, = m.deals(3)
++    assert dict(got.weights.round(12)) == {"A": .1, "D": .3, "E": .3, "F": .3}, "the cash the book was not using is there too"
++    # a full book: the locked money is not there to spend, and each purchase gives the same part of itself
++    m = _quiet({"A": .4, "D": .3, "E": .2, "F": .1}, {"A": .4, "B": .4, "C": .2}, [{"B": "L"}, {}, {}], "ADEFBC")
++    assert {s: round(x, 12) for s, x in m.weights.items()} == {"A": .4, "D": .12, "E": .08, "B": .4}
++    m = _quiet({"A": .4, "D": .3, "E": .3}, {"A": .4, "B": .3, "C": .3}, [{"B": "L", "C": "L"}, {"C": "L"}, {}], "ADEBC")
++    assert [dict(d.weights.round(12)) for d in m.deals(4)] == [{"A": .4, "C": .3, "D": .3}, {"A": .4, "D": .3, "E": .3}]
++    m = _quiet({"A": .8, "D": .1, "E": .1}, {"A": .8, "B": .1, "C": .1}, [{"B": "L", "C": "L"}, {"D": "H", "E": "H"}, {"D": "H"}], "ADEBCF")
++    assert [[(b["share"], b["planned"]) for b in d.bought] for d in m.deals(4)] == [[("F", "D")], [("E", "E")]], (
++        "not a share the review has just sold, nor the one the other purchase is waiting for; that one's money waits for it")
++    m = _quiet({"A": .8, "D": .1, "E": .1}, {"A": .8, "B": .1, "C": .1}, [{"B": "L", "C": "L"}, {"D": "H"}, {}], "ADEBCF")
++    assert [[(b["share"], b["planned"]) for b in d.bought] for d in m.deals(4)] == [[("F", "D"), ("E", "E")]], "E is the other purchase's own, open or not"
++    # A could not be cut back, so the two sales bring less than D and E were to cost: each gets half of it
++    m = _quiet({"A": .4, "D": .3, "E": .3}, {"A": .8, "B": .1, "C": .1}, [{"A": "L", "B": "L", "C": "L"}, {}, {}], "ADEBCF")
++    assert dict(m.weights) == {"A": .8, "B": .1, "C": .1} and [dict(d.weights.round(12)) for d in m.deals(4)] == [{"A": .8, "D": .1, "E": .1}]
++
++
++def test_what_is_kept_is_not_cut_back_at_its_lowest_price_nor_added_to_at_its_highest():
++    rule, m = _month({}, plan={"B": .3, "A": .6})
++    assert dict(m.weights) == {"B": .3, "A": .5} or dict(m.weights) == {"B": .3, "A": .6}
++    cols = pd.Index(list("AB"))
++    flat = np.full((3, 2), 10.0)
++    for side, plan, book in (("L", {"A": .2, "B": .5}, {"A": .5, "B": .5}), ("H", {"A": .6, "B": .4}, {"A": .5, "B": .4}), ("H", {"A": .2, "B": .5}, {"A": .2, "B": .5})):
++        rule = bas.Rule({"from": "2027-02", "closed": {"2027-01-29": {"A": side}}}, cols, DAYS[DAYS >= "2027-01-28"][:3], flat, flat, None, 2, 1.0, COST)
++        m = bas.Month(rule, signal=0, fill=1, plan=pd.Series(plan), standing=pd.Series({"A": .5, "B": .5}), held=["A", "B"], places=["A", "B"])
++        assert dict(m.weights) == book and m.log["uncut"] == (["A"] if book["A"] == .5 else [])
++
++
++# ---- the live month, and the month once it is frozen
++
++@pytest.fixture(scope="module")
++def waits_twice(px, february):
++    """Limits under which February changes its book on two later evenings, the second in the month's second half, and April on one (its review puts every holding
++    back to its size)."""
++    sold, bought = february
++    return after(px, [(sold[0], "L", FEB, "2027-02-16"), (sold[1], "L", FEB, "2027-02-02"), (bought[0], "H", FEB, "2027-02-01"), ("S03", "L", MARCH, "2027-03-02"),
++                      *((s, "L", APRIL, "2027-04-05") for s in px.columns)])
++
++
++@pytest.mark.parametrize("end", ["2027-02-01", "2027-02-03", "2027-02-12", "2027-02-17", "2027-02-25", "2027-02-26", "2027-03-01", "2027-04-06", "2027-04-30"])
++def test_the_month_under_way_reads_what_it_will_be_frozen_as(px, bench, waits_twice, end):
++    """Actions and Portfolio read the live run: its month so far, its trades and its book are those of the run that freezes the month."""
++    live, later = run(px.loc[:end], bench, waits_twice), run(px, bench, waits_twice)
++    meta, curve = live["live_meta"], later["equity_curve"]
++    month = pd.Period(meta["mtd_period"], "M")
++    start = curve.index[curve.index < month.start_time][-1]
++    for k, name in (("strategy_mtd", "equity_curve"), ("strategy_mtd_gross", "equity_gross"), ("benchmark_mtd", "benchmark")):
++        assert meta[k] == pytest.approx(later[name][T(end)] / later[name][start] - 1, abs=1e-12), k
++    got, want = (mr.with_live_month(dict(r))["tradebook"] for r in (live, later))
++    got, want = (x[pd.to_datetime(x["Period Start"]).between(FEB, T(end))].sort_values(["Period Start", "Action", "Symbol"]).reset_index(drop=True) for x in (got, want))
++    for c in ("Period Start", "Action", "Symbol", "Review"):
++        if c in got:
++            assert got[c].fillna(T("1990-01-01")).tolist() == want[c].fillna(T("1990-01-01")).tolist(), c
++    np.testing.assert_allclose(got["Weight %"], want["Weight %"], rtol=0, atol=1e-9)
++    last = got[got["Period Start"] == got["Period Start"].max()]
++    assert set(live["live_book"]["Symbol"]) == set(last.loc[~last["Action"].str.contains("SELL"), "Symbol"])
++    assert meta["fill_date"] == last["Period Start"].iloc[0] and meta["review_fill"] == max(w["fill"] for w in later["waits"] if w["fill"] <= T(end))
++    costs = {w["month"]: later["monthly"].set_index("Period Start")["Cost Drag %"].get(w["fill"], np.nan) / 100 for w in later["waits"]}
++    deals = [d["day"] for w in later["waits"] for d in w["deals"] if d["day"] <= T(end) and w["month"] == str(month)]
++    assert meta["mtd_cost"] == pytest.approx(sum(d["cost"] for w in later["waits"] for d in w["deals"] if d["day"] in deals)
++                                             + costs[f"{month}"]
++                                             - sum(d["cost"] for w in later["waits"] for d in w["deals"] if w["month"] == str(month)), abs=1e-12)
++
++
++def test_the_months_table_counts_the_later_evenings_with_their_review(px, bench, waits_twice):
++    r = run(px, bench, waits_twice)
++    row = r["monthly"].set_index("Period Start").loc[FEB]
++    tb = r["tradebook"]
++    feb = tb[(tb["Period Start"] >= FEB) & (tb["Period Start"] < MARCH)]
++    assert row["Buys"] == feb["Action"].str.contains("BUY").sum() and row["Sells"] == feb["Action"].str.contains("SELL").sum()
++    assert row["Holdings"] == N and row["Turnover %"] * COST == pytest.approx(row["Cost Drag %"])
++    assert row["Strategy Net"] == pytest.approx(r["equity_curve"][MARCH] / r["equity_curve"][FEB] - 1, abs=1e-12)
++    starts = [p.split(" → ") for p in feb["Period"].unique()]
++    assert [b for _, b in starts[:-1]] == [a for a, _ in starts[1:]] and starts[-1][1] == "26 Feb 2027", "each book is held to the next change"
++
++
++def frozen(r, months=("2027-01", "2027-02")):
++    """record_books.json's entries of some months, as the freeze writes and reads them."""
++    return json.loads(json.dumps({m: {"book": fb.month_book(r["tradebook"], m)} for m in months}))
++
++
++def test_a_frozen_month_is_held_as_it_was_stored_without_asking_the_limits_again(px, bench, waits_twice):
++    r = run(px, bench, waits_twice)
++    books = frozen(r)
++    days = sorted({q["Period Start"] for q in books["2027-02"]["book"]})
++    deals = [f"{d['day']:%Y-%m-%d}" for d in r["waits"][0]["deals"]]
++    assert days == ["2027-01-29", *deals] and deals[-1] == "2027-02-17", "a later evening in the month's second half is February's, not March's"
++    assert {q["Period Start"] for q in books["2027-01"]["book"]} == {"2026-12-31"}
++    assert fb.later_evenings(books) == set(deals)
++    pins = fb.pins(books)
++    march = {d: v for d, v in waits_twice["closed"].items() if T(d) >= MARCH}
++    again = run(px, bench, {**waits_twice, "closed": march}, pins=pins)
++    st = again["stats"]
++    assert st["pins_applied"] == sorted(pins) and not st["pins_unused"] and not st["pins_unmet"]
++    np.testing.assert_allclose(again["equity_curve"], r["equity_curve"], rtol=1e-12)
++    for m in ("2027-02", "2027-03"):
++        a, b = (fb.month_book(x["tradebook"], m) for x in (r, again))
++        assert fb.book_differences(a, b) == {} and [q["Action"] for q in a] == [q["Action"] for q in b]
++    # with the rule off again, a stored later evening is a book the run cannot place: the freeze refuses (parity_audit.pins_refusal)
++    assert run(px, bench, None, pins=pins)["stats"]["pins_unused"] == sorted(deals)
++
++
++def test_the_months_evidence_holds_the_limits_it_read_and_replays_them(px, bench, waits_twice, monkeypatch):
++    end = px.loc[:"2027-03-05"]
++    monkeypatch.setattr(bt, "run_backtest", bt.run_backtest.__wrapped__)
++    kw = {**tr.run_backtest_kwargs(tr.RECORD_CONFIG), "top_n": N, "buffer_n": 12, "exit_buffer_n": 14, "sector_cap": 1.0, "stateful_history": True,
++          "history_start": T("2026-10-01")}
++
++    def bundle(given):
++        r = bt.run_backtest("x", end, **kw, sector_map={}, _benchmark_close=bench, backtest_months=6, _actions=[], _after_sale=given)
++        m = tr.calendar_month_returns(r["equity_curve"])[pd.Period("2027-02", "M")]
++        data = fb.build(system="750", month="2027-02", as_of=end.index[-1], frame=end, benchmark=bench, membership=None, screener_store=b"x", screener_source="t",
++                        kwargs=kw, sector_map={}, actions=[], backtest_months=6, cfg=ON, fingerprint="f", results={"strategy": m},
++                        book=fb.month_book(r["tradebook"], "2027-02"), code_sha="c", **({} if given is None else {"after_sale": given}))
++        return r, m, fb.read(data)
++
++    r, m, b = bundle(waits_twice)
++    got = fb.replay(b)
++    assert b["after_sale"] == waits_twice and b["meta"]["bundle_version"] == 5 and got["strategy"] == m and got["book"] == b["meta"]["book"]
++    # the gate compares the books as their reviews struck them, whatever later evenings a run has reached
++    assert got["books"]["2027-03"] == pytest.approx(r["waits"][1]["book"]) and got["books"]["2027-02"] == pytest.approx(r["waits"][0]["book"])
++    _, plain_m, off = bundle(None)
++    assert off["after_sale"] is None and off["meta"]["bundle_version"] == fb.BUNDLE_VERSION and "after_sale.json" not in off["meta"]["members"] and plain_m != m
++
++
++def test_a_months_page_of_its_book_tells_the_sale_that_waited(px, bench, waits_twice, february):
++    r = mr.with_live_month(run(px, bench, waits_twice))
++    books = month_books(px, r["tradebook"])
++    feb = books["2027-02"].set_index("Symbol")
++    assert list(books)[-3:] == ["2027-03", "2027-04", "2027-05"] and len(feb) <= N
++    # a page's run in the middle of a month names no book of a month that has none yet
++    assert list(fb.held_books(mr.with_live_month(run(px.loc[:"2027-02-25"], bench, waits_twice))))[-2:] == ["2027-01", "2027-02"]
++    for s in february[0][:2]:
++        assert feb.loc[s, "Next rebalance"] == "Sold" and feb.loc[s, "Why"]
++
++
++def test_the_tables_for_the_user_say_what_waited_for_whom_and_how_long(px, bench, waits_twice, february):
++    from scripts.research.after_sale_tables import told
++
++    sold, bought = february
++    r = run(px, bench, waits_twice)
++    assert told(r["waits"][0], px.index) == [f"{bought[0]} waited 2 sessions, at its upper limit", f"{bought[1]} waited 3 sessions, for {sold[1]}",
++                                             f"{bought[2]} waited 13 sessions, for {sold[0]}"]
++    still = run(px.loc[:"2027-02-01"], bench, waits_twice)["waits"][0]
++    assert told(still, px.index) == [*(f"{s} still waits" for s in bought), f"{sold[0]} still locked", f"{sold[1]} still locked"]

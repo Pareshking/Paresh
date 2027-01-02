@@ -1,0 +1,1295 @@
+diff --git a/.github/workflows/nse_long_prices.yml b/.github/workflows/nse_long_prices.yml
+index 63247660..7e3b650b 100644
+--- a/.github/workflows/nse_long_prices.yml
++++ b/.github/workflows/nse_long_prices.yml
+@@ -545,6 +545,46 @@ jobs:
+             --release-asset own_test_tables.parquet \
+             --skip-if-published
+ 
++      # S425: each day's first price as a part of its close, for a reader's own test at the next day's open. Made from this build's own files
++      # and the early file, as the step above, whose downloads it uses when they are there. The raw pack holds opens from the first build on that
++      # reads every session again (Saturday's, or full=yes); until then the script writes nothing and warns. A fault leaves the last file in
++      # place: a test whose orders fall on a day after it says which day is missing. Reader: src/loaders/own_test_tables.py (open_parts).
++      - name: Opening prices, for a reader's own test (S425)
++        if: ${{ !cancelled() && steps.release.outcome == 'success' }}
++        continue-on-error: true
++        timeout-minutes: 30
++        env:
++          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
++          PIPELINE: r2-own-test-opens-${{ github.sha }}
++        run: |
++          set -euo pipefail
++          mkdir -p early published_opens
++          [ -f early/nse_early_full.parquet ] || \
++            gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir early --clobber --pattern nse_early_full.parquet
++          # Only a release that answers without the file is "nothing published yet".
++          id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/data-latest" --jq .id)
++          names=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$id/assets?per_page=100" --jq '.[].name')
++          if printf '%s\n' "$names" | grep -qx own_test_opens.parquet; then
++            gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir published_opens --clobber --pattern own_test_opens.parquet
++          fi
++          python scripts/build_own_test_opens.py --early-full early/nse_early_full.parquet \
++            --long data_cache/nse_long --bse bse/bse_daily.parquet --out data_cache/nse_long --old published_opens
++          if [ ! -f data_cache/nse_long/own_test_opens.parquet ]; then exit 0; fi
++          # The first file of all goes out only when NSE's second file of the day says the same on 200 days drawn by chance (about 10 minutes, once).
++          if [ ! -f published_opens/own_test_opens.parquet ]; then
++            python scripts/check_own_test_opens.py --opens data_cache/nse_long/own_test_opens.parquet --report data_cache/nse_long/nse_long_report.json
++          fi
++          gh release upload data-latest data_cache/nse_long/own_test_opens.parquet --repo "$GITHUB_REPOSITORY" --clobber
++          python scripts/r2_publish.py \
++            --path data_cache/nse_long/own_test_opens.parquet \
++            --dataset prices/own_test_opens \
++            --source nse_long_build \
++            --key-root archive/prices/own_test_opens \
++            --pipeline-version "$PIPELINE" \
++            --release-tag data-latest \
++            --release-asset own_test_opens.parquet \
++            --skip-if-published
++
+       # S300: GitHub starts no workflow_run for a run its own token started, so after the catch-up dispatches
+       # this run nothing chained on it follows (10 Dec 2026). Such a run starts them itself, on the success the
+       # chain requires; a scheduled run or one a person started still chains as before.
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index e8fb0480..e8bdb0e5 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,6 +1,7 @@
+ # Changelog
+ 
+ ## 2027-01-02
++- Backtest, your own test: "The next day's open" can be chosen once the file of opening prices is there. The first Saturday build of the long price file makes it, and the nightly build keeps it up to date; until then the page says that the choice cannot be tested yet. Such a test buys and sells at the first price of the day after, and a share at its price limit waits as it does at the close (S425).
+ - **The Nifty 750's list now follows NSE's notices of who joins and leaves, as the Nifty 1000's does.** NSE changes its own file during the night before a change takes effect. On a review night our run could come before it, and Actions could then name one trade too few or too many. Both lists now take a change that reaches the new month's book on the review night itself. No list, rank, book or recorded month of today changes (S330).
+ - **The all-time high is one figure, with one day, on every page.** It is counted from every close since August 1997, on NSE and, before a company came to NSE, on BSE. Before, the pages took it from a list that began about ten years ago, so some old highs were missing: MMTC's is Rs 1,348 of January 2008, not Rs 121 of July 2024. 257 of the 1,467 ranked shares change by more than 1%. Where the figure is not certain, the page says why: our closes begin later, or a part was split off since and the price before it rests on our own measure. No rank, list or record uses it, and none changes (S368).
+ - **Backtest: the index with its dividends is shown beside the index without them.** From January 2010 the Nifty 500 made 10.8% a year, 12.0% with dividends, so the live rule's lead is 12.7 points a year against it and not 13.9. It is on the first three tiles, the growth chart, the table and in section 4; before, the page gave an estimate. The other universes show their own index the same way (S331).
+diff --git a/docs/DATA_CATALOGUE.md b/docs/DATA_CATALOGUE.md
+index 796080e3..c683e649 100644
+--- a/docs/DATA_CATALOGUE.md
++++ b/docs/DATA_CATALOGUE.md
+@@ -24,6 +24,7 @@ the repo copy the app reads at run time.
+ | `reference/*` (yahoo_close, eod2_close, source_b_close_verified, source_b_close_raw, marketlens_close, tejhq_adjusted_close, ss_close) | Independent price histories the long NSE file is audited against | stock x day | 1995 / 2002 / 2007 / 2010 to Oct 2026 by source | `r2_publish_release_asset` (by hand, 3 Oct 2026) | `scripts/audit_long_prices.py` | **Protected** (`PROTECTED_DATASETS`) |
+ | ~~`scratch/bse_bhavcopy_2026-10-03/`~~ deleted 15 Nov 2026 (owner clean-up run 43674615797); the workflow that wrote it, `bse_bhavcopy_r2.yml`, was removed the same day | BSE bhavcopy, every equity, 2008-01-01 to date: OHLC, previous close, trades, shares, value; ISIN from 2024 only; 20 sessions Jun 2008 - Jan 2010 missing | security x day | 2008 - 2026 | `bse_bhavcopy_r2` (manual) | `scripts/audit_gaps_against_bse.py` | Scratch: outside every dataset `r2_retention.py` lists; delete by hand |
+ | `prices/own_test_tables` | What a reader's own test on the new Backtest page reads beside the closes (S388, S395): `lock`, the days a share closed at its price limit (−1 lower, +1 upper, ±2 all day), read from the day's own bar; `price`, the printed price at the start of each stretch between two actions; `turnover`, all of NSE's trading a day, Rs crore. Through which session it answers is in the footer. The same bytes on the release, `own_test_tables.parquet` | event, 211,000 rows, 0.5 MB | 3 Nov 1994 (`turnover`), 1 Aug 1997 (others) to date | `nse_long_prices`, every build, last, after the long price file is out (`scripts/build_own_test_tables.py`); may fail alone, then the last one stays. By hand and alone: `own_test_tables` with publish=yes | The Backtest page's own test (`src/loaders/own_test_tables.py`); without it a test does not run and says so | Newest 2 builds |
++| `prices/own_test_opens` | Each day's first price as a part of its close, both as printed (raw open / raw close), for a reader's own test that deals at the next day's open (S425). Times the corrected close it is the corrected open, so no split, bonus, demerger or payout ever changes it. Blank: a day without a trade, no open, an open outside the day's low and high or beyond any price limit of its time, and before 2008 the days on which BSE alone dealt in the share (2% to 14% of a year's); a test then deals at the close. The same bytes on the release, `own_test_opens.parquet` | share x day, float32, 1,920 x 7,300, 16 MB | 1 Aug 1997 to date | `nse_long_prices`, every build, after the tables above (`scripts/build_own_test_opens.py`); **nothing is written before one build has read every session from R2 again** (Saturday's, or `full=yes`), for the raw pack held no opens before. The first file goes out only after `scripts/check_own_test_opens.py` (NSE's second file of the day, 200 days drawn by chance) | The Backtest page's own test, for this one choice (`src/loaders/own_test_tables.py`, `open_parts`); without the file the page says that the choice cannot be tested | Newest 2 builds |
+ | `prices/screener/max_history` | Screener's full chart history, weekly before the latest year, 1,345 stocks | stock x week | 2000 to Oct 2026 | `r2_publish_release_asset` (3 Oct 2026) | the audit | **Protected** |
+ | `prices/ss` | **Retired 24 Nov 2026** (owner, S224 (d)): writer stopped, R2 copy deleted by `r2_retention.yml`. Was:  The SS store: daily OHLCV, 1,216 stocks, 1,000 sessions each, one whole-history file | stock × day | from 2018 (most from Sep 2022) | `ss_sync` Fridays 22:02 IST (weekdays until 17 Nov 2026) | **No reader of the R2 copy** (checked 22 Nov 2026, S195; `r2_retention.py:81-83` says the same): the three-source check and `ss_sync` itself restore from the release's `ss_*` files. To become the app's primary source | Newest 3 dates, no month-ends (owner, 17 Nov 2026) |
+ | `prices/nse_long_close`, `_value`, `_report` | The long NSE price file for "History from 2010" backtests (closes, traded value, build report as a one-row table), the same bytes as the release copy | date × stock | 2008 to date | `nse_long_prices` every night after the daily sync (from the packs), Saturdays 09:00 IST a full re-read | Backtest History tab, read from R2 first, the release as fallback (`src/loaders/nse_long.py`); `_value` also by the monthly freeze of the practice book "Best mix" (S329), which refuses a month whose signal day it lacks | Newest 2 builds |
+@@ -125,7 +126,7 @@ Each file's date, rule and writer are also in `src/core/datasets.py` (S248), whi
+ | `reference/historical_industries.csv` | NSE's four-level classification for the 217 index members no current list labels (mostly gone before 2021), each web-checked, with source | 3 Oct 2026 (#346) |
+ | `reference/nse_classification.csv` | NSE's four-level classification (Macro, Sector, Industry, Basic_Industry) for every stock the site lists (the 750, the Nifty 1000, the > ₹2,000 Cr list, every symbol in `nse_tv_classification.csv`), read from Screener.in's company page, with the page read (`Source`) and the date (`Checked`). Read by the Screener's Sector column on Nano, Combined and the Nifty 1000, the Screener's search and the Sectors page's grouping (all four levels, S226) (`src/loaders/nse_classification.py`; display only, NSE's own lists first); `scripts/s226_measure.py` for the sector cap's switch; next reader S190 | `nse_classification.yml`, 2nd of the month (missing rows, then rows older than 90 days, 900 a run; `all=true` by hand for the full sweep) (`scripts/nse_classification.py`, S189 6 (a), 24 Nov 2026); and nightly in `daily_sync` for a list stock or its price ticker with no row (`--lists-missing`, S283) and, after them, for the stocks due on the next Ultra Nano list (`--with-band`, S311: 43 of 470 had none on 24 Dec) |
+ | Release `nse_long_close.parquet`, `nse_long_value.parquet`, `nse_long_report.json` | The long NSE price file, 2008 to date: adjusted closes and traded value (Rs Cr) for every stock any index ever listed; the Backtest page's "History from 2010". NSE-only gaps filled from BSE's raw closes (S38, `bse_fill_*.csv` in the audit zip) | `nse_long_prices.yml` every night after the daily sync's night run, from the packs (owner, 21 Nov 2026: breadth daily), and Saturdays 03:30 UTC; every scheduled (Saturday) build re-reads every session and action day from R2, ignoring the packs (S47; owner, 13 Oct: every Saturday) (`scripts/build_nse_long_prices.py`; ~2.5 min since S54) |
+-| Release `nse_raw_pack.parquet`, `nse_actions_pack.parquet` | What the last long-file build read from R2: NSE's raw rows (170 MB) and the daily corporate-action rows, each tagged with its R2 day (~4 MB). The next build reads only the sessions and action days these lack (plus the newest 10 action days); `full=yes` and every scheduled (Saturday) build read everything again. Never replaced by a smaller pack: `check_long_publish.py` compares both packs and the close and value files with the published ones, and stops the publish when one could not be downloaded (S264 C10-043) | `nse_long_prices.yml` |
++| Release `nse_raw_pack.parquet`, `nse_actions_pack.parquet` | What the last long-file build read from R2: NSE's raw rows (170 MB, about 190 with the day's open, which it holds from the first full re-read after 2 Jan 2027 on, S425) and the daily corporate-action rows, each tagged with its R2 day (~4 MB). The next build reads only the sessions and action days these lack (plus the newest 10 action days); `full=yes` and every scheduled (Saturday) build read everything again. Never replaced by a smaller pack: `check_long_publish.py` compares both packs and the close and value files with the published ones, and stops the publish when one could not be downloaded (S264 C10-043) | `nse_long_prices.yml` |
+ | Release `bse_daily.parquet`; R2 `bse/daily` (protected) | BSE's bhavcopy for every equity, 2008 to date (15.4M rows, 4,628 sessions on 7 Oct 2026): close, shares, ISIN (from Jul 2024). Read by the long-file build to fill NSE-only gaps | `bse_daily.yml`, Fridays 20:30 UTC (only new sessions; R2 copy monthly, the newest three kept, each first held against R2's last one) |
+ | Release `nse_early_*.parquet`, `nse_early_report.json` | The same bytes as R2 `prices/nse_early_*` (S334) | `nse_early_prices.yml` |
+ | `reference/weekly_fill_extra.parquet` | Daily closes, Oct 2024 - Sep 2025, for the seven stocks NSE's committed file lacks over Screener's weekly stretch (BIRET, EMBASSY, JSLL from the long file; SGMART, SHILCTECH, TIMEX, PICCADIL from BSE, SHILCTECH's 1:2 bonus applied) | `scripts/build_weekly_fill_extra.py`, once (history) |
+diff --git a/docs/archive/S425_OPENS_2027-01-02.md b/docs/archive/S425_OPENS_2027-01-02.md
+new file mode 100644
+index 00000000..1f8a3aa1
+--- /dev/null
++++ b/docs/archive/S425_OPENS_2027-01-02.md
+@@ -0,0 +1,70 @@
++# S425: opening prices for a reader's own test, 2 January 2027
++
++The Backtest page's own test has the choice "The next day's open". It never ran: no file held opening prices. Built on the branch; the file itself is not made yet.
++
++## What was there
++
++- **NSE, 2008 to date.** The raw pack of the long file has no opens: the published one has no such column, and the one of S338/S342 has the column empty in all 8,672,781 rows
++  (its packs were older than the code). R2's day files carry the open by the code that writes them (`nse_bundle.parse_prices`, `nse_backfill.mirror_prices`). That was read
++  in the code, not on R2: no key here.
++- **Before 2008.** `nse_early_full.parquet` on the release has NSE's own opens, 1994 to 2009: 526 of its 1,889,981 NSE rows lack one. Its days on which BSE alone dealt have none.
++  Of a year's closes 86% (2003) to 98% (2007) have an open.
++
++## What was built
++
++- `own_test_opens.parquet` (R2 `prices/own_test_opens`): the day's first price **as a part of its close**, both as printed. Times the corrected close it is the corrected open
++  (raw open x corrected close / raw close), so no later correction touches the file and a night without it puts nothing on another basis. 16 MB, 1,920 shares, 7,313 days; a test
++  holds 44 MB of it and reads it in 0.3 seconds, for this choice alone. The builder takes 8 seconds and 2.2 GB (measured on the stand-in below).
++- `scripts/build_own_test_opens.py`, a step of `nse_long_prices.yml`. Each open is read from the very row its close came from. The raw pack keeps the open from the next full
++  re-read on. Until then the step writes nothing and warns.
++- **An open further from the corrected close before than any price limit of its time is left blank** (22%; 18% to June 2001, 12% to June 1998). On the day a company is split off,
++  its first price can still have the part in it, while the corrected closes have that fall taken out: Adani Enterprises on 3 June 2015 would have been bought at five times its price
++  (also Triveni 2011, Future Enterprises 2013, Sintex 2017). 7,317 of 6.28 million opens go: 7,244 before 2008, mostly stray deals of a few thousand rupees in 1998 to 2001, 73 since.
++- `scripts/check_own_test_opens.py`: 200 days drawn by chance (seed 425) against NSE's second file of the day. The step runs it once, before the first file goes out.
++- The engine: orders at the open of the day after the month's last session. That day the old shares earn from the evening before to the open, the new ones from the open to the
++  close, and the costs come off. The first day now counts too: before, the line began at that day's close, and the first purchases' cost and gain were lost. A share without an
++  open is dealt in at the close. A day on which more than half of the shares lack one stops the test and is named. Locks: by the day's close, as for the closes.
++- The page's two sentences hang on the file (`figures/backtest.py`, `D.opens`): gone when R2 or the release has it, there when not.
++
++## The checks
++
++**NSE's second file on 200 days: not done here.** nsearchives.nseindia.com answers this machine with a page "not accessible in your region" (status 200, so the first script
++took it for a bad file and asked 14 times before it was stopped). The nightly collector on GitHub reads the same host.
++
++**In its place, rougher: BSE's first price** on the same 200 days (195 with a price on both; five are days NSE's file repeats the day before). NSE's side is NSE's own early file for 2008 and 2009 and
++the SS store from 2010; the SS store's opens were within 0.1% of NSE's own day files on 93.8% to 99.8% of the shares on seven days (2009 to 2026). This tests the method and the match of companies,
++not the opens on R2.
++
++| | Share-days | Within 1% | Within 3% | Middle gap |
++|---|---:|---:|---:|---:|
++| All | 126,041 | 70.0% | 93.5% | 0.55% |
++| Over Rs 5 crore a day | 66,834 | 82.5% | 98.2% | 0.39% |
++| of these 2008 and 2009 / 2010 to 2015 / 2016 on | 5,249 / 2,731 / 58,854 | 61.8 / 88.4 / 84.1% | 92.0 / 98.8 / 98.7% | 0.72 / 0.32 / 0.37% |
++
++The gaps lean to neither side (mean 0.03%). The 15 largest among well-traded shares are all one stray first deal, 14% to 20% from the close before, on one of the two exchanges, while the other opened near it:
++Tata Steel on NSE on 17 March 2010 at Rs 536 (the day before Rs 627, that day's close Rs 632); Vijaya on NSE on 17 February 2025 at Rs 740 (close Rs 907). A test at the open
++deals at such a price.
++
++## The test at the open beside the one at the close
++
++January rules, Nifty 500, January 2010 to December 2026, the published closes of 1 January 2027. **On a stand-in for the opens from 2010 on** (the SS store where it has the share, mostly
++from 2016; else BSE's open over BSE's close): the real file needs R2.
++
++| | A year | After tax | Deepest fall |
++|---|---:|---:|---:|
++| That day's close | 23.35% | 19.74% | -33.05% |
++| **The next day's open** | **22.88%** | **19.25%** | **-33.00%** |
++| The same with BSE's opens alone | 22.53% | 18.96% | -33.00% |
++| The next day's close | 22.77% | 19.17% | -33.53% |
++| Nifty 500 | 10.50% | | -38.30% |
++
++- The line of the open was counted again from the list of holdings by a second script that uses nothing of the engine: 22.89%.
++- At the open and at the close the same 840 purchases are decided on the same evenings. In the test at the open 4 of 840 purchases and 11 of 820 sales were priced at the close: BSE has no open (Oswal Green, Rasoya Proteins), or the share no longer traded.
++- Most of the gap comes from few purchases that had to wait at a limit on the first day of a month: TTML in November 2021 was bought 31% higher, RVNL in May 2023 23% higher.
++- Since July 1999, with NSE's own opens up to 2009: 25.66% a year at the open, 27.17% at the close.
++
++## What is left
++
++1. After the merge: the next Saturday's build of "NSE long price file" (9 January, 03:30 UTC, when merged after today's), or one by hand with `full=yes`, reads every session from R2 again, fills the opens, checks 200 days and publishes.
++2. Then this test again on the real file, and the figures above replaced.
++3. Not checked: that R2's day files hold an open on every day since 2008. The step says how many days lack one, and does not write below 99%.
+diff --git a/scripts/build_nse_long_prices.py b/scripts/build_nse_long_prices.py
+index 19fcea41..607fdda4 100644
+--- a/scripts/build_nse_long_prices.py
++++ b/scripts/build_nse_long_prices.py
+@@ -335,6 +335,10 @@ def main(argv=None) -> int:
+         return 1
+     prices = pd.concat([packed, fresh], ignore_index=True) if len(packed) else fresh
+     prices["date"] = pd.to_datetime(prices["date"])
++    # The day's first price as printed, for a reader's own test (S425, scripts/build_own_test_opens.py). A pack written before has none:
++    # its sessions stay without until a build reads every session again (full=yes, or Saturday's).
++    prices["open"] = pd.to_numeric(prices["open"]) if "open" in prices else np.nan
++    print(f"opens: on {int((prices['open'] > 0).sum()):,} of {len(prices):,} rows")
+     args.out.mkdir(parents=True, exist_ok=True)
+     prices.to_parquet(args.out / PACK_FILE, index=False, compression="zstd")
+     prices = prices[prices["date"].dt.date.isin(set(days))]
+diff --git a/scripts/build_own_test_opens.py b/scripts/build_own_test_opens.py
+new file mode 100644
+index 00000000..f34ec345
+--- /dev/null
++++ b/scripts/build_own_test_opens.py
+@@ -0,0 +1,176 @@
++#!/usr/bin/env python3
++"""own_test_opens.parquet: each day's first price as a part of its close, for a reader's own test at the next day's open (S425).
++
++    python scripts/build_own_test_opens.py --early-full nse_early_full.parquet --long DIR --bse bse_daily.parquet --out DIR [--old DIR]
++
++Run by nse_long_prices.yml after its price files are out. `--long` is that build's folder: the closes, the rows as NSE printed them (the raw
++pack, with the open since S425), the closes taken from BSE and the report with the renames. Nothing is fetched here. Why the file holds a part
++and not a price: src/loaders/own_test_tables.py.
++
++A share's day is read from the very row its close came from: NSE's own of the best series (nse_adjusted.wide), under the ticker of today, with
++NSE's full file for the days Pd left out; BSE's on a day whose close is BSE's; and before 2008 the early file's. Blank, and then a test deals
++at the close: a day without a trade, an open of 0 or none, an open outside the day's own low and high, and one further from the close before than
++any price limit of its time let a price go (`near`): Adani Enterprises' first price on 3 June 2015 still had in it what was split off that day, five
++times the close. So are the days before 2008 on which only BSE dealt in the share (5% of them): BSE's table on the release begins in 2008.
++
++A pack written before S425 has no opens. Then nothing is written and the run says so, for every night until a build has read every session
++again: Saturday's does, or one started by hand with full=yes. It stops, and the last file stays, when it would replace a published file by one
++that tells less (`faults`, with --old).
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import sys
++from pathlib import Path
++
++import numpy as np
++import pandas as pd
++import pyarrow.parquet as pq
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT))
++
++from scripts.build_own_test_tables import FILL_CELLS, LONG_FROM, RAW_PACK, repeats  # noqa: E402
++from src.loaders import nse_adjusted as na  # noqa: E402
++from src.loaders import nse_long  # noqa: E402
++from src.loaders import nse_prices as npx  # noqa: E402
++from src.loaders import own_test_tables as ot  # noqa: E402
++from src.loaders.nse_bundle import with_full_extra  # noqa: E402
++
++LEAST = {"2008 on": .99, "before": .85}         # the part of a year's closes that must have an open; 2003 is the lowest before 2008: 86%
++FEWER = .01                                     # the part of the published opens a new file may lack (a day mended since)
++BEYOND = .02                                    # past the widest price limit of the time, for a tick of a low price
++ROUND = 1e-6                                    # of a price, for prices that were kept in 32 bits
++
++
++def part(d: pd.DataFrame) -> pd.Series:
++    """The open over the close, as printed: blank without an open, and for one outside the day's own low and high."""
++    o, c = d["open"].astype("float64"), d["close"].astype("float64")
++    return (o / c).where((o > 0) & (c > 0) & ~(o > d["high"] * (1 + ROUND)) & ~(o < d["low"] * (1 - ROUND)))
++
++
++def near(parts_: pd.DataFrame, close: pd.DataFrame) -> pd.DataFrame:
++    """`parts_` without the first prices beyond the widest price limit of their time, counted from the corrected close before, however old that is."""
++    widest = pd.Series(np.nan, index=close.index)
++    for since, until, widths in ot.BANDS:
++        widest[(close.index >= since) & (close.index < until)] = max(widths) / 100 + BEYOND
++    move = (parts_ * close / close.ffill().shift(1) - 1).abs()
++    return parts_.where(~move.gt(widest, axis=0))
++
++
++def nse_parts(pack: pd.DataFrame, landed: dict[str, str], columns: pd.Index) -> pd.DataFrame:
++    """Day by ticker of today, from NSE's rows (date, series, symbol, open, high, low, close)."""
++    p = pack[pack["symbol"].isin(set(columns) | set(landed)) & pack["series"].isin(na.PRICE_SERIES)]
++    p = p.assign(rank=p["series"].map(na.SERIES_RANK)).sort_values(["date", "symbol", "rank"]).drop_duplicates(["date", "symbol"])      # the row nse_adjusted.wide reads the close from
++    # 0 for a close without an open, so that the joining of two tickers takes the open where it took the close
++    wide = p.assign(part=part(p).fillna(0.0).where(p["close"].notna())).pivot(index="date", columns="symbol", values="part").sort_index()
++    wide = npx.join_landed(wide, landed)
++    return wide.where(wide > 0).reindex(columns=columns)
++
++
++def bse_parts(cells: pd.DataFrame, bse: pd.DataFrame, landed: dict[str, str]) -> pd.DataFrame:
++    """symbol, date, part for the days whose close came from BSE. `cells`: symbol, date, bse_code, bse_close; `bse`: date, code, open, high, low."""
++    d = cells.merge(bse.rename(columns={"code": "bse_code"}).drop_duplicates(["bse_code", "date"]), on=["bse_code", "date"])
++    d = d.assign(close=d["bse_close"], symbol=[npx.landed_in(landed, s) for s in d["symbol"]])
++    return d.assign(part=part(d))[["symbol", "date", "part"]].dropna()
++
++
++def parts(close: pd.DataFrame, early: pd.DataFrame, pack: pd.DataFrame, cells: pd.DataFrame, bse: pd.DataFrame | None, landed: dict[str, str]) -> pd.DataFrame:
++    """The whole table. `close`: the long file's closes; `early`: company, date, open, high, low, close, adj_close of the years before 2010."""
++    late = nse_parts(pack, landed, close.columns).reindex(close.index)
++    if bse is not None and len(cells):
++        b = bse_parts(cells, bse, landed)
++        r, c = late.index.get_indexer(b["date"]), late.columns.get_indexer(b["symbol"])
++        x, k = late.to_numpy(copy=True), (r >= 0) & (c >= 0)
++        r, c, v = r[k], c[k], b["part"].to_numpy()[k]
++        free = np.isnan(x[r, c])
++        x[r[free], c[free]] = v[free]
++        late = pd.DataFrame(x, index=late.index, columns=late.columns)
++    late = near(late, close)
++    held = set(late.columns[late.notna().any()])
++    again = repeats(close, held)                            # a company kept under its old ticker as well
++    late = late.assign(**{old: late[new] for old, new in again.items()})
++    old = early.assign(part=part(early), symbol=early["company"].astype(str)).drop_duplicates(["symbol", "date"]).pivot(index="date", columns="symbol", values=["part", "adj_close"])
++    before = near(old["part"], old["adj_close"])
++    before = before.where((before.index.to_numpy() < np.datetime64(LONG_FROM))[:, None] | ~before.columns.isin(held))
++    return before.combine_first(late).dropna(how="all").dropna(how="all", axis=1).sort_index(axis=1)
++
++
++def coverage(part_of: pd.DataFrame, close: pd.DataFrame, early: pd.DataFrame) -> pd.Series:
++    """Of each year's closes, the part with an open."""
++    x = part_of.reindex(index=close.index, columns=close.columns)
++    a = (x.notna() & close.notna()).sum(axis=1).groupby(close.index.year).sum() / close.notna().sum(axis=1).groupby(close.index.year).sum()
++    e = early[early["date"] < LONG_FROM]
++    r, c = part_of.index.get_indexer(e["date"]), part_of.columns.get_indexer(e["company"].astype(str))
++    b = pd.Series((r >= 0) & (c >= 0) & ~np.isnan(part_of.to_numpy()[r, c]), index=e.index).groupby(e["date"].dt.year).mean()
++    return pd.concat([b, a])
++
++
++def faults(new: Path, last: pd.Timestamp, by_year: pd.Series, old: Path | None = None) -> list[str]:
++    """Why `new` may not go out: `last` is the closes' last day, `old` the published file."""
++    short = by_year[by_year < [LEAST["2008 on" if y >= LONG_FROM.year else "before"] for y in by_year.index]]
++    out = [f"{100 * short.min():.1f}% of the closes of {short.idxmin()} have an open ({len(short)} years are short)"] if len(short) else []
++    a = told(new)
++    if a["last"] < last:
++        out.append(f"it ends on {a['last']:%d %b %Y}, the closes on {last:%d %b %Y}")
++    if old is not None and old.exists():
++        b = told(old)
++        if a["last"] < b["last"] or a["days"] < b["days"]:
++            out.append(f"{a['days']:,} days to {a['last']:%d %b %Y}, the published file has {b['days']:,} to {b['last']:%d %b %Y}")
++        if a["opens"] < b["opens"] * (1 - FEWER):
++            out.append(f"{a['opens']:,} opens, the published file has {b['opens']:,}")
++    return out
++
++
++def told(path: Path) -> dict:
++    """Its days, its last one and how many opens it holds, from its own footer: no column of prices is read."""
++    with pq.ParquetFile(path) as f:
++        days = pd.DatetimeIndex(f.read(columns=[], use_pandas_metadata=True).to_pandas().index)
++        groups = [f.metadata.row_group(k) for k in range(f.metadata.num_row_groups)]
++        opens = sum(g.num_rows - c.statistics.null_count for g in groups for c in map(g.column, range(g.num_columns)) if c.physical_type == "FLOAT")
++    return {"days": len(days), "last": days[-1], "opens": opens}
++
++
++def main() -> int:
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("--early-full", required=True)
++    ap.add_argument("--long", required=True, type=Path)
++    ap.add_argument("--bse")
++    ap.add_argument("--out", required=True, type=Path)
++    ap.add_argument("--old", type=Path)
++    a = ap.parse_args()
++    out = a.out / ot.OPENS_FILE
++    out.unlink(missing_ok=True)
++    close = pd.read_parquet(a.long / nse_long.CLOSE_FILE)
++    close.index = pd.DatetimeIndex(close.index).as_unit("ns")
++    names = set(pq.read_schema(a.long / RAW_PACK).names)
++    pack = pd.read_parquet(a.long / RAW_PACK, columns=[c for c in ("date", "mkt", "series", "symbol", "open", "high", "low", "close", "volume") if c in names])
++    pack["date"] = pd.DatetimeIndex(pack["date"]).as_unit("ns")
++    have = (pd.to_numeric(pack["open"]) if "open" in pack else pack["close"] * 0).gt(0).groupby(pack["date"]).any().reindex(close.index, fill_value=False)    # the closes' days: NSE's file of a holiday repeats the day before
++    if have.mean() < LEAST["2008 on"]:
++        print(f"::warning::{int((~have).sum()):,} of {len(have):,} days have no opening prices in the raw pack: {ot.OPENS_FILE} is not written. "
++              "A build that reads every session again fills them (Saturday's, or full=yes).")
++        return 0
++    pack = with_full_extra(pack)[0]
++    landed = json.loads((a.long / nse_long.REPORT_FILE).read_text(encoding="utf-8"))["renames_landed"]
++    early = pd.read_parquet(a.early_full, columns=["company", "date", "open", "high", "low", "close", "adj_close"])
++    early["date"] = pd.DatetimeIndex(early["date"]).as_unit("ns")
++    cells, bse = pd.read_csv(a.long / FILL_CELLS, parse_dates=["date"]), None
++    if a.bse and len(cells):
++        bse = pd.read_parquet(a.bse, columns=["date", "code", "open", "high", "low"], filters=[("code", "in", sorted({int(c) for c in cells["bse_code"]}))])
++        bse["date"] = pd.DatetimeIndex(bse["date"]).as_unit("ns")
++    table = parts(close, early, pack, cells, bse, landed)
++    by_year = coverage(table, close, early)
++    print("opens, % of the closes: " + ", ".join(f"{y} {100 * v:.1f}" for y, v in by_year.items()))
++    a.out.mkdir(parents=True, exist_ok=True)
++    ot.write_opens(out, table)
++    print(f"{out}: {table.shape[1]:,} shares, {len(table):,} days to {table.index[-1]:%d %b %Y}, {int(table.notna().to_numpy().sum()):,} opens, {out.stat().st_size / 1e6:.1f} MB")
++    if wrong := faults(out, close.index[-1], by_year, a.old / ot.OPENS_FILE if a.old else None):
++        out.unlink()
++        raise SystemExit("Not written: " + "; ".join(wrong))
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/scripts/check_own_test_opens.py b/scripts/check_own_test_opens.py
+new file mode 100644
+index 00000000..4d1d876f
+--- /dev/null
++++ b/scripts/check_own_test_opens.py
+@@ -0,0 +1,101 @@
++#!/usr/bin/env python3
++"""own_test_opens.parquet held against NSE's second file of the day, on days drawn by chance (S425).
++
++    python scripts/check_own_test_opens.py --opens own_test_opens.parquet --report nse_long_report.json [--days 200] [--seed 425] [--cache DIR]
++
++The opens come from the price file in NSE's daily bundle; NSE also prints the whole day in its CM bhavcopy (nse_bundle.full_bhavcopy_url). Of each
++drawn session since 2008 that file's open over its close must be the one in ours, share by share. So a wrong column, a shifted day or another company's
++row shows, and what NSE itself printed wrongly in both files does not.
++
++Run by nse_long_prices.yml before the first file goes out, and by hand. One request in two seconds; it stops at a refusal, and after three days in a
++row without a file (a page in place of the file is a refusal too: NSE answers so outside India). Exit 1: too few days read, or too many shares apart.
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import sys
++import time
++from datetime import date
++from pathlib import Path
++
++import numpy as np
++import pandas as pd
++import requests
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++
++from scripts.build_own_test_opens import LONG_FROM, nse_parts  # noqa: E402
++from scripts.nse_full_extra import cached_body  # noqa: E402
++from src.loaders import nse_bundle as nb  # noqa: E402
++
++PAUSE_S = 2.0
++EQUAL = .001            # of the price
++LEAST_EQUAL = .99       # of the shares
++LEAST_READ = .75        # of the days: three from four
++NEAR = 10               # sessions: a share ours has an open of so near to the day is looked for
++SILENT = 3              # days in a row without a file: NSE does not serve this machine
++
++
++def drawn(days: pd.DatetimeIndex, many: int, seed: int) -> list[date]:
++    late = days[days >= LONG_FROM]
++    return [late[k].date() for k in sorted(np.random.default_rng(seed).choice(len(late), min(many, len(late)), replace=False))]
++
++
++def apart(ours: pd.DataFrame, theirs: pd.DataFrame, day: date, landed: dict[str, str]) -> pd.DataFrame:
++    """symbol, ours, theirs of one day, as parts of the close; `theirs`: that day's rows of NSE's second file."""
++    day = pd.Timestamp(day)
++    k = ours.index.get_loc(day)
++    dealt = ours.columns[ours.iloc[max(k - NEAR, 0):k + NEAR + 1].notna().any()]          # the early file's companies end with it, NSE's list goes on
++    got = pd.DataFrame({"ours": ours.loc[day, dealt], "theirs": nse_parts(theirs, landed, dealt).iloc[0]}).dropna(how="all")
++    return got.rename_axis("symbol").reset_index().assign(date=day)
++
++
++def main() -> int:
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("--opens", required=True, type=Path)
++    ap.add_argument("--report", required=True, type=Path, help="nse_long_report.json of the same build: today's tickers")
++    ap.add_argument("--days", type=int, default=200)
++    ap.add_argument("--seed", type=int, default=425)
++    ap.add_argument("--cache", type=Path, help="a folder of day files, <YYYY-MM-DD>.zip: read before NSE is asked")
++    a = ap.parse_args()
++    ours = pd.read_parquet(a.opens)
++    ours.index = pd.DatetimeIndex(ours.index).as_unit("ns")
++    landed = json.loads(a.report.read_text(encoding="utf-8"))["renames_landed"]
++    days, found, silent, session = drawn(ours.index, a.days, a.seed), [], 0, requests.Session()
++    for day in days:
++        body = cached_body(a.cache, day)
++        if body is None:
++            time.sleep(PAUSE_S)
++            try:
++                body = nb.fetch_full_bhavcopy(day, session)
++            except nb.NSEBlocked as no:
++                print(f"NSE refused: {no}")
++                break
++            except requests.RequestException as no:
++                print(f"{day}: no answer ({type(no).__name__})")
++        silent = 0 if body is not None else silent + 1
++        if silent == SILENT:
++            print(f"No file on {SILENT} days in a row, up to {day}: NSE does not serve this machine")
++            break
++        if body is not None:
++            found.append(apart(ours, nb.parse_full_bhavcopy(body, day), day, landed))
++    if not found:
++        print("::error::not one day could be read: nothing was checked")
++        return 1
++    x = pd.concat(found)
++    both = x.dropna()
++    gap = (both["ours"] / both["theirs"] - 1).abs()
++    equal = float((gap <= EQUAL).mean())
++    print(f"{len(found)} of {len(days)} days read, {both['date'].min():%d %b %Y} to {both['date'].max():%d %b %Y}: {len(both):,} opens in both files, {100 * equal:.2f}% within {EQUAL:.1%}; "
++          f"{int(x['theirs'].isna().sum()):,} only in ours (a ticker kept twice, a day of BSE's), {int(x['ours'].isna().sum()):,} only in NSE's second file")
++    for r in both.assign(gap=gap)[gap > EQUAL].nlargest(15, "gap").itertuples():
++        print(f"  {r.date:%d %b %Y} {r.symbol}: {r.ours:.4f} of the close in ours, {r.theirs:.4f} in NSE's second file")
++    if len(found) < LEAST_READ * len(days) or equal < LEAST_EQUAL:
++        print("::error::the opens were not confirmed: too few days read, or too many shares apart")
++        return 1
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/scripts/nse_history_audit.py b/scripts/nse_history_audit.py
+index a2f0b758..2a7923ee 100644
+--- a/scripts/nse_history_audit.py
++++ b/scripts/nse_history_audit.py
+@@ -38,6 +38,7 @@ from concurrent.futures import ThreadPoolExecutor
+ from datetime import date, timedelta
+ from pathlib import Path
+ 
++import numpy as np
+ import pandas as pd
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+@@ -64,10 +65,13 @@ RETRIES, RETRY_PAUSE_S = 3, 5
+ 
+ 
+ def read_history(reader, days: list[date], workers: int = 16, log=print) -> pd.DataFrame:
+-    """Every session's price rows (stock series only, the columns the audit needs)."""
++    """Every session's price rows (stock series only, the columns the audit needs, and the open: S425).
++
++    A day file without an open column is read all the same: a session is never lost for the want of one."""
+     def one(d):
+         p = reader.read_parquet(reader.resolve_current(nh.R2_PRICES, as_of=d.isoformat()))
+-        return p[p["series"].isin(na.PRICE_SERIES)][nh.KEEP]
++        p = p if "open" in p else p.assign(open=np.nan)
++        return p[p["series"].isin(na.PRICE_SERIES)][nh.KEEP_BAR]
+ 
+     frames, failed = [], []
+     with ThreadPoolExecutor(max_workers=workers) as pool:
+@@ -97,7 +101,7 @@ def read_history(reader, days: list[date], workers: int = 16, log=print) -> pd.D
+         failed = again
+     if bad:
+         log(f"  unreadable: {len(bad)} {bad[:5]}")
+-    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=nh.KEEP)
++    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=nh.KEEP_BAR)
+ 
+ 
+ REREAD_DAYS = 10   # the newest Bc days are read again each build: a late revision is picked up
+diff --git a/scripts/r2_retention.py b/scripts/r2_retention.py
+index 240be34f..7d38309f 100644
+--- a/scripts/r2_retention.py
++++ b/scripts/r2_retention.py
+@@ -89,6 +89,7 @@ RETAINED_DATASETS: dict[str, str] = {
+     "snapshots/daily_history": "snapshots/daily_history",
+     # The days at a price limit for a reader's own test (S395), written by the long file's build, the whole history in 0.5 MB.
+     "prices/own_test_tables": "archive/prices/own_test_tables",
++    "prices/own_test_opens": "archive/prices/own_test_opens",
+ }
+ 
+ # Retained datasets that keep fewer daily copies than KEEP_DAILY (month-ends are
+@@ -105,6 +106,7 @@ KEEP_LATEST_ONLY: dict[str, int] = {
+     "prices/nse_long_report": 2,
+     "snapshots/daily_history": 2,
+     "prices/own_test_tables": 2,
++    "prices/own_test_opens": 2,
+ }
+ 
+ # dataset -> key root, deleted whole. Neither root is a prefix of another
+diff --git a/src/engine/owntest/account.py b/src/engine/owntest/account.py
+index 4ed77126..48360359 100644
+--- a/src/engine/owntest/account.py
++++ b/src/engine/owntest/account.py
+@@ -391,7 +391,7 @@ class _Run:
+         self.at, self.last, days = p.days(r, end)
+         self.fill = self.at + p.lag(r)
+         self.F = readings(p, r, self.at, days)
+-        self.price = p.open_prices() if r.fill == "open" else p.ff
++        self.price = p.open_prices(self.fill[self.fill < self.last]) if r.fill == "open" else p.ff
+         self.side = costs(p, r) * times / 2
+         self.thin = _thin(p, r, self.at, self.F.good) if r.thin else None
+         self.locks = bool(r.locked) and p.lock is not None
+@@ -813,6 +813,9 @@ class _Run:
+         if not self.done:
+             raise Missing("there are too few prices for this test")
+         first = self.done[0]["fill"]
++        if r.fill == "open":                    # its first day is its own: bought at the open, it earns from there to the close and pays its cost that day
++            first -= 1                          # so the rupee is counted from the evening before, as the index beside it is
++            self.line[first] = self.taxed[first] = 1.0
+         cut = slice(first, self.last + 1)
+         out = Account(dates, pd.Series(self.line[cut], index=dates[cut]), None, self.trades + list(self.open.values()), self.done, self.waits, self.books,
+                       self.owed, self.locks, dict(too_dear=self.dear) if r.amount else {})
+diff --git a/src/engine/owntest/files.py b/src/engine/owntest/files.py
+index 785d79d7..cb4be8e0 100644
+--- a/src/engine/owntest/files.py
++++ b/src/engine/owntest/files.py
+@@ -1,4 +1,5 @@
+-"""The files behind a reader's own test as one `Panel` (S388): the prices, the lists, the sectors, the price limits, traded value.
++"""The files behind a reader's own test as one `Panel` (S388): the prices, the lists, the sectors, the price limits, traded value,
++and, for a test at the next day's open alone, each day's first price (S425).
+ 
+ The prices are the two files today's Backtest page reads, joined as it joins them (early_history.join_close): before 2010, and 2008 to date.
+ 
+@@ -29,6 +30,11 @@ def _file(name: str) -> Path | None:
+     return Path(folder) / name if folder and (Path(folder) / name).exists() else None
+ 
+ 
++def opens_there() -> bool:
++    """Whether the next day's open can be chosen: the folder, R2 or the release has its file (S425)."""
++    return _file(own_test_tables.OPENS_FILE) is not None or own_test_tables.opens_there()
++
++
+ def _closes(name: str) -> pd.DataFrame | None:
+     path = _file(name)
+     if path is None:
+@@ -89,6 +95,7 @@ def panel(key: str = "nifty_500", failed: float = 0.5) -> Panel:
+     path = _file(own_test_tables.FILE)
+     tables = own_test_tables.Tables.read(path) if path is not None else own_test_tables.load(cache=DATA_DIR)
+     p = Panel(px, held, eh.sectors(early_lists, list(px), now), gate=gate, sector_before=before, levels=level, large=lists, tables=tables, value=value,
+-              caps=lambda q: own_test_tables.company_values(q.frame, q.ratio()))
++              caps=lambda q: own_test_tables.company_values(q.frame, q.ratio()),
++              opens=lambda q: own_test_tables.open_parts(q.dates, q.cols, _file(own_test_tables.OPENS_FILE)))
+     p.revision = str(report.get("revision"))
+     return p
+diff --git a/src/engine/owntest/panel.py b/src/engine/owntest/panel.py
+index 54bfd64d..ff84bfea 100644
+--- a/src/engine/owntest/panel.py
++++ b/src/engine/owntest/panel.py
+@@ -32,6 +32,7 @@ VALUE_DAYS, VALUE_MIN = 60, 30
+ USUAL_DAYS, USUAL_MIN = 20, 15      # the site's own traded value a day (liquidity.WINDOW)
+ WHOLE_LIFE = 5                      # a share first dealt in later than this row of the file has its whole life on file (backtester.ath_history)
+ MARKET_MIN = 100
++OPENS_LEAST = .5                    # of a day's shares with a price must have a first price too, or the day is not in the file of opens
+ AT_ONCE = 500                       # reviews whose five spans are held at a time: a look every day since 1999 is 6,900 of them, 290 MB
+ # NSE writes two sectors in two ways; counted as two, a book can hold more of one than its limit. Joined here only, so no live book moves.
+ ONE_SECTOR = {"Oil Gas & Consumable Fuels": "Oil, Gas & Consumable Fuels",
+@@ -42,6 +43,18 @@ class Missing(ValueError):
+     """A setting reads a file that is not at hand. Said on the page, never skipped."""
+ 
+ 
++class _Opens:
++    """Opening prices, worked out as they are asked for: `part` of the close, 43 MB, in place of a second table of 86."""
++
++    def __init__(self, part: np.ndarray, close: np.ndarray):
++        self.part, self.close = part, close
++
++    def __getitem__(self, at):
++        close = self.close[at]
++        x = self.part[at] * close
++        return np.where(np.isfinite(x), x, close)[()]
++
++
+ class _Line:
+     """pandas' exponential mean (`ewm`) of every share, carried on from the last evening asked for. A test that puts the money of a
+     sale to work the next day asks for one evening after another: the whole table anew for each of them took minutes (S385)."""
+@@ -73,10 +86,11 @@ class Panel:
+     def __init__(self, prices: pd.DataFrame, membership: Mapping[str, Any] | None, sectors: Mapping[str, str], *, gate: pd.DataFrame | None = None,
+                  sector_before: Mapping[str, Mapping[str, str]] | None = None, levels: Callable[[str], pd.Series | None] | None = None,
+                  large: Callable[[str], Mapping[str, Any] | None] | None = None, tables=None, value: Callable[[], pd.DataFrame | None] | None = None,
+-                 caps: Callable[[Panel], pd.DataFrame | None] | None = None, opens: Callable[[Panel], pd.DataFrame | None] | None = None,
++                 caps: Callable[[Panel], pd.DataFrame | None] | None = None, opens: Callable[[Panel], np.ndarray | None] | None = None,
+                  join_labels: bool = True, keep: int = 160_000_000):
+         """`prices`: adjusted closes (early_history.period_rules' before 2010), a column a share. `gate`: which shares may be bought.
+-        The callables fetch what only some settings read: an index's level, a list, traded value in crore, company values, opens."""
++        The callables fetch what only some settings read: an index's level, a list, traded value in crore, company values, and each
++        day's first price as a part of its close (own_test_tables.open_parts)."""
+         self.dates = pd.DatetimeIndex(prices.index).as_unit("ns")
+         self.cols = pd.Index(prices.columns.astype(str))
+         self.px = np.array(prices.to_numpy(dtype="float64"), order="C")        # one block: a frame in pieces costs ten times the time
+@@ -462,15 +476,19 @@ class Panel:
+             self._masks["ratio"] = self.tables.ratio(self.px, self.dates, self.cols)
+         return self._masks["ratio"]
+ 
+-    def open_prices(self) -> np.ndarray:
+-        """The day's first price on the closes' basis; the close where a share has none on file."""
+-        if "open" not in self._masks:
++    def open_prices(self, rows: np.ndarray) -> _Opens:
++        """The day's first price on the closes' basis, read as an array; the close where a share has none on file. `rows`: the days of the
++        orders. A day on which most shares have none is not in the file, and the test is not run: it would be one at the close, unsaid."""
++        def part() -> np.ndarray:
+             o = None if self._opens is None else self._opens(self)
+             if o is None:
+                 raise Missing("opening prices")
+-            x = o.reindex(index=self.dates, columns=self.cols).to_numpy("float64")
+-            self._masks["open"] = np.where(np.isfinite(x), x, self.ff)
+-        return self._masks["open"]
++            return o
++        o = self._hold(("open",), part)                 # let go with the oldest readings when the room is needed
++        for t in rows:
++            if np.isfinite(o[t, self.traded[t]]).mean() < OPENS_LEAST:
++                raise Missing(f"opening prices of {self.dates[t].day} {self.dates[t]:%B %Y}")
++        return _Opens(o, self.ff)
+ 
+     def level(self, name: str) -> np.ndarray:
+         """An index's close on every session, the last one carried; blank before its first."""
+diff --git a/src/loaders/nse_history.py b/src/loaders/nse_history.py
+index 66bad539..c3835a49 100644
+--- a/src/loaders/nse_history.py
++++ b/src/loaders/nse_history.py
+@@ -26,6 +26,7 @@ from src.loaders import nse_bundle as nb
+ 
+ KEEP = ["date", "mkt", "series", "symbol", "close", "prev_close", "high", "low",
+         "volume", "value"]
++KEEP_BAR = [*KEEP, "open"]      # the long file's raw pack (S425); one written before 2 Jan 2027 has no opens
+ 
+ 
+ def weekdays(since: date, until: date) -> list[date]:
+diff --git a/src/loaders/nse_long.py b/src/loaders/nse_long.py
+index 342cf219..8d36a68f 100644
+--- a/src/loaders/nse_long.py
++++ b/src/loaders/nse_long.py
+@@ -245,7 +245,12 @@ def _as_published(base: str, cache: Path) -> Path | None:
+     return path if named and _held_revision(path) == named else None
+ 
+ 
+-def _named_on_r2() -> str | None:
++def there(name: str, dataset: str, base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR) -> bool:
++    """Whether `name` could be read now: a copy on disk, R2's pointer or the release's asset. Nothing is downloaded (S425)."""
++    return (Path(cache) / name).exists() or bool(_named_on_r2(dataset) or _named_by_release(base, name))
++
++
++def _named_on_r2(dataset: str = R2_DATASETS[CLOSE_FILE]) -> str | None:
+     try:
+         from r2.consumers import r2_streamlit
+         from src.loaders.app_source import r2_config
+@@ -256,17 +261,17 @@ def _named_on_r2() -> str | None:
+         from src.storage.r2 import R2Archive
+         from src.storage.reader import R2DatasetReader
+ 
+-        ref = R2DatasetReader(R2Archive(config)).resolve_current(R2_DATASETS[CLOSE_FILE])
++        ref = R2DatasetReader(R2Archive(config)).resolve_current(dataset)
+         PUBLISHED_AT[f"r2:{ref.revision_sha256}"] = str((ref.manifest or {}).get("created_at") or "")
+         return f"r2:{ref.revision_sha256}"
+     except Exception as exc:  # noqa: BLE001  the release is asked next, as _fetch does
+-        logger.info("Long NSE file: its revision on R2 not read (%s).", type(exc).__name__)
++        logger.info("%s: its revision on R2 not read (%s).", dataset, type(exc).__name__)
+         return None
+ 
+ 
+-def _named_by_release(base: str) -> str | None:
++def _named_by_release(base: str, name: str = CLOSE_FILE) -> str | None:
+     try:
+-        probe = requests.get(f"{base}/{CLOSE_FILE}", headers={"Range": "bytes=0-0"}, timeout=30, stream=True)
++        probe = requests.get(f"{base}/{name}", headers={"Range": "bytes=0-0"}, timeout=30, stream=True)
+         try:
+             etag = probe.headers.get("ETag", "").strip() if probe.status_code in (200, 206) else ""
+         finally:
+diff --git a/src/loaders/own_test_tables.py b/src/loaders/own_test_tables.py
+index e917ca66..24a64454 100644
+--- a/src/loaders/own_test_tables.py
++++ b/src/loaders/own_test_tables.py
+@@ -14,9 +14,19 @@ lowest (or highest) price and stands a band's width from the close before (docs/
+ a period had are BANDS. A day without a high and a low on file counts as not locked.
+ 
+ `share_locks` and `stretches` build, `Tables` reads. The file is fetched as the long file is: R2 first, then the release.
++
++And one file of its own, read only for a test that buys and sells at the next day's open (S425):
++
++    own_test_opens.parquet    a column a share, a row a session: the day's first price over its close, both as printed; blank without one
++
++The part and not the price: a split, a bonus, a demerger or a large payout moves a day's first price and its close alike, so the part
++stays true whatever is taken out of the closes later, and a file that is a night behind cannot stand on another basis than they do.
++Times the corrected close it is the corrected open. Written by scripts/build_own_test_opens.py, read by `open_parts`.
+ """
+ from __future__ import annotations
+ 
++import threading
++import time
+ from dataclasses import dataclass
+ from pathlib import Path
+ 
+@@ -29,6 +39,9 @@ from src.core.config import CRORE, DATA_DIR, NSE_LONG_BASE_URL
+ 
+ FILE = "own_test_tables.parquet"
+ R2_DATASET = "prices/own_test_tables"
++OPENS_FILE, OPENS_DATASET = "own_test_opens.parquet", "prices/own_test_opens"
++OPENS_DECIMALS = 4                                      # within 0.005% of the price, one way as often as the other; a fifth decimal makes 25 MB of 16
++ASK_AGAIN_S = 600                                       # so often the page asks whether the opens are there, until they are
+ # From, to, and the widths of the bands in per cent (S349: where locked closes pile up, period by period).
+ BANDS = (("1990-01-01", "1998-07-01", (7, 8, 10)), ("1998-07-01", "2001-07-01", (8, 10, 12, 16)),
+          ("2001-07-01", "2003-01-01", (4, 5, 8, 10, 16, 20)), ("2003-01-01", "2100-01-01", (2, 5, 10, 20)))
+@@ -157,6 +170,55 @@ def load(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR) -> Tables
+         return None
+ 
+ 
++def write_opens(path: Path, parts: pd.DataFrame) -> None:
++    """`parts`: the day's first price over its close, a column a share."""
++    out = parts.round(OPENS_DECIMALS).astype("float32")
++    out.index = pd.DatetimeIndex(out.index).as_unit("ms")
++    out.to_parquet(path, compression="zstd", compression_level=9)
++
++
++def open_parts(dates: pd.DatetimeIndex, columns: pd.Index, path: Path | str | None = None, base: str = NSE_LONG_BASE_URL,
++               cache: Path | str = DATA_DIR) -> np.ndarray | None:
++    """The day's first price over its close, float32, a row a session of `dates`: blank without one; None when there is no file.
++
++    Only the shares asked for are read, some at a time: 44 MB for the 1,500 the Nifty 500 ever had."""
++    from src.loaders import nse_long
++
++    try:
++        path = path or nse_long._fetch(OPENS_FILE, base, Path(cache), dataset=OPENS_DATASET)
++        if path is None:
++            return None
++        names, out = set(pq.read_schema(path).names), np.full((len(dates), len(columns)), np.nan, "float32")
++        at = [(j, str(c)) for j, c in enumerate(columns) if str(c) in names]
++        with pq.ParquetFile(path) as file:
++            for k in range(0, len(at), 128):
++                t = file.read(columns=[c for _, c in at[k:k + 128]], use_pandas_metadata=True).to_pandas()
++                r = pd.DatetimeIndex(t.index).as_unit("ns").get_indexer(dates)
++                x = t[[c for _, c in at[k:k + 128]]].to_numpy("float32")
++                out[np.ix_(r >= 0, [j for j, _ in at[k:k + 128]])] = x[r[r >= 0]]
++        return out
++    except (OSError, ValueError, KeyError):
++        return None
++
++
++_OPENS: dict[str, float | bool] = {"there": False, "asked": -np.inf}
++
++
++def opens_there(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR, wait: float = 1.5) -> bool:
++    """Whether a test could read the opens now; nothing is downloaded. Asked every ten minutes until they are there, and then no more.
++    A page waits `wait` seconds for the answer at the most; one that comes later holds for the next page."""
++    from src.loaders import nse_long
++
++    if not _OPENS["there"] and time.monotonic() - _OPENS["asked"] >= ASK_AGAIN_S:
++        def ask() -> None:
++            _OPENS["there"] = nse_long.there(OPENS_FILE, OPENS_DATASET, base, cache)
++        _OPENS["asked"] = time.monotonic()
++        asking = threading.Thread(target=ask, name="own-test-opens", daemon=True)
++        asking.start()
++        asking.join(wait)
++    return bool(_OPENS["there"])
++
++
+ def _ticker_of_today() -> dict[str, str]:
+     """An old ticker -> the one the share counts are filed under, by the rule that filed them (nse_index_rebuild/shares/readings.py)."""
+     from nse_index_rebuild.shares import market_cap
+diff --git a/src/newlook/figures/backtest.py b/src/newlook/figures/backtest.py
+index 634ffe6a..546b70d4 100644
+--- a/src/newlook/figures/backtest.py
++++ b/src/newlook/figures/backtest.py
+@@ -76,13 +76,14 @@ def older_rules_on_the_750(last: str) -> dict | None:
+     return {"n": 750, "year": [int(told["years"][-1][0]), told["years"][-1][1]], "luck": [round(told["all_months"]), told["months"][0][0]]}
+ 
+ 
+-def make(whole: dict) -> dict:
+-    """What the page's script reads, out of the whole file."""
++def make(whole: dict, opens: bool = False) -> dict:
++    """What the page's script reads, out of the whole file. `opens`: the file of opening prices can be read, so a test may deal at the next day's open."""
+     from src.engine.rebalance_calendar import closes_month
+     whole = _named(whole)
+     about, last = whole["about"], whole["F"]["last"]
+     d = {k: v for k, v in whole.items() if k not in OTHERS}
+     d["about"] = {"made": about["made"][:10]}
++    d["opens"] = opens
+     # a month, and with December a year, is whole when its last session is in the prices
+     d["whole"] = bool(closes_month(last))
+     d["sec_other"] = sectors_elsewhere(whole)
+@@ -97,11 +98,12 @@ _LAST: dict[str, tuple] = {}
+ 
+ 
+ def figures(_site: Any = None) -> dict:
++    from src.engine.owntest import files
+     from src.newlook.lib import past_prices
+-    path = _where()
+-    at = (version.stamp(path), version.stamp(version.held(past_prices.WEEKLY.name)), *(version.stamp(version.held(n)) for n in LISTED))
++    path, opens = _where(), files.opens_there()
++    at = (opens, version.stamp(path), version.stamp(version.held(past_prices.WEEKLY.name)), *(version.stamp(version.held(n)) for n in LISTED))
+     if _LAST.get("page", (None,))[0] != at or not pieces.there(_LAST["page"][1]):
+-        _LAST["page"] = (at, make(json.loads(path.read_text(encoding="utf-8"))))
++        _LAST["page"] = (at, make(json.loads(path.read_text(encoding="utf-8")), opens))
+     return _LAST["page"][1]
+ 
+ 
+diff --git a/static/newlook/pages/backtest/page.js b/static/newlook/pages/backtest/page.js
+index 67cc81b5..b22db7b4 100644
+--- a/static/newlook/pages/backtest/page.js
++++ b/static/newlook/pages/backtest/page.js
+@@ -818,6 +818,8 @@ const PCT='%',onOff=(t,nm,f)=>[['off','Off'],['on',t,nm,f]];
+ const GR=[['now','Today’s rule'],['buy','Ask more before buying'],['out','Leave out'],['pick','How the strongest are found'],['sell','More reasons to sell'],['when','The day it looks and trades'],['mkt','When the whole market is weak'],['money','How the money is split'],['cost','Costs, tax and orders']];
+ /* how many shares a list of `n` holds when the reader names no number: 4% of it, at least five (settings.py, _numbers) */
+ const AUTO=n=>n===500?20:Math.max(5,Math.round(n*.04));
++/* until the file of opening prices is there (src/loaders/own_test_tables.py) the choice says so, and the test does not start */
++const NO_OPEN='The next day’s open cannot be tested yet: the file of opening prices is still to be made.';
+ const SX=[
+ /* ---- today's rule ---- */
+ {id:'list',g:'now',n:'List of shares',w:'Each list as it stood on each date. Another list also sets how many shares are held, unless you choose that yourself.',d:'n500',o:Object.entries(LIST).map(([k,v])=>[k,v[0],null,k==='n500'?'':`From ${v[3]}, with ${AUTO(v[1])} shares. Not among the 165 changes we tested`]),c:v=>LIST[v][0],k:'index universe midcap smallcap microcap total market 750 next 50 nifty'},
+@@ -894,7 +896,7 @@ const SX=[
+ {id:'thin',g:'cost',n:'Dearer for shares little traded',w:'The gap between buying and selling price is wider there.',d:'off',o:onOff('On'),c:()=>'dearer for shares little traded',k:'liquidity slippage spread impact'},
+ {id:'early',g:'cost',n:'Costs of the time before 2010',w:'3% to 2000, 1.2% to September 2004, 1% to 2009.',d:'on',o:[['on','On'],['off','Off: today’s cost in every year',null,'It flatters the early years']],c:()=>'today’s cost before 2010 too',k:'fees old costs'},
+ {id:'fail',g:'cost',n:'A share that failed before 2010',w:'Its last price is often not known. Half is our guess, named as such.',d:'50',o:[['50','Sold at half its last price']],own:[Nr('at',PCT+' of its last price',0,100)],c:v=>`failed shares sold at ${v}%`,k:'delisted bankrupt survivorship'},
+-{id:'fill',g:'cost',n:'The price an order gets',w:'Ranked on the evening before. The next day’s open cannot be tested yet: the file of opening prices is still to be made.',d:'close',o:[['close','That day’s close'],['open','The next day’s open'],['next','The next day’s close']],c:v=>v==='open'?'bought and sold at the next open':'bought and sold at the next close',k:'execution order fill open close'}
++{id:'fill',g:'cost',n:'The price an order gets',w:'Ranked on the evening before.'+(D.opens?'':' '+NO_OPEN),d:'close',o:[['close','That day’s close'],['open','The next day’s open'],['next','The next day’s close']],c:v=>v==='open'?'bought and sold at the next open':'bought and sold at the next close',k:'execution order fill open close'}
+ ];
+ const SB=Object.fromEntries(SX.map(s=>[s.id,s]));
+ /* the twelve ready sets: what each changes, where a setting can say it; '=' where the set has its own way and no setting says it exactly */
+@@ -952,7 +954,7 @@ function bads(d){const B=[],q=(id,t)=>B.push([id,t]),x=id=>ownOf(SB[id],val(d,id
+   if(pl!=='='&&pl!=='auto'&&+pl<n)q('place',`It would sell what it has just bought: ${PL1(n,'share')} ${n===1?'is':'are'} bought, and all below ${ord(+pl)} place are sold.`);
+   if(r&&rk&&!B.length&&val(d,'rsi')!=='L55'&&r[1]<=rk[0])q('rsi',`It would sell what it has just bought: bought at an RSI of at most ${r[1]}, sold below ${rk[0]}.`);
+   const g=val(d,'large'),k=val(d,'list');if(g==='n50'&&k==='n50'||g==='n100'&&['n50','n100','next50'].includes(k))q('large',`No share is left: the list is the ${LIST[k][0]}, and “The largest companies” takes the Nifty ${g.slice(1)} out.`);
+-  if(val(d,'fill')==='open')q('fill','The next day’s open cannot be tested yet: the file of opening prices is still to be made.');/* S425 */
++  if(val(d,'fill')==='open'&&!D.opens)q('fill',NO_OPEN);
+   return B}
+ /* what the reader should know before the figures */
+ function notes(d,r){const N=[],[i0,i1]=range(d),L=listOf(d),v=k=>val(d,k);
+diff --git a/tests/test_own_test_engine.py b/tests/test_own_test_engine.py
+index 6409138f..1b7d6c54 100644
+--- a/tests/test_own_test_engine.py
++++ b/tests/test_own_test_engine.py
+@@ -72,12 +72,18 @@ def value() -> pd.DataFrame:
+     return pd.DataFrame(np.exp(rng.normal(np.linspace(-1, 4, N), 0.4, (ROWS, N))), index=prices().index, columns=prices().columns)
+ 
+ 
++@functools.lru_cache(maxsize=1)
++def opens() -> pd.DataFrame:
++    """Each day's first price: a little over the close before it, as far as the share traded."""
++    return (prices().ffill().shift(1) * 1.004).where(prices().notna())
++
++
+ @functools.lru_cache(maxsize=4)
+ def panel(locks: bool = True, join: bool = True) -> pn.Panel:
+     big = {**membership(), "baseline": {"date": "2018-01-01", "symbols": list(SECTORS)[:12]}, "changes": []}
+     caps = prices().ffill() * np.linspace(1, 80, N)
+     return pn.Panel(prices(), membership(), SECTORS, levels=lambda name: index(), large=lambda name: big, tables=Files() if locks else None, value=value,
+-                    caps=lambda p: caps, opens=lambda p: prices().shift(1) * 1.004, join_labels=join)
++                    caps=lambda p: caps, opens=lambda p: (opens() / prices()).to_numpy("float32"), join_labels=join)
+ 
+ 
+ def test(**changes) -> tuple[pn.Panel, st.Rules, ac.Account]:
+@@ -196,6 +202,58 @@ def test_the_account_adds_up(changes):
+     assert abs(sum(1 for x in a.trades if x.sold is None) - len(a.books[-1][1])) == 0
+ 
+ 
++@pytest.mark.parametrize("changes", [{}, {"shares": "5", "place": "10"}, {"half": "on"}])
++def test_at_the_next_open_the_old_book_earns_to_the_open_and_the_new_one_from_there(changes):
++    """S425. The line of every day, worked out again from the books, the closes and the opens: on the day of the orders the shares sold earn from
++    the evening before to the open, the shares bought from the open to the close, and the costs come off that day. The first day counts too."""
++    p = panel(locks=False)
++    a = ac.run(p, st.make({"from": str(FIRST), "to": str(LAST + 1), "place": "30", "early": "off", "fill": "open", **changes}).rules, books=True)
++    close = prices().ffill().to_numpy()
++    first = np.where(opens().notna(), opens(), close)                       # a share without a first price that day is dealt in at the close
++    worth = lambda book, at: book[1] + sum(u * at[j] for j, u in book[0].items())
++    dealt, line, held = {b[0]: (b[1], b[2], b[4]) for b in a.books}, [1.0], ({}, 1.0)
++    begin = a.books[0][0] - 1
++    assert a.line.index[0] == p.dates[begin] and a.line.iloc[0] == 1.0      # the rupee is counted from the evening before the first purchase
++    for d in range(begin + 1, begin + len(a.line)):
++        if d in dealt:
++            new = dealt[d]
++            step = worth(held, first[d]) / worth(held, close[d - 1]) * (worth(new, close[d]) / worth(new, first[d]) - new[2])
++            held = new[:2]
++        else:
++            step = worth(held, close[d]) / worth(held, close[d - 1])
++        line.append(line[-1] * step)
++    assert len(dealt) > 20 and np.allclose(a.line, line, rtol=1e-6, atol=0)
++
++
++def test_a_share_at_its_limit_waits_at_the_open_too_and_gets_the_open_of_the_day_it_is_free():
++    p, _, a = test(fill="open")
++    came = [(j, due, row) for kind, j, asked, row, *_ in a.waits if kind == "purchase" for due in [asked + 2]]
++    assert came and all(p.lock[due, j] > 0 and p.lock[row, j] <= 0 and row > due for j, due, row in came)
++    assert all(p.lock[x.bought, x.share] <= 0 for x in a.trades) and all(p.lock[x.sold, x.share] >= 0 for x in a.trades if x.sold is not None)
++    paid = {(x.share, x.bought): x.paid for x in a.trades if x.waited_for == "limit"}
++    got = [(paid[j, row], opens().iloc[row, j]) for j, _, row in came if (j, row) in paid and np.isfinite(opens().iloc[row, j])]
++    assert got and all(x == pytest.approx(y, rel=1e-6) for x, y in got)
++
++
++def test_the_opens_are_read_for_this_choice_alone_and_once():
++    asked, part = [], (opens() / prices()).to_numpy("float32")
++    made = lambda part: pn.Panel(prices(), membership(), SECTORS, levels=lambda name: index(), opens=lambda p: asked.append(1) or part)
++    p, rules = made(part), lambda fill: st.make({"from": str(FIRST), "to": str(LAST + 1), "fill": fill}).rules
++    ac.run(p, rules("close")), ac.run(p, rules("next"))
++    assert not asked
++    ac.run(p, rules("open")), ac.run(p, rules("open"))
++    assert len(asked) == 1 and p.open_prices(np.array([700])).part.dtype == np.float32
++    with pytest.raises(pn.Missing, match="^opening prices$"):
++        ac.run(made(None), rules("open"))
++    day = ac.run(p, rules("open")).reviews[3]["fill"]
++    short = part.copy()
++    short[day] = np.nan                                                     # a night the file was not written: no test at the close under the name of the open
++    with pytest.raises(pn.Missing, match=f"^opening prices of {p.dates[day].day} {p.dates[day]:%B %Y}$"):
++        ac.run(made(short), rules("open"))
++    short[day], short[day - 1] = part[day], np.nan                          # a day without orders is not asked for
++    ac.run(made(short), rules("open"))
++
++
+ def test_a_stuck_sale_keeps_its_money_and_the_last_ranked_wait():
+     p, r, a = test(shares="10", place="20")
+     waited = {(w[1], w[2]) for w in a.waits if w[0] in ("money", "no money")}
+@@ -451,9 +509,8 @@ def check_next(p, r, a):
+ 
+ 
+ def check_open(p, r, a):
+-    opens = prices().shift(1) * 1.004
+-    x = next(x for x in a.trades if x.waited_for == "" and np.isfinite(opens.iloc[x.bought, x.share]))
+-    assert x.bought == x.asked + 2 and x.paid == pytest.approx(opens.iloc[x.bought, x.share])
++    got = [x for x in a.trades if x.waited_for == "" and np.isfinite(opens().iloc[x.bought, x.share])]
++    assert len(got) > 50 and all(x.bought == x.asked + 2 and x.paid == pytest.approx(opens().iloc[x.bought, x.share], rel=1e-6) for x in got)
+ 
+ 
+ def check_daily(p, r, a):
+diff --git a/tests/test_own_test_opens.py b/tests/test_own_test_opens.py
+new file mode 100644
+index 00000000..0e73f340
+--- /dev/null
++++ b/tests/test_own_test_opens.py
+@@ -0,0 +1,289 @@
++"""S425: the day's first price as a part of its close, from the exchange's own rows to a reader's own test at the next day's open."""
++from __future__ import annotations
++
++import json
++import re
++import time
++
++import numpy as np
++import pandas as pd
++import pytest
++import yaml
++
++from scripts import build_nse_long_prices as long
++from scripts import build_own_test_opens as build
++from scripts import check_own_test_opens as check
++from scripts import r2_retention
++from src.engine.owntest import files
++from src.loaders import nse_history, nse_long
++from src.loaders import own_test_tables as ot
++from src.storage import r2, reader
++from tests.test_s388_long_build_to_its_report import AT, CUT, _rows
++
++DAYS = pd.DatetimeIndex([*pd.bdate_range("2007-12-26", "2008-01-04"), *pd.bdate_range("2009-12-28", "2010-01-08")])
++LATE = DAYS >= build.LONG_FROM
++
++
++def rows(symbol, days, close, part=1.0, series="EQ", high=1.03, low=.95):
++    c = np.broadcast_to(np.asarray(close, float), len(days))
++    return pd.DataFrame({"date": days, "mkt": "N", "series": series, "symbol": symbol, "open": c * part, "high": c * high, "low": c * low, "close": c, "volume": 1e5})
++
++
++# ── a share's day ─────────────────────────────────────────────────────────────
++
++def test_a_day_without_a_first_price_stays_blank():
++    d = rows("A", DAYS[:6], 100.0, np.array([1.01, 0, np.nan, 1.04, .94, 1.03]))
++    got = build.part(d)
++    assert got.iloc[[0, 5]].tolist() == [1.01, 1.03]                # the last is the day's high itself
++    assert got.iloc[1:5].isna().all()                               # none, none, above the day's high, below its low
++    assert build.part(rows("A", DAYS[:1], 0.0)).isna().all()        # no close
++
++
++def test_the_first_price_is_read_from_the_row_the_close_came_from():
++    """The best series of the day, under the ticker of today; a second ticker fills only the days on which the first had no close."""
++    d = DAYS[:4]
++    pack = pd.concat([rows("A", d[:2], 100, 1.01), rows("A", d, 50, .99, series="BE"), rows("B", d[2:], 20, 0.0), rows("OLDB", d, 20, 1.02), rows("C", d, 5, 1.0, series="N1")])
++    got = build.nse_parts(pack, {"OLDB": "B"}, pd.Index(["A", "B", "C"]))
++    assert got["A"].round(9).tolist() == [1.01, 1.01, .99, .99]
++    assert got["B"].iloc[:2].tolist() == [1.02, 1.02] and got["B"].iloc[2:].isna().all()       # B's own close stands on the last two days, and it has no open there
++    assert got["C"].isna().all()                                                               # a bond
++
++
++def test_a_first_price_beyond_any_price_limit_stays_blank():
++    """On the day a company is split off the first price can still have it in it, while the corrected closes have the fall out: Adani Enterprises on 3 June 2015,
++    five times the close. The open of a plain split stands: it moved with the close. Before July 2001 the limits were narrower."""
++    days = pd.DatetimeIndex(["1998-08-03", "1998-08-04", "2015-06-02", "2015-06-03"])
++    close = pd.DataFrame({"DEMERGED": [np.nan, np.nan, 82.57, 82.57], "SPLIT": [np.nan, np.nan, 50.0, 51.0], "OLD": [10.0, 10.0, np.nan, np.nan], "CALM": [10.0, 10.0, 10.5, 10.5]}, index=days)
++    part = pd.DataFrame({"DEMERGED": [np.nan, np.nan, 1.0, 5.2237], "SPLIT": [np.nan, np.nan, 1.0, .99], "OLD": [1.0, 1.19, np.nan, np.nan], "CALM": [1.0, 1.17, 1.0, 1.21]}, index=days)
++    got = build.near(part, close)
++    assert np.isnan(got.at[days[3], "DEMERGED"]) and got.at[days[2], "DEMERGED"] == 1.0         # a share's first day has no close before it
++    assert got["SPLIT"].equals(part["SPLIT"]) and got.at[days[0], "OLD"] == 1.0 and np.isnan(got.at[days[1], "OLD"])
++    assert got["CALM"].tolist() == [1.0, 1.17, 1.0, 1.21]                                      # within the limit of its time
++
++
++@pytest.fixture
++def folder(tmp_path):
++    """The files as the nightly job has them: a share renamed since, a split since, a day taken from BSE, a company the early file alone holds."""
++    new, gone = np.linspace(100, 160, len(DAYS)), np.linspace(40, 30, len(DAYS))
++    before = pd.Timestamp("2010-01-01") > DAYS
++    early = pd.concat([rows("NEWNAME", DAYS[before], new[before], .98), rows("GONE", DAYS[before], gone[before], 1.02)]).rename(columns={"symbol": "company"}).assign(adj_close=lambda d: d["close"] / 2)
++    early.loc[early["date"] == DAYS[1], "open"] = np.nan                                       # BSE alone dealt that day, before 2008
++    early.astype({"company": "category"}).to_parquet(tmp_path / "early_full.parquet")
++    close = pd.DataFrame({"NEWNAME": new[LATE] / 2, "OLD2": new[LATE] / 2}, index=DAYS[LATE])
++    close.to_parquet(tmp_path / nse_long.CLOSE_FILE)
++    (tmp_path / nse_long.REPORT_FILE).write_text(json.dumps({"renames_landed": {"OLDNAME": "NEWNAME"}}))
++    nse = LATE & (DAYS[10] != DAYS)
++    pack = pd.concat([rows("OLDNAME", DAYS[nse & before], new[nse & before], 1.01), rows("NEWNAME", DAYS[nse & ~before], new[nse & ~before], 1.01)])
++    pack.to_parquet(tmp_path / build.RAW_PACK)
++    pd.DataFrame({"symbol": ["OLDNAME"], "date": [DAYS[10]], "bse_code": [500001], "bse_close": [new[10]]}).to_csv(tmp_path / build.FILL_CELLS, index=False)
++    rows("x", DAYS[10:11], new[10], .97).assign(code=500001)[["date", "code", "open", "high", "low"]].to_parquet(tmp_path / "bse.parquet")
++    return tmp_path
++
++
++def run(folder, monkeypatch, *more) -> int:
++    monkeypatch.chdir(folder)
++    monkeypatch.setattr(build, "LEAST", {"2008 on": .9, "before": .7})                         # four days are no year
++    monkeypatch.setattr("sys.argv", ["x", "--early-full", "early_full.parquet", "--long", ".", "--bse", "bse.parquet", "--out", "out", *more])
++    return build.main()
++
++
++def test_the_file_covers_both_times_and_stands_on_no_basis(folder, monkeypatch):
++    assert run(folder, monkeypatch) == 0
++    got = pd.read_parquet(folder / "out" / ot.OPENS_FILE)
++    assert (got.dtypes == "float32").all() and list(got.columns) == ["GONE", "NEWNAME", "OLD2"]
++    want = np.where(LATE, 1.01, .98)
++    want[1], want[10] = np.nan, .97                                                            # the day BSE alone dealt in before 2008; the one whose close is BSE's since
++    assert np.allclose(got["NEWNAME"].reindex(DAYS), want, equal_nan=True, atol=1e-5)          # the split since does not show: an open and a close move alike
++    assert np.allclose(got["OLD2"].reindex(DAYS)[LATE], want[LATE], atol=1e-5) and got["OLD2"].reindex(DAYS)[~LATE].isna().all()       # the ticker kept twice
++    assert got["GONE"].notna().sum() == (pd.Timestamp("2010-01-01") > DAYS).sum() - 1
++    shape = build.told(folder / "out" / ot.OPENS_FILE)
++    assert (shape["days"], shape["last"], shape["opens"]) == (len(got), DAYS[-1], int(got.notna().to_numpy().sum()))
++
++
++def test_a_pack_without_opens_writes_nothing_and_says_what_fills_it(folder, monkeypatch, capsys):
++    """Until a build has read every session again. An hour of nights that fail would hide one that matters, so it is a warning."""
++    pack = pd.read_parquet(folder / build.RAW_PACK)
++    for short in (pack.drop(columns="open"), pack.assign(open=np.nan), pack.assign(open=pack["open"].where(pack["date"] >= DAYS[-1]))):
++        short.to_parquet(folder / build.RAW_PACK)
++        assert run(folder, monkeypatch) == 0 and not (folder / "out" / ot.OPENS_FILE).exists()
++        assert re.search(r"::warning::.*full=yes", capsys.readouterr().out)
++
++
++def test_a_file_that_tells_less_than_the_published_one_is_not_written(folder, monkeypatch):
++    assert run(folder, monkeypatch) == 0
++    (folder / "out" / ot.OPENS_FILE).rename(folder / ot.OPENS_FILE)
++    assert run(folder, monkeypatch, "--old", ".") == 0                                         # the same again
++    close = pd.read_parquet(folder / nse_long.CLOSE_FILE)
++    close.iloc[:-1].to_parquet(folder / nse_long.CLOSE_FILE)
++    with pytest.raises(SystemExit, match="the published file has"):
++        run(folder, monkeypatch, "--old", ".")
++    assert not (folder / "out" / ot.OPENS_FILE).exists()
++    close.to_parquet(folder / nse_long.CLOSE_FILE)
++    pack = pd.read_parquet(folder / build.RAW_PACK)
++    pack.assign(open=pack["open"].where(pack["date"] < "2010-01-06", pack["high"] * 2)).to_parquet(folder / build.RAW_PACK)
++    with pytest.raises(SystemExit, match="of the closes of 2010 have an open"):                # opens no day could have had
++        run(folder, monkeypatch)
++
++
++# ── from R2's day files ───────────────────────────────────────────────────────
++
++def test_a_build_that_reads_every_session_again_fills_the_opens(monkeypatch, tmp_path):
++    """The long file's build through main() on a made-up R2: no pack, so every day file is read, and the opens of all of them land in the pack; the next
++    night takes them from there and reads the new session alone. Then the opens' own file: times the corrected close it is the corrected open."""
++    all_rows = _rows().assign(open=lambda d: (d["close"] * np.where(d.index % 2, 1.004, .995)).round(2))
++    asked = []
++
++    class Shelf:
++        def __init__(self, *_): pass
++
++        from_env = classmethod(lambda cls: cls())
++
++        def resolve_current(self, dataset, as_of=None):
++            return dataset, as_of
++
++        def read_parquet(self, key):
++            assert key[0] == nse_history.R2_PRICES
++            asked.append(key[1])
++            return all_rows[all_rows["date"] == key[1]].assign(date=key[1], trades=7)
++    for where, name in ((r2, "R2Archive"), (r2, "R2Config"), (reader, "R2DatasetReader")):
++        monkeypatch.setattr(where, name, Shelf)
++    days = sorted(all_rows["date"].unique())
++    acts = pd.DataFrame([{"symbol": s, "series": "EQ", "ex_date": AT, "purpose": p, "face_value": 10.0, **long_kind(p)} for s, (c, p) in CUT.items() if c])
++    monkeypatch.setattr(long, "read_bc_rows", lambda *a, **k: acts)
++    monkeypatch.setattr(long, "read_actions", lambda *a, **k: acts.copy())
++    monkeypatch.setattr(long.nh, "r2_days", lambda *a, **k: {d.date() for d in days[:-1]})
++    say = ["--until", "2026-12-31", "--out", str(tmp_path / "one"), "--pack", str(tmp_path / "none.parquet")]
++    assert long.main(say) == 0 and len(asked) == len(days) - 1
++    monkeypatch.setattr(long.nh, "r2_days", lambda *a, **k: {d.date() for d in days})
++    asked.clear()
++    assert long.main([*say[:2], "--out", str(tmp_path / "two"), "--pack", str(tmp_path / "one" / long.PACK_FILE)]) == 0
++    assert asked == [f"{days[-1]:%Y-%m-%d}"]
++    pack = pd.read_parquet(tmp_path / "two" / long.PACK_FILE)
++    assert len(pack) == len(all_rows) and pack["open"].gt(0).all()
++
++    rows("NEWNAME", DAYS[~LATE], 10.0).rename(columns={"symbol": "company"}).assign(adj_close=10.0).to_parquet(tmp_path / "early_full.parquet")
++    monkeypatch.setattr("sys.argv", ["x", "--early-full", str(tmp_path / "early_full.parquet"), "--long", str(tmp_path / "two"), "--out", str(tmp_path / "two")])
++    assert build.main() == 0
++    close = pd.read_parquet(tmp_path / "two" / nse_long.CLOSE_FILE)
++    part = ot.open_parts(pd.DatetimeIndex(close.index).as_unit("ns"), close.columns, tmp_path / "two" / ot.OPENS_FILE)
++    raw = {c: all_rows.pivot(index="date", columns="symbol", values=c)[close.columns].to_numpy() for c in ("open", "close")}
++    assert np.allclose(part * close.to_numpy(), raw["open"] * close.to_numpy() / raw["close"], rtol=6e-5)
++    k = list(days).index(AT)
++    j = list(close.columns).index("INFY")
++    assert raw["open"][k, j] / raw["close"][k - 1, j] < .25 and .9 < part[k, j] * close["INFY"].iloc[k] / close["INFY"].iloc[k - 1] < 1.1     # the split of five is in the price and not here
++
++
++def long_kind(purpose: str) -> dict:
++    from src.loaders.nse_bundle import classify_purpose
++    return classify_purpose(purpose)
++
++
++# ── the reader ────────────────────────────────────────────────────────────────
++
++def test_only_the_days_and_shares_asked_for_are_read(tmp_path):
++    made = pd.DataFrame({f"S{i:03d}": np.round(1 + i / 1000, 4) for i in range(300)}, index=DAYS)
++    made.iloc[2, 5] = np.nan
++    ot.write_opens(tmp_path / ot.OPENS_FILE, made)
++    dates, columns = DAYS[1:5].append(pd.DatetimeIndex(["2030-01-01"])), pd.Index(["S299", "NOT", "S005", "S000"])
++    got = ot.open_parts(dates, columns, tmp_path / ot.OPENS_FILE)
++    assert got.dtype == np.float32 and got.shape == (5, 4)
++    assert np.allclose(got[0], [1.299, np.nan, 1.005, 1.0], equal_nan=True) and np.isnan(got[1, 2]) and np.isnan(got[4]).all()
++    (tmp_path / "broken.parquet").write_bytes(b"no")
++    assert ot.open_parts(dates, columns, tmp_path / "broken.parquet") is None
++
++
++def test_the_page_asks_for_the_file_now_and_then_until_it_is_there(monkeypatch, tmp_path):
++    asked, here = [], [False]
++    monkeypatch.setattr(nse_long, "there", lambda *a: asked.append(a[:2]) or here[0])
++    monkeypatch.setattr(ot, "_OPENS", {"there": False, "asked": -np.inf})
++    monkeypatch.delenv("BACKTEST_PAGE_FILES", raising=False)
++    assert not files.opens_there() and not files.opens_there() and asked == [(ot.OPENS_FILE, ot.OPENS_DATASET)]
++    here[0], ot._OPENS["asked"] = True, time.monotonic() - ot.ASK_AGAIN_S - 1
++    assert files.opens_there() and files.opens_there() and len(asked) == 2
++    monkeypatch.setattr(ot, "_OPENS", {"there": False, "asked": time.monotonic()})
++    (tmp_path / ot.OPENS_FILE).write_bytes(b"")
++    monkeypatch.setenv("BACKTEST_PAGE_FILES", str(tmp_path))
++    assert files.opens_there() and len(asked) == 2
++
++
++def test_a_slow_answer_does_not_hold_the_page(monkeypatch):
++    monkeypatch.setattr(nse_long, "there", lambda *a: time.sleep(.3) or True)
++    monkeypatch.setattr(ot, "_OPENS", {"there": False, "asked": -np.inf})
++    assert not ot.opens_there(wait=.01)
++    time.sleep(.6)
++    assert ot.opens_there(wait=.01)                                                            # the answer that came late
++
++
++def test_the_file_is_there_on_disk_on_r2_or_on_the_release(monkeypatch, tmp_path):
++    said = {"r2": None, "release": None}
++    monkeypatch.setattr(nse_long, "_named_on_r2", lambda dataset: said["r2"])
++    monkeypatch.setattr(nse_long, "_named_by_release", lambda base, name: said["release"])
++    ask = lambda: nse_long.there(ot.OPENS_FILE, ot.OPENS_DATASET, "https://x", tmp_path)
++    assert not ask()
++    for k in said:
++        said[k] = "a"
++        assert ask()
++        said[k] = None
++    (tmp_path / ot.OPENS_FILE).write_bytes(b"")
++    assert ask()
++
++
++# ── NSE's second file ─────────────────────────────────────────────────────────
++
++@pytest.fixture
++def second(tmp_path, monkeypatch):
++    """Our file of 40 days and NSE's second file of each, made up; `asked` is what was asked of NSE."""
++    days = pd.bdate_range("2012-01-02", periods=40)
++    part = pd.DataFrame({s: np.round(1 + .001 * i + .0005 * np.arange(40), 4) for i, s in enumerate(["A", "B", "NEW"])}, index=days)
++    ot.write_opens(tmp_path / ot.OPENS_FILE, pd.concat([part, pd.DataFrame({"GONE": [1.01, *[np.nan] * 11]}, index=pd.bdate_range("2005-03-01", periods=12))]).sort_index())
++    (tmp_path / "report.json").write_text(json.dumps({"renames_landed": {"OLD": "NEW"}}))
++    asked, state = [], {"days": set(days.date), "off": 0.0, "refuse": False}
++
++    def fetch(day, session):
++        asked.append(day)
++        if state["refuse"]:
++            raise check.nb.NSEBlocked("HTTP 403")
++        if day not in state["days"]:
++            return None
++        lines = [f"{ {'NEW': 'OLD'}.get(s, s) },EQ,{100 * part.at[pd.Timestamp(day), s] * (1 + state['off'] * (s == 'B')):.3f},110,90,100,100,100,1000,100000,x,10,IN," for s in part]
++        return ("SYMBOL,SERIES,OPEN,HIGH,LOW,CLOSE,LAST,PREVCLOSE,TOTTRDQTY,TOTTRDVAL,TIMESTAMP,TOTALTRADES,ISIN,\n" + "\n".join([*lines, "GONE,EQ,5,6,4,5,5,5,10,50,x,1,IN,"])).encode()
++    monkeypatch.setattr(check.nb, "fetch_full_bhavcopy", fetch)
++    monkeypatch.setattr(check, "PAUSE_S", 0)
++    monkeypatch.setattr("sys.argv", ["x", "--opens", str(tmp_path / ot.OPENS_FILE), "--report", str(tmp_path / "report.json"), "--days", "20"])
++    return asked, state
++
++
++def test_the_opens_are_held_against_nses_second_file_on_days_drawn_by_chance(second, capsys):
++    asked, state = second
++    assert check.main() == 0 and len(set(asked)) == 20
++    said = capsys.readouterr().out
++    assert "20 of 20 days read" in said and "60 opens in both files, 100.00% within 0.1%" in said and "0 only in NSE's second file" in said
++    first = list(asked)
++    asked.clear()
++    assert check.main() == 0 and asked == first                                                # the same days again
++    state["off"] = .004
++    assert check.main() == 1 and "B: " in capsys.readouterr().out
++
++
++def test_the_check_stops_at_a_refusal_and_when_nse_serves_no_file(second, capsys):
++    asked, state = second
++    state["refuse"] = True
++    assert check.main() == 1 and len(asked) == 1
++    asked.clear()
++    state.update(refuse=False, days=set())
++    assert check.main() == 1 and len(asked) == check.SILENT and "does not serve this machine" in capsys.readouterr().out
++
++
++# ── the nightly step ──────────────────────────────────────────────────────────
++
++def test_the_nightly_step_builds_from_the_builds_own_files_and_publishes_where_the_site_reads():
++    steps = yaml.safe_load((build.ROOT / ".github/workflows/nse_long_prices.yml").read_text(encoding="utf-8"))["jobs"]["build"]["steps"]
++    k = next(i for i, s in enumerate(steps) if "(S425)" in s.get("name", ""))
++    run_, at = steps[k]["run"], {s["id"]: i for i, s in enumerate(steps) if s.get("id")}
++    assert at["release"] < k and "steps.release.outcome == 'success'" in steps[k]["if"] and steps[k]["continue-on-error"]
++    assert all(f"{name} " in run_ for name in ("--early-full", "--long", "--bse", "--out", "--old"))
++    order = [run_.index(w) for w in ("build_own_test_opens.py", f"[ ! -f data_cache/nse_long/{ot.OPENS_FILE} ]", f"[ ! -f published_opens/{ot.OPENS_FILE} ]", "check_own_test_opens.py",
++                                     "gh release upload", "r2_publish.py")]
++    assert order == sorted(order) and "set -euo pipefail" in run_         # nothing goes out on a night that wrote nothing, nor a first file NSE's second one does not confirm
++    assert f"--dataset {ot.OPENS_DATASET} " in run_ and f"--release-asset {ot.OPENS_FILE} " in run_
++    assert r2_retention.KEEP_LATEST_ONLY[ot.OPENS_DATASET] == 2 and r2_retention.RETAINED_DATASETS[ot.OPENS_DATASET] == f"archive/{ot.OPENS_DATASET}"
+diff --git a/tests/test_r2_retention.py b/tests/test_r2_retention.py
+index d52d6b5f..5b758b4d 100644
+--- a/tests/test_r2_retention.py
++++ b/tests/test_r2_retention.py
+@@ -81,6 +81,7 @@ def test_plan_drops_only_the_retained_datasets_and_only_unkept_dates():
+                           "prices/nse_long_close", "prices/nse_long_value", "prices/nse_long_report",
+                           "snapshots/daily_history",                            # S304 B, 13 Dec 2026
+                           "prices/own_test_tables",                             # S395
++                          "prices/own_test_opens",                              # S425
+                           "snapshots/rankings", "snapshots/rankings_nano", "snapshots/rankings_combined",
+                           "snapshots/rankings_1000",
+                           "snapshots/application", "prices/yahoo/bootstrap",
+diff --git a/tests/test_s264_c12_015_manifest_release.py b/tests/test_s264_c12_015_manifest_release.py
+index 4dcfeefb..f44d00e6 100644
+--- a/tests/test_s264_c12_015_manifest_release.py
++++ b/tests/test_s264_c12_015_manifest_release.py
+@@ -177,6 +177,7 @@ NAMED = {
+     ".github/workflows/r2_publish_release_asset.yml": ['"$ASSET"'],
+ }
+ NAMED[".github/workflows/nse_long_prices.yml"].append("own_test_tables.parquet")      # S395
++NAMED[".github/workflows/nse_long_prices.yml"].append("own_test_opens.parquet")       # S425
+ NAMED[".github/workflows/own_test_tables.yml"] = ["own_test_tables.parquet"]
+ # Callers whose file is no release asset when the manifest is written.
+ UNNAMED = [
+diff --git a/tests/test_s415_second_look_h5.py b/tests/test_s415_second_look_h5.py
+index c8f2dad2..4b9df903 100644
+--- a/tests/test_s415_second_look_h5.py
++++ b/tests/test_s415_second_look_h5.py
+@@ -138,9 +138,13 @@ def test_a_search_of_the_changes_without_a_hit_says_so(whole):
+ 
+ # ── a choice no file can serve ────────────────────────────────────────────────
+ 
+-def test_a_price_no_file_gives_cannot_be_chosen_to_no_effect(whole):
+-    """"The next day's open" stood among the choices, and a reader waited for a run that cannot be made: no file of opening prices reaches the
+-    site (S425). Said at the choice and before the run; when the panel gets its opens, both sentences go."""
+-    from src.engine.owntest import files
+-    said = own_words(whole, mixes([{"fill": "open"}, {"fill": "next"}]) + ".map(d => bads(d).map(b => b[1]).join(' '))")
+-    assert ("opens=" in inspect.getsource(files)) != ("cannot be tested yet" in said[0]) and said[1] == ""
++def test_a_price_no_file_gives_cannot_be_chosen_to_no_effect(whole, monkeypatch):
++    """"The next day's open" stood among the choices, and a reader waited for a run that cannot be made: no file of opening prices reached the
++    site (S425). Said at the choice and before the run as long as there is none; with the file both sentences go."""
++    from src.newlook.figures import backtest
++    ask = "[SB.fill.w, ..." + mixes([{"fill": "open"}, {"fill": "next"}]) + ".map(d => bads(d).map(b => b[1]).join(' '))]"
++    said, no = own_words(whole, ask), "The next day’s open cannot be tested yet"
++    assert no in said[0] and no in said[1] and said[2] == ""
++    make = backtest.make
++    monkeypatch.setattr(backtest, "make", lambda w: make(w, opens=True))
++    assert own_words(whole, ask) == ["Ranked on the evening before.", "", ""]

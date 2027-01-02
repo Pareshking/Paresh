@@ -1,12 +1,12 @@
-1c2e49eb fix(newlook): on a phone the first year and the line of 0% are read whole, and two percentages no longer meet (S423)
-25f2a519 Merge remote-tracking branch 'origin/claude/a-mend' into b5/s415
-3291b472 fix(newlook): Data's tables that open later carry a name for a screen reader
-0b584c76 Words keep off each other on days of big moves, and new code arriving while readers are on the site shows no error page (S423, S427)
-efa9ee90 Merge remote-tracking branch 'origin/claude/a-mend' into b5/s415
-ede4e1c0 Merge branch 'claude/s415-mends' of https://github.com/Pareshking/Paresh into second
-61e03b19 fix(newlook): Portfolio counts today's money under every size name again, and a change without a size no longer stops the Data page
-c38af031 A share at its limit after a demerger stays locked for a test of one's own, though the corrected price stands still (S426)
-e2f409ac Merge remote-tracking branch 'origin/claude/s415-mends' into second
-aeee820c Merge remote-tracking branch 'origin/main' into second
-e9af7b7f New pages: both audits' finds mended, and Genus Power's split-off taken out (S415, S422, S426) (#927)
-87ba481f Merge remote-tracking branch 'origin/claude/a-mend' into b5/s415
+e7de2e17 Sectors: on a crowded day no name leaves the map, and the map's own words make room for the names (S423)
+d8266b0b Market: the lead of the strongest shares is not told twice when both are at their best (S423)
+5c28c9d6 What is missing all day is not asked for every five minutes: the wait doubles, an hour at most (S427)
+142c2c41 Merge remote-tracking branch 'origin/claude/s415-mends' into second
+b80f6ffa The first January night read: every price, label and list right; three more finished rows closed
+04eadc4d Merge remote-tracking branch 'origin/claude/a-mend' into b5/s415
+7ce7ab33 A pull with readers on the site: no page is kept without a part of it, and no reader loses the page he asked for (S427)
+897a6862 To-do list: nine finished rows closed, seven promises without a date get one, two questions added for the user; a stored task that would have deleted a file too early is paused
+5bd3da9c Security check, step 2: no fault; a word every object knows is no list and no set, and the server's refusal is printed as text (S424)
+939432c4 Dashboard is drawn without the file of results; each Figures button says which picture it belongs to (S415)
+3a3cae70 Merge branch 'claude/s415-mends' of https://github.com/Pareshking/Paresh into second
+be2124a2 Backtest's figures counted anew on the corrected prices; no word on another on days of big moves; the night's figures are made again after each merge (S423, S426, S428)

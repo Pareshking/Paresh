@@ -1,0 +1,4 @@
+700bc6cc fix(data): a first price beyond any price limit of its time stays blank: on a demerger's day it can still have the part in it (S425)
+8005ec51 feat(data): the first file of opening prices is held against NSE's second file on 200 days; catalogue, changelog, notes (S425)
+0ea2cd96 feat(data): own_test_opens.parquet, each day's first price as a part of its close, made by the nightly long-file job (S425)
+870c3a98 feat(backtest): a reader's own test can deal at the next day's open once the file of opening prices is there (S425)

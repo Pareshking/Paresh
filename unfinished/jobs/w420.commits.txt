@@ -1,0 +1,6 @@
+df2b1019 The note of S420 tells the last trial
+4310069f A page counts as a company's only under the same name or nearly the same, and never under the code of a listed one (S420)
+284ccd5a Where the accounts of the missing companies will be kept, and how the read is started (S420)
+5e949528 Tests of the read of the missing companies, on a small server of their own (S420)
+b16bcf4b Who is missing, the read of their accounts, and how far it is: the program for after the launch (S420)
+c61d5aa9 A login page also ends the read of the accounts site, and a company's page can be asked for under more than one code (S420)

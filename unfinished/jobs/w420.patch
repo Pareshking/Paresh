@@ -1,0 +1,1521 @@
+diff --git a/.github/workflows/screener_missing.yml b/.github/workflows/screener_missing.yml
+new file mode 100644
+index 00000000..246f30dc
+--- /dev/null
++++ b/.github/workflows/screener_missing.yml
+@@ -0,0 +1,154 @@
++name: Screener accounts of the missing companies (by hand)
++
++# S420 (user, 1 January 2027: "first with Screener"; nothing before the launch): the yearly and quarterly accounts of every company we have
++# none of. Started by a person only: it has no schedule and nothing starts it. Its first choice is the dry run, which says what it would ask
++# for and asks for nothing. About 1,900 to 4,200 requests in all, at 1.5 seconds of pause: two to four runs of the 1,200 a run may make. What was
++# read is never asked for again. The first refusal (403, 429, a login page, a page that asks for a person) ends the run without a second try, what
++# was read is kept, the run ends red, and no later one goes on until it is started with go_on. Not on a Saturday: it waits in one line with the
++# weekly earnings job, as both write the same two stores, and GitHub lets only one run wait.
++# Who reads what it writes: the weekly earnings job starts from the two stores, and the tests on accounts read them (scripts/screener_missing.py).
++on:
++  workflow_dispatch:
++    inputs:
++      dry_run:
++        description: "Only say what would be asked for; nothing is asked"
++        type: boolean
++        default: true
++      parts:
++        description: "a: left the Nifty 500 since 2015; b: listed today; c: gone since 1997; d: gone, in no index"
++        type: choice
++        options: [abc, a, ab, abcd]
++        default: abc
++      pages:
++        description: "No company is begun after so many requests"
++        type: string
++        default: "1200"
++      go_on:
++        description: "Go on although the site stopped a read before"
++        type: boolean
++        default: false
++
++permissions:
++  contents: write
++
++concurrency:
++  group: screener-earnings
++  cancel-in-progress: false
++
++env:
++  # This job commits files the app pack carries: read the checkout, not the last published pack (S264 X00-014).
++  APP_PACK_OFF: "1"
++
++jobs:
++  read:
++    runs-on: ubuntu-latest
++    timeout-minutes: 170
++    env:
++      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
++      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
++      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
++      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
++      R2_BUCKET: ${{ secrets.R2_BUCKET }}
++    steps:
++      - uses: actions/checkout@v7
++
++      - uses: actions/setup-python@v7
++        with:
++          python-version-file: .python-version
++          cache: pip
++
++      - name: Install dependencies
++        run: pip install -r requirements.txt
++
++      # Pages are untrusted input: kept outside the checkout, read with python -I. Starts from the pages of the runs before.
++      - name: Ask for the companies that are left, or say which they are
++        env:
++          PYTHONPATH: .
++          PARTS: ${{ inputs.parts }}
++          PAGES: ${{ inputs.pages }}
++          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
++          GO_ON: ${{ inputs.go_on && '--go-on' || '' }}
++        run: |
++          # shellcheck disable=SC2086   # one flag or none each
++          python -I scripts/screener_missing.py ask --cache "$RUNNER_TEMP/missing" --parts "$PARTS" --pages "$PAGES" --from-r2 $DRY_RUN $GO_ON
++
++      # First of all, and also after a fault of the step above: what was read must not be asked for twice.
++      - name: Keep the pages
++        if: ${{ !cancelled() && !inputs.dry_run }}
++        env:
++          PYTHONPATH: .
++        run: |
++          if [ ! -f "$RUNNER_TEMP/missing/manifest.json" ]; then echo "No page was read"; exit 0; fi
++          python -I scripts/screener_pages_keep.py pack --cache "$RUNNER_TEMP/missing" --out "$RUNNER_TEMP/screener_missing_pages.parquet"
++          python scripts/r2_publish.py \
++            --skip-if-published \
++            --path "$RUNNER_TEMP/screener_missing_pages.parquet" \
++            --dataset fundamentals/screener_missing_pages \
++            --source screener_company_pages \
++            --key-root archive/fundamentals/screener_missing_pages \
++            --pipeline-version "screener_missing_v1"
++
++      - name: Check the pages and add their accounts to the two stores
++        if: ${{ !inputs.dry_run }}
++        env:
++          PYTHONPATH: .
++        run: |
++          python -I scripts/screener_missing.py build --cache "$RUNNER_TEMP/missing" --from-r2 \
++            --quarters screener_quarters.parquet --companies screener_companies.parquet
++
++      - name: Publish the quarters to R2
++        if: ${{ !inputs.dry_run && hashFiles('screener_quarters.parquet') != '' }}
++        env:
++          PYTHONPATH: .
++        run: |
++          python scripts/r2_publish.py \
++            --skip-if-published \
++            --path screener_quarters.parquet \
++            --dataset fundamentals/screener_quarters \
++            --source screener_company_quarters \
++            --key-root archive/fundamentals/screener_quarters \
++            --pipeline-version "screener_quarters_v1"
++
++      - name: Publish the yearly tables to R2
++        if: ${{ !inputs.dry_run && hashFiles('screener_companies.parquet') != '' }}
++        env:
++          PYTHONPATH: .
++        run: |
++          python scripts/r2_publish.py \
++            --skip-if-published \
++            --path screener_companies.parquet \
++            --dataset fundamentals/screener_companies \
++            --source screener_company_tables \
++            --key-root archive/fundamentals/screener_companies \
++            --pipeline-version "screener_companies_v1"
++
++      # Also after a fault: that the site stopped the read has to be kept.
++      - name: Commit and push the line of each company
++        if: ${{ !cancelled() && !inputs.dry_run }}
++        run: |
++          files=""
++          for f in data/reference/screener_missing.csv data/reference/screener_companies_read.json; do
++            if [ -f "$f" ]; then files="$files $f"; fi
++          done
++          if [ -z "$files" ]; then echo "Nothing to commit"; exit 0; fi
++          # shellcheck disable=SC2086   # $files is a list of paths
++          git add $files
++          # shellcheck disable=SC2086
++          bash scripts/commit_and_push.sh -m "chore(data): accounts of the missing companies [skip ci]" \
++            --what "the line of each company" \
++            $files
++
++      - name: How far it is
++        env:
++          PYTHONPATH: .
++          PARTS: ${{ inputs.parts }}
++        run: |
++          python -I scripts/screener_missing.py done --parts "$PARTS" | tee -a "$GITHUB_STEP_SUMMARY"
++
++      - name: End red where the site stopped the read
++        if: ${{ !cancelled() && !inputs.dry_run }}
++        run: |
++          if [ -f "$RUNNER_TEMP/missing/refused.txt" ]; then
++            echo "::error::$(cat "$RUNNER_TEMP/missing/refused.txt"). What was read is kept; start again with go_on only when you know why"
++            exit 1
++          fi
+diff --git a/data/membership_history.json b/data/membership_history.json
+index 68d5c421..3fd5cfb6 100644
+--- a/data/membership_history.json
++++ b/data/membership_history.json
+@@ -2171,6 +2171,35 @@
+             "HEGAM",
+             "INDIAGLYCO"
+           ]
++        },
++        {
++          "date": "2027-01-27",
++          "added": [
++            "HEGAM",
++            "INDIAGLYCO"
++          ],
++          "removed": [
++            "DHOOTTRANS",
++            "MILKYMIST"
++          ]
++        },
++        {
++          "date": "2027-01-29",
++          "added": [
++            "ZNEWCO"
++          ],
++          "removed": [
++            "ACI"
++          ]
++        },
++        {
++          "date": "2027-01-28",
++          "added": [
++            "ACI"
++          ],
++          "removed": [
++            "ZNEWCO"
++          ]
+         }
+       ]
+     },
+@@ -6647,6 +6676,15 @@
+           "removed": [
+             "HEGAM"
+           ]
++        },
++        {
++          "date": "2027-01-27",
++          "added": [
++            "HEGAM"
++          ],
++          "removed": [
++            "DHOOTTRANS"
++          ]
+         }
+       ]
+     },
+@@ -8353,6 +8391,33 @@
+           "removed": [
+             "INDIAGLYCO"
+           ]
++        },
++        {
++          "date": "2027-01-27",
++          "added": [
++            "INDIAGLYCO"
++          ],
++          "removed": [
++            "MILKYMIST"
++          ]
++        },
++        {
++          "date": "2027-01-29",
++          "added": [
++            "ZNEWCO"
++          ],
++          "removed": [
++            "ACI"
++          ]
++        },
++        {
++          "date": "2027-01-28",
++          "added": [
++            "ACI"
++          ],
++          "removed": [
++            "ZNEWCO"
++          ]
+         }
+       ]
+     },
+@@ -11744,6 +11809,15 @@
+           "removed": [
+             "HEGAM"
+           ]
++        },
++        {
++          "date": "2027-01-27",
++          "added": [
++            "HEGAM"
++          ],
++          "removed": [
++            "DHOOTTRANS"
++          ]
+         }
+       ]
+     },
+@@ -12771,6 +12845,15 @@
+           "removed": [
+             "INDIAGLYCO"
+           ]
++        },
++        {
++          "date": "2027-01-27",
++          "added": [
++            "INDIAGLYCO"
++          ],
++          "removed": [
++            "MILKYMIST"
++          ]
+         }
+       ],
+       "note": "Reconstructed from 2026-10-30 (the close that signals November) until the first list recorded here (2026-11-22): NSE launched the Nifty 1000 on 2026-11-12 (ind_prs12112026.pdf; base date 24 Sep 2007, reviewed each March and September) and first lists it in the daily index archive on 2026-11-16. Members on each earlier day are NSE's Nifty Total Market of that day plus the 250 NSE's first recorded list adds to it; that the 250 were the same then is an assumption no published list confirms. The Nov 2026 book, signalled at the 30 Oct close, uses a list not public until 16 Nov: label that month reconstructed, not recorded. Names the Total Market took in meanwhile that NSE's own notices place outside the Nifty 1000 are not carried (not_carried, with the notice). Owner, 21 Nov 2026 (S175); S196.",
+diff --git a/docs/DATA_CATALOGUE.md b/docs/DATA_CATALOGUE.md
+index 796080e3..70acf108 100644
+--- a/docs/DATA_CATALOGUE.md
++++ b/docs/DATA_CATALOGUE.md
+@@ -97,6 +97,8 @@ Each file's date, rule and writer are also in `src/core/datasets.py` (S248), whi
+ | `reference/screener_companies_read.json` | S359: where the one read of every company stands: the day, how many are left, why it was stopped (it then stays stopped until the workflow is started with `go_on`), the companies whose page has no such tables, and those whose group stopped filing and whose own page is still to be read (`alone`, 21 on 1 Jan 2027). Read by the next run | the same (`screener_companies.py every`) |
+ | R2 `fundamentals/screener_companies` | S359: every row of those tables ever read, with the columns the pages do not show (fixed assets, deposits, debtor days and so on), plus `superseded_on` as in the quarters: a figure that changed keeps its earlier reading with the day it was replaced. Parquet, about 2 KB a company. Read by the next week's run, which merges into it | the same (`r2_publish.py`) |
+ | R2 `fundamentals/screener_company_pages` | S359: the 1,644 company pages of the one read of 31 Dec 2026 and 1 Jan 2027 as they came, one row a page. Private: never a release file, never the repository. Read when a new table or a mended reader needs them (`scripts/screener_pages_keep.py unpack`) | `company_pages_once` on the building branch, once |
++| `reference/screener_missing.csv` | S420: one line for each company we had no accounts of and whose Screener.in page was asked for: `part` of the list (a: left the Nifty 500 since 2015; b: on NSE's list; c: gone, once in an index), the first and last year and how many years and quarters came, or `why_not`; `note` = years whose profit is not near that of their four quarters. Their accounts are in the two R2 stores above and not in the pages' two copies: those pages take the newest quarter that 6 of 10 companies of the file have, and nobody reads these each quarter. One that comes onto a list of the site is in the copies from the next Saturday. Not written before the launch. Read by `screener_missing.py` (`ask`, `done`) and by both weekly builds (`screener_earnings.not_for_the_pages`) | `screener_missing.yml`, started by hand only |
++| R2 `fundamentals/screener_missing_pages` | S420: the company pages of that read as they came, those of all runs in each revision. Private, as the one above. Read by the next run, which asks for none of them again, and when a mended reader builds the accounts anew | the same |
+ | R2 `events/nse_announcements` | S397: every announcement NSE's companies made since 2006 with its hour (symbol, ISIN, type, the first 300 letters, the file's name), for the hour a result became known: NSE's list of filed results holds the data file's hour, a session or more later in 10 of 27. Private. Read by the count of results days (S389) and the stock page's "after each result"; the other announcements are kept with it, since asking again would cost the same 1,500 requests | `announcements_once` on the building branch, once |
+ | R2 `fundamentals/nse_result_files` | S398: every line of the quarterly results as 1,538 companies filed them with NSE since March 2025 (about 9,500 files: element, period, part of a breakdown, value in rupees; the group's figures, the company's own where there is no group). For the parts our quarters add up under "other income": one-offs, sold businesses, part-held companies, regulators' entries, and what belongs to the owners. Private. Read by `scripts/collect_result_parts.py`, which made `reference/nse_result_parts.csv` of it; also holds the segments and balance sheets | `result_files_once` on the building branch, once |
+ | R2 `fundamentals/nse_owner_files` | S400: every line of the newest ownership filing of each company (about 1,450 since October 2026): each promoter by name, part and kind, who stands behind it, the large public holders; no tax number. Private: people's names are in it. Read by `scripts/build_owner_kinds.py build` for the first filling of `reference/nse/owner_kinds.csv`, and again if its rules change | `owner_files_once` on the building branch, once |
+diff --git a/docs/DATA_DICTIONARY.md b/docs/DATA_DICTIONARY.md
+index 42f26000..dc051d70 100644
+--- a/docs/DATA_DICTIONARY.md
++++ b/docs/DATA_DICTIONARY.md
+@@ -122,6 +122,7 @@ change, from a clone with that history; do not edit by hand. What each dataset m
+ | `data/highest_close.json` | not yet written |  |  | nse_long_prices, first in its run after S389 is merged |
+ | `data/index_funds.json` | not yet written |  |  | nse_long_prices, first in its run after S389 is merged |
+ | `data/reference/nse/total_market_notices.json` | not yet written |  |  | nse_reference_sync and daily_sync, first in their run after S330 is merged |
++| `data/reference/screener_missing.csv` | not yet written |  |  | screener_missing, started by hand after the launch (S420) |
+ | `data/rule_on_past_prices.json` | not yet written |  |  | backtest_reference, first in its run after S389 is merged |
+ | `data/track_record_shadow_best_mix.json` | not yet written |  |  | monthly_track_record, first in the freeze of Feb 2027 (its first month, Jan 2027) |
+ | `data/track_record_shadow_long20.json` | not yet written |  |  | monthly_track_record, first in the freeze of Feb 2027 (its first month, Jan 2027) |
+diff --git a/docs/archive/S420_READER_2027-01-02.md b/docs/archive/S420_READER_2027-01-02.md
+new file mode 100644
+index 00000000..dd9db767
+--- /dev/null
++++ b/docs/archive/S420_READER_2027-01-02.md
+@@ -0,0 +1,52 @@
++# S420: the read of the accounts we have not, made ready
++
++2 January 2027. Nothing was downloaded and nothing was started. The program is `scripts/screener_missing.py`, its workflow `screener_missing.yml` (by hand only, and
++its first choice is the dry run). It uses the weekly job's read, reader and stores (S359); what is new is the list, the limit of pages, the checks and the count.
++
++## The list
++
++| Part | Companies | Requests | Minutes at 1.5 s of pause and 1 s a page |
++|---|---:|---:|---:|
++| a: in the Nifty 500 since June 2015, no longer on NSE's list | 83 | 166 to 383 | 7 to 16 |
++| b: on NSE's list, no accounts here | 1,148 | 1,148 to 2,296 (near 1,230 if 7 in 100 need a second page, as in S359) | 48 to 96 |
++| c: once in an index since 1997, no longer on NSE's list | 308 | 616 to 1,516 | 26 to 63 |
++| All | 1,539 | 1,930 to 4,195 | 80 to 175: two to four runs of 1,200 |
++
++How the old counts come to these. **108** codes left the Nifty 500 and have no accounts: 83 companies are gone, 21 we have under a newer code (Tide Water Oil is Veedol), 4 are on
++NSE's list (in b). **1,151** codes of NSE's list: three are a second kind of share of a company that is there already (`FELDVR`, `GATECHDVR`, `JISLDVREQS`). **557** older codes of the two
++price files (557 + 1,151 = 1,708): 104 companies we have, 43 are in b, 83 are a and 308 are c. Every code of every index since 1997 comes to a company we have or to one on the list
++(a test holds this). Mergers are not followed: HDFC had accounts of its own until 2023. Fourteen renames that no file had are in `SAME`, each found by the same name in NSE's own lists.
++
++A part **d** is made but not asked for unless `--parts abcd`: 392 shares traded on NSE between 2011 and 2021 in no index we hold; of 315 we have no name, so no check that a page is theirs.
++
++## What the site can give, and what not
++
++Of the 83, an earlier job saw the page of 66 on the site; 17 had to be looked up elsewhere and are likely not there: ALBK, ANDHRABANK, BHARATFIN, CAIRN, CORPBANK, DALMIABHA, DENABANK,
++GEOMETRIC, GRUH, LAKSHVILAS, MINDTREE, MYSOREBANK, ORIENTBANK, RASOYPR, SBBJ, SYNDIBANK, VIJAYABANK. Without them the most this read can reach is 484, 485, 488, 490 and 492 of the 500 in the
++Junes of 2015 to 2019, and 499 or 500 after. **So 495 in every June needs the second source for some of them.** Today: 405, 418, 433, 444, 464, 485, 488, 491, 499, 500, 500, 500.
++
++A page holds about twelve years. Read before the results of March 2027 are in (May), a company's first year is most often March 2015; read later, March 2016.
++
++## How it was tried
++
++On a stand-in of the site on 127.0.0.1 with pages made from our own accounts: smallest time between two requests 1.50 seconds; 429, 403, a login page and a captcha each ended the run at once,
++the next start asked for nothing until `--go-on`, and then it went on with the company that was refused. The whole list without the pause: 1,200 requests and stop, the next run took the
++rest, 2,120 in all, no address twice. Built into copies of the two stores: 1,538 companies grew to 2,974, the 35,376 earlier rows stayed as they were. Pages to a stand-in of R2 and back. The 41 tests
++in `tests/test_s420_missing.py` hold this. **Not tried:** the check of a page's name on the site's real pages (the repository has no whole one; step 1 below does it).
++
++Yearly profit against its four quarters: of 2,354 years we hold of 1,207 companies 98.5 in 100 are within 3 crore and 5%. The others are real (a year set right later), so it is a note, not a bar.
++
++## To start, in this order, after the launch
++
++1. No request: `screener_pages_keep.py unpack --from-r2 --cache X`, then `screener_missing.py check --cache X`. The 1,644 pages we keep must nearly all pass; if the name rule fails, mend `name_on` first.
++2. The workflow as it stands (dry run): its log is the list of addresses.
++3. The same with `dry_run` off, parts `abc`, 1,200 pages. Not on a Saturday (the weekly job writes the same stores) and not while the nightly walk of prices asks the same site. Again until it says that
++   every company has been read: two to four times, one a day.
++4. Its last step prints the count. Those with a line "why not" go to the second source, the 17 above first.
++
++## Decisions for the user
++
++- Part d: our advice is no; no test of ours can hold those shares.
++- The added companies are not read again each quarter and do not stand in the files of the pages. 1,100 of them in the file would hold every page at the quarter they were read in (`profits.py` takes the newest
++  quarter that 6 of 10 companies have). One that comes onto a list of the site is there from the next Saturday, without a visit.
++- Each run leaves a full copy of the raw pages on R2. After the last run one is enough.
+diff --git a/scripts/data_dictionary.py b/scripts/data_dictionary.py
+index 7971d624..cecf7e19 100644
+--- a/scripts/data_dictionary.py
++++ b/scripts/data_dictionary.py
+@@ -233,6 +233,7 @@ def due_files() -> dict[str, str]:
+                     f"(its first month, {shadow.inception.strftime('%b %Y')})")
+     for name in ("screener_companies.csv", "screener_companies_read.json"):
+         out[f"data/reference/{name}"] = "screener_earnings, first in the run after S359 is merged; every company from 9 Jan 2027"
++    out["data/reference/screener_missing.csv"] = "screener_missing, started by hand after the launch (S420)"
+     # the nightly files of the new pages (S389): each is written the first time its job runs after the merge
+     for name, job in (("results_days.csv", "results_calendar"), ("closes_beside.csv", "nse_long_prices"), ("highest_close.json", "nse_long_prices"),
+                       ("index_funds.json", "nse_long_prices"), ("rule_on_past_prices.json", "backtest_reference"), ("strong_by_size.csv", "momentum_health")):
+diff --git a/scripts/screener_companies.py b/scripts/screener_companies.py
+index 74a0ba03..455f5317 100644
+--- a/scripts/screener_companies.py
++++ b/scripts/screener_companies.py
+@@ -221,7 +221,7 @@ def build(caches: list[str], store: str, from_r2: bool, csv: str = PAGES_CSV, to
+     replaced = out[out["superseded_on"].astype(str) == day.isoformat()]
+     print(f"{new['symbol'].nunique()} companies read, {out['symbol'].nunique()} held; {len(replaced)} row(s) of {replaced['symbol'].nunique()} changed since they were read last")
+     company.write(out, store, day.isoformat())
+-    show = company.for_pages(out)
++    show = company.for_pages(out[~out["symbol"].isin(weekly.not_for_the_pages(listed))])
+     show.to_csv(csv, index=False, float_format="%.10g")
+     print(f"wrote {store} ({len(out)} rows, {os.path.getsize(store) / 1024:.0f} KB) and {csv} ({len(show)} rows, {os.path.getsize(csv) / 1024:.0f} KB)")
+     return 0
+diff --git a/scripts/screener_earnings.py b/scripts/screener_earnings.py
+index 8fb6738c..27e18345 100644
+--- a/scripts/screener_earnings.py
++++ b/scripts/screener_earnings.py
+@@ -206,23 +206,32 @@ def _save(cache: str, symbol: str, kind: str, text: str) -> None:
+ 
+ REFUSED = "refused.txt"
+ PERSON = re.compile(r"captcha|cf-chl|<title>\s*just a moment|unusual traffic|too many requests", re.I)
++LOGIN = re.compile(r"""<input[^>]*type=["']?password|<title>\s*(?:log ?in|sign ?in|register)\b""", re.I)     # S420: a page of the site that wants a name and a password
+ 
+ 
+ def once(url: str, **kw) -> requests.Response:
+     """requests.get for the read of every company (S359): the first refusal ends the run, without a second try. A refusal is
+-    HTTP 403 or 429, or a page that asks for a person in the place of the company's."""
++    HTTP 403 or 429, or a page that asks for a person or for a login in the place of the company's."""
+     resp = requests.get(url, **kw)
+     if resp.status_code in (403, 429):
+         raise Blocked(f"HTTP {resp.status_code} on {url}, not tried again")
+     if 'id="top"' not in resp.text and PERSON.search(resp.text):
+         raise Blocked(f"a page that asks for a person on {url}")
++    if 'id="top"' not in resp.text and (LOGIN.search(resp.text) or re.search(r"/(?:login|register)/", getattr(resp, "url", None) or "")):
++        raise Blocked(f"a page that asks for a login on {url}")
+     return resp
+ 
+ 
+-def _consolidated_path(symbol: str, name: str, ids: dict[str, str], pause: float, get=requests.get) -> tuple[str, requests.Response | None]:
+-    """The consolidated page, found by symbol, then the id map's other ticker, then a name search."""
+-    path = f"/company/{quote(symbol, safe='')}/consolidated/"
+-    resp = _get(BASE + path, get, pause)
++def _consolidated_path(symbol: str, name: str, ids: dict[str, str], pause: float, get=requests.get, tries=()) -> tuple[str, requests.Response | None]:
++    """The consolidated page, found by symbol (or by `tries`, the codes the site may have it under, in order: S420), then the id map's other
++    ticker, then a name search."""
++    for n, code in enumerate(tries or [symbol]):
++        if n:
++            time.sleep(pause)
++        path = f"/company/{quote(code)}/consolidated/"
++        resp = _get(BASE + path, get, pause)
++        if resp is None or resp.status_code != 404:
++            break
+     if resp is not None and resp.status_code == 404:
+         twins = sorted(s for s, i in ids.items() if ids.get(symbol) and i == ids[symbol] and s != symbol)
+         found = None
+@@ -244,11 +253,12 @@ def _consolidated_path(symbol: str, name: str, ids: dict[str, str], pause: float
+ 
+ 
+ def fetch(cache: str, pause: float, limit: int | None, symbols: list[str], labels: dict[str, str], newest: str,
+-          get=requests.get, minutes: float | None = None) -> str | None:
++          get=requests.get, minutes: float | None = None, pages: int | None = None, tries: dict[str, list[str]] | None = None) -> str | None:
+     """Each of `symbols` not yet in the cache's manifest: its consolidated page, and its standalone page when the
+     consolidated one has no table, mixes in standalone quarters or stopped before `newest` (``stale``; its accounts: ``stopped``). `labels`
+     (symbol -> company name) is for the name search when the symbol finds no page. `get`: `once` for the read of every
+-    company; `minutes`: no page is begun after so many. Answers why the site stopped the run, None when it did not."""
++    company; `minutes`: no page is begun after so many; `pages`: no company is begun after so many requests; `tries`: the codes a company's page
++    is asked for under, where its own is not the only one (S420). Answers why the site stopped the run, None when it did not."""
+     os.makedirs(cache, exist_ok=True)
+     if os.path.exists(os.path.join(cache, REFUSED)):
+         os.remove(os.path.join(cache, REFUSED))
+@@ -259,13 +269,21 @@ def fetch(cache: str, pause: float, limit: int | None, symbols: list[str], label
+     if limit:
+         todo = todo[:limit]
+     print(f"{len(todo)} to fetch, {len(manifest)} cached", flush=True)
+-    began, refused = time.monotonic(), None
++    began, refused, asked = time.monotonic(), None, 0
++
++    def counted(url, **kw):
++        nonlocal asked
++        asked += 1
++        return get(url, **kw)
+     try:
+         for n, sym in enumerate(todo, 1):
+             if minutes is not None and time.monotonic() - began > minutes * 60:
+                 print(f"{minutes:g} minutes are over: {len(todo) - n + 1} company page(s) are left for the next run", flush=True)
+                 break
+-            path, resp = _consolidated_path(sym, labels.get(sym, ""), ids, pause, get)
++            if pages is not None and asked >= pages:
++                print(f"{asked} requests were made: {len(todo) - n + 1} companies are left for the next run", flush=True)
++                break
++            path, resp = _consolidated_path(sym, labels.get(sym, ""), ids, pause, counted, *([tries[sym]] if tries and sym in tries else []))
+             entry = {"consolidated_url": BASE + path, "status": resp.status_code if resp is not None else None, "read": date.today().isoformat()}
+             parsed = None
+             if resp is not None and resp.status_code == 200:
+@@ -275,7 +293,7 @@ def fetch(cache: str, pause: float, limit: int | None, symbols: list[str], label
+             if resp is not None and resp.status_code == 200 and (parsed is None or parsed.mixed() or stale(parsed, newest) or stopped(parse_company(resp.text).rows, newest)):
+                 time.sleep(pause)
+                 url = resp.url.replace("/consolidated/", "/")
+-                alone = _get(url, get, pause)
++                alone = _get(url, counted, pause)
+                 entry["standalone_url"] = url
+                 entry["standalone_status"] = alone.status_code if alone is not None else None
+                 if alone is not None and alone.status_code == 200:
+@@ -445,6 +463,16 @@ def earnings(quarters: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
+ 
+ 
+ R2_DATASET = "fundamentals/screener_quarters"   # the full history; the repo keeps the pages' copy only
++MISSING_CSV = os.path.join(ROOT, "data", "reference", "screener_missing.csv")      # S420: the companies read beyond the site's lists
++
++
++def not_for_the_pages(keep: set[str], path: str | None = None) -> set[str]:
++    """The companies scripts/screener_missing.py read into the stores that no list of the site has (`keep`): they stay out of the pages' two copies.
++    The new pages take the newest quarter that 6 of 10 companies of the file have (src/newlook/lib/profits.py quarter_of), and nobody reads these
++    companies again each quarter: with 1,100 of them in the file all pages would stand at the quarter they were read in. One that comes onto a list
++    is in `keep` and so in the copies, with all it has in the store."""
++    path = path or MISSING_CSV
++    return set(pd.read_csv(path, usecols=["code"], dtype=str, keep_default_na=False)["code"]) - set(keep) if os.path.exists(path) else set()
+ 
+ 
+ def read_store(path: str | None, from_r2: bool, quarters_csv: str) -> pd.DataFrame | None:
+@@ -552,6 +580,7 @@ def build(cache: str, quarters_csv: str = QUARTERS_CSV, earnings_csv: str = EARN
+         print(f"wrote {store} ({os.path.getsize(store) / 1024:.0f} KB, every quarter kept)")
+     # The pages' copy: the quarters the Stock page and the Indices build can use (13 back), not the whole history.
+     now = plain_zero(current_rows(quarters))
++    now = now[~now["symbol"].isin(not_for_the_pages(keep))]
+     now[now["quarter_end"] >= since].to_csv(quarters_csv, index=False, quoting=csv.QUOTE_MINIMAL)
+     out, notes = earnings(now)
+     out = publishable(out)
+diff --git a/scripts/screener_missing.py b/scripts/screener_missing.py
+new file mode 100644
+index 00000000..101f0c32
+--- /dev/null
++++ b/scripts/screener_missing.py
+@@ -0,0 +1,539 @@
++"""The yearly and quarterly accounts of every company we have none of: who they are, the read of their pages, and how far it is (S420).
++
++User, 1 January 2027: "first with Screener", and "All websites we have permission ... let's focus on launch": nothing is asked for before the
++launch. Started by hand only (.github/workflows/screener_missing.yml); its first choice there is the dry run.
++
++    python -I scripts/screener_missing.py list [--csv FILE]                      # who is missing, and why each is on the list
++    python -I scripts/screener_missing.py done                                   # how far it is: the lists, and the Nifty 500 of each June
++    python -I scripts/screener_missing.py ask   --cache DIR --dry-run            # what a run would ask for; asks for nothing
++    python -I scripts/screener_missing.py ask   --cache DIR --pages 1200 --from-r2
++    python -I scripts/screener_missing.py build --cache DIR --quarters Q.parquet --companies C.parquet --from-r2
++    python -I scripts/screener_missing.py check --cache DIR                      # the checks alone, on any pages kept (screener_pages_keep.py unpack)
++
++The list has three parts, in this order, each company once, under the code it had last (``follow``):
++    a   in the Nifty 500 on a day since the end of June 2015, no longer listed on NSE: most Junes first, for a test from 2015 lacks them most
++    b   listed on NSE today; those of the Nifty 500 since 2015 first, then those of any other index
++    c   in an index we hold the lists of since 1997, no longer listed, the last to go first
++A fourth, ``d``, is read only when it is asked for (``--parts abcd``): traded on NSE between 2011 and 2021 and in none of our indices.
++
++The read itself is the weekly job's (screener_earnings.fetch): one page at a time, 1.5 seconds of pause or more, and the first refusal (HTTP
++403 or 429, a login page, a page that asks for a person) ends it without a second try. The refusal is written where the read of every company
++(screener_companies.py) has it too, one site, one stop: no such read goes on until a person says so (``--go-on``). The pages are kept on R2 as
++they came (``PAGES``, screener_pages_keep.py); what is kept is never asked for again, and a mended reader builds from them without the site.
++
++Writes: both stores of accounts on R2, in the form they have (``fundamentals/screener_companies``, ``fundamentals/screener_quarters``), and
++data/reference/screener_missing.csv: a line for each company asked for, with the years and quarters it brought or why it has none. The pages'
++two copies of the accounts do not grow: their rules count the companies in the file (screener_earnings.not_for_the_pages says which and why). A
++company that comes onto a list of the site is in them from the next Saturday on, with all its years, and nothing has to be changed for it.
++"""
++from __future__ import annotations
++
++import argparse
++import difflib
++import json
++import os
++import re
++import sys
++from collections import Counter, defaultdict
++from dataclasses import dataclass, field
++from datetime import date
++from urllib.parse import unquote
++
++import pandas as pd
++
++ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++if ROOT not in sys.path:
++    sys.path.insert(0, ROOT)
++
++from scripts import screener_companies as companies  # noqa: E402
++from scripts import screener_earnings as weekly  # noqa: E402
++from scripts import screener_pages_keep as keep  # noqa: E402
++from src.engine.index_universe import all_ever_members, index_history  # noqa: E402
++from src.engine.membership import load_history, members_on  # noqa: E402
++from src.loaders import nse_identity  # noqa: E402
++from src.loaders import screener_company as company  # noqa: E402
++from src.loaders.screener_quarters import _DATE_KEY, _ROW, _text, read_manifest  # noqa: E402
++
++PAGES = "fundamentals/screener_missing_pages"           # R2: the raw pages of this read, all of them in each revision
++OUT = weekly.MISSING_CSV
++COLUMNS = ["code", "company", "part", "asked", "years_from", "years_to", "years", "quarters", "why_not", "note"]
++REBUILD = os.path.join(ROOT, "nse_index_rebuild")
++REFERENCE = os.path.join(ROOT, "data", "reference")
++JUNES = [y for y in range(2015, date.today().year + 1) if date(y, 6, 30) <= date.today()]
++ENOUGH = 495                        # of the 500, each June (user, 1 January 2027)
++PAGE_SECONDS = 1.0                  # what a page takes beside the pause, measured on 31 December 2026 (screener_companies.py)
++NO_ANSWER = "no answer"             # how the line of a company begins that is asked for again
++# The same company under another code, which no list of changes has: the same name in NSE's own lists, the one gone before the other came. Two of
++# them (MCDOWELL, TVSELEC) were merged into an empty company that took their name. The last four are a second kind of share, which has the
++# accounts of the first; the page of one of them was read on 31 December 2026 and has none.
++SAME = {"BINANIZINC": "BILVYAPAR", "DIGJAM": "DIGJAMLMTD", "ELGIRUBBER": "ELGIRUBCO", "FUTUREVENT": "FCONSUMER", "HTMT": "NDLVENTURE", "IPRINGS": "IPRINGLTD",
++        "LLOYDMETAL": "LLOYDSME", "MCDOWELL": "UNITDSPR", "SPSL": "AJMERA", "SRIADIKARI": "AQYLON", "STDIND": "SIL", "STERLITIND": "STER", "SUMMIT": "SUMMITSEC", "TVSELEC": "TVSELECT",
++        "FELDVR": "FEL", "GATECHDVR": "GATECH", "JISLDVREQS": "JISLJALEQS", "TATAMTRDVR": "TMPV"}
++
++
++# ── who is missing ────────────────────────────────────────────────────────────
++
++@dataclass
++class Missing:
++    code: str
++    part: str                                               # "a", "b", "c" or "d"
++    why: str
++    names: list[str] = field(default_factory=list)          # every name we know it by, the last one first
++    tries: list[str] = field(default_factory=list)          # the addresses to try, in order, before a search by name
++
++
++def _table(*path: str) -> pd.DataFrame:
++    return pd.read_csv(os.path.join(*path), dtype=str, keep_default_na=False, encoding="latin1" if path[-1] == "namechange.csv" else "utf-8", skipinitialspace=True)
++
++
++def with_accounts(csv: str = companies.PAGES_CSV) -> dict[str, list[str]]:
++    """The ends of the years of results each company has, oldest first."""
++    t = pd.read_csv(csv, usecols=["symbol", "part", "period_end", "months"])
++    t = t[(t["part"] == "accounts") & t["months"].notna()]
++    return t.sort_values("period_end").groupby("symbol")["period_end"].apply(list).to_dict()
++
++
++def listed() -> dict[str, str]:
++    """NSE's list of today: code -> name."""
++    t = _table(REFERENCE, "nse", "equity_l.csv")
++    return dict(zip(t["SYMBOL"].str.strip(), t["NAME OF COMPANY"].str.strip()))
++
++
++def endings() -> pd.DataFrame:
++    """How the shares that are gone went: code, how, continues_as, last_trade."""
++    both = [_table(REBUILD, "pre2010", "endings.csv"), _table(REBUILD, "endings_2010.csv")]
++    return pd.concat(both, ignore_index=True)[["company", "last_trade", "how", "continues_as"]].drop_duplicates("company", keep="last").set_index("company")
++
++
++class Codes:
++    """Every code of a company brought to the one it had last. A change of code, a new share after a reconstruction and the same security by its
++    ISIN are one company; a merger is not: the company that went had accounts of its own, and a test of those years needs them."""
++
++    def __init__(self, stop: set[str]):
++        self.stop = stop            # at a code listed today, or one we have accounts of, there is nothing more to follow
++        same, gone = nse_identity.resolve(), endings()
++        gone = gone[(gone["continues_as"] != "") & (gone["how"] != "merged")]
++        with open(os.path.join(ROOT, "data", "nse_prices", "notes.json"), encoding="utf-8") as fh:
++            own = json.load(fh)["renames"]
++        old, early = _table(REBUILD, "shares", "old_tickers.csv"), {}
++        for r in _table(REBUILD, "pre2010", "names.csv").itertuples():
++            codes = r.nse_tickers.split()
++            early.update({c: r.ticker_in_2010_list or codes[-1] for c in codes if c != (r.ticker_in_2010_list or codes[-1])})
++        self.steps = [dict(zip(same["old"], same["new"])), {o: n["new_symbol"] for o, n in own.items()},
++                      {o: n["new_symbol"] for o, n in (load_history().get("aliases") or {}).items()}, gone["continues_as"].to_dict(), dict(zip(old["old"], old["today"])), early, SAME]
++
++    def follow(self, code: str) -> str:
++        code = SAME.get(code, code)
++        seen = [code]
++        while code not in self.stop and (to := next((m[code] for m in self.steps if m.get(code) and m[code] not in seen), None)):
++            code = to
++            seen.append(code)
++        return code
++
++
++def names_known() -> dict[str, list[str]]:
++    """Every name of each code in the files of the repository, for the search and to know a page by; NSE's last name first."""
++    out: dict[str, list[str]] = defaultdict(list)
++
++    def add(codes, names) -> None:
++        for c, n in zip(codes, names):
++            n = " ".join(str(n).split())
++            if n and n not in out[str(c).strip()]:
++                out[str(c).strip()].append(n)
++    changed = _table(REFERENCE, "nse", "namechange.csv").iloc[:, :4].set_axis(["code", "old", "new", "day"], axis=1)
++    changed = changed.assign(day=pd.to_datetime(changed["day"], format="%d-%b-%Y", errors="coerce")).sort_values("day", ascending=False, kind="stable")
++    add(changed["code"], changed["new"])
++    for path, code, name in ((("historical_industries.csv",), "NSE_SYMBOL", "COMPANY_NAME"), (("nse", "symbolchange.csv"), "NEW SYMBOL", "NAME OF THE COMPANY"),
++                             (("nse", "symbolchange.csv"), "OLD SYMBOL", "NAME OF THE COMPANY")):
++        t = pd.read_csv(os.path.join(REFERENCE, *path), dtype=str, keep_default_na=False, encoding="latin1").rename(columns=str.strip)
++        add(t[code], t[name])
++    for path, code, name in ((("events_raw.csv",), "symbol", "company"), (("reference", "inclexcl_crosscheck.csv"), "symbol", "nse_name")):
++        t = _table(REBUILD, *path)
++        add(t[code], t[name])
++    early = _table(REBUILD, "pre2010", "names.csv")
++    add(*zip(*((c, n) for cs, n in zip(early["nse_tickers"], early["name"]) for c in cs.split())))
++    add(changed["code"], changed["old"])
++    return out
++
++
++def addresses() -> dict[str, list[str]]:
++    """Code -> where else the site has or may have the page: the address once seen (historical_industries.csv), then the company's code on BSE."""
++    out: dict[str, list[str]] = defaultdict(list)
++    seen = _table(REFERENCE, "historical_industries.csv")
++    for code, page in zip(seen["NSE_SYMBOL"], seen["SOURCE_URL"].str.extract(r"screener\.in/company/((?:id/)?[^/]+)/")[0]):
++        if isinstance(page, str):
++            out[code].append(page)
++    bse = _table(REBUILD, "archive", "bse_codes.csv")
++    for r in bse.assign(rows=pd.to_numeric(bse["rows"])).sort_values("rows", ascending=False).itertuples():
++        out[r.company].append(r.code)
++    return out
++
++
++def _spells(history: dict, since: str) -> set[str]:
++    """Every code an index had on a day since `since`."""
++    days = [since, *(c["date"] for c in history["changes"] if c["date"] > since)]
++    return set().union(*(members_on(history, d) or set() for d in days))
++
++
++def wanted(parts: str = "abc", have: set[str] | None = None) -> list[Missing]:
++    """The list, in the order of the read."""
++    now, have = listed(), set(with_accounts()) if have is None else have
++    codes, gone, five = Codes(set(now) | have), endings(), index_history("nifty_500")
++    junes = Counter(k for y in JUNES for k in {codes.follow(s) for s in members_on(five, f"{y}-06-30")})
++    of_500 = {codes.follow(s) for s in _spells(five, f"{JUNES[0]}-06-30")}
++    lives = _table(REBUILD, "pre2010", "lives.csv")
++    all_codes = all_ever_members() | set(lives["company"])
++    index = {codes.follow(s) for s in all_codes}
++    before: dict[str, list[str]] = defaultdict(list)        # a company's other codes: its names stand under those too
++    isin = nse_identity.isin_history()
++    isin = isin[isin["isin"].str.match(r"IN[E9].{4}01") & ~isin["symbol"].str.contains("DVR")]        # shares; no fund, right or second kind of share
++    for s in sorted(all_codes | set(isin["symbol"])):
++        before[codes.follow(s)].append(s)
++    last = {**dict(zip(lives["company"], lives["last_trade"])), **{s: str(d)[:10] for s, d in isin.groupby("symbol")["last"].max().items()}, **gone["last_trade"].to_dict()}
++    last_of = {k: max((last[s] for s in [k, *before[k]] if last.get(s)), default="") for k in before}
++    names, known, ends = names_known(), addresses(), {"2009-12-31", str(isin["last"].max())[:10]}      # the last days of two of the files: no end of trading
++
++    def one(part: str, k: str, why: str) -> Missing:
++        own = [k, *(s for s in before[k] if s != k)]
++        called = list(dict.fromkeys([*([now[k]] if k in now else []), *(n for s in own for n in names.get(s, []))]))
++        also = [] if k in now else [a for s in own for a in known.get(s, []) if a not in now and a not in have]        # the page of a company we have or ask for anyway is not its own
++        tries = list(dict.fromkeys([*(a for a in also if not a.isdigit()), k, *(a for a in also if a.isdigit())]))[:3]
++        return Missing(k, part, why, called, tries)
++
++    def left(k: str) -> str:
++        how = next((gone["how"][s] for s in [k, *before[k]] if s in gone.index), "not on NSE's list today")
++        return how + (f", {'still traded' if last_of[k] in ends else 'last traded'} {last_of[k]}" if last_of[k] else "")
++
++    def in_500(k: str) -> str:
++        return f"in the Nifty 500 on {junes[k]} of {len(JUNES)} Junes since {JUNES[0]}" if junes[k] else f"in the Nifty 500 between two Junes since {JUNES[0]}"
++    out, lacking = [], (of_500 | index | set(before)) - have - set(now)
++    if "a" in parts:
++        out += [one("a", k, f"{in_500(k)}; {left(k)}") for k in sorted(lacking & of_500, key=lambda k: (-junes[k], k))]
++    if "b" in parts:
++        out += [one("b", k, "listed on NSE" + (f"; {in_500(k)}" if k in of_500 else "; once in an index" if k in index else ""))
++                for k in sorted(set(now) - have - set(SAME), key=lambda k: (k not in of_500, -junes[k], k not in index, k))]
++    for part, group, why in (("c", index, "once in an index"), ("d", set(before) - index, "traded on NSE after 2010, in no index we hold")):
++        if part in parts:
++            out += [one(part, k, f"{why}; {left(k)}") for k in sorted(sorted((lacking & group) - of_500), key=lambda k: last_of[k], reverse=True)]
++    return out
++
++
++# ── the read ──────────────────────────────────────────────────────────────────
++
++def pages_of(m: Missing) -> tuple[int, int]:
++    """How many requests a company needs, the fewest and the most. One listed today has its page under its own code (679 of 679 of these looked up
++    for nse_classification.csv), and 7 in 100 need the page of the company alone too. One that is gone has accounts that ended, so that second
++    page is always looked at, and one that is not found under its codes is looked for by its name."""
++    return (1, 2) if m.part == "b" else (2, len(m.tries) + (3 if m.names else 1))
++
++
++def minutes_of(requests: float, pause: float) -> float:
++    return requests * (pause + PAGE_SECONDS) / 60
++
++
++def unpack_kept(cache: str) -> None:
++    """The pages of the runs before, from R2. None there yet is the first run; any other fault stops the run, for it would ask for all again."""
++    os.makedirs(cache, exist_ok=True)
++    try:
++        keep.unpack(keep.from_r2(os.path.join(cache, "pages.parquet"), PAGES), cache)
++    except FileNotFoundError:
++        print(f"R2 {PAGES}: nothing kept yet, the first run")
++
++
++def answered(cache: str) -> dict:
++    """The manifest of a cache without the companies that gave no answer (a fault of the line, a 5xx): those are asked for again."""
++    got = read_manifest(cache) if os.path.exists(os.path.join(cache, "manifest.json")) else {}
++    return {s: e for s, e in got.items() if e.get("status") in (200, 404)}
++
++
++def read_out(path: str = OUT) -> pd.DataFrame:
++    if not os.path.exists(path):
++        return pd.DataFrame(columns=COLUMNS)
++    return pd.read_csv(path, dtype={"years": "Int64", "quarters": "Int64"}, keep_default_na=False, na_values={"years": [""], "quarters": [""]})
++
++
++def ask(cache: str, todo: list[Missing], pages: int, minutes: float, pause: float, *, dry_run: bool = False, go_on: bool = False, from_r2: bool = False,
++        today: date | None = None, state_path: str = companies.STATE, out: str = OUT, get=None) -> int:
++    day, pause = today or date.today(), max(pause, 1.5)
++    state = companies.read_state(state_path)
++    if state.get("refused") and not go_on:
++        print(f"::{'warning' if dry_run else 'error'}::The site stopped the last read on {state.get('day')} ({state['refused']}). It goes on only when a person says so (go_on); nothing asked")
++        if not dry_run:
++            return 1
++    if from_r2:
++        unpack_kept(cache)
++    got, told = answered(cache), read_out(out)
++    told = set(told.loc[~told["why_not"].str.startswith(NO_ANSWER), "code"])
++    if lost := told - set(got):
++        print(f"::{'warning' if dry_run else 'error'}::{len(lost)} companies were read before and their pages are not in {cache}: start from R2 (--from-r2), or they would be asked for again")
++        if not dry_run:
++            return 1
++    left = [m for m in todo if m.code not in got and m.code not in told]
++    few, most = (sum(n) for n in zip(*(pages_of(m) for m in left))) if left else (0, 0)
++    print(f"{len(todo)} companies on the list ({', '.join(f'{p} {n}' for p, n in Counter(m.part for m in todo).items())}), {len(todo) - len(left)} read, {len(left)} left: "
++          f"{few} to {most} requests, {minutes_of(few, pause):.0f} to {minutes_of(most, pause):.0f} minutes at {pause:g} s of pause; this run: {pages} requests or {minutes:g} minutes at most")
++    if dry_run:
++        asks = 0
++        for n, m in enumerate(left, 1):
++            if asks >= pages:
++                print(f"... and {len(left) - n + 1} more in later runs")
++                break
++            asks += pages_of(m)[0]
++            print(f"{n:5d} {m.part} {m.code}: " + ", else ".join(f"{weekly.BASE}/company/{a}/consolidated/" for a in m.tries) + (f", else by the name {m.names[0]}" if m.names else "") + f" ({m.why})")
++        print("A dry run: nothing was asked for")
++        return 0
++    if not left:
++        print("Every company of the list has been read")
++        return 0
++    os.makedirs(cache, exist_ok=True)
++    weekly._dump_json(got, os.path.join(cache, "manifest.json"))
++    refused = weekly.fetch(cache, pause, None, [m.code for m in left], {m.code: m.names[0] for m in left if m.names}, weekly.filed_quarter(day), get=get or weekly.once,
++                           minutes=minutes, pages=pages, tries={m.code: m.tries for m in left})
++    if refused or state.get("refused"):
++        companies.write_state(state_path, {**state, "day": day.isoformat(), "refused": refused})
++    more = len(answered(cache)) - len(got)
++    print(f"{more} companies read in this run, {len(left) - more} left")
++    if refused:
++        print(f"::error::The site stopped the read: {refused}. No read goes on until a person says so (go_on)")
++    return 0
++
++
++# ── what a page must be before its figures count ──────────────────────────────
++
++_CRORE = re.compile(r"rs\.?\s*crore", re.I)
++_H1, _TITLE = (re.compile(rf"<{t}[^>]*>(.*?)</{t}>", re.S | re.I) for t in ("h1", "title"))
++_NOT_A_NAME = re.compile(r"\(\s*(?:merged|amalgamated|erstwhile|old|delisted)\s*\)|[-*]\s*(?:old|erstwhile|merge[d]?|arrangement)?\s*$", re.I)
++NEAR, PART = 3, .05         # a year's profit and its four quarters: within ₹3 crore and 5 in 100, as 98.5% of the 2,354 years we hold are
++
++
++def _key(name: str) -> str:
++    text = re.sub(r"\blimited\b|\bltd\b|\bthe\b", " ", _NOT_A_NAME.sub(" ", name).lower().replace("&", " and "))
++    return re.sub(r"[^a-z0-9]", "", re.sub(r"\bcompany\b|\bco\b", "co", text))
++
++
++def name_on(page: str) -> str:
++    """The company's name on its page: the first heading, else the title up to "share price"."""
++    for found in (_H1.search(page), _TITLE.search(page)):
++        if found and (said := re.split(r"\s+share price|\s+\|", _text(found.group(1)))[0].strip()):
++            return said
++    return ""
++
++
++def same_company(said: str, names: list[str]) -> bool:
++    """A page is that of a company where its name is one of those it had: the same letters, or the same first word and nearly the same letters ("HSBC
++    InvestDirect" and "HSBC Invest Direct"; "Andhra Bank" is not "Bandhan Bank", nor "Tata Steel BSL" "Tata Steel"). In doubt it is not."""
++    def first(name: str) -> str:
++        return _key(name.split()[0]) if name.split() else ""
++    a = _key(said)
++    return any(a == (b := _key(n)) or first(said) == first(n) and difflib.SequenceMatcher(None, a, b).ratio() >= .9 for n in names if a)
++
++
++def faults(page: str) -> list[str]:
++    """Why no figure of a page may be taken: a table in another unit than crore, its dates out of order or one of them twice."""
++    out = []
++    for name in ("quarters", *company.ROWS):
++        section = company._section(page, name)
++        if not section or "<table" not in section:
++            continue
++        head, table = section.split("<table", 1)
++        days = _DATE_KEY.findall((_ROW.findall(table) or [""])[0])
++        if not days:
++            continue
++        if name not in ("ratios", "shareholding") and not _CRORE.search(_text(head)):
++            out.append(f"{name}: not said to be in crore")
++        if days != sorted(days):
++            out.append(f"{name}: dates out of order")
++        if len(days) != len(set(days)):
++            out.append(f"{name}: a date twice")
++    return out
++
++
++def years_apart(years: pd.DataFrame, quarters: pd.DataFrame) -> list[str]:
++    """The years whose profit is not near that of their four quarters, both on one basis. A finding to be looked at, not a fault: a company sets its
++    year right after its last quarter."""
++    q = {(str(d)[:10], b): v for d, b, v in zip(quarters["quarter_end"], quarters["basis"], quarters["net_profit"])}
++    out = []
++    for r in years[years["months"] == 12].itertuples():
++        end = pd.Timestamp(r.period_end)
++        four = [q.get(((end + pd.offsets.MonthEnd(-3 * k)).strftime("%Y-%m-%d"), r.basis)) for k in range(4)]
++        if pd.notna(r.net_profit) and all(v is not None and v == v for v in four) and abs(r.net_profit - sum(four)) > NEAR + PART * abs(r.net_profit):
++            out.append(f"profit of the year to {str(r.period_end)[:10]} {r.net_profit:g}, its four quarters {sum(four):g}")
++    return out
++
++
++# ── from the pages to the stores ──────────────────────────────────────────────
++
++def _pages(cache: str, code: str) -> list[str]:
++    out = []
++    for kind in keep.KINDS:
++        if os.path.exists(path := os.path.join(cache, f"{code}__{kind}.html")):
++            with open(path, encoding="utf-8") as fh:
++                out.append(fh.read())
++    return out
++
++
++def judge(cache: str, who: dict[str, Missing], have: set[str], today: date, on_nse: set[str] = frozenset()) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
++    """(a line for each company asked for, the rows of its yearly tables, those of its quarters), the rows of sound pages only. A page under the code
++    of a company we have (`have`), or of one on NSE's list today (`on_nse`), is never that of another."""
++    newest, manifest = weekly.filed_quarter(today), read_manifest(cache)
++    tables, told = companies.rows_of(cache, newest, today.isoformat())
++    for (table, row), n in told["unknown"].most_common(20):
++        print(f"::warning::a row this reader does not know, left out: {table} '{row}' on {n} page(s)")
++    quarters = pd.DataFrame(weekly.page_rows(cache, today.isoformat(), "", newest), columns=weekly.QUARTER_COLS)
++    quarters["fetched"] = quarters["symbol"].map(lambda s: manifest[s].get("read", today.isoformat()))
++    years_of, quarters_of, lines, seen = dict(list(tables.groupby("symbol"))), dict(list(quarters.groupby("symbol"))), [], {}
++    for code, entry in sorted(manifest.items()):
++        m = who.get(code) or Missing(code, "", "")
++        line = {"code": code, "company": m.names[0] if m.names else "", "part": m.part, "asked": entry.get("read"), "why_not": "", "note": ""}
++        texts, status = _pages(cache, code), entry.get("status")
++        ys, qs = years_of.get(code, tables.iloc[:0]), quarters_of.get(code, quarters.iloc[:0])
++        ys = ys[(ys["part"] == "accounts") & ys["months"].notna()]
++        page = unquote(str(entry.get("consolidated_url", "")).split("/company/")[-1].removesuffix("consolidated/").strip("/"))
++        said = name_on(texts[0]) if texts else ""
++        if status == 404:
++            line["why_not"] = "the site has no page under " + " or ".join(m.tries or [code]) + (f", nor by the name {m.names[0]}" if m.names else "; we have no name to search by")
++        elif not texts:
++            line["why_not"] = f"{NO_ANSWER} (HTTP {status}): asked for again"
++        elif page != code and (page in have or page in on_nse or page in manifest or page in seen):
++            line["why_not"] = f"its page is that of {seen.get(page, page)}, " + ("whose accounts we have" if page in have else "read in its own line")
++        elif m.part != "b" and m.names and not same_company(said, m.names):
++            line["why_not"] = f"the page found is another company's, or its name could not be read: '{said}'"
++        elif wrong := [f for t in texts for f in faults(t)]:
++            line["why_not"] = "its page is not sound, no figure taken: " + "; ".join(dict.fromkeys(wrong))
++        elif ys.empty:
++            line["why_not"] = "its page has no yearly accounts"
++        else:
++            seen[page] = code
++            apart = years_apart(ys, qs)
++            line |= {"years_from": ys["period_end"].min(), "years_to": ys["period_end"].max(), "years": len(ys), "quarters": len(qs),
++                     "note": "; ".join([*(["no name of ours to compare the page's with: " + said] if not m.names else []), *apart[:3], *([f"{len(apart) - 3} years more"] if len(apart) > 3 else [])])}
++        lines.append(line)
++    told = pd.DataFrame(lines, columns=COLUMNS).astype({"years": "Int64", "quarters": "Int64"})
++    sound = set(told.loc[told["years"].notna(), "code"])
++    return told, tables[tables["symbol"].isin(sound)], quarters[quarters["symbol"].isin(sound)]
++
++
++def _not_older(new: pd.DataFrame, stored: pd.DataFrame | None, day: str) -> pd.DataFrame:
++    """The rows of companies the store has no later reading of: the weekly job may have read one since its page was kept."""
++    if stored is None or stored.empty:
++        return new
++    last = pd.to_datetime(stored[day], errors="coerce").groupby(stored["symbol"].astype(str)).max().dt.strftime("%Y-%m-%d").to_dict()
++    return new[new["symbol"].map(lambda s: last.get(s, "")) <= new[day]]
++
++
++def say(told: pd.DataFrame) -> None:
++    got = told["years"].notna()
++    print(f"{len(told)} companies asked for: {int(got.sum())} with yearly accounts, {int((~got).sum())} with a line why not")
++    for why, n in told.loc[~got, "why_not"].str.replace(r"(?<=under ).*|(?<=that of ).*|(?<=be read: ).*|(?<=taken: ).*", "...", regex=True).value_counts().items():
++        print(f"  {n:5d} {why}")
++    for r in told[got & (told["note"] != "")].head(30).itertuples():
++        print(f"  {r.code}: {r.note}")
++
++
++def build(cache: str, quarters: str, tables: str, from_r2: bool, who: dict[str, Missing], today: date | None = None, out: str = OUT, have: set[str] | None = None) -> int:
++    day = today or date.today()
++    if not os.path.exists(os.path.join(cache, "manifest.json")) or not read_manifest(cache):
++        print("No page is kept; nothing written")
++        return 0
++    told, years, qs = judge(cache, who, set(with_accounts()) if have is None else have, day, set(listed()))
++    say(told)
++    pages = told[~told["why_not"].str.startswith(("the site has no page", NO_ANSWER))]
++    if len(pages) >= 5 and pages["years"].isna().mean() > .5:
++        print("::error::more than half of the pages gave no accounts: the page has another form than this reader knows, or the wrong names were asked for. The pages are kept; "
++              "mend the reader and build again, without asking the site. Nothing written")
++        return 1
++    stored, kept = companies.read_store(tables, from_r2), weekly.read_store(quarters, from_r2, weekly.QUARTERS_CSV)
++    if stored is None or kept is None:
++        print("::error::a store of accounts was not found: what was read now would take the place of all the others. Nothing written")
++        return 1
++    both = company.merge(stored, _not_older(years, stored, "read"), day.isoformat())
++    company.write(both, tables, day.isoformat())
++    all_quarters = weekly.merge(kept, _not_older(qs, kept, "fetched").to_dict("records"), day.isoformat())
++    weekly.write_store(all_quarters, quarters, day.isoformat())
++    told.to_csv(out, index=False)
++    print(f"wrote {tables} ({both['symbol'].nunique()} companies, {stored['symbol'].nunique()} before), {quarters} ({all_quarters['symbol'].nunique()}, {kept['symbol'].nunique()} before) and {out}")
++    return 0
++
++
++# ── how far it is ─────────────────────────────────────────────────────────────
++
++def done(parts: str = "abc", out: str = OUT, csv: str = companies.PAGES_CSV) -> bool:
++    """Prints the three lists and the Nifty 500 of each June; True when every company has accounts or a line why not, and each June has enough."""
++    have, told = with_accounts(csv), read_out(out).set_index("code")
++    brought = told[told["years"].notna()]
++    todo = wanted(parts, set(have))
++    print(f"Yearly accounts of {len(have)} companies in {os.path.relpath(csv, ROOT)}, {len(brought.index.difference(list(have)))} more read since (S420)\n")
++    print("| Part | Companies | With accounts now | A line why not | To be read |\n|---|---:|---:|---:|---:|")
++    left = 0
++    for part, label in (("a", "left the Nifty 500 since 2015, gone"), ("b", "listed on NSE today"), ("c", "gone since 1997, once in an index"), ("d", "gone, in no index")):
++        if part in parts:
++            codes = [m.code for m in todo if m.part == part]
++            got = sum(c in brought.index for c in codes)
++            why = sum(c in told.index and c not in brought.index and not told.at[c, "why_not"].startswith(NO_ANSWER) for c in codes)
++            left += len(codes) - got - why
++            print(f"| {part}: {label} | {len(codes)} | {got} | {why} | {len(codes) - got - why} |")
++    now, five = set(listed()), index_history("nifty_500")
++    codes = Codes(now | set(have))
++    print(f"\n| 30 June | Members | With yearly accounts | Of those, a year that ended in the 15 months before | Without: gone / listed | {ENOUGH} or more |\n|---|---:|---:|---:|---:|---|")
++    enough = True
++    for y in JUNES:
++        june = f"{y}-06-30"
++        first = (pd.Timestamp(june) - pd.DateOffset(months=15)).strftime("%Y-%m-%d")
++        members = {codes.follow(s) for s in members_on(five, june)}
++        got = {k for k in members if k in have or k in brought.index}
++        fresh = {k for k in got if any(first < d <= june for d in have.get(k, [])) or k in brought.index and brought.at[k, "years_from"] <= june and brought.at[k, "years_to"] > first}
++        lack = members - got
++        enough &= len(got) >= ENOUGH
++        print(f"| {y} | {len(members)} | {len(got)} | {len(fresh)} | {len(lack - now)} / {len(lack & now)} | {'yes' if len(got) >= ENOUGH else 'no'} |")
++    print(f"\nDone: {'yes' if enough and not left else 'no'} ({left} companies to be read)")
++    return enough and not left
++
++
++def main(argv=None) -> int:
++    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
++    ap.add_argument("step", choices=["list", "done", "ask", "build", "check"])
++    ap.add_argument("--parts", default="abc", help="which parts of the list, such as a, ab, abcd")
++    ap.add_argument("--csv", help="list: also write it here, outside the repository")
++    ap.add_argument("--cache", help="a directory outside the repository with the raw pages")
++    ap.add_argument("--dry-run", action="store_true", help="ask: say what would be asked for, and ask for nothing")
++    ap.add_argument("--pages", type=int, default=1200, help="ask: no company is begun after so many requests")
++    ap.add_argument("--minutes", type=float, default=100, help="ask: nor after so many minutes")
++    ap.add_argument("--pause", type=float, default=1.5, help="ask: seconds between two requests, 1.5 or more")
++    ap.add_argument("--go-on", action="store_true", help="ask: go on although the site stopped a read before")
++    ap.add_argument("--from-r2", action="store_true", help="ask: start from the pages kept on R2; build: from R2's two stores")
++    ap.add_argument("--quarters", help="build: the store of quarters to read and write (published to R2)")
++    ap.add_argument("--companies", help="build: the store of yearly tables to read and write (published to R2)")
++    ap.add_argument("--state", default=companies.STATE)
++    ap.add_argument("--out", default=OUT)
++    a = ap.parse_args(argv)
++    if set(a.parts) - set("abcd"):
++        ap.error("--parts takes a, b, c and d")
++    if a.step == "done":
++        done(a.parts, a.out)
++        return 0
++    if a.step in ("ask", "build", "check") and (not a.cache or os.path.abspath(a.cache).startswith(ROOT + os.sep)):
++        ap.error("--cache is needed, outside the repository")
++    if a.step == "check":
++        who, now, names = {m.code: m for m in wanted("abcd")}, listed(), names_known()       # also the pages of companies we have: the rules are tried on them
++        who |= {c: Missing(c, "", "", [n for n in (now.get(c), *names.get(c, [])) if n]) for c in read_manifest(a.cache) if c not in who}
++        told, _, _ = judge(a.cache, who, set(), date.today())
++        say(told)
++        return 0
++    todo = wanted(a.parts)
++    if a.step == "list":
++        for part, n in Counter(m.part for m in todo).items():
++            print(f"{part}: {n}")
++            for m in [m for m in todo if m.part == part][:10]:
++                print(f"   {m.code} ({m.names[0] if m.names else 'no name'}): {m.why}")
++        if a.csv:
++            pd.DataFrame([{"code": m.code, "company": m.names[0] if m.names else "", "part": m.part, "why": m.why, "addresses": " ".join(m.tries)} for m in todo]).to_csv(a.csv, index=False)
++        return 0
++    if a.step == "ask":
++        return ask(a.cache, todo, a.pages, a.minutes, a.pause, dry_run=a.dry_run, go_on=a.go_on, from_r2=a.from_r2, state_path=a.state, out=a.out)
++    if not a.quarters or not a.companies:
++        ap.error("build needs --quarters and --companies")
++    return build(a.cache, a.quarters, a.companies, a.from_r2, {m.code: m for m in wanted("abcd")}, out=a.out)
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/scripts/screener_pages_keep.py b/scripts/screener_pages_keep.py
+index 4c7d591d..34f14b84 100644
+--- a/scripts/screener_pages_keep.py
++++ b/scripts/screener_pages_keep.py
+@@ -55,12 +55,12 @@ def pack(caches: list[str], out: str) -> int:
+     return 0
+ 
+ 
+-def from_r2(file: str) -> str:
++def from_r2(file: str, dataset: str = DATASET) -> str:
+     from src.storage.r2 import R2Archive, R2Config
+     from src.storage.reader import R2DatasetReader
+     reader = R2DatasetReader(R2Archive(R2Config.from_env()))
+     with open(file, "wb") as fh:
+-        fh.write(reader.read_bytes(reader.resolve_current(DATASET)))
++        fh.write(reader.read_bytes(reader.resolve_current(dataset)))
+     return file
+ 
+ 
+diff --git a/tests/test_s420_missing.py b/tests/test_s420_missing.py
+new file mode 100644
+index 00000000..095a064a
+--- /dev/null
++++ b/tests/test_s420_missing.py
+@@ -0,0 +1,446 @@
++"""S420: the companies whose accounts we have not: the list, the read of their pages on a stand-in of the site (a small server on 127.0.0.1, so that no
++test asks the real one), the checks of a page, and the count of how far it is. The pages are made by hand, but for the quarters of TCS, which are a page
++as the site gave it (tests/fixtures)."""
++from __future__ import annotations
++
++import inspect
++import json
++import socket
++import threading
++import time
++from collections import Counter
++from datetime import date
++from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
++from pathlib import Path
++from urllib.parse import unquote
++
++import pandas as pd
++import pytest
++import yaml
++
++from scripts import r2_publish
++from scripts import screener_companies as companies
++from scripts import screener_earnings as weekly
++from scripts import screener_missing as job
++from scripts import screener_pages_keep as keep
++from src.engine.index_universe import all_ever_members
++from src.engine.membership import members_on
++from tests import _r2_stub as stub
++from tests.test_s359_companies import YEARS, page, section
++
++ROOT = Path(__file__).resolve().parents[1]
++TODAY = date(2027, 6, 1)
++ENDS = ["2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30", "2026-12-31", "2027-03-31"]
++
++
++# ── who is missing ────────────────────────────────────────────────────────────
++
++@pytest.fixture(scope="module")
++def wanted():
++    return job.wanted("abcd")
++
++
++def test_each_company_is_on_the_list_once_and_none_that_we_have_or_that_is_listed_under_another_part(wanted):
++    have, listed = set(job.with_accounts()), set(job.listed())
++    assert len({m.code for m in wanted}) == len(wanted) and not {m.code for m in wanted} & have
++    assert all((m.code in listed) == (m.part == "b") for m in wanted)
++    assert [p for p, _ in Counter(m.part for m in wanted).items()] == list("abcd")           # in the order of the read
++    assert {m.code for m in wanted if m.part == "b"} == listed - have - set(job.SAME)
++    assert not set(job.SAME) & {m.code for m in wanted}
++
++
++def test_every_code_of_the_indices_comes_to_a_company_we_have_or_to_one_on_the_list(wanted):
++    have, on = set(job.with_accounts()), {m.code for m in wanted}
++    codes = job.Codes(set(job.listed()) | have)
++    assert {codes.follow(s) for s in all_ever_members()} <= have | on
++    assert set(job.SAME.values()) <= have | on
++    five = job.index_history("nifty_500")
++    gone = {m.code for m in wanted if m.part == "a"}
++    for y in job.JUNES:
++        assert {codes.follow(s) for s in members_on(five, f"{y}-06-30")} - have - set(job.listed()) <= gone
++
++
++def test_a_merger_is_not_followed_and_a_new_name_is(wanted):
++    by = {m.code: m for m in wanted}
++    assert by["HDFC"].part == "a" and "merged" in by["HDFC"].why and "Junes" in by["HDFC"].why          # it had accounts of its own until 2023
++    assert by["STER"].part == "c"
++    codes = job.Codes({"TMPV", "BAJAJNIV", "FEL", "FELDVR", "LLOYDSME"})
++    assert [codes.follow(c) for c in ("TATAMTRDVR", "MAHSCOOTER", "FELDVR", "LLOYDMETAL", "FUTUREVENT")] == ["TMPV", "BAJAJNIV", "FEL", "LLOYDSME", "FCONSUMER"]
++
++
++def test_the_most_wanted_come_first_and_each_has_a_reason_a_name_and_an_address(wanted):
++    of_500 = [int(m.why.split(" on ")[1].split(" of ")[0]) for m in wanted if m.part == "a" and " Junes since" in m.why and " on " in m.why]
++    assert of_500 == sorted(of_500, reverse=True) and of_500[0] >= 8
++    assert all(m.why and m.tries for m in wanted) and all(m.names for m in wanted if m.part != "d")
++    taken = set(job.with_accounts()) | set(job.listed())
++    assert not {a for m in wanted if m.part != "b" for a in m.tries} & taken                  # the page of a company we have is asked for under its own name only
++    assert next(m for m in wanted if m.code == "HINVDIR").tries[0] == "id/1272648"            # one the site has under a number of its own
++
++
++# ── the site's stand-in ───────────────────────────────────────────────────────
++
++def whole(name: str, *, quarters=True, **more) -> str:
++    """A company's page: its name, its quarters, its yearly tables up to March 2026 (131 in the year: 30 + 32 + 34 + 35)."""
++    q = section("quarters", ENDS, {"Sales&nbsp;+": [300, 350, 380, 380, 390, 400, 410, 420, 430], "Net Profit&nbsp;+": [30, 30, 32, 34, 35, 36, 37, 38, 39], "EPS in Rs": [1] * 9}) if quarters else ""
++    return f'<title>{name} share price | Key Insights</title><div id="top"><h1 class="h2">{name}</h1></div>' + more.pop("first", q) + page(**more)
++
++
++@pytest.fixture
++def site(monkeypatch):
++    """What it answers: `pages` by code, 404 for any other; from request `refuse_at` on it refuses as `kind` says."""
++    class Site:
++        pages, asked, refuse_at, kind, hits = {}, [], None, "429", "[]"
++    here = Site()
++    here.pages, here.asked = {}, []
++
++    class Handler(BaseHTTPRequestHandler):
++        def log_message(self, *a):
++            pass
++
++        def give(self, status, text="", **head):
++            body = text.encode()
++            self.send_response(status)
++            for k, v in head.items():
++                self.send_header(k, v)
++            self.send_header("Content-Length", str(len(body)))
++            self.end_headers()
++            self.wfile.write(body)
++
++        def do_GET(self):
++            path = unquote(self.path)
++            here.asked.append((time.monotonic(), path))
++            if path.startswith("/login/"):
++                return self.give(200, '<form action="/login/"><input name="username"><input type="password" name="password"></form>')
++            if here.refuse_at and len(here.asked) >= here.refuse_at:
++                if here.kind == "login":
++                    return self.give(302, Location="/login/?next=/")
++                return self.give(200, "<title>Just a moment...</title>") if here.kind == "person" else self.give(int(here.kind), "no")
++            if path.startswith("/api/"):
++                return self.give(200, here.hits)
++            code = path.removeprefix("/company/").removesuffix("consolidated/").strip("/")
++            return self.give(200, here.pages[code]) if code in here.pages else self.give(404, "no such page")
++    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
++    threading.Thread(target=server.serve_forever, args=(.05,), daemon=True).start()
++    monkeypatch.setattr(weekly, "BASE", f"http://127.0.0.1:{server.server_port}")
++    for name in ("no_proxy", "NO_PROXY"):
++        monkeypatch.setenv(name, "127.0.0.1")
++    refused = socket.socket.connect
++
++    def connect(sock, address):
++        """tests/conftest.py refuses every address, as a program on this machine may hand a request on: this one server, at its own port, is let through."""
++        return super(socket.socket, sock).connect(address) if address == server.server_address else refused(sock, address)
++    monkeypatch.setattr(socket.socket, "connect", connect)
++    yield here
++    server.shutdown()
++    server.server_close()
++
++
++@pytest.fixture
++def at_once(monkeypatch):
++    slept = []
++    monkeypatch.setattr(weekly.time, "sleep", slept.append)
++    return slept
++
++
++def five() -> list[job.Missing]:
++    return [job.Missing(c, "b", "listed on NSE", [f"{c.title()} Works Limited"], [c]) for c in ("AAA", "BBB", "CCC", "DDD", "EEE")]
++
++
++def run(tmp_path, todo, cache="pages", **k):
++    said = {"pages": 1200, "minutes": 100, "pause": 1.5, "today": TODAY, "state_path": str(tmp_path / "state.json"), "out": str(tmp_path / "out.csv")} | k
++    return job.ask(str(tmp_path / cache), todo, said.pop("pages"), said.pop("minutes"), said.pop("pause"), **said)
++
++
++def companies_of(site) -> list[str]:
++    return [p.split("/")[2] for _, p in site.asked if p.startswith("/company/")]
++
++
++def test_one_page_at_a_time_and_a_second_and_a_half_between_two(site, tmp_path):
++    """The one test that waits: 0.2 seconds are asked for, and 1.5 are kept."""
++    for m in five():
++        site.pages[m.code] = whole(m.names[0])
++    run(tmp_path, five()[:3], pause=.2)
++    times = [t for t, _ in site.asked]
++    assert companies_of(site) == ["AAA", "BBB", "CCC"] and all(b - a >= 1.5 for a, b in zip(times, times[1:]))
++
++
++@pytest.mark.parametrize("kind", ["403", "429", "login", "person"])
++def test_the_first_refusal_ends_the_run_and_no_later_one_goes_on_by_itself(site, tmp_path, at_once, capsys, kind):
++    for m in five():
++        site.pages[m.code] = whole(m.names[0])
++    site.refuse_at, site.kind = 3, kind
++    run(tmp_path, five())
++    assert companies_of(site)[:3] == ["AAA", "BBB", "CCC"] and len(companies_of(site)) == 3 and "::error::The site stopped the read" in capsys.readouterr().out
++    assert set(json.loads((tmp_path / "pages" / "manifest.json").read_text())) == {"AAA", "BBB"} and (tmp_path / "pages" / weekly.REFUSED).exists()
++    assert json.loads((tmp_path / "state.json").read_text())["refused"]
++    asked, site.refuse_at = len(site.asked), None
++    assert run(tmp_path, five()) == 1 and len(site.asked) == asked                            # the next run says why it asks for nothing
++    assert run(tmp_path, five(), go_on=True) == 0
++    assert companies_of(site)[3:] == ["CCC", "DDD", "EEE"] and json.loads((tmp_path / "state.json").read_text())["refused"] is None
++
++
++def test_the_read_of_every_company_stops_at_the_same_word():
++    """One site, one stop: the read of every company (S359) writes and reads the same file."""
++    of = [inspect.signature(f).parameters["state_path"].default for f in (job.ask, companies.every)]
++    assert of == [companies.STATE, companies.STATE]
++
++
++def test_one_that_is_not_found_gets_a_line_and_the_run_goes_on(site, tmp_path, at_once):
++    gone = job.Missing("OLDMILL", "a", "in the Nifty 500", ["Old Mill Limited", "Older Mill Limited"], ["NEWMILL", "OLDMILL", "512345"])
++    number = job.Missing("NUMBER", "c", "once in an index", ["Number Seven Limited"], ["NUMBER", "507777"])
++    site.pages = {"507777": whole("Number Seven Ltd"), "AAA": whole("Aaa Works Ltd")}
++    run(tmp_path, [gone, number, five()[0]])
++    assert [p for _, p in site.asked][:4] == [f"/company/{c}/consolidated/" for c in ("NEWMILL", "OLDMILL", "512345")] + ["/api/company/search/?q=Old Mill&v=3"]
++    told, years, _ = job.judge(str(tmp_path / "pages"), {m.code: m for m in (gone, number, *five())}, set(), TODAY)
++    told = told.set_index("code")
++    assert told.at["OLDMILL", "why_not"] == "the site has no page under NEWMILL or OLDMILL or 512345, nor by the name Old Mill Limited"
++    assert told.at["NUMBER", "years"] == 3 and told.at["AAA", "years"] == 3 and set(years["symbol"]) == {"NUMBER", "AAA"}
++
++
++def test_a_fault_of_the_line_is_asked_for_again_and_a_missing_page_is_not(site, tmp_path, at_once):
++    site.pages = {m.code: whole(m.names[0]) for m in five()[2:]}
++    site.refuse_at, site.kind = 2, "503"
++    run(tmp_path, five()[:2])
++    site.refuse_at, site.asked = None, []
++    run(tmp_path, five())
++    assert "AAA" not in companies_of(site) and companies_of(site)[0] == "BBB"
++
++
++def test_a_run_ends_at_its_number_of_pages_and_the_next_asks_only_for_the_rest(site, tmp_path, at_once, capsys):
++    site.pages = {m.code: whole(m.names[0]) for m in five()}
++    run(tmp_path, five(), pages=2)
++    assert companies_of(site) == ["AAA", "BBB"] and "3 companies are left" in capsys.readouterr().out
++    run(tmp_path, five())
++    run(tmp_path, five())
++    assert companies_of(site) == ["AAA", "BBB", "CCC", "DDD", "EEE"]
++
++
++def test_a_dry_run_says_what_it_would_ask_for_and_asks_for_nothing(site, tmp_path, at_once, capsys):
++    assert run(tmp_path, five(), dry_run=True, pages=3) == 0
++    out = capsys.readouterr().out
++    assert not site.asked and f"AAA: {weekly.BASE}/company/AAA/consolidated/" in out and "... and 2 more in later runs" in out
++    assert "5 left: 5 to 10 requests, 0 to 0 minutes at 1.5 s" in out and not list((tmp_path / "pages").glob("*")) and not (tmp_path / "state.json").exists()
++
++
++def test_a_code_with_a_sign_in_it_and_a_page_under_a_number(site, tmp_path, at_once):
++    site.pages = {"S&S": whole("S and S Power Ltd"), "id/77": whole("Direct Ltd")}
++    todo = [job.Missing("S&S", "b", "", ["S & S Power Limited"], ["S&S"]), job.Missing("DIRECT", "c", "", ["Direct Limited"], ["id/77", "DIRECT"])]
++    run(tmp_path, todo)
++    told, _, _ = job.judge(str(tmp_path / "pages"), {m.code: m for m in todo}, set(), TODAY)
++    assert list(told["years"]) == [3, 3]
++
++
++# ── the pages on R2, and the stores they fill ─────────────────────────────────
++
++@pytest.fixture
++def r2(monkeypatch):
++    """The repository's own store over the tests' stand-in of it: nothing leaves the process."""
++    from src.storage import publish as storage_publish
++    from src.storage import r2 as storage_r2
++    adapter = stub.archive(stub.Client())
++    for where in (storage_publish, storage_r2):
++        monkeypatch.setattr(where, "R2Archive", lambda _config: adapter)
++    monkeypatch.setattr(storage_r2.R2Config, "from_env", classmethod(lambda cls: None))
++
++    def put(path, dataset):
++        r2_publish.publish(Path(path), dataset=dataset, source="test", key_root=f"archive/{dataset}", pipeline_version="test", skip_if_published=True)
++    return put
++
++
++def stores(tmp_path) -> tuple[str, str]:
++    """Both stores with one company that was read before."""
++    cache = tmp_path / "before"
++    cache.mkdir()
++    (cache / "OLD__consolidated.html").write_text(whole("Old Ltd"))
++    (cache / "manifest.json").write_text(json.dumps({"OLD": {"status": 200, "read": "2027-05-20", "consolidated_url": "https://example.test/company/OLD/consolidated/"}}))
++    newest = weekly.filed_quarter(TODAY)
++    q, c = str(tmp_path / "quarters.parquet"), str(tmp_path / "companies.parquet")
++    rows, _ = companies.rows_of(str(cache), newest, "2027-05-20")
++    companies.company.write(companies.company.merge(None, rows, "2027-05-20"), c, "2027-05-20")
++    weekly.write_store(weekly.merge(None, weekly.page_rows(str(cache), "2027-05-20", "", newest), "2027-05-20"), q, "2027-05-20")
++    return q, c
++
++
++def test_the_pages_come_back_from_r2_and_what_is_kept_is_not_asked_for_again(site, tmp_path, at_once, r2):
++    site.pages = {m.code: whole(m.names[0]) for m in five()[:4]}                              # the last one has no page
++    q, c = stores(tmp_path)
++    r2(q, weekly.R2_DATASET)
++    r2(c, companies.R2_DATASET)
++    who = {m.code: m for m in five()}
++    for cache in ("one", "two", "three"):                                                     # three runs on three new machines
++        run(tmp_path, five(), cache=cache, pages=3, from_r2=True)
++        keep.pack([str(tmp_path / cache)], str(tmp_path / "p.parquet"))
++        r2(tmp_path / "p.parquet", job.PAGES)
++        assert job.build(str(tmp_path / cache), q, c, True, who, today=TODAY, out=str(tmp_path / "out.csv"), have={"OLD"}) == 0
++        r2(q, weekly.R2_DATASET)
++        r2(c, companies.R2_DATASET)
++    assert companies_of(site) == ["AAA", "BBB", "CCC", "DDD", "EEE"]
++    got = companies.read_store(None, True)
++    assert set(got["symbol"]) == {"OLD", "AAA", "BBB", "CCC", "DDD"} and got["superseded_on"].isna().all() and not got.duplicated(["symbol", "part", "period_end"]).any()
++    quarters = weekly.read_store(None, True, "")
++    assert quarters.groupby("symbol", observed=True).size().to_dict() == dict.fromkeys(["OLD", "AAA", "BBB", "CCC", "DDD"], len(ENDS))
++    told = job.read_out(str(tmp_path / "out.csv")).set_index("code")
++    assert list(told.columns) == job.COLUMNS[1:] and told.at["EEE", "why_not"].startswith("the site has no page under EEE") and told.at["AAA", "note"] == ""
++    assert (told.at["AAA", "years_from"], told.at["AAA", "years_to"], told.at["AAA", "years"], told.at["AAA", "quarters"]) == ("2024-03-31", "2026-03-31", 3, 9)
++
++
++def test_a_run_without_the_pages_kept_asks_for_nothing(site, tmp_path, at_once):
++    """The lines say that five were read; a machine that has not their pages would ask for all of them again."""
++    pd.DataFrame([{"code": "AAA", "years": 3, "why_not": ""}, {"code": "BBB", "why_not": f"{job.NO_ANSWER} (HTTP 503): asked for again"}], columns=job.COLUMNS).to_csv(tmp_path / "out.csv", index=False)
++    assert run(tmp_path, five()) == 1 and not site.asked
++
++
++def kept(tmp_path, pages: dict[str, str], name="kept", read="2027-06-01", **entry) -> str:
++    cache = tmp_path / name
++    cache.mkdir()
++    for s, text in pages.items():
++        (cache / f"{s}__consolidated.html").write_text(text)
++    (cache / "manifest.json").write_text(json.dumps({s: {"status": 200, "read": read, "consolidated_url": f"https://example.test/company/{s}/consolidated/", **entry.get(s, {})} for s in pages}))
++    return str(cache)
++
++
++def test_a_store_that_is_not_found_is_not_replaced(tmp_path):
++    cache = kept(tmp_path, {"AAA": whole("Aaa Works Ltd")})
++    who = {m.code: m for m in five()}
++    q, c = stores(tmp_path)
++    Path(c).unlink()
++    before = Path(q).read_bytes()
++    assert job.build(cache, q, c, False, who, today=TODAY, out=str(tmp_path / "out.csv"), have=set()) == 1
++    assert Path(q).read_bytes() == before and not Path(c).exists() and not (tmp_path / "out.csv").exists()
++
++
++def test_a_page_of_another_form_writes_nothing(tmp_path):
++    who = {m.code: m for m in five()}
++    q, c = stores(tmp_path)
++    cache = kept(tmp_path, {m.code: f'<div id="top"><h1>{m.names[0]}</h1></div>' for m in five()})
++    assert job.build(cache, q, c, False, who, today=TODAY, out=str(tmp_path / "out.csv"), have=set()) == 1 and not (tmp_path / "out.csv").exists()
++
++
++def test_an_older_page_does_not_take_the_place_of_a_newer_reading(tmp_path):
++    """The weekly job read the company after this page was kept."""
++    q, c = stores(tmp_path)
++    cache = kept(tmp_path, {"OLD": whole("Old Ltd", first=section("quarters", ENDS, {"Sales": [1] * 9, "Net Profit": [2] * 9}))}, read="2027-05-19")
++    assert job.build(cache, q, c, False, {"OLD": job.Missing("OLD", "b", "", ["Old Limited"], ["OLD"])}, today=TODAY, out=str(tmp_path / "out.csv"), have=set()) == 0
++    got = pd.read_parquet(q)
++    assert len(got) == len(ENDS) and got["superseded_on"].isna().all() and got["net_profit"].min() == 30
++
++
++# ── what a page must be ───────────────────────────────────────────────────────
++
++def line(tmp_path, text, part="a", names=("Aaa Works Limited",), have=frozenset(), on_nse=frozenset(), **entry) -> dict:
++    cache = kept(tmp_path, {"AAA": text}, name=f"k{len(list(tmp_path.iterdir()))}", AAA=entry)
++    told, years, quarters = job.judge(cache, {"AAA": job.Missing("AAA", part, "", list(names), ["AAA"])}, set(have), TODAY, on_nse)
++    assert told["years"].notna().all() or years.empty and quarters.empty                     # no figure of a page with a fault is taken
++    return told.iloc[0].fillna("").to_dict()
++
++
++def test_the_page_as_the_site_gave_it_and_its_years_near_their_quarters(tmp_path):
++    """The quarters of TCS as the site has them, and its two years as we hold them: 48,797 and 49,454 crore."""
++    real = (ROOT / "tests" / "fixtures" / "screener_quarters_TCS.html").read_text(encoding="utf-8")
++    years = section("profit-loss", ["2024-03-31", "2025-03-31", "2026-03-31"], {"Sales": ["240,893", "255,324", "267,021"], "Net Profit": ["46,099", "48,797", "49,454"]})
++    head = '<div id="top"><h1>Tata Consultancy Services Ltd</h1></div>'
++    got = line(tmp_path, head + real + years, names=["Tata Consultancy Services Limited"])
++    assert (got["years"], got["quarters"], got["years_to"], got["why_not"], got["note"]) == (3, 13, "2026-03-31", "", "")
++    got = line(tmp_path, head + real + years.replace("49,454", "59,454"), names=["Tata Consultancy Services Limited"])
++    assert got["note"] == "profit of the year to 2026-03-31 59454, its four quarters 49454" and got["years"] == 3
++
++
++@pytest.mark.parametrize(("more", "why"), [
++    ({"first": section("quarters", ENDS, {"Sales": [1] * 9, "Net Profit": [1] * 9}).replace("Crores", "Lakhs")}, "quarters: not said to be in crore"),
++    ({"first": section("quarters", [*ENDS[:-1], ENDS[-2]], {"Sales": [1] * 9, "Net Profit": [1] * 9})}, "quarters: a date twice"),
++    ({"profit-loss": section("profit-loss", YEARS[::-1], {"Sales": [1, 2, 3], "Net Profit": [1, 2, 3]})}, "profit-loss: dates out of order"),
++    ({"balance-sheet": section("balance-sheet", YEARS, {"Borrowings": [1, 2, 3]}).replace("Crores", "Millions")}, "balance-sheet: not said to be in crore")])
++def test_a_page_with_a_fault_gives_no_figure(tmp_path, more, why):
++    assert line(tmp_path, whole("Aaa Works Ltd", **more))["why_not"] == f"its page is not sound, no figure taken: {why}"
++
++
++def test_the_page_of_another_company_gives_no_figure(tmp_path):
++    other = {"consolidated_url": "https://example.test/company/BIGBANK/consolidated/"}
++    assert line(tmp_path, whole("Big Bank Ltd"), **other)["why_not"] == "the page found is another company's, or its name could not be read: 'Big Bank Ltd'"
++    assert line(tmp_path, whole("Big Bank Ltd"), have={"BIGBANK"}, **other)["why_not"] == "its page is that of BIGBANK, whose accounts we have"
++    assert line(tmp_path, whole("Aaa Works Ltd"), on_nse={"BIGBANK"}, **other)["why_not"] == "its page is that of BIGBANK, read in its own line"       # a later company of the same name
++    assert line(tmp_path, whole("AAA Works Ltd.", **{"profit-loss": "", "cash-flow": "", "ratios": ""}))["why_not"] == "its page has no yearly accounts"
++    assert line(tmp_path, whole("Aaa Works Ltd"), names=[])["note"] == "no name of ours to compare the page's with: Aaa Works Ltd"
++
++
++@pytest.mark.parametrize(("said", "ours", "same"), [
++    ("GRUH Finance Ltd", "Gruh Finance Limited.", True), ("Alstom India Ltd(Merged)", "Alstom India Ltd.", True), ("Techno Electric & Engineering Company Ltd", "Techno Electric and Engineering Co. Ltd.", True),
++    ("HSBC Invest Direct (India) Ltd", "HSBC InvestDirect (India) Limited", True), ("Bandhan Bank Ltd", "Andhra Bank", False), ("Tata Steel Ltd", "Tata Steel Bsl Limited", False),
++    ("Indian Bank", "Allahabad Bank", False), ("State Bank of India", "State Bank of Travancore", False), ("ITC Ltd", "ITC Hotels Ltd.", False), ("", "Allahabad Bank", False)])
++def test_a_page_is_known_by_its_name(said, ours, same):
++    assert job.same_company(said, [ours]) is same
++
++
++def test_the_checks_run_on_pages_kept_of_companies_we_have(tmp_path, capsys):
++    """The 1,644 pages of 1 January 2027 on R2 need no request: the rules, the one of the name above all, can be tried on them before the first run."""
++    cache = kept(tmp_path, {"TCS": whole("Tata Consultancy Services Ltd"), "INFY": whole("Another Name Ltd")})
++    assert job.main(["check", "--cache", cache]) == 0
++    out = capsys.readouterr().out
++    assert "2 companies asked for: 1 with yearly accounts, 1 with a line why not" in out and "the page found is another company's" in out
++    for bad in (["check"], ["ask", "--cache", str(ROOT / "pages")], ["build", "--cache", cache], ["list", "--parts", "x"]):
++        with pytest.raises(SystemExit):
++            job.main(bad)
++
++
++# ── the pages' two copies ─────────────────────────────────────────────────────
++
++def test_the_pages_files_do_not_grow_and_one_that_joins_a_list_is_in_them_without_a_visit(tmp_path, monkeypatch):
++    """The new pages take the newest quarter that 6 of 10 companies of the file have: companies nobody reads each quarter must not be counted."""
++    q, c = stores(tmp_path)
++    monkeypatch.setattr(weekly, "MISSING_CSV", str(tmp_path / "out.csv"))
++    who = {m.code: m for m in five()}
++    assert job.build(kept(tmp_path, {"AAA": whole("Aaa Works Ltd"), "BBB": whole("Bbb Works Ltd")}), q, c, False, who, today=TODAY, out=str(tmp_path / "out.csv"), have={"OLD"}) == 0
++    week = kept(tmp_path, {"OLD": whole("Old Ltd")}, name="week")
++    for lists, shown in ((["OLD"], {"OLD"}), (["OLD", "BBB"], {"OLD", "BBB"})):
++        universe = (lambda lists=lists: lists), (lambda: {})
++        assert companies.build([week], c, False, csv=str(tmp_path / "companies.csv"), today=TODAY, universe=universe, state_path=str(tmp_path / "state.json")) == 0
++        assert weekly.build(week, str(tmp_path / "quarters.csv"), str(tmp_path / "earnings.csv"), q, universe=lambda lists=lists: lists) == 0
++        assert set(pd.read_csv(tmp_path / "companies.csv")["symbol"]) == set(pd.read_csv(tmp_path / "quarters.csv")["symbol"]) == shown
++        assert set(pd.read_parquet(c)["symbol"]) == set(pd.read_parquet(q)["symbol"]) == {"OLD", "AAA", "BBB"}         # the stores keep all
++    assert weekly.not_for_the_pages({"AAA"}, str(tmp_path / "none.csv")) == set()
++
++
++# ── how far it is ─────────────────────────────────────────────────────────────
++
++def table(text: str) -> dict[str, list[str]]:
++    return {cells[0]: cells[1:] for row in text.splitlines() if row.startswith("| ") and (cells := [c.strip() for c in row.strip("|").split("|")])}
++
++
++def test_the_count_of_each_june(tmp_path, capsys, wanted):
++    assert job.done("abc", str(tmp_path / "none.csv")) is False
++    before = table(capsys.readouterr().out)
++    assert all(before[str(y)][0] == "500" for y in job.JUNES) and int(before["2015"][1]) >= 405 and int(before["2026"][1]) >= 495
++    assert before["2015"][4] == "no" and before["2026"][4] == "yes"
++    a = [m for m in wanted if m.part == "a"]
++    rows = [{"code": m.code, "years_from": "2014-03-31", "years_to": "2026-03-31", "years": 13, "quarters": 0, "why_not": ""} for m in a[:-1]] + [{"code": a[-1].code, "why_not": "the site has no page under X"}]
++    pd.DataFrame(rows, columns=job.COLUMNS).to_csv(tmp_path / "out.csv", index=False)
++    job.done("abc", str(tmp_path / "out.csv"))
++    after = table(capsys.readouterr().out)
++    assert after["a: left the Nifty 500 since 2015, gone"] == [str(len(a)), str(len(a) - 1), "1", "0"]
++    gone = int(before["2015"][3].split(" / ")[0])
++    assert gone - 1 <= int(after["2015"][1]) - int(before["2015"][1]) <= gone
++
++
++def test_done_is_said_when_every_company_has_accounts_or_a_line(tmp_path, capsys, monkeypatch, wanted):
++    rows = [{"code": m.code, "years_from": "2014-03-31", "years_to": "2026-03-31", "years": 13, "quarters": 0, "why_not": ""} for m in wanted if m.part != "d"]
++    pd.DataFrame(rows, columns=job.COLUMNS).to_csv(tmp_path / "out.csv", index=False)
++    assert job.done("abc", str(tmp_path / "out.csv")) is True and "Done: yes" in capsys.readouterr().out
++
++
++# ── the workflow ──────────────────────────────────────────────────────────────
++
++def test_the_workflow_is_started_by_a_person_only_and_keeps_the_pages_first():
++    folder = ROOT / ".github" / "workflows"
++    text = (folder / "screener_missing.yml").read_text(encoding="utf-8")
++    said = yaml.safe_load(text)
++    started = said[True]                                # yaml reads the word "on" as true
++    assert list(started) == ["workflow_dispatch"] and started["workflow_dispatch"]["inputs"]["dry_run"]["default"] is True and started["workflow_dispatch"]["inputs"]["go_on"]["default"] is False
++    others = [f.name for f in folder.glob("*.yml") if f.name != "screener_missing.yml" and "screener_missing" in f.read_text(encoding="utf-8")]
++    assert others == []                                 # and no other workflow starts it
++    week = yaml.safe_load((folder / "screener_earnings.yml").read_text(encoding="utf-8"))
++    assert said["concurrency"] == week["concurrency"]   # both write the same two stores
++    steps = said["jobs"]["read"]["steps"]
++    names = [s.get("name", "") for s in steps]
++    assert names.index("Keep the pages") < names.index("Check the pages and add their accounts to the two stores") < names.index("Commit and push the line of each company")
++    writing = [s for s in steps if "r2_publish" in s.get("run", "") or "build" in s.get("run", "") or "commit_and_push" in s.get("run", "")]
++    assert len(writing) == 5 and all("!inputs.dry_run" in s["if"] for s in writing)
