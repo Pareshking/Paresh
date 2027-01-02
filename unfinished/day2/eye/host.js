@@ -1,0 +1,15 @@
+
+
+const {chromium,devices}=require('/opt/node22/lib/node_modules/playwright');const fs=require('fs');
+const H='https://paresh.streamlit.app';
+async function real(b,APP,WT,o={}){const c=await b.newContext({...devices['Pixel 7'],...o});
+ await c.route(u=>u.hostname==='paresh.streamlit.app'&&u.pathname.startsWith('/~/+/'),async r=>{const q=r.request(),u=new URL(q.url()),path=u.pathname.slice(4)||'/';const m=path.match(/\/app\/static\/newlook\/(.*)/);
+  if(WT&&m&&fs.existsSync(WT+'/static/newlook/'+m[1])){const f=WT+'/static/newlook/'+m[1];return r.fulfill({path:f,headers:{'content-type':/js$/.test(f)?'text/javascript':/css$/.test(f)?'text/css':/html$/.test(f)?'text/html':/json$/.test(f)?'application/json':'font/woff2','cache-control':'no-store'}})}
+  try{const h={...q.headers()};delete h['accept-encoding'];delete h.host;delete h.cookie;delete h.origin;delete h.referer;const a=await fetch(APP+path+u.search,{method:q.method(),headers:h,body:q.postDataBuffer()||undefined});const body=Buffer.from(await a.arrayBuffer()),hh=Object.fromEntries(a.headers);delete hh['content-encoding'];delete hh['content-length'];delete hh['transfer-encoding'];await r.fulfill({status:a.status,headers:hh,body})}catch(e){console.log('fetch',path,e.message);await r.abort().catch(()=>{})}});
+ await c.routeWebSocket(u=>u.pathname.includes('/_stcore/stream'),ws=>{const u=new URL(ws.url()),pr=ws.protocols?ws.protocols():['streamlit'];const s=new WebSocket(APP.replace('http','ws')+u.pathname.replace('/~/+','')+u.search,pr);s.binaryType='arraybuffer';const q=[];s.onopen=()=>{q.splice(0).forEach(m=>s.send(m))};s.onmessage=e=>ws.send(typeof e.data==='string'?e.data:Buffer.from(e.data));s.onclose=()=>ws.close().catch(()=>{});s.onerror=e=>console.log('ws error',e.message||'');ws.onMessage(m=>{s.readyState===1?s.send(m):q.push(m)});ws.onClose(()=>s.close())});
+ const p=await c.newPage();p.fr=()=>p.frames().find(f=>/\/~\/\+\//.test(f.url()))||p.mainFrame();return{c,p}}
+async function rec(c,p,t0){await c.exposeFunction('__say',(...a)=>console.log(((Date.now()-t0)/1000).toFixed(2),...a));
+ await c.addInitScript(()=>{const w=top===window?'OUTER':'inner';if(w==='inner'&&!/\/~\//.test(location.pathname))return;for(const k of['pushState','replaceState']){const f=History.prototype[k];History.prototype[k]=function(s,t,u){const r=f.apply(this,arguments);if(k==='pushState'||w==='OUTER')__say(w,k,'idx',s?.idx,String(u??'').replace(/^https:..[^/]*/,''),'len',history.length,'by',(new Error).stack.split('\n').slice(2,4).map(x=>x.trim().replace(/https?:..[^/]*/,'').slice(3,60)).join(' < '));return r}}
+  const bk=History.prototype.back;History.prototype.back=function(){__say(w,'back() called');return bk.apply(this,arguments)};addEventListener('popstate',e=>{if(e.isTrusted)__say(w,'POP idx',e.state?.idx,location.pathname+location.search)},true);
+  if(w==='OUTER')addEventListener('message',e=>{if(/SET_QUERY|CURRENT_PAGE|HASH/.test(e.data?.type))__say('  message',e.data.type,e.data.queryParams??e.data.currentPageName??e.data.hash)})})}
+module.exports={real,rec,chromium,H};
