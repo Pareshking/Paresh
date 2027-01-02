@@ -1,3 +1,4 @@
+55a2bc6e Sectors: a month ago and now are two columns, no longer "+14 to +19" (S5)
 fa7de81f Account B's second part of S434 joined: every purchase and its sale, and the file (a3ab843b)
 ee7f34b3 The own-test sheet stays in place when a field is in focus; handover of today, the first month's points closed (S430), texts for the opening
 a3ab843b A reader's own test: every purchase and its sale as a list and as a file (S434, item 5)

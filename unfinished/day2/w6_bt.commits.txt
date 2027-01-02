@@ -1,5 +1,11 @@
+06de8543 Merge commit 'fa7de81f' into b6/b-own-stats
+112b756f Own test: which sectors the money was in, and how much in cash (S434, item 8)
+fa7de81f Account B's second part of S434 joined: every purchase and its sale, and the file (a3ab843b)
+ee7f34b3 The own-test sheet stays in place when a field is in focus; handover of today, the first month's points closed (S430), texts for the opening
 a3ab843b A reader's own test: every purchase and its sale as a list and as a file (S434, item 5)
+7bcc4d92 Merge branch 'claude/b-joined' of https://github.com/Pareshking/Paresh into third
 958d2f9e A reader's own test: what its five best and five worst months carry of the lead (S434, item 7)
+c21e34c8 The table of questions brought up to date (S421)
 f2cf26ef One result has one day on the stock page (S369, S448)
 1236a69b Merge branch 'claude/b-joined' of https://github.com/Pareshking/Paresh into third
 b3edd280 A reader's own result tells what single sales made; the smaller companies' list leaves out who is in the 750 (S434, S451)

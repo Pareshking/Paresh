@@ -101,8 +101,95 @@ index 648225d1..83b4680a 100644
  
  ## Decisions in force: the full text of the long ones
  
+diff --git a/docs/HANDOVER.md b/docs/HANDOVER.md
+index ec40e5bc..d7f6a5e7 100644
+--- a/docs/HANDOVER.md
++++ b/docs/HANDOVER.md
+@@ -7,7 +7,7 @@ The full text up to 24 Dec 2026, with every closed approval, its evidence and th
+ [`archive/HANDOVER_2026-12-24.md`](archive/HANDOVER_2026-12-24.md). Search it for an S-number or a finding ID (such as C09-006); do not read
+ it whole. Earlier ones are in git at `c16bb2b`.
+ 
+-_Last updated: 2 Jan 2027, 07:30 IST. **A new session starts at "Start here"**; the state further down is of 25 Dec._
++_Last updated: 2 Jan 2027, 16:02 IST. **A new session starts at "Start here".**_
+ 
+ **Everything pending, in one list:** [`PENDING_ALL.md`](PENDING_ALL.md) (temporary; user, 24 Dec 2026). It gathers every open TODO row, audit lead,
+ issue and scheduled check. Strike a line there when it closes.
+@@ -15,20 +15,19 @@ issue and scheduled check. Strike a line there when it closes.
+ **By date and status:** a private Claude Doc, "Paresh task tracker", kept by the coordinating session (user, 28 Dec 2026: "i am worried that
+ we may miss many"). Tell that session when an item opens, closes or moves. It checks the list against every session, branch, issue and scheduled task each Monday.
+ 
+-## Start here (2 Jan 2027, 07:30 IST)
++## Start here (2 Jan 2027, 16:02 IST)
+ 
+ For a session that takes over from "Paresh's six PRs" (user, 31 Dec: "if this chat window had a problem and I start new one it should not start everything from 0").
+ 
+ 1. **The twelve new pages are on `main` since 1 Jan, 19:58 IST, behind `NEW_LOOK`, which is off** (S388; #917, #918, #919). The same evening: night jobs and the 750's list by NSE's notices (#922), today's pages corrected (#923), the ranking
+    stored again after a lock (#924, main `8394ea2d`). What stands and how it was checked: [`archive/S388_BUILD/README.md`](archive/S388_BUILD/README.md). Way back: the switch to `off`; a whole merge by
+    `archive/S388_BUILD/step_24_release.md`, section 4 (main before each: `f0f382d1`/`a1d33885`, `73b02943`, `406c7009`, `33323074`, `3026965b`, `a6cea5f7`, `12a6c8a5`).
+-2. **Now: 24 hours for both accounts, and one more day if needed** (S422; user, 2 Jan: "I will see finished version made using all the skills required even it takes one more day"). [The plan, part by part](archive/S422_24_HOURS_2027-01-02.md).
+-   Work stands on `claude/a-mend` (A) and `claude/s415-mends` (B); each takes the other's in. Two merges, both with the switch off: **the first is done** (#927, main `e9af7b7f`, 2 Jan, 06:56; before it `12a6c8a5`), the second the same morning.
+-   **The user is shown nothing unfinished:** one message when all is ready, with the steps: `NEW_LOOK = "owner"` as the very first line of Streamlit's Secrets (the user's hand), a look on a computer and a phone, finds mended, then `"on"`
+-   (Sunday evening, or Tuesday 5 January if the work ends on Sunday night). The questions for the user go in that message as one table (S421).
+-   **Done so far:** the audit's finds mended; each account's code read by the other (7 and 17 finds, mended); the [figures beside NSE, BSE, NSDL and the filings](archive/S422_OUTSIDE_CHECK_2027-01-02.md), no wrong one; security step 1 (S424); all [skill rounds](archive/S422_SKILLS/).
+-   **In the second merge:** about 60 older price corrections (S426; the user's yes, 2 Jan, 06:43 IST; no rank, month or book moves; after it one price build by hand), S427, S428. **A test app on the real host:** S429.
+-   **Not in it:** parts 3, 4 and 6 of `claude/vibrant-shannon-i0iq0d` (user, 1 Jan: old and new figures first), new versions of Streamlit and numpy (#915).
++2. **Now: everything mended first, then one message "ready, please test"** (S422; user, 2 Jan, 11:01: "fix everything first and let me know so I can test it throughout"). The user is shown nothing unfinished.
++   Merged on 2 Jan with the switch off: #927 (`e9af7b7f`), #928, #929 (`88aec9d5`). **The third merge, the last before the look,** stands on `claude/a-third` (the same commit as `claude/a-mend`, which the test app S429 runs): S431 to S448 and S451.
++   What is left is in those rows' "Left". After it the message: the steps (`NEW_LOOK = "owner"` as the very first line of Streamlit's Secrets, the user's own hand; a look on a computer and a phone; finds mended; then `"on"`), the
++   [questions in one table](archive/S421_QUESTIONS_2027-01-02.md), [what was taken out](archive/S448/TAKEN_OUT.md). Asked, no answer yet: the opening on Tuesday 5 January. Way back: `"off"`. Work counted ahead for the pages can be stopped by `NEW_LOOK_AHEAD = "off"`.
++   **Not in it:** parts 3, 4 and 6 of `claude/vibrant-shannon-i0iq0d` (user, 1 Jan: old and new figures first), new versions of Streamlit and numpy (#915), S390 on the live record, any deletion.
++   **After the opening:** seven audits, one a day (S449); the Nifty 500 as a fourth system (S446), rehearsed before 28 January; S450.
+ 3. **Two accounts work here by one timetable to Monday 4 January** (S408; user, 1 Jan): [issue #914](https://github.com/Pareshking/Paresh/issues/914)'s first post is the board: who does what, both five-hour
+    limits, what has a fixed time. Helpers' branches pushed as backups (user, 1 Jan), not merged: `claude/a-eyes`, `a-days` (S401), `a-filings` (S398), `a-owners` (S400), `a-sandbox` (how another day is played).
+ 4. **Nothing saved is deleted until three days live and clean** (user, 1 Jan; S405, S406: tax numbers in two saved files on R2 and two GitHub downloads; check 5 Jan, 19:07).
+@@ -82,22 +81,13 @@ CLAUDE.md first. In addition:
+ - **A squash merge gets its own title and message** (CLAUDE.md): one `[skip ci]` in GitHub's default body skipped main's checks
+   after #770 and #836.
+ 
+-## State (25 Dec 2026)
+-
+-- **Main:** the January batch (#888, `65d76b88`), the later selling rule (#890, `dd638fe8`) and a live-site fix (#892, `0560d65d`), all on 25 Dec, Production
+-  QA 51722169007 green; then the clean-up of the same day (S295's DHOOTTRANS case; the Backtest opens on the live rule).
+-  **The site was down for about 25 minutes that morning** (09:14 to 09:39 IST) after #890: Streamlit kept the old `app.py` in memory because a tab was open.
+-  `code_reload.main_script_is_old` now restarts such a run. A rehearsal that starts the app afresh cannot see this kind of fault.
+-- **Launch, 1 Jan 2027 (S278):** rehearsals 0, 1 (twelve faults fixed, #849) and 2 passed; 2 ran on 24 Dec on 3b56d96, 111dc6a and 8cb81c3, with the
+-  same books and bundles (D1 moves only the Backtest's figures). On 8cb81c3 its 2 Jan glossary check failed on S243's breadth note ("200-day
+-  average"; "200D SMA" from the PR after #879). The full set passed in both Total Market cases on 47ae4439 (r7, 24 Dec), and on dd638fe and 0560d65 (r8, 25 Dec) but for a harness fault and five tests that fail on main from 30 Dec IST: #893 fixed both, and the full set passed on its merge commit 7f435b1 in both cases (r9, 25 Dec), on #899's 4055b95 (r11, 26 Dec), on #903's 1a2dfd7 (r12) and on #904's f696b79 (r13, 27 Dec; cases B, A and P); #907 (7abb68f) after it is short path. On 29 Dec only what the newer data can change is re-run. The January book
+-  is ranked at the 30 Dec close and bought at the 31 Dec close (S245), so its buy list must be live before 15:30 IST on 31 Dec. No earlier start
+-  than 22:30 IST: a session settles then, and the sync keeps no bar before it.
+-- **Prices on time (S252, S307):** GitHub starts scheduled runs many hours late (a median of 14 h in mid-December). The outside
+-  clock worked on its first night: called 22:37 IST on 24 Dec, prices live 23:45.
+-- **NSE's 2027 holiday list (S137):** in the file since 24 Dec, from NSE's circular NSE/CMTR/78111; NSE's API still returns 2026 alone.
+-- **Page loads (S304):** seven pages read over budget two minutes after #892, while this session had three more tabs loading. Read alone the same day: Guide 0.4 s
+-  of server time, Watchlist 0.9, Actions 1.8, Dashboard 2.2; the same speed as 24 Dec's code side by side. Read the page times of a run nothing else was loading.
++## State
++
++The launch rehearsals and the site's state of 25 December are in [`archive/HANDOVER_STATE_2026-12-25.md`](archive/HANDOVER_STATE_2026-12-25.md). Still true from it:
++
++- **Prices on time (S252, S307):** GitHub starts scheduled runs many hours late; the outside clock calls at 22:37 IST, prices live about 23:45. No earlier start: a session settles then.
++- **NSE's 2027 holidays (S137)** are in the file from its circular; NSE's API still returned 2026 alone on 24 Dec.
++- **After a change of `app.py`** Streamlit may keep the old one while a tab is open (site down 25 minutes, 25 Dec); `code_reload.main_script_is_old` restarts such a run.
+ 
+ **If the site still lacks a night's prices at 07:00 IST:** tell the owner, who may press Configuration's "Sync everything behind".
+ 
+@@ -155,7 +145,6 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
+ | IST | What | Task |
+ |---|---|---|
+ | **Every hour at :45, day and night**, until the day after all twelve new pages are live | The launch and the freeze first, then S388 and S389; a dated check that did not come is done (user, 31 Dec: "a different dates trigger already set for 24x7 so we don't miss anything") (audit) | `trig_01KwVkAHVHgXaknL3evDvkPJ` |
+-| 2 Jan 11:35 | S422, S426, S428, S429: second merge, price build, night figures, test app: what stands still (audit) | `trig_012FipV6JruDLxhBBTev4Xd1` |
+ | 2 Jan 20:10 | S399: did the Saturday job fill the 254 companies without quarterly results? Nothing by hand | `trig_01Gdc9VUpKKiRMSRmJbCqMiM` |
+ | 3 Jan 09:30 | S278: the freeze, the practice books' first month and the merges since, read by a second session (lead) | `trig_01EPMpmtBm3kUJgmKYUgvs4m` |
+ | 3 Jan 10:05 | S388: is December saved in every record? If clean, new pages may merge behind the switch, one at a time (audit) | `trig_015gEfgyhTaSeYo55SeCk7QB` |
+@@ -177,6 +166,7 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
+ | 9 Jan 11:50 | S388: all twelve new pages go live, only with the user's go; an aim, not a deadline (user, 31 Dec: "after correcting everything we will ship"). After the Saturday job of ~09:53; no company page is asked for (S359, read on 1 January). Then a date for S394. Looks on 10 and 11 January are set that day (audit) | `trig_015Kr4cStv676fMvY2SexBbZ` |
+ | 9 Jan 15:20 | S326: all ~1,557 stocks at one a second from GitHub, by re-running #886's job (user, 26 Dec: "schedule both full tests"); moved from 2 Jan on 31 Dec, after the launch week; it asks for nothing after 15 Jan or within three hours of another Screener job (audit) | `trig_01SFeysbTvgwQZhjV5sEMbLS` |
+ | 10 Jan 12:20 | S326: the second full test, as on 9 Jan; both passed, the nightly pace changes after the freeze, watched for five nights (audit) | `trig_01SFvwhh9G3sq3VeYnebAV7c` |
++| 12, 14, 20, 25, 28 Jan | S446, the fourth system: the night job ranks it (12), 2026 written and marked worked out (14), rehearsal (20), pages shown to the user (25), its plan saved before its first trades (28, evening) ([plan](archive/S446_NIFTY_500/PLAN.md)). Read on these days by the hourly or the Monday check | - |
+ | 11 Jan 09:40 | Promises that had no date: S316, S362 (five nights), S314, S413, S420, S425, S427 (log after a week), S429 (test app deleted) (audit) | `trig_01Bi4EbbrLjn7u1V1bzEiqVt` |
+ | 15 Jan 10:20 | GitHub minutes, 1-14 January, against the estimate in PENDING_ALL F10 (audit) | `trig_015gj8JofxhqoxVY4vCgtRsX` |
+ | 21 Jan 09:40 | Ready for the 28 Jan signal, the first with no start by hand; S390: the user's answer; S339 merged? (audit) | `trig_013HdUn1B1LWDPQz8ECMUcrz` |
 diff --git a/docs/TODO.md b/docs/TODO.md
-index a0a9327d..265c18a5 100644
+index a0a9327d..09280f67 100644
 --- a/docs/TODO.md
 +++ b/docs/TODO.md
 @@ -36,7 +36,7 @@ Owner, 22-23 Nov: judge shortlisted tools against measured bottlenecks; order th
@@ -183,7 +270,8 @@ index a0a9327d..265c18a5 100644
 +| S427 | **No error page when new code arrives while readers are on the site** (the user's log of the live site, 2 Jan, 07:02 IST: 3 error pages in 85 updates since 25 Dec) | The next log, a week after the opening: none | [~] Mended, live since the second merge (`tests/test_s427_a_pull_with_readers.py`, [trials](archive/S422_SKILLS/updates_with_readers.md)). Left: the log a week after the opening |
  | S428 | **The new pages' figures made again right after each merge**, not only at night (else each page's first reader waits about 20 s) | After a merge the job `night` runs by itself and its figures are the ones shown | [~] Merged 2 Jan; read after the third merge |
  | S429 | **The finished pages tried on the real host before the opening**: a second Streamlit app, new look on (the user, 2 Jan: "Good idea") | Seconds, memory and three browsers read there; the app deleted after the opening (reminder: 11 Jan) | [~] Runs since 2 Jan, 07:40: no page error, at most 1,492 MB ([read](archive/S388_BUILD/live_speed_31_dec.md)). Its address is never written here or on #914 |
- | S430 | **The first month's jobs: what fails is told, what is late says so** (found 2 Jan: [13 rows](archive/S422_SKILLS/first_month.md), no page broke) | Rows 1 to 9, 11 and 12 mended, each with a test, before the opening; row 7: Backtest's figures made again by 10 March; row 13: index lists made by hand read in the week of 31 March | [ ] Begun 2 Jan, 08:00 |
+-| S430 | **The first month's jobs: what fails is told, what is late says so** (found 2 Jan: [13 rows](archive/S422_SKILLS/first_month.md), no page broke) | Rows 1 to 9, 11 and 12 mended, each with a test, before the opening; row 7: Backtest's figures made again by 10 March; row 13: index lists made by hand read in the week of 31 March | [ ] Begun 2 Jan, 08:00 |
++| S430 | **The first month's jobs: what fails is told, what is late says so** ([13 rows](archive/S422_SKILLS/first_month.md), no page broke) | Rows 1 to 9, 11 and 12 mended, each with a test, before the opening; row 7: Backtest's figures made again by 10 March; row 13: index lists made by hand read in the week of 31 March | [x] All on `claude/a-third`, 2 Jan; row 2 by S440 |
  | S431 | **Nothing to press lies under Streamlit's own marks at the bottom right** (the user, 2 Jan, 08:04: "Button hidden") | The corner is free at 360 to 1440 px on all twelve pages and their sheets | Built 2 Jan (`claude/a-third`) |
  | S432 | **After tax, too, the last three years have their picture** (the user, 2 Jan, 08:02: "One have view, other don't") | Three lines since December 2023, equal to the runs; nothing moves at the switch | Built 2 Jan (`claude/a-third`) |
 -| S433 | **Back works on the real host** (the user, 2 Jan, 08:46: "Back button not working at all"): Streamlit's outer page adds a step of its own to the browser's history for each page, so Back and the link "← Screener" undid that step alone | Dashboard, Screener, stock page: one Back brings the page before, with its place, on the real host and in the small copy of the outer page the checks now run in (`scripts/newlook_host.mjs`) | [ ] Real host, 2 Jan, 09:28: still fails from the third page on; causes found; B, 09:50 |
@@ -230,6 +318,78 @@ index a0a9327d..265c18a5 100644
  | S423 | **The new pages on great days of the past** (user, 1 Jan, 23:59 IST) | [Nine days by eye, thirty by machine](archive/S422_24_HOURS_2027-01-02.md), every file cut at the day | [~] B: 36 by machine, 8 of 9 read, no wrong figure; the days to come too. Words on words mended on all pages (`tests/test_s423_great_days.py`) |
  | S424 | **Security check of the site, before and after the opening** (user, 2 Jan, 01:05 IST: "Add security audit at approximate stage") | [Three steps, each with its finds](archive/S422_24_HOURS_2027-01-02.md#s424-the-security-check): all code read before the first merge, the last changes before the second, the live site before "on" | [~] [Step 1](archive/S424_SECURITY_2027-01-02.md) and 2 done 2 Jan: one weak place, mended; left: step 3, the live site |
  | S417 | **Everything that can come forward goes in before the final merge; then the user is told and tries desktop and phone** (user, 1 Jan, 20:28 IST) | [S414's list 3](archive/S414_PULLED_FORWARD_2027-01-01.md): each in, or named with what it waits for; one message with the two addresses to try | [~] In: #922, #923, #924 on 1 Jan. Left: the message, after S422 |
+diff --git a/docs/archive/HANDOVER_STATE_2026-12-25.md b/docs/archive/HANDOVER_STATE_2026-12-25.md
+new file mode 100644
+index 00000000..73b2acc0
+--- /dev/null
++++ b/docs/archive/HANDOVER_STATE_2026-12-25.md
+@@ -0,0 +1,22 @@
++# The handover's state of 25 December 2026
++
++Moved out of [`HANDOVER.md`](../HANDOVER.md) on 2 January 2027, unchanged; what is true now stands there under "Start here".
++
++## State (25 Dec 2026)
++
++- **Main:** the January batch (#888, `65d76b88`), the later selling rule (#890, `dd638fe8`) and a live-site fix (#892, `0560d65d`), all on 25 Dec, Production
++  QA 51722169007 green; then the clean-up of the same day (S295's DHOOTTRANS case; the Backtest opens on the live rule).
++  **The site was down for about 25 minutes that morning** (09:14 to 09:39 IST) after #890: Streamlit kept the old `app.py` in memory because a tab was open.
++  `code_reload.main_script_is_old` now restarts such a run. A rehearsal that starts the app afresh cannot see this kind of fault.
++- **Launch, 1 Jan 2027 (S278):** rehearsals 0, 1 (twelve faults fixed, #849) and 2 passed; 2 ran on 24 Dec on 3b56d96, 111dc6a and 8cb81c3, with the
++  same books and bundles (D1 moves only the Backtest's figures). On 8cb81c3 its 2 Jan glossary check failed on S243's breadth note ("200-day
++  average"; "200D SMA" from the PR after #879). The full set passed in both Total Market cases on 47ae4439 (r7, 24 Dec), and on dd638fe and 0560d65 (r8, 25 Dec) but for a harness fault and five tests that fail on main from 30 Dec IST: #893 fixed both, and the full set passed on its merge commit 7f435b1 in both cases (r9, 25 Dec), on #899's 4055b95 (r11, 26 Dec), on #903's 1a2dfd7 (r12) and on #904's f696b79 (r13, 27 Dec; cases B, A and P); #907 (7abb68f) after it is short path. On 29 Dec only what the newer data can change is re-run. The January book
++  is ranked at the 30 Dec close and bought at the 31 Dec close (S245), so its buy list must be live before 15:30 IST on 31 Dec. No earlier start
++  than 22:30 IST: a session settles then, and the sync keeps no bar before it.
++- **Prices on time (S252, S307):** GitHub starts scheduled runs many hours late (a median of 14 h in mid-December). The outside
++  clock worked on its first night: called 22:37 IST on 24 Dec, prices live 23:45.
++- **NSE's 2027 holiday list (S137):** in the file since 24 Dec, from NSE's circular NSE/CMTR/78111; NSE's API still returns 2026 alone.
++- **Page loads (S304):** seven pages read over budget two minutes after #892, while this session had three more tabs loading. Read alone the same day: Guide 0.4 s
++  of server time, Watchlist 0.9, Actions 1.8, Dashboard 2.2; the same speed as 24 Dec's code side by side. Read the page times of a run nothing else was loading.
++
++**If the site still lacks a night's prices at 07:00 IST:** tell the owner, who may press Configuration's "Sync everything behind".
+diff --git a/docs/archive/S388_BUILD/golive_texts.md b/docs/archive/S388_BUILD/golive_texts.md
+index 9686457b..c134f4a6 100644
+--- a/docs/archive/S388_BUILD/golive_texts.md
++++ b/docs/archive/S388_BUILD/golive_texts.md
+@@ -13,6 +13,11 @@ sees the new pages, and the CHANGELOG must not say that they do. Every figure be
+   name in your own browser (S385). "What to expect" says how often rules like these fell behind the index (S386).
+ - Backtest: a share locked at its price limit at the close is not bought or sold that day (S349). That lowers the past result; the
+   page shows both figures.
++- "Your own test" gives what a research paper gives of a backtest: how sure the result is, Sharpe, every three-year stretch, the deepest
++  falls, what single sales made, the five best months, turnover and costs (S434; read [the list](../S434_OWN_TEST_STATISTICS.md) on the day: what is
++  not built by then is not named here).
++- The shares held on paper are called the portfolio, a ranking a ranking and your own list a watchlist, on every page (S447).
++- Smaller companies: a share of the 750 no longer stands in their ranking (DHOOTTRANS; one place for most of the others, no trade changed, S451).
+ - Configuration left the menu. Its settings are on Backtest and Screener, and its address still opens (S366).
+ - Every result is set beside the Nifty Total Market. Years before it began use the Nifty 500, and the page says so (S372).
+ 
+diff --git a/docs/archive/S421_QUESTIONS_2027-01-02.md b/docs/archive/S421_QUESTIONS_2027-01-02.md
+index fdcc4de2..48f4d71b 100644
+--- a/docs/archive/S421_QUESTIONS_2027-01-02.md
++++ b/docs/archive/S421_QUESTIONS_2027-01-02.md
+@@ -16,7 +16,7 @@ What was only technical, or only a word, the two accounts have settled themselve
+ 
+ | No. | Question | Example | Our advice |
+ |---|---|---|---|
+-| 4 | Dhoot Transmission stands on two lists: take it off the smaller one? | It came into the Total Market on 31 December and was still small on the day the smaller list was drawn. Every place from the 8th on moves up by one | **Yes, from the next check.** January's list stays as it was drawn |
++| 4 | ~~Dhoot Transmission stands on two lists: take it off the smaller one?~~ | **Answered: "yes" (the user, 2 January, 15:30; S451).** The site's list and the night's job are one again; 436 places move, 410 by one | Done on the branch |
+ | 5 | A dividend of 10% of the price or more: no longer a fall in the ranking? (S375, S402) | On the closes of 1 January PTC India is 687th; without it 647th. Four smaller companies move up 48 to 64 places. Nobody enters or leaves the first 90, and no book or past month changes | **Yes.** The Backtest counts this way already |
+ | 19 | The record buys a new share only on the day the old one could really be sold (the user's rule of 1 January, S390): from February's book? **Answer by 28 January** | January's book for the 750 would have bought Craftsman Automation a day later. The long past is about 1 point a year lower, and true: Nifty 500 since 1999 27.3% a year, not 28.6% | **Yes.** Frozen months stay as they are |
+ | 6 | The same for a part of a company split off? | Triveni Engineering would go from 202nd to 131st. Against what holders really got, the new way is 5.9 points off, today's 6.2: no real gain | **Not yet** |
+@@ -40,6 +40,13 @@ What was only technical, or only a word, the two accounts have settled themselve
+ | 20 | Watchlist: the button "Keep this list" and its question on leaving are gone, because a list now keeps itself at once. The button stood in the approved drawing; of all parts of the twelve pages it is the only one that left since 1 January (compared 2 January) | **Yes, leave it out:** a reader can no longer lose a list by leaving |
+ | 21 | Charts that show a shorter time than today's: new highs and lows by day reach back 260 days (today up to all years). Fourteen small pictures on Dashboard and Market do not answer a touch, because every figure is printed on them; none of them exists today (S357) | **Leave it so.** The long history of highs and lows comes back if you miss it: it is small work |
+ | 22 | Backtest: four words in the heads of the tables, for example "Higher in this one run" instead of "Higher, on paper" (S402) | **Yes.** "On paper" is the name of our lists on every other page, and a reader would mix the two |
++| 23 | The Nifty 500 as a fourth portfolio (S446): what are January and the years before it called? | **"Worked out"; live from February's list,** as with the other three when they began |
++| 24 | A line on the Dashboard "What changed since the evening before" (S450): who came near a selling limit, who left the first 20 | **Yes,** in the week after the opening |
++| 25 | Sixteen sentences left the pages on 2 January ([by name](S448/TAKEN_OUT.md)): no figure, table or picture | **Leave them out;** each can come back with one line of work |
+ 
+-Settled by the two accounts, told here only: one name for one thing ("price to profit", "your list", "selling line"); one colour for a share on no list; NSE's names of the sizes beside the plain words;
++Told, no answer needed: four of the "new" figures you saw on 27 December changed afterwards, because a new share is now priced from the day it traded freely (S426): Paisalo, 5 January 2012,
+++20.0% and not +30.6%; Viyash, 6 April 2018, +5.1% and not +9.8%; Star, the same day, +5.8% and not +8.0%; Future Retail, 29 November 2017, +2.9% and not +3.8%. And 7,304 rows that
++repeated the day before on 73 holidays leave the file of closes at a price limit (F111): Market's "a year after three or more such days" goes from 4% to 7% lower.
++
++Settled by the two accounts, told here only: one name for one thing ("price to profit", "watchlist", "selling limit"); one colour for a share on no list; NSE's names of the sizes beside the plain words;
+ a list chosen once is kept on every page; an odd tax in growth reads "not compared"; the 200-day average goes on from autumn 2024: its difference to all closes, at most 0.3% today, shrinks by itself every month.
 diff --git a/docs/archive/S422_24_HOURS_2027-01-02.md b/docs/archive/S422_24_HOURS_2027-01-02.md
 index c4dafe91..7c292c80 100644
 --- a/docs/archive/S422_24_HOURS_2027-01-02.md
@@ -267,12 +427,27 @@ index c4dafe91..7c292c80 100644
  ## S423: the pages on days of the past (the user, 1 January, 23:59 IST)
  
  "do time travel with available data at different history of time and different days specially big up moves, big down moods, budget etc".
+diff --git a/docs/archive/S422_SKILLS/first_month.md b/docs/archive/S422_SKILLS/first_month.md
+index ba96d7ea..5bb20269 100644
+--- a/docs/archive/S422_SKILLS/first_month.md
++++ b/docs/archive/S422_SKILLS/first_month.md
+@@ -3,6 +3,10 @@
+ Read on 2 January 2027 (UTC), code of claude/a-second (5bd3da9c to 897a6862), runs of 20 December to 2 January.
+ Nothing in the repository was changed, no workflow started.
+ 
++**Afterwards (2 January, `claude/a-third`).** Rows 1, 3, 4, 5, 6, 8, 9 and 12 are mended, each with a test; row 11 is a note in `systems.py`; rows 7 and 13 are dated
++checks (8 and 31 March); row 10 needs nothing. Row 2: the first page opened after 08:00 on the 1st makes the site count the other eleven by itself (S440),
++so one reader waits once and not the first of each page; no call was added to the outside clock.
++
+ **No row of weight 1 was found:** in every case tried, no page broke. One sentence gives a figure under a date one day too late (row 1).
+ 
+ | # | What | When it bites | What a reader sees | Smallest mend | Weight |
 diff --git a/docs/archive/S434_OWN_TEST_STATISTICS.md b/docs/archive/S434_OWN_TEST_STATISTICS.md
 new file mode 100644
-index 00000000..c270aa58
+index 00000000..9c1cff9a
 --- /dev/null
 +++ b/docs/archive/S434_OWN_TEST_STATISTICS.md
-@@ -0,0 +1,152 @@
+@@ -0,0 +1,162 @@
 +# S434: a reader's own test gets its statistics (2 January 2027)
 +
 +The reader changes a setting on Backtest, presses Apply, and until now saw seven figures, one line and "nobody can say how much of the gap is luck".
@@ -398,6 +573,7 @@ index 00000000..c270aa58
 +| The first answer, prices at hand | 0.9 to 1.5 s, 22.7 kB | 0.8 to 0.9 s, 22.7 to 22.8 kB |
 +| Costs: when its fold is opened | – | 1.1 to 1.9 s (six runs), 0.5 kB; 0 s for today's rule once it was counted |
 +| The trades: when their fold is opened | – | 0.1 s (0.6 s when another test came between), 124 kB for 1,903 purchases, kept packed in 48 kB; 33 kB for 418 on the 750 |
++| Cash and sectors: when their fold is opened | – | At hand, 8.6 kB, packed 3 kB (0.4 s when another test came between); the first answer takes 0.07 s more for each of its runs |
 +
 +- **Costs** (item 6). Question: what is left when a sale and its purchase cost 0.3, 0.6 or 1.0% together, and what cost ends the lead? Real runs at each, without tax. With the costs of the time
 +  before 2010 on, what a reader sets acts only from January 2010, so only those months count. The cost at which a lead ends: the line through the runs at 0.3 and 1.0%, up to 5%. Second way
@@ -408,6 +584,15 @@ index 00000000..c270aa58
 +  rule is not sent beside it: its list stands on the page. Second way (`second_c.py`): the file as it was downloaded, each result from the two closes of the price files: 30 shares, 1,817 of 1,873 sales (the
 +  other 56 run over January 2010 or had no trade that day), and all 388 on the 750: none differs. Its sums by pandas are those of the single sales: 48 of 100, +59.7%, −13.8%, ₹4.07 for each rupee lost,
 +  184 and 89 days. Mended on the way: the middle days of today's rule stood as "157.500001".
++- **Cash and sectors** (item 8). Question: which sectors was the money in, and how much in cash? A strip for the cash, for each of the five largest sectors and for the others together, month after
++  month and by one measure, drawn with the bars of the page's own cash strip; then each sector on an average day beside today's rule, and each year with its cash and its largest sector. A share
++  counts in the sector that the limit for one sector counts it in. The index has no column: how it was split by sector over the years is not on file. Second way (`second_d.py`): every day once more
++  by plain loops over the shares, and the averages, peaks and years made from those: four tests, 8,049 figures, none differs; and today's rule at all 331 month ends against the lists in the page's
++  own file, which were made by another run: cash and every sector equal to a thousandth of a point.
++
++**The cash of a test is now that of an average day.** Until 2 January 2027 it was the average of the reviews. A stop sells between two reviews and its money waits for the next one, so no review saw it:
++with a stop 8% below the price paid the page said 2% in cash where it was 8%, with one 15% below the best close 3% where it was 11%. So "today's rule with as much in cash" was set too low for just
++those rules, and their calm passed for skill. Today's rule itself: 1.8% instead of 2.2%. The shares held are counted by the day as well (today's rule 19.8, as before within 0.1).
 +
 +## A gap in points is one measure (2 January 2027)
 +
@@ -1253,7 +1438,7 @@ index 00000000..659c7509
 +2026-12,worked out,0.98,-3.06,4.04,5,5,-1.11,-1.11,recorded,ABDL AETHER ANANDRATHI ATHERENERG BOSCHLTD CUPID DIVISLAB GLAND INDHOTEL KOTAKBANK LAURUSLABS LENSKART PNB PVRINOX RUBICON SAILIFE SANSERA SHYAMMETL SONACOMS WELSPUNLIV
 diff --git a/docs/archive/S447_ONE_WORD_2027-01-02.md b/docs/archive/S447_ONE_WORD_2027-01-02.md
 new file mode 100644
-index 00000000..f25bd6cd
+index 00000000..916e5f48
 --- /dev/null
 +++ b/docs/archive/S447_ONE_WORD_2027-01-02.md
 @@ -0,0 +1,29 @@
@@ -1279,7 +1464,7 @@ index 00000000..f25bd6cd
 +
 +**The selling rule.** "A share leaves if at a check it is below 90th place, more than 20% below its one-year high, or below its 200-day average." No more on any page. The one exception (below the 200-day but
 +above the 50-day average: it is kept; 2 of 5,665 shares in the first 90 places over 63 month-ends) is told once in the Guide, and beside a share only where it holds. Places behind it: "its place among those that
-+pass both filters", and the Guide's sentence for a share held ("and shares of the portfolio that are past no other selling line") wherever how places are counted is told.
++pass both filters", and the Guide's sentence for a share held ("and shares of the portfolio that are past no other selling limit") wherever how places are counted is told.
 +
 +**Numbers of the rule come from the code** (`live_config`, the page's own `rules`), never typed in a sentence: 90, 20%, 200, 50, 20 shares, 5%, 15%, 40%, 0.3%, March and September, the weights. What is a
 +finding of a study carries its dates.
@@ -5876,7 +6061,7 @@ index e000c067..5b61ea39 100644
      def made() -> dict:
          got.update(count() or {})
 diff --git a/src/newlook/own_test.py b/src/newlook/own_test.py
-index 38e246af..5cb5ac56 100644
+index 38e246af..2679068a 100644
 --- a/src/newlook/own_test.py
 +++ b/src/newlook/own_test.py
 @@ -11,6 +11,7 @@ from __future__ import annotations
@@ -5979,7 +6164,7 @@ index 38e246af..5cb5ac56 100644
          if key not in self.kept:
              def page_is_made() -> None:
                  self.shut = True
-@@ -200,45 +208,143 @@ class Bench:
+@@ -200,45 +208,144 @@ class Bench:
                      self.shut, job.began = False, time.monotonic()          # the waiting is no part of how long a test takes
                      beat(0.0)
                      before = self.held.get("list")
@@ -6096,10 +6281,10 @@ index 38e246af..5cb5ac56 100644
 -        key = (settings.write(months), last)
 -        lives = held.setdefault("live", {})
 +    live = _today(t)
-+    key, lives, name = (live.text, last, t.rules.list == "nifty_total_market"), held.setdefault("live", {}), _index(t.rules)[1]
++    key, lives = (live.text, last, t.rules.list == "nifty_total_market"), held.setdefault("live", {})
 +
 +    def ran(test, a: float, b: float) -> tuple[dict, Any]:
-+        p, level = _prices(test, held), _index(t.rules)[0]
++        p, (level, name) = _prices(test, held), _index(t.rules)
 +        beat(a)
 +        out, line, account = counted(p, test, level, end, lambda x: beat(a + x * (b - a)))
 +        lay = parts.lay(p, account)
@@ -6128,6 +6313,7 @@ index 38e246af..5cb5ac56 100644
 +        lives[key] = yours, line
 +    today(0.62, 0.96)
 +    beat(0.97)
++    name = _index(t.rules)[1]
 +    return {"text": t.text, "last": last, "more": later(t.rules), **({"index": name} if name else {}), "yours": yours, "live": {k: v for k, v in lives[key][0].items() if k != "ix"}, "beside": None if same else against(line, lives[key][1], yours["cash"] - lives[key][0]["cash"])}
 +
 +
@@ -6148,7 +6334,7 @@ index 38e246af..5cb5ac56 100644
  
  
  def _panel(key: str, held: dict[str, Any]) -> Any:
-@@ -250,20 +356,50 @@ def _panel(key: str, held: dict[str, Any]) -> Any:
+@@ -250,20 +357,50 @@ def _panel(key: str, held: dict[str, Any]) -> Any:
      return held["panel"]
  
  
@@ -6201,7 +6387,7 @@ index 38e246af..5cb5ac56 100644
          held["bench"] = Bench()
      return held["bench"]
  
-@@ -271,13 +407,16 @@ def bench() -> Bench:
+@@ -271,13 +408,16 @@ def bench() -> Bench:
  # ── the way from the page and back ────────────────────────────────────────────
  
  def answer(asked: Any, session: str) -> dict:
@@ -7004,7 +7190,7 @@ index 43eebdcb..c62073a3 100644
 -document.addEventListener('change',e=>{if(e.target.id!=='csv'||!e.target.files[0])return;e.target.files[0].text().then(x=>{const all=csv(x),r=all&&all.filter(m=>SYM.test(m.s)),no=all?all.filter(m=>!SYM.test(m.s)):[];change(()=>{if(r&&r.length){MINE=r.slice(0,200);BAD=[...tooMany(r),...no.map(m=>[m.s.slice(0,40),'not a symbol of the exchange; this line was left out'])];NOTE='';EDIT=false;keep()}else BAD=[[e.target.files[0]?.name||'the file',no.length?'no line with a symbol of the exchange; your list is unchanged':'no column Instrument or Symbol; your list is unchanged']];own();stand()},(r?.length?'Your holdings were read. ':'The file could not be read. ')+notSaved(r?.length?[...tooMany(r),...no.map(m=>[m.s.slice(0,40),'not a symbol of the exchange'])]:[]))})});
 +document.addEventListener('change',e=>{if(e.target.id!=='csv'||!e.target.files[0])return;e.target.files[0].text().then(x=>{const all=csv(x),r=all&&all.filter(m=>SYM.test(m.s)),no=all?all.filter(m=>!SYM.test(m.s)):[];change(()=>{if(r&&r.length){MINE=r.slice(0,200);BAD=[...tooMany(r),...no.map(m=>[m.s.slice(0,40),'not a symbol of the exchange; this line was left out'])];NOTE='';EDIT=false;keep()}else BAD=[[e.target.files[0]?.name||'the file',no.length?'no line with a symbol of the exchange; what you hold is unchanged':'no column Instrument or Symbol; what you hold is unchanged']];own();stand()},(r?.length?'Your holdings were read. ':'The file could not be read. ')+notSaved(r?.length?[...tooMany(r),...no.map(m=>[m.s.slice(0,40),'not a symbol of the exchange'])]:[]))})});
 diff --git a/static/newlook/pages/backtest/page.css b/static/newlook/pages/backtest/page.css
-index 8ee3be0c..d00a9430 100644
+index 8ee3be0c..9334fa1b 100644
 --- a/static/newlook/pages/backtest/page.css
 +++ b/static/newlook/pages/backtest/page.css
 @@ -9,17 +9,19 @@
@@ -7067,6 +7253,15 @@ index 8ee3be0c..d00a9430 100644
  /* the held day's answer stands where the invitation stood: both keep the room of the longer one */
  .hq{display:grid;flex:1 1 22rem;min-inline-size:0;line-height:1.35}.hq>span{grid-area:1/1;align-self:center}.hq .off{visibility:hidden}
  .w s,.sells s,.second s{color:var(--ink2);text-decoration-thickness:1.5px}.sells li>b{font-weight:var(--w-strong)}
+@@ -137,7 +138,7 @@ h1 em.paper{white-space:nowrap;text-decoration-color:var(--yours);text-decoratio
+ .named #h-rule,.named #second{min-block-size:0!important}
+ #tothis:disabled{text-decoration:none;font-weight:var(--w-text);color:var(--ink2);cursor:default}
+ /* ---- the sheet of rules ---- */
+-.sheet{margin:0 0 0 auto;inline-size:min(36rem,100vw);max-inline-size:none;block-size:100dvh;max-block-size:none;border:0;border-inline-start:1.5px solid var(--ink);background:var(--z1);color:var(--ink);padding:0;overflow:hidden}
++.sheet{margin:0 0 0 auto;inline-size:min(36rem,100vw);max-inline-size:none;block-size:100dvh;max-block-size:none;border:0;border-inline-start:1.5px solid var(--ink);background:var(--z1);color:var(--ink);padding:0;overflow:hidden;overflow:clip} /* clip: a field in focus cannot push the whole sheet up and leave it empty below */
+ .sheet[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}.sheet::backdrop{background:color-mix(in srgb,var(--z4) 55%,transparent)}
+ .shead{display:grid;grid-template-columns:1fr auto;gap:.5rem 1rem;align-items:center;padding:1rem 1.25rem .9rem;border-block-end:1px solid var(--hair)}.shead .find{grid-column:1/-1;max-inline-size:none}
+ .sbody{overflow:auto;padding:.7rem 1.25rem 5rem;overscroll-behavior:contain}.sbody>.fine:first-child{margin-block-end:.5rem}
 @@ -157,8 +158,8 @@ h1 em.paper{white-space:nowrap;text-decoration-color:var(--yours);text-decoratio
  @media (max-width:74.99em){.stops a.go b{padding:.4rem .6rem .2rem}.tenl{grid-template-columns:1fr 1fr}}
  @media (max-width:63.99em){.three,.three.two2,.cols3,.found,.ten,.tenl{grid-template-columns:minmax(0,1fr)}.pairup,.bt .qa>div,.bt .qa>div.half{grid-template-columns:minmax(0,1fr)}.lst{columns:2}}
@@ -7219,7 +7414,7 @@ index e327cebc..393e629c 100644
      <li><svg class="ln" style="color:var(--yours)"><use href="#k-replay"/></svg><span><b>Orange, dashed or striped:</b> the rule chosen at the top, worked out afterwards. Thin: the other set of rules</span></li>
      <li><i class="key mkt mk2"></i><span><b>Blue:</b> the Nifty 500, as it was</span></li>
 diff --git a/static/newlook/pages/backtest/page.js b/static/newlook/pages/backtest/page.js
-index 2ddf0ddc..31fc9d7d 100644
+index 2ddf0ddc..e961a8be 100644
 --- a/static/newlook/pages/backtest/page.js
 +++ b/static/newlook/pages/backtest/page.js
 @@ -5,17 +5,21 @@ const DATA={...FIGURES.DATA,buys:FIGURES.BUYS,lists:FIGURES.LISTS,names:FIGURES.
@@ -7270,17 +7465,17 @@ index 2ddf0ddc..31fc9d7d 100644
 -  const half=a=>a.filter(r=>-r[3]>50),hr=half(own),hi=half(F.ixfall.own),depths=a=>and(a.map(r=>p0(r[3]))),brief=a=>a.map(r=>p0(r[3])).join(', '),often=n=>n===1?'once':n===2?'twice':num(n)+' times',lasted=r=>Math.round((ms(r[2])-ms(r[0]))/864e5/30.44);
 -  put('deep',hr.length>1?`<b class="wide">${cap(often(hr.length))} it lost more than half: ${depths(hr)}, the index ${hi.length===hr.length?depths(hi):hi.length?often(hi.length)+': '+depths(hi):'never'}.</b><span class="wide"> The first ${hr[0][2]?`took ${lasted(hr[0])} months to mend`:'is not whole again yet'}.</span><b class="slim">${cap(often(hr.length))} it lost over half: ${brief(hr)}; index ${hi.length?brief(hi):'never'}.</b>`
 -    :`<b>Once it lost ${p0(dp.pct)}, the index ${hi.length>1?often(hi.length)+' more than half: '+depths(hi):p0(F.ixfall.pct)}.</b> It ${dp.whole?`was whole again after ${dp.months} months`:'is not whole again yet'}.`);
-+  /* THE FIRST TABLE: the whole time and its two parts, then the last three years, which hang on the buying day (under them the average of five days), then every fall of more than half, the
-+     rule's and the index's. Without the first half-year: under the long line */
++  /* THE FIRST TABLE: the whole time and its two parts, what the first half-year alone made of them, then the last three years, then every fall of more than half, the rule's and the index's.
++     The average of five buying days over the last three years: with the other figures of those years (still-3) */
 +  const bf=G.bl['before 2010'],sc=G.bl['since 2010'],best=bf[0]>sc[0]&&bf[0]-bf[1]>sc[0]-sc[1],top=Math.max(30,...[P[0],bf,sc,P[2]].flat())*1.03,ws=(w,s)=>`<span class="wide">${w}</span><span class="slim">${s}</span>`;
 +  const own=G.own,half=a=>a.filter(r=>-r[3]>50),hr=half(own),hi=half(F.ixfall.own),lasted=r=>Math.round((ms(r[2])-ms(r[0]))/864e5/30.44),falls=(a,d)=>(a.length?a.map(r=>r[3]):[-d]).map(v=>neg(v,0)).join(', ');
 +  const figs=(r,k='')=>[0,1].map(i=>`<td><b>${f1(r[i])}%</b>${k==='sub'?'':`<i${i?' class="m"':''} style="--v:${(Math.max(0,r[i])/top).toFixed(3)}"></i>`}</td>`).join(''),line=(h,s,r,k='')=>`<tr${k?` class="${k}"`:''}><th scope="row">${h}${s?`<small>${s}</small>`:''}</th>${figs(r,k)}</tr>`;
 +  $('#pairs').innerHTML=`<caption><span class="wide">What it would have made, </span>% a year, before tax, without dividends</caption><thead><tr><td></td><th scope="col"><i class="key yours"></i>The rule</th><th scope="col"><i class="key mkt"></i>${NN}</th></tr></thead><tbody>`
-+    +line('Since July 1999',ws(YRS+' years',''),P[0])
++    +line('Since July 1999',ws(`${YRS} years; ${f1(P[1][0])}% without the first six months`,`without 1999: ${f1(P[1][0])}%`),P[0])
 +    +line('Before 2010',ws((best?'the strongest, but ':'the ')+'least checked',(best?'best, ':'')+'least checked'),bf,'in')
++    +line(ws(`without the first six months, which made ${Math.round(G.six)}%`,`without 1999 (${Math.round(G.six)}%)`),'',G.b10,'sub')
 +    +line('Since 2010',ws('the years the rule was made on','used to set the rule'),sc,'in')
-+    +line(ws('The last three years','Last three years'),ws('bought on our day of the month','bought on our day'),P[2])
-+    +line(ws('average of five buying days','average of 5 days'),'',[G.three5,P[2][1]],'sub')
++    +line(ws('The last three years','Last three years'),ws(`luck alone can make ${G.either} points a year, either way`,`${G.either} points may be luck`),P[2])
 +    +`<tr class="fl"><th scope="row">Deepest fall${Math.max(hr.length,hi.length)>1?'s':''}<small class="wideonly">${hr.length>1?(hr[0][2]?`${lasted(hr[0])} months to mend the first`:'the first not mended yet'):dp.whole?`${dp.months} months to mend`:'not mended yet'}</small></th><td><b>${falls(hr,dp.pct)}</b></td><td><b>${falls(hi,F.ixfall.pct)}</b></td></tr></tbody>`;
 +  /* the paper portfolio picks from other shares than this test, and there the last whole years went the other way: Portfolio's own figures */
 +  const w4=RO.wider?.four,d4=w4?than(w4.rule,w4.index,1):0,says=d4<0?'behind':d4>0?'ahead':'level',it4=OLD?'this rule':'the rule until December\u00a02026',at4='<a href="portfolio#years">Portfolio</a>';
@@ -7325,7 +7520,14 @@ index 2ddf0ddc..31fc9d7d 100644
    put('months-s',`The rule did better in ${G.ahead[0]} of ${G.ahead[1]} months, in ${G.ahead[2]} of the last 36.`);
    put('months-1','One square is one month: orange where the rule did better, blue where the index did. The larger, the wider the gap.');
    put('months-2',OLD?POINT+' a month: its change.':POINT+' a month: its change, and the purchases and sales at its end.');
-@@ -85,7 +99,7 @@ function say(){
+@@ -79,13 +93,13 @@ function say(){
+   put('still-h',fresh?`Nobody can tell yet. For ${q[2]} months the lead ${q[5]?'has not grown':'did not grow'}.`:'Nobody can tell from three years.');
+   put('still-1',!q?'There was no wait of more than a year without a new best lead.':fresh?`${q[5]?`Since ${monL(q[0])} the rule has gained`:`From ${monL(q[0])} to ${monL(q[1])} the rule gained`} nothing more on the index; at the worst, in ${monL(q[4])}, ${share(q[3])} of the lead was gone.`:`The last wait of more than a year ended in ${monL(q[1])}.`);
+   put('still-2',Q.length>1?`It has happened before: ${num(Q.length)} waits of more than a year, this one included. The longest ran from ${monL(longest[0])} to ${monL(longest[1])}.`:Q.length?'It had not happened before.':'');
+-  put('still-3',`<b>Three years are too short.</b> They leave about ${G.either} points a year either way: ${f1(P[2][0])}% a year, with the ${NM[OLD?0:1]} ${f1((OLD?RJ:RO).pairs[2][0])}%, the ${NN} ${f1(P[2][1])}%.`);
++  put('still-3',`<b>Three years are too short.</b> They leave about ${G.either} points a year either way: ${f1(P[2][0])}% a year (${f1(G.three5)}% on the average of five buying days), with the ${NM[OLD?0:1]} ${f1((OLD?RJ:RO).pairs[2][0])}%, the ${NN} ${f1(P[2][1])}%.`);
+   const [ta,tb,tc]=G.times,tm=v=>v<10?f1(v):Math.round(v);
+   /* a lead spread evenly by chance also hangs on its thirty best months, and so does the index on its own */
    const hangs=ta>1&&Math.log(tb)/Math.log(ta)<.25,i30=F.ix30-1,ixs=Math.abs(i30)>.17&&Math.abs(i30)<.23?'a fifth':p0(i30*100);
    put('few-h',ta<=1?'There was no lead to carry':hangs?'Thirty months made the lead':'The lead does not hang on a few months');
    put('few',`At the end it stood at <b>${tm(ta)} times</b> the index. Without the 30 best months of ${n}: ${tm(tb)} times${tb<.95?', behind the index':''}. ${hangs&&i30<.5?'The index is no different: without its own 30 best months it':`Without its own 30 best months the ${NN}`} would have ended ${ixs} ${i30<0?'lower':'higher'} than it began.`);
@@ -7463,7 +7665,7 @@ index 2ddf0ddc..31fc9d7d 100644
 -    tip:i=>({h:(P()?'July 1999 to ':'From July 1999 to ')+day(D.w[i],{y:1}),r:[[OR,yearly(L[0][i],i),who(o[0]),'dash'],[OR,yearly(L[1][i],i),who(o[1]),'dash thin'],[BL,yearly(L[2][i],i),'Nifty 500','thin']]}),
 -    how:'each line across is ten times the one below: equal steps are equal percentages.<span class="wide"> Before July 2000 the whole change stands above.</span>'+(!AFTER?`<span class="slim"> The first six months alone made ${f1(G.six)}%.</span>`:Y3?` The last three years begin afresh: each week shows what is left once all is sold and taxed. Five buying days gave ${G.fresh3[0]} to ${G.fresh3[1]}% a year, the ${NN} ${F.ixfresh[0]} to ${F.ixfresh[1]}%.`:''),
 +    tip:i=>({h:(P()?'Tested on past prices, July 1999 to ':'Tested, July 1999 to ')+day(D.w[i],{y:1}),r:[[OR,yearly(L[0][i],i),who(o[0]),'dash'],[OR,yearly(L[1][i],i),who(o[1]),'dash thin'],[BL,yearly(L[2][i],i),'Nifty 500','thin']]}),
-+    how:'each line across is ten times the one below: equal steps are equal percentages.<span class="wide"> Before July 2000 the whole change stands above.</span>'+(AFTER?' On any day the rule has paid the tax of the years gone by; the index counts as if sold that day.':'')+(!AFTER?` The first six months alone made ${f1(G.six)}%. Without them it is ${f1(G.pairs[1][0])}% a year, the ${NN} ${f1(G.pairs[1][1])}%; before 2010 ${f1(G.b10[0])}%, not ${f1(G.bl['before 2010'][0])}%.`:Y3?` The last three years begin afresh: each week shows what is left once all is sold and taxed. Five buying days gave ${G.fresh3[0]} to ${G.fresh3[1]}% a year, the ${NN} ${F.ixfresh[0]} to ${F.ixfresh[1]}%.`:''),
++    how:'each line across is ten times the one below: equal steps are equal percentages.<span class="wide"> Before July 2000 the whole change stands above.</span>'+(AFTER?' On any day the rule has paid the tax of the years gone by; the index counts as if sold that day.':'')+(AFTER&&Y3?` The last three years begin afresh: each week shows what is left once all is sold and taxed. Five buying days gave ${G.fresh3[0]} to ${G.fresh3[1]}% a year, the ${NN} ${F.ixfresh[0]} to ${F.ixfresh[1]}%.`:''),
      table:{head:['% a year','The rule',OTHERS(),'Nifty 500'],rows:[...['Since July 1999','Since January 2000','The last three years'].map((t,i)=>[t+', before tax',f1(G.pairs[i][0]),f1(X3.pairs[i][0]),f1(G.pairs[i][1])]),['Since July 1999, after tax',f1(G.tax),f1(X3.tax),f1(F.ixtax[0])],...(Y3?[[`Begun in ${monL(M3)}, all sold and taxed now`,...o.map(k=>f1(Y3.pa[k]))]]:[])]},
      draw(w){
 -      const p=w<NAR,box=w<1180,g=p?16:Math.max(parseFloat(getComputedStyle($('.wrap')).paddingLeft),(w-1440)/2+88),x0=p?40:g+66,x1=w-(p?50:g+176),two=!p&&(w-2*g-242)*.383<390,three=p||w<900,br=three?66:two?58:40,top=br+(p?14:22),H0=p?clampf(286,innerHeight-520,350):clampf(400,innerHeight-430,560),bot=H0-28;
@@ -7751,12 +7953,14 @@ index 2ddf0ddc..31fc9d7d 100644
  
  /* ============ THE RULE AS A SENTENCE, what it gave and took, the answer after a change ============ */
  const BASE={shares:'20',place:'90',months:'live',cost:'0.3',review:'1'};
-@@ -518,49 +554,52 @@ const facts=r=>Array.isArray(r)?{lb:r[1],ls:r[2],v:r[3],y:r[11]??r[6],five:r[11]
+@@ -517,50 +553,52 @@ function result(){
+ const facts=r=>Array.isArray(r)?{lb:r[1],ls:r[2],v:r[3],y:r[11]??r[6],five:r[11]!=null,ob:r[7],os:r[8],fall:r[9],buys:r[10]}:{lb:r.lb,ls:r.ls,ob:r.ob,os:r.os,y:r.y,fall:r.fall,buys:r.buys,v:r.v,yb:r.yb,y5:r.y5};
  /* the odds in a word. Clear: 90 or more of 100, or 10 or fewer. From 9 to 11 and from 89 to 91 it is just at the line, on either side of it */
  const side=n=>n>=90?1:n<=10?-1:0,near=n=>n>=9&&n<=11||n>=89&&n<=91,grade=n=>near(n)?'just at the line':side(n)>0?'clearly ahead':side(n)<0?'clearly behind':'not clear';
- /* the verdict and the reason, before any figure. One rule for all: 90 or more of 100 in both parts, better; 10 or fewer in both, worse; everything else, cannot tell. Where one part is just at the line, the bar says so and the sentence calls nothing clear */
+-/* the verdict and the reason, before any figure. One rule for all: 90 or more of 100 in both parts, better; 10 or fewer in both, worse; everything else, cannot tell. Where one part is just at the line, the bar says so and the sentence calls nothing clear */
 -const pick=()=>`${OLD?'January’s':'The'} rule was picked on these same years, so most changes trail it.`,RULE='90 or more both before 2010 and since (the upright line): “Better, on paper”. 10 or fewer both times: “Worse”. Everything else: “Cannot tell”.';
-+const pick=()=>`The rule${OLD?' from January 2027':''} was picked on these same years, so most changes trail it.`,RULE='90 or more both before 2010 and since (the upright line) is a yes. 10 or fewer both times is a no. Everything between is not shown.';
++/* the verdict and the reason, before any figure. One rule for all: 90 or more of 100 in both parts, better; 10 or fewer in both, worse; everything else, cannot tell, as in the list of every change; the head then says which way it points, so that “cannot tell” is not read as “just as good”. Where one part is just at the line, the sentence calls nothing clear */
++const pick=()=>`The rule${OLD?' from January 2027':''} was picked on these same years, so most changes trail it.`,RULE='90 or more both before 2010 and since (the upright line) is a yes. 10 or fewer both times is a no. Of everything else we cannot tell.';
  function verdict(f){
    const a=side(f.ob),b=side(f.os),A=Math.abs(f.lb)<.05?0:Math.sign(f.lb),B=Math.abs(f.ls)<.05?0:Math.sign(f.ls),when=['before 2010','since 2010'],e=[near(f.ob),near(f.os)],edge=e[0]||e[1],at=e[0]&&e[1]?'in both':when[e[0]?0:1];
 -  if(f.v==='passes')return['Better, on paper.',`${edge?`Ahead in 90 or more of 100 both before 2010 and since, ${at} only just;`:'Clearly ahead before 2010, and again since;'} also at double costs and on four of five buying days. It can still be luck: we have tried about ten thousand.`];
@@ -7767,10 +7971,9 @@ index 2ddf0ddc..31fc9d7d 100644
 +  if(f.v==='passes')return['Yes, before 2010 and since: better, on paper.',`${edge?`Ahead in 90 or more of 100 both before 2010 and since, ${at} only just;`:'Clearly ahead before 2010, and again since;'} also at double costs and on four of five buying days. It can still be luck: we have tried about ten thousand.`];
 +  if(f.v==='worse')return['No: worse before 2010 and since.',edge?`Behind before 2010 and since: ahead in 10 or fewer of 100 each, ${at} only just. ${pick()}`:`It fell clearly behind before 2010, and again since. That is rarely luck. ${pick()}`];
 +  /* the answer first, then how sure it is */
-+  const both=A&&A===B,level=!A&&!B,no=level||A+B<0,say=x=>x>0?'ahead':x<0?'behind':'about level',
-+    sure=level?'':a&&b&&both?'But not at double costs, or not on four of five buying days. ':edge?`It is just at the line ${at}. `:a&&b?'Both clearly. ':a||b?`Clearly only ${when[b?1:0]}. `:`${both?'In neither clearly':'Neither clearly'}. `;
-+  return[`${no?'No':'Not shown'}: ${level||both?say(A)+' before 2010 and since':`${say(A)} before 2010, ${say(B)} since`}.`,
-+    (sure+(level?'Falls and orders can still differ a lot.':no?a||b?'':'It may be luck.':`It must ${both?'be clear':'hold'} in both. “Not shown” does not mean “equal”: falls and orders can differ a lot.`)).trim()]}
++  const both=A&&A===B,level=!A&&!B,say=x=>x>0?'ahead':x<0?'behind':'about level',little=both&&Math.max(Math.abs(f.lb),Math.abs(f.ls))<1.5?'a little ':'';
++  return[`Cannot tell: ${level||both?little+say(A)+' before 2010 and since':`${say(A)} before 2010, ${say(B)} since`}.`,
++    level?'Falls and orders can still differ a lot.':a&&b&&both?'Clearly in both, but not at double costs, or not on four of five buying days.':edge?`It is just at the line ${at}.${e[0]&&e[1]||a&&b?'':` ${cap(when[e[0]?1:0])} ${side(e[0]?f.os:f.ob)?'it was clear':'it may be luck'}.`}`:a&&b?'Both times clearly, but a change must hold in both.':a||b?`${cap(when[b?1:0])} clearly; ${when[b?0:1]} it may be luck.`:`Luck alone often makes ${both?'a gap like this':'gaps like these'}.`]}
  /* a change that takes the place of a line of the rule: the line itself is changed, as it was run (monte_carlo_rules.py: what may still be bought is kept, unless the line for selling stands nearer the high than the one for buying) */
 -const AVG=n=>`below its ${n}-day average`,BOTH=(a,b)=>`below both averages, of ${a} and ${b} days`,STILL=', unless it still passes',NOAVG='no longer sold below an average',NODIS='no longer sold for its distance',WAS={bh:'at most 20% below its one-year high',ba:'above its 50-day average',sh:'more than 20% below its one-year high',sa:BOTH(200,50)};
 +const AVG=n=>`below its ${n}-day average`,NOAVG='no longer sold below an average',NODIS='no longer sold for its distance',WAS={bh:`at most ${U.near}% below its one-year high`,ba:`above its ${U.buyavg}-day average`,sh:`more than ${U.far}% below its one-year high`,sa:AVG(U.keepavg)},
@@ -7828,7 +8031,7 @@ index 2ddf0ddc..31fc9d7d 100644
    $('#second').innerHTML=secondText();
    if(X.more||X.chg){om.hidden=false;om.innerHTML=`<b>${X.more?'One rule more':'One rule changed'}:</b> ${X.more||X.chg}.`}}
  /* the list as a strip of places: what is bought, what is kept, what is sold */
-@@ -574,11 +613,11 @@ const CH={shares:['How many shares?',['5','10','15','20','25','30','40'],v=>v,`T
+@@ -574,11 +612,11 @@ const CH={shares:['How many shares?',['5','10','15','20','25','30','40'],v=>v,`T
    place:['Sell past which place?',()=>{const o=['20','30','40','60','90','120','180','999'],l=LINK[Z.shares];return o.includes(l)?o:[...o,l].sort((a,b)=>a-b)},v=>v==='999'?'no such rule':v,'Place 1 is the strongest of those that pass.'],
    months:['Strongest over which months?',Object.keys(MW),v=>MS[v],'Strength is a share’s rise over these months, set against its swings. In the rule five spans count together: 1, 3, 6, 9 and 12 months.'],
    cost:['What do a sale and its purchase cost?',['0.1','0.3','0.5','1.0'],v=>v+'%','Fees, taxes on the trade, and the gap between buying and selling price; counted from 2010 on.'],
@@ -7842,7 +8045,7 @@ index 2ddf0ddc..31fc9d7d 100644
  function shut(back){const k=openW;openW=null;$('#choose').hidden=true;document.body.classList.remove('choosing');$$('.w').forEach(e=>e.setAttribute('aria-expanded','false'));if(back&&k)$(`.w[data-w="${k}"]`)?.focus({preventScroll:true})}
  
  /* ---- what it gave, what it took: pairs of bars ---- */
-@@ -591,15 +630,15 @@ function gain(){const R=RJ,row=(t,u,a,b,A,B,mx)=>`<div class="gr"><dt>${t}${u?`<
+@@ -591,15 +629,15 @@ function gain(){const R=RJ,row=(t,u,a,b,A,B,mx)=>`<div class="gr"><dt>${t}${u?`<
     row('An average month while it hardly moved',`within 2%, ${m[1][2]} months`,m[1][0],m[1][1],pc(m[1][0]),pc(m[1][1]),g3)}</dl><h3 class="gh">It took <small>longer is more pain; each kind has its own scale</small></h3><dl style="--n:6">${
     row('Deepest fall','',R.deep.pct,F.ixfall.pct,neg(-R.deep.pct),neg(-F.ixfall.pct),top(R.deep.pct,F.ixfall.pct))+
     row('An average month while the index fell',`over 2%, ${m[2][2]} months`,m[2][0],m[2][1],neg(m[2][0]),neg(m[2][1]),g3)+
@@ -7861,7 +8064,7 @@ index 2ddf0ddc..31fc9d7d 100644
    h.style.blockSize='auto';let n=all.length;for(;n;n--){put1(n);if(h.offsetHeight<=free)break}if(!n)h.textContent='';/* the rows share what is left, as at rest; what would only pull them apart stays free, about four lines */h.style.blockSize=n?Math.max(h.offsetHeight,free-96)+'px':''}
  /* ---- the answer: always in this order ---- */
  /* a part in words where a word fits, else both counts */
-@@ -613,19 +652,19 @@ function answer(){const small=measuring?SMALL:phone.matches;
+@@ -613,19 +651,19 @@ function answer(){const small=measuring?SMALL:phone.matches;
    const r=result(),g=$('#gain'),a=$('#answer'),live=r.kind==='live',sp=$('#setpic'),d=diffs(),pic=r.kind==='set'&&!OLD&&r.row.y!=null,five5=r.kind==='tested'&&d[0]==='shares'&&d.length===1,FIG=pic?'<figure class="viz" id="c-set"></figure>':'';sp.innerHTML=small?'':FIG;g.hidden=!live;a.hidden=live;if(live){CAME=false;return}
    const id=OLD?'':SET||OTHER||JSON.stringify(Z),count=!OLD&&r.kind!=='cost'&&r.kind!=='none'&&!(r.kind==='set'&&r.row.y==null); /* no result seen, no try counted */
   if(count&&!measuring&&!tried.includes(id))tried.push(id);const nth=tried.indexOf(id)+1||tried.length+1;
@@ -7886,7 +8089,7 @@ index 2ddf0ddc..31fc9d7d 100644
    const once=(d,f)=>d?.addEventListener('toggle',()=>{if(d.open&&!$('figure svg',d))f()});if($('#setfold')){once($('#setfold'),()=>setLine(r.row,r.what));openLine(r)}else if($('#c-set'))figure('#c-set','set',()=>setLine(r.row,r.what));if(five5)once($('.by5'),five);
    /* what is left over at the foot of a narrow screen goes between the parts */
    const over=measuring?0:$('#slot').getBoundingClientRect().bottom-a.lastElementChild.getBoundingClientRect().bottom-120;if(over>0)['.oh','.facts2','.nth'].forEach(q=>$(q,a).style.paddingBlockStart=over/3+'px')}
-@@ -638,14 +677,14 @@ function openLine(r){if(measuring)return;const d=$('#setfold'),a=$('#answer'),le
+@@ -638,14 +676,14 @@ function openLine(r){if(measuring)return;const d=$('#setfold'),a=$('#answer'),le
    const x=Math.floor(left())-8;if(x>16){TALL=Math.min(140,x);$('#c-set').replaceWith(Object.assign(el('figure','viz'),{id:'c-set'}));setLine(r.row,r.what)}}
  /* a ready set has its months: a growth line and its years */
  function setLine(s,name){const A=s.me,B=SETS['Live rules'].me,C2=D.ixme,n=A.length,TM=D.me.map(m=>ms(m.length>7?m:mEnd(m)));
@@ -7903,7 +8106,7 @@ index 2ddf0ddc..31fc9d7d 100644
     /* the figures of the falls stand under their bars, never in them; the chosen number is framed */
     draw:(w,m)=>{const h=phone.matches?212:190,x0=m,x1=w-m,g=(x1-x0)/7,X=i=>x0+g*(i+.5),z=phone.matches?88:78,U=v=>z-10-v/30*(z-30),V=v=>z+12+v/84*(h-z-34),bw=Math.min(52,g*.7),[f,d]=stripe();let s=d;G.forEach((q,i)=>{s+=R(X(i)-bw/2,U(q[1]),bw,z-10-U(q[1]),f)+R(X(i)-bw/2,z+12,bw,V(Math.abs(q[2]))-z-12,I2,'opacity=".8"')+T(X(i),U(q[1])-5,f1(q[1]),q[0]===on?'v':'n','middle')+T(X(i),V(Math.abs(q[2]))+15,p0(q[2]),q[0]===on?'v':'n','middle')+T(X(i),z+6,q[0],q[0]===on?'v':'n','middle')});const k=G.findIndex(q=>q[0]===on);if(k>-1)s+=`<rect x="${X(k)-g/2+1}" y="3" width="${g-2}" height="${h-5}" rx="4" style="fill:none;stroke:var(--ink2);stroke-width:1.25"/>`;
      return{h,svg:s+'<g class="cur"></g>',x:X,top:4,bot:h-2,cur:i=>`<rect x="${X(i)-g/2+1}" y="4" width="${g-2}" height="${h-6}" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>`}}});startAt($('#c-five'),G.findIndex(q=>q[0]===on))}
-@@ -686,40 +725,29 @@ function room(force){const w=innerWidth;if(!force&&w===roomW)return;roomW=w;room
+@@ -686,40 +724,29 @@ function room(force){const w=innerWidth;if(!force&&w===roomW)return;roomW=w;room
  const roomSoon=()=>new Promise(ok=>{const w=roomW=innerWidth,it=roomJob=rooms(w),own=it.next().value,step=()=>{if(roomJob!==it)return ok();if(inCopy(it,own,45)){roomJob=null;ok()}else setTimeout(step)};step()});
  function draw(){shut();sentence();strip();answer();$$('#whose input').forEach(i=>i.checked=(i.value==='old')===OLD)}
  const say1=()=>$('#say').textContent=$('#answer').hidden?'The rule from January 2027.':(CAME?'On the rules from January 2027. ':'')+($('.verd')?.textContent||'')+' '+($('.why')?.textContent||'');
@@ -7954,7 +8157,7 @@ index 2ddf0ddc..31fc9d7d 100644
    draw(w,g){const p=w<NAR,x0=g+(p?2:4),x1=w-g-(p?6:12),h=p?340:400,xs=K.map(c=>c[1]),ys=K.map(c=>c[2]),X=lin(Math.min(...xs)-.6,Math.max(...xs)+.8,x0,x1),Y=lin(Math.max(...ys)+.8,Math.min(...ys)-.5,24,h-24),pts=K.map(c=>[X(c[1]),Y(c[2])]);let s='';
      s+=R(X(0),24,x1-X(0),Y(0)-24,'var(--soft)')+H(x0,x1,Y(0),'base')+VL(X(0),24,h-24,'stroke:var(--ink2);stroke-width:1.25');
      [-10,-5].forEach(v=>s+=T(X(v),Y(0)-6,'−'+-v,'','middle'));s+=T(X(0)-6,Y(-10)+5,p?'−10':'−10 points a year','','end')+H(X(0)-4,X(0)+4,Y(-10))+H(X(0)-4,X(0)+4,Y(-5));
-@@ -728,29 +756,36 @@ frame($('#c-chg'),{n:K.length,near:true,rest:{h:K.length+' changes',r:[[INK,J.ch
+@@ -728,29 +755,36 @@ frame($('#c-chg'),{n:K.length,near:true,rest:{h:K.length+' changes',r:[[INK,J.ch
      s+=T(x0,h-4,'← behind before 2010')+T(x1,h-4,p?'ahead →':'ahead before 2010 →','','end')+T(x0,Y(0)-24,'ahead since ↑')+T(x0,Y(0)+20,'behind since ↓')+T(x1,18,'ahead in both','n','end');
      const mi=K.map((c,i)=>i).filter(i=>K[i][5]).reduce((a,b)=>K[b][1]<K[a][1]?b:a);s+=T(pts[mi][0]+12,pts[mi][1]+5,p?'the twenty worst':'the twenty that looked worst','n');
      return{h,svg:s+'<g class="cur"></g>',pts,top:20,bot:h-20,x:i=>pts[i][0],cur:i=>`<circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="9.5" style="fill:none;stroke:var(--ink);stroke-width:2.5"/>`}}});
@@ -8004,7 +8207,7 @@ index 2ddf0ddc..31fc9d7d 100644
  $$('#expect .exten[data-n]').forEach(e=>{for(let i=0;i<10;i++)e.append(el('i',i<+e.dataset.n?'on':i<+(e.dataset.m||0)?'may':''))});
  /* ---- "What to expect" (S386). Figures: docs/archive/S386_ODDS/page_text.md, written on 31 December 2026; they stay as written. check.py compares them. ---- */
  const EXY=['1 year','3 years','5 years','10 years'],
-@@ -759,14 +794,14 @@ const exsp=a=>a.length>1?a[0]+' to '+a[1]:'about '+a[0];
+@@ -759,14 +793,14 @@ const exsp=a=>a.length>1?a[0]+' to '+a[1]:'about '+a[0];
  function theExpect(){
    const A=OLD?EXD:EXJ,who=OLD?'until December 2026':'from January 2027';
    $('#exkeys').innerHTML=`<span><i class="exk span"></i>The rules ${who}</span>`+(OLD?'':'<span><i class="exk mark l"></i>left end: none of the lead left</span><span><i class="exk mark r"></i>right end: all of it stays</span>');
@@ -8023,7 +8226,7 @@ index 2ddf0ddc..31fc9d7d 100644
        rows:EXY.map((y,i)=>OLD?[y,exsp(A[i]),String(EXBEAT[i])]:[y,String(EXNONE[i]),exsp(A[i]),String(EXALL[i])])},
      draw(w,g){const x0=g+30,x1=w-g-30,X=v=>x0+(v-40)/60*(x1-x0),TOP=24,ROW=56,bot=TOP+4*ROW,pts=[];
        let s='<defs><pattern id="exstripe" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(25)"><rect width="5" height="8" style="fill:var(--yours)"/><rect x="5" width="3" height="8" style="fill:color-mix(in srgb,var(--yours) 45%,var(--bg))"/></pattern></defs>';
-@@ -796,7 +831,8 @@ function lead(again){const e=location.hash.length>1&&document.getElementById(has
+@@ -796,7 +830,8 @@ function lead(again){const e=location.hash.length>1&&document.getElementById(has
  addEventListener('hashchange',()=>lead());
  theBuys();draw();QUEUE.wait(document.fonts.ready.then(()=>new Promise(ok=>requestAnimationFrame(()=>setTimeout(ok)))).then(roomSoon).then(()=>{if(!openW)draw();lead(true)}));new ResizeObserver(()=>{if(roomW&&innerWidth!==roomW){room();draw()}}).observe(document.documentElement);header();holds('.rulegrid','.gr');slimBar();
  /* "Change a rule" is a button that leads there, not a part of its own: it never lights. The sentence of the rule belongs to the result; from the purchases to the end one tab stays lit */
@@ -8033,7 +8236,7 @@ index 2ddf0ddc..31fc9d7d 100644
  phone.addEventListener('change',()=>{fold();room();draw();whose();$$('figure').forEach(f=>f._paint?.())});
  {
  /* ============ A READER'S OWN TEST (S385, S388): settings, the draft, the result, the way to the server ============ */
-@@ -804,6 +840,7 @@ const OWN=FIGURES.OWN,ENDM=OWN.sets[0].me.length-1;
+@@ -804,6 +839,7 @@ const OWN=FIGURES.OWN,ENDM=OWN.sets[0].me.length-1;
  /* ============ A TEST OF ONE'S OWN (S385) ============
     1. THE SETTINGS: every one of the approved list. id; g group; n name; w what it means; d today's rule; o its choices [value, words, the name of our test, other words for what was found];
        own: numbers of the reader's own; c the words of its chip; k other words to find it by */
@@ -8041,7 +8244,7 @@ index 2ddf0ddc..31fc9d7d 100644
  const TODAY='today’s rule',LIST={n500:['Nifty 500',500,0,'July 1999'],n50:['Nifty 50',50,0,'July 1999'],n100:['Nifty 100',100,7,'February 2000'],next50:['Nifty Next 50',50,7,'February 2000'],mid150:['Nifty Midcap 150',150,201,'April 2016'],small250:['Nifty Smallcap 250',250,201,'April 2016'],micro250:['Nifty Microcap 250',250,267,'October 2021'],n750:['Nifty Total Market, 750 shares',750,268,'November 2021']};
  /* one number with words round it. p: a letter before the value, so that two kinds of number can stand in one setting */
  const Nr=(a,b,lo,hi,o={})=>({p:o.p||'',a,b,lo,hi,lab:o.lab||'Your own number',dec:o.dec,sm:o.sm,bad:o.bad,ph:o.ph||''});
-@@ -819,20 +856,20 @@ const PL1=(v,w)=>`${v} ${w}${+v===1?'':'s'}`;
+@@ -819,20 +855,20 @@ const PL1=(v,w)=>`${v} ${w}${+v===1?'':'s'}`;
  const PCT='%',onOff=(t,nm,f)=>[['off','Off'],['on',t,nm,f]];
  const GR=[['now','Today’s rule'],['buy','Ask more before buying'],['out','Leave out'],['pick','How the strongest are found'],['sell','More reasons to sell'],['when','The day it looks and trades'],['mkt','When the whole market is weak'],['money','How the money is split'],['cost','Costs, tax and orders']];
  /* how many shares a list of `n` holds when the reader names no number: 4% of it, at least five (settings.py, _numbers) */
@@ -8068,7 +8271,7 @@ index 2ddf0ddc..31fc9d7d 100644
  {id:'sector',g:'now',n:'Most in one sector',w:'A sector is a line of business: banks, medicine, steel.',d:'40',o:[['40','40% of the money'],['s2','2 shares','at most 2 a sector'],['s4','4 shares','at most 4 a sector'],['s6','6 shares','at most 6 a sector'],['off','No limit']],own:[Nr('',PCT+' of the money',5,100),Nr('','shares',1,50,{p:'s',lab:'Your own number of shares'})],c:v=>v==='off'?'no sector limit':v[0]==='s'?`at most ${PL1(v.slice(1),'share')} a sector`:`at most ${v}% a sector`,k:'industry limit cap'},
  {id:'cost',g:'now',n:'Cost of a sale and its purchase',w:'Fees, the taxes on a trade, and the gap between buying and selling price. From 2010 on; before that the costs of the time.',d:'0.3',o:[['0.3','0.3%'],['0.1','0.1%',null,'More is left. Less than the charges the law sets, about 0.22%'],['0.5','0.5%',null,'Less is left; the shares stay the same'],['1.0','1.0%',null,'Less is left; the shares stay the same']],own:[Nr('',PCT,0,5,{dec:1})],c:v=>`costs ${v}%`,k:'fees brokerage charges slippage spread'},
  {id:'locked',g:'now',n:'A share that closed at its lowest or highest allowed price',w:'Its last price was the highest or lowest allowed that day, however much was dealt in before. One that only touched its limit is free.',d:'close',o:[['close','Waits'],['day','Waits only if stuck all day',null,'A little higher on paper'],['any','Trades anyway',null,'Higher on paper, but such a trade could not be made']],c:v=>v==='day'?'waits only if stuck all day':'shares at their limit trade anyway',k:'circuit limit locked order'},
-@@ -844,14 +881,14 @@ const SX=[
+@@ -844,14 +880,14 @@ const SX=[
  {id:'twice',g:'buy',n:'In the first places at two reviews running',w:'Bought only if it stood there a month ago too.',d:'off',o:onOff('On','buy: only if in first places twice'),c:()=>'in the first places twice running',k:'confirm persistence'},
  {id:'ever',g:'buy',n:'Near its highest price ever',w:'A share first traded after August 1997, when our prices begin, is held to this at once; an older one passes until it has enough years of prices.',d:'off',o:[['off','Off']],own:[Nr('',PCT+' below, at most',1,90)],c:v=>`at most ${v}% below its highest price ever`,k:'all time high ath'},
  {id:'everyears',g:'buy',n:'Years of prices before a highest price ever counts',w:'Works only with a rule on the highest price ever, for buying or for keeping.',d:'3',o:[['3','3 years']],own:[Nr('','years',0,30,{dec:1})],c:v=>`a highest price ever counts after ${v} year${v==='1'?'':'s'}`,k:'all time high ath history young share'},
@@ -8086,7 +8289,7 @@ index 2ddf0ddc..31fc9d7d 100644
  {id:'sectors',g:'out',n:'All but the strongest sectors',w:'By their rise over six months.',d:'off',o:[['off','Off'],['3','Only the 3 strongest','strongest 3 sectors, 6m'],['5','Only the 5 strongest','strongest 5 sectors, 6m'],['8','Only the 8 strongest','strongest 8 sectors, 6m']],own:[Nr('only the','strongest',1,20)],c:v=>v==='1'?'only the strongest sector':`only the ${v} strongest sectors`,k:'industry rotation'},
  {id:'large',g:'out',n:'The largest companies',w:'',d:'off',o:[['off','Off'],['n50','The Nifty 50'],['n100','The Nifty 100',null,'As in the ready set “Best mix”']],c:v=>`without the Nifty ${v.slice(1)}`,k:'large cap size nifty 50 100'},
  {id:'value',g:'out',n:'Company value, smallest and largest',w:'What the whole company is worth. ₹5,000 Cr meant more in 1999 than today.',d:'off',o:[['off','Any size']],own:[R2('₹','Cr',0,2500000,{m:'to ₹'})],c:v=>`worth ₹${v.replace('-',' to ')} Cr`,k:'market cap capitalisation size small large'},
-@@ -896,7 +933,7 @@ const SX=[
+@@ -896,7 +932,7 @@ const SX=[
  {id:'thin',g:'cost',n:'Dearer for shares little traded',w:'The gap between buying and selling price is wider there.',d:'off',o:onOff('On'),c:()=>'dearer for shares little traded',k:'liquidity slippage spread impact'},
  {id:'early',g:'cost',n:'Costs of the time before 2010',w:'3% to 2000, 1.2% to September 2004, 1% to 2009.',d:'on',o:[['on','On'],['off','Off: today’s cost in every year',null,'It flatters the early years']],c:()=>'today’s cost before 2010 too',k:'fees old costs'},
  {id:'fail',g:'cost',n:'A share that failed before 2010',w:'Its last price is often not known. Half is our guess, named as such.',d:'50',o:[['50','Sold at half its last price']],own:[Nr('at',PCT+' of its last price',0,100)],c:v=>`failed shares sold at ${v}%`,k:'delisted bankrupt survivorship'},
@@ -8095,7 +8298,7 @@ index 2ddf0ddc..31fc9d7d 100644
  ];
  const SB=Object.fromEntries(SX.map(s=>[s.id,s]));
  /* the twelve ready sets: what each changes, where a setting can say it; '=' where the set has its own way and no setting says it exactly */
-@@ -927,8 +964,10 @@ const heldN=(d,v=val(d,'shares'))=>{const L=listOf(d);return v==='auto'||gapAt(S
+@@ -927,8 +963,10 @@ const heldN=(d,v=val(d,'shares'))=>{const L=listOf(d);return v==='auto'||gapAt(S
  /* what a set changes. Thirty shares are bought at 5% of the money each, and the set like an index sells at a place of its own; with another number of shares both go back to the usual way, as on the server */
  function over(d){if(!d.set)return{};const o={...RB[d.set].o},n=d.ch.shares!=null,l=(d.ch.list||'n500')!=='n500';if(d.set==='thirty'&&n)delete o.maxshare;if(d.set==='likeindex'&&(n||l)){delete o.place;if(l)delete o.shares}return o}
  const val=(d,id)=>d.ch[id]??over(d)[id]??SB[id].d;
@@ -8107,7 +8310,7 @@ index 2ddf0ddc..31fc9d7d 100644
  const keyOf=(d,all=true)=>[...(d.set&&RB[d.set].own?['set='+d.set]:[]),...Object.entries(eff(d)).filter(([k])=>all||k!=='from'&&k!=='to').map(([k,v])=>k+'='+v)].join(';');
  const SETKEY={};RS.forEach(r=>SETKEY[r.own?'set='+r.id:Object.entries(r.o).sort().map(([k,v])=>k+'='+v).join(';')]=r.id);
  /* another list holds another number of shares unless the reader names one: a change of its own, told and counted as one. `was`: the number without the other list */
-@@ -953,32 +992,39 @@ function bads(d){const B=[],q=(id,t)=>B.push([id,t]),x=id=>ownOf(SB[id],val(d,id
+@@ -953,32 +991,39 @@ function bads(d){const B=[],q=(id,t)=>B.push([id,t]),x=id=>ownOf(SB[id],val(d,id
    if(L[2]>=i1)q('to',`${L[0]} starts in ${L[3]}, after your last month, ${monOf(i1)}.`);else if(i0>=i1)q('from',`The first month, ${monOf(i0+1)}, comes after the last, ${monOf(i1)}.`);else if(i1-i0<12)q('from','The test needs at least twelve months.');
    if(pl!=='='&&pl!=='auto'&&+pl<n)q('place',`It would sell what it has just bought: ${PL1(n,'share')} ${n===1?'is':'are'} bought, and all below ${ord(+pl)} place are sold.`);
    if(r&&rk&&!B.length&&val(d,'rsi')!=='L55'&&r[1]<=rk[0])q('rsi',`It would sell what it has just bought: bought at an RSI of at most ${r[1]}, sold below ${rk[0]}.`);
@@ -8161,7 +8364,7 @@ index 2ddf0ddc..31fc9d7d 100644
    if(L1)R.live=real(L1);else if(R.kind==='live')R.live=R.you;
    if(R.five)Object.assign(R.live=({...R.live}),{y5:OW.base5,fall5:OW.fall5});
    return R}
-@@ -990,10 +1036,11 @@ const GOT={},over2=(d,a,b)=>{const c=cl(d);if(a)c.ch.from=String(a);else delete
+@@ -990,10 +1035,11 @@ const GOT={},over2=(d,a,b)=>{const c=cl(d);if(a)c.ch.from=String(a);else delete
  /* ============ 3. KEPT IN THIS BROWSER, AND IN THE ADDRESS ============
     one text under one name, as src/ui/browser_store.py keeps the watchlist and the holdings: {v, t: the tests [name, rules, saved on, prices to, figures], c: the mixes tried} */
  const OKEY='mt_backtest_tests_v1';let KEPT=true;
@@ -8176,7 +8379,7 @@ index 2ddf0ddc..31fc9d7d 100644
  const b64={e:t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),d:t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))};
  const here=()=>location.href.split(/[?#]/)[0].replace('/~/+/','/'),linkOf=r=>here()+'?test='+r,linkAll=()=>here()+'?tests='+b64.e(JSON.stringify(BOX.t.map(x=>[x.n,x.r])));
  let AT='';/* the test in the address, '' when there is none */
-@@ -1018,11 +1065,11 @@ const inp=(s,i,j,o,ph)=>`<input inputmode="${o.dec?'decimal':'numeric'}" data-ow
+@@ -1018,11 +1064,11 @@ const inp=(s,i,j,o,ph)=>`<input inputmode="${o.dec?'decimal':'numeric'}" data-ow
  function ownRow(s,o,i){const f=o.w5?`<span class="o5">${['1','3','6','9','12'].map((t,j)=>`<label class="field"><small>${t}</small><input inputmode="numeric" size="3" data-own="${s.id}:${i}:${j}" placeholder="${o.ph[j]}" aria-label="Weight of ${t} month${t==='1'?'':'s'}" autocomplete="off"></label>`).join('')}</span>`:`<span class="ofield">${o.a?o.a+' ':''}<label class="field">${inp(s,i,0,o,o.two?o.ph[0]:o.ph)}</label>${o.two?` ${o.m} <label class="field">${inp(s,i,1,o,o.ph[1])}</label>`:''}${o.b==='%'?'%':o.b?' '+o.b:''}</span>`;
    return`<div class="oo own"><input type="radio" name="o-${s.id}" value="*${i}" aria-label="${s.n}: ${o.lab}" id="or-${s.id}-${i}"><span class="ol"><label for="or-${s.id}-${i}"><b>${o.lab}</b></label>${f}<small data-say="${s.id}:${i}">${o.sm||'Not among the 165 changes we tested'}</small></span><span class="of"></span></div>`}
  const monthRow=s=>{const Y=[];for(let y=1999;y<=LASTY;y++)Y.push(y);return`<div class="oo own"><input type="radio" name="o-${s.id}" value="*0" aria-label="${s.n}: a month of your own" id="or-${s.id}-0"><span class="ol"><label for="or-${s.id}-0"><b>A month of your own</b></label><span class="ofield"><span class="field sel"><select data-mon="${s.id}:m" aria-label="${s.n}: month">${MON.map((m,i)=>`<option value="${i}">${m}</option>`).join('')}</select></span><span class="field sel"><select data-mon="${s.id}:y" aria-label="${s.n}: year">${Y.map(y=>`<option>${y}</option>`).join('')}</select></span></span><small data-say="${s.id}:0"></small></span><span class="of"></span></div>`};
@@ -8190,7 +8393,7 @@ index 2ddf0ddc..31fc9d7d 100644
  ${GR.map(([g,t],i)=>{const L=SX.filter(s=>s.g===g);return`<details class="ogrp" data-g="${g}"${i?'':' open'}><summary><span>${i?'':'<i class="key yours"></i>'}${t}</span><small data-c="${g}">${L.length} settings</small></summary>${L.map(setRow).join('')}</details>`}).join('')}</section>
  <section class="op ores" id="o-res" aria-label="Result" tabindex="-1"><div class="ostat" id="o-stat" role="status"></div><div id="o-body"></div></section>
  <section class="op omy" id="o-my" aria-label="My tests" tabindex="-1"></section>
-@@ -1032,18 +1079,23 @@ ${GR.map(([g,t],i)=>{const L=SX.filter(s=>s.g===g);return`<details class="ogrp"
+@@ -1032,18 +1078,23 @@ ${GR.map(([g,t],i)=>{const L=SX.filter(s=>s.g===g);return`<details class="ogrp"
  /* some of them say something that hangs on another one: on the number of shares an equal part, the most a winner may be, and whether the three ways to split the money differ at all; on the average asked for buying, below which ones a share is sold */
  const dot1=v=>String(+f1(v)),partOf=d=>100/heldN(d),mostOf=d=>{const v=val(d,'maxshare');return v==='auto'||v==='='||gapAt(SB.maxshare,v)?Math.max(partOf(d),5):+v};
  const highAt=(d,k)=>{const v=val(d,k);return v==='off'?null:+v.split('-').at(-1)};
@@ -8216,7 +8419,7 @@ index 2ddf0ddc..31fc9d7d 100644
    GR.forEach(([g])=>{const n=SX.filter(s=>s.g===g),c=n.filter(s=>moved(d,s)).length;$(`[data-c="${g}"]`,SH).innerHTML=c?`<b>${c} changed</b>`:n.length+' settings'});
    $$('input[name="o-ready"]',SH).forEach(i=>i.checked=i.value===(d.set||'live')&&(d.set||!chipsOf(d).length));foot();stat()}
  const secs=n=>{const k=Math.max(1,Math.round(n));return k===1?'one second':k<75?k+' seconds':k<=120?'a minute or two':Math.round(k/60)+' minutes'};
-@@ -1063,47 +1115,183 @@ function stat(){const h=$('#o-stat'),d=ST.d,c=chipsOf(d),B=bads(d),R=ST.run,N=ST
+@@ -1063,47 +1114,183 @@ function stat(){const h=$('#o-stat'),d=ST.d,c=chipsOf(d),B=bads(d),R=ST.run,N=ST
    if(h._t!==t){h.innerHTML=t;h._t=t}}
  
  /* ============ 5. THE RESULT ============ */
@@ -8263,10 +8466,11 @@ index 2ddf0ddc..31fc9d7d 100644
 +  const a=R.you.y,b=R.live.y,g=a-b,A=R.got?.beside?.all;
 +  /* one of no test of ours, replayed by the server: the answer is how often it was ahead. Never “better”: that needs five buying days and double costs */
 +  if(!R.odds&&A?.same)return['The same as today’s rule.',R.you.t!=null&&R.live.t!=null&&Math.abs(R.you.t-R.live.t)>=.05?`The same shares on the same days. Only what is left after tax differs: ${f1(R.you.t)}% a year instead of ${f1(R.live.t)}%.`:'What you changed touched no trade in these months.'];
-+  if(!R.odds&&A)return[`${A.ahead<=10?'No':A.ahead>=90?'Perhaps':'Not shown'}: yours was ahead in ${A.ahead} of 100 reshuffled pasts${A.ahead>10&&A.ahead<90&&!toss(A.ahead)?'':', '+luckOf(A.ahead)}.`,`${f1(a)}% a year instead of ${f1(b)}%. `+(toss(A.ahead)?'So the two cannot be told apart.':near(A.ahead)||side(A.ahead)?A.ahead>50?'This mix was run once, on one buying day and at one cost. So it may still be luck.':pick():'Clear would be 90 or more, or 10 or fewer. So nobody can say how much of the gap is luck.')];
++  if(!R.odds&&A)return[`${A.ahead<=10?'No':A.ahead>=90?'Perhaps':'Cannot tell'}: yours was ahead in ${A.ahead} of 100 reshuffled pasts${A.ahead>10&&A.ahead<90&&!toss(A.ahead)?'':', '+luckOf(A.ahead)}.`,`${f1(a)}% a year instead of ${f1(b)}%. `+(toss(A.ahead)?'So the two cannot be told apart.':near(A.ahead)||side(A.ahead)?A.ahead>50?'This mix was run once, on one buying day and at one cost. So it may still be luck.':pick():'Clear would be 90 or more, or 10 or fewer. So nobody can say how much of the gap is luck.')];
 +  const head=Math.abs(g)<.75?'About the same, on paper.':g>0?'Higher, on paper.':'Lower, on paper.';
    /* one of our own changes over months of the reader's own: his months first, then what the whole time said */
-   if(R.odds)return[head,`${f1(a)}% a year instead of ${f1(b)}% over these months. Our own test of it, from July 1999 and on five buying days, says: ${verdict(R.odds).join(' ')}`];
+-  if(R.odds)return[head,`${f1(a)}% a year instead of ${f1(b)}% over these months. Our own test of it, from July 1999 and on five buying days, says: ${verdict(R.odds).join(' ')}`];
++  if(R.odds)return[head,`${f1(a)}% a year instead of ${f1(b)}% over these months. Our own test since July 1999, on five buying days: ${(([h,w])=>h[0].toLowerCase()+h.slice(1).replace(': ',', ')+' '+w)(verdict(R.odds))}`];
    return[head,`${f1(a)}% a year instead of ${f1(b)}%. This mix was run once, on one past and one buying day, so nobody can say how much of the gap is luck.`]}
 +const toss=n=>n>=40&&n<=60,luckOf=n=>toss(n)?'a coin toss':grade(n);
  /* what one run tells beside the table: how it was held, what waited, whole shares */
@@ -8386,10 +8590,10 @@ index 2ddf0ddc..31fc9d7d 100644
 +LATER.sectors={q:'Which sectors was the money in, and how much in cash?',
 +  a:(Q,{yours:Y,live:L})=>{const o=Y||L,n=o.rows.slice(0,2).map(r=>secOf(r[0]));return`${n.length?`Most in ${n.join(' and ')}; `:''}${p0(o.cash[0])} in cash on an average day`},
 +  b(Q,{yours:Y,live:L}){const o=Y||L,all=[...o.rows,...o.more],B=Q.got.beside?.cash,at=(v,m)=>v?`<small>${mon(m)}</small>${v}%`:'0%',
-+     gap=Y?Object.keys({...L.all,...Object.fromEntries(all.map(r=>[r[0],0]))}).map(s=>[s,all.find(r=>r[0]===s)?.[1]||0,L.all[s]||0]).sort((x,y)=>(y[1]-y[2])-(x[1]-x[2])):[],up=gap[0],dn=gap.at(-1),far=r=>r&&Math.abs(r[1]-r[2])>=2,say=r=>`${secOf(r[0])} (${p0(r[1])}, not ${p0(r[2])})`,
++     gap=Y?Object.keys({...L.all,...Object.fromEntries(all.map(r=>[r[0],0]))}).map(s=>[s,all.find(r=>r[0]===s)?.[1]||0,L.all[s]||0]).sort((x,y)=>(y[1]-y[2])-(x[1]-x[2])):[],up=gap[0],dn=gap.at(-1),more=up&&up[1]-up[2]>=2,less=dn&&dn[2]-dn[1]>=2,say=r=>`${secOf(r[0])} (${p0(r[1])}, not ${p0(r[2])})`,
 +     big1=all.filter(r=>r[1]>=2.5||Y&&L.all[r[0]]>=2.5),few=all.filter(r=>!big1.includes(r)),left=Y?Object.entries(L.all).filter(([s])=>!big1.some(r=>r[0]===s)):[],sum=(a,k)=>a.reduce((s,r)=>s+r[k],0);
 +    return`<p><b>On an average day ${p0(o.cash[0])} of ${Y?'yours':'the money'} lay in cash${Y?`, of today’s rule ${p0(L.cash[0])}`:''}.</b>${o.cash[1]>0?` The most in one month: ${o.cash[1]}% in ${monL(o.cash[2])}.`:''} Cash does not fall with the market, nor rise with it.${Y&&B&&Y.cash[0]-L.cash[0]>=3?` Today’s rule with as much in cash all the time made ${per(B.y)} a year, with ${fal(B.fall)} as its deepest fall; yours made ${per(Q.you.y)}, with ${fal(Q.you.fall)}.`:''}</p>`
-+     +(Y?`<p>${far(up)||far(dn)?`Beside today’s rule it had ${[far(up)?`more in ${say(up)}`:'',far(dn)?`less in ${say(dn)}`:''].filter(Boolean).join(' and ')}.`:'By sector it was all but the same as today’s rule.'}</p>`:'')
++     +(Y?`<p>${more||less?`Beside today’s rule it had ${[more?`more in ${say(up)}`:'',less?`less in ${say(dn)}`:''].filter(Boolean).join(' and ')}.`:'By sector it was all but the same as today’s rule.'}</p>`:'')
 +     +`<h3 class="h4">Month by month${Y?', yours':''}</h3>${pic1('sectors')}<h3 class="h4">On an average day, % of all the money</h3>`
 +     +figs(['',...(Y?['Yours']:[]),Y?'Today’s rule':'The rule',`Most in a month${Y?', yours':''}`],[['In cash',o.cash[0],L.cash[0],at(o.cash[1],o.cash[2])],...big1.map(r=>[secOf(r[0]),r[1],Y?L.all[r[0]]||0:r[1],at(r[2],r[3])]),...(few.length||left.length?[['Smaller ones together',sum(few,1),Y?sum(left,1):sum(few,1),NA]]:[])].map(([h,y,l,m])=>[h,...(Y?[p0(y)]:[]),p0(l),m]),'yr')
 +     +`<h3 class="h4">Year by year</h3>`+figs(['',Y?'Cash, yours':'In cash',...(Y?['Cash, today’s rule']:[]),`Largest sector${Y?', yours':''}`],o.years.map(r=>[r[0],p0(r[1]),...(Y?[p0((L.years.find(y=>y[0]===r[0])||[0,0])[1])]:[]),r[2]?`${secOf(r[2])} ${p0(r[3])}`:NA]),'yr')
@@ -8416,7 +8620,7 @@ index 2ddf0ddc..31fc9d7d 100644
  
  /* ============ 6. APPLY, WAIT, STOP ============ */
  SH.insertAdjacentHTML('beforeend','<p id="o-live" class="vh" role="status"></p>');
-@@ -1122,10 +1310,25 @@ addEventListener('newlook-told',e=>{const m=e.detail,R=ST.run;if(!R||!m||m.id!==
+@@ -1122,10 +1309,25 @@ addEventListener('newlook-told',e=>{const m=e.detail,R=ST.run;if(!R||!m||m.id!==
    if(m.state==='cannot')return sorry('This cannot run.',esc(m.words||''),'');if(m.state==='full')return sorry('Too many readers are waiting.','Try again in a minute; your changes are kept.');
    if(m.state==='prices')return sorry(m.words?'This cannot run now.':'The prices are not loaded.',(m.words?esc(cap(m.words))+'. ':'')+'Nothing ran, and your changes are kept.');if(m.state==='stop')return sorry('The test stopped.','It gave no result. Your changes are kept.');
    sorry('The test broke off.','It gave no result. Your changes are kept.')});
@@ -8443,7 +8647,7 @@ index 2ddf0ddc..31fc9d7d 100644
  function finish(d,got){const R=solve(d,got);seen();if(counts(R)&&!BOX.c.includes(R.all))BOX.c.push(R.all);keep();ST.done={d,R,nth:BOX.c.indexOf(R.all)+1||BOX.c.length,old:''};const sv=BOX.t.find(x=>x.r===pack(d));if(sv)ST.done.old=`<b>You saved it on ${day(sv.on,{y:1})} as “${esc(sv.n)}”,</b> with prices to ${monOf(+sv.to)}${sv.f&&R.you?.y!=null?(sv.f[0]===R.you.y?': the figures are the same':`: ${f1(sv.f[0])}% a year then, ${f1(R.you.y)}% now`):''}.`;
    addr(pack(d));ownResult();paint();pair();$('#o-res').scrollTop=0;say2(headline(R).join(' '))}
  /* what the reader has tried in the sentence of the page counts too */
-@@ -1159,7 +1362,7 @@ function cmpTable(){const{a,b,q}=mates();if(b-a<12)return'<p class="fine">These
+@@ -1159,7 +1361,7 @@ function cmpTable(){const{a,b,q}=mates();if(b-a<12)return'<p class="fine">These
    const S=q.map(x=>known(x.c)),no=q.filter((x,i)=>!S[i]).map(x=>`“${esc(x.n)}”`);
    if(no.length)return ST.run?.cmp===ticked()?`<p class="fine">${ST.run.ahead||ST.run.busy?'Waiting':'Running'}: the figures come here.</p>`:ST.run?'<p class="fine">Another test of yours is still running. When it is done, these can run.</p>':`<p class="fine">${ST.bad?`<b>${ST.bad}</b> `:''}${and(no)} ${no.length>1?'have':'has'} no figures here yet for ${monOf(a+1)} to ${monOf(b)}.</p><p class="oacts">${lk('pair',no.length>1?'Run both':'Run it')}</p>`;
    let us=S.map(R=>R.you||R.live);if(!us.every(u=>u.y5!=null))us=us.map(({y5,fall5,...u})=>u);
@@ -8452,7 +8656,7 @@ index 2ddf0ddc..31fc9d7d 100644
  /* not `tried`: that is the list of the page's own changes, which seen() reads here (S422: under one name no test showed its result) */
  const oneMore=d=>{const R=solve(d);if(counts(R)&&!BOX.c.includes(R.all)){BOX.c.push(R.all);keep()}};
  /* the next of the two that has no figures. A test that came with a link and is run here first is one more that the reader has tried */
-@@ -1180,11 +1383,11 @@ SH.addEventListener('change',e=>{const i=e.target,m=/^o-(.+)$/.exec(i.name||'');
+@@ -1180,11 +1382,11 @@ SH.addEventListener('change',e=>{const i=e.target,m=/^o-(.+)$/.exec(i.name||'');
    if(i.name==='o-ready')return edit(()=>ST.d={set:i.value==='live'?null:i.value,ch:{}});
    if(i.dataset.cmp){ST.bad='';const k=+i.dataset.cmp,y=$('#o-my').scrollTop;ST.cmp=i.checked?[...ST.cmp,k].slice(-2):ST.cmp.filter(q=>q!==k);mineList();$('#o-my').scrollTop=y;$(`[data-cmp="${k}"]`,SH)?.focus({preventScroll:true});return}
    if(i.dataset.mon){const s=i.dataset.mon.split(':')[0],k=(+$(`[data-mon="${s}:y"]`,SH).value-1999)*12+ +$(`[data-mon="${s}:m"]`,SH).value-5-(s==='from'?1:0);return edit(()=>setV(s,String(Math.max(s==='from'?0:1,Math.min(LAST,k)))))}
@@ -8467,7 +8671,7 @@ index 2ddf0ddc..31fc9d7d 100644
  SH.addEventListener('input',e=>{const i=e.target;if(i.dataset.own){const[s,k]=i.dataset.own.split(':');own1(SB[s],+k)}else if(i.id==='find')find(i.value)});
  /* a search opens every group and shows what fits; an empty one puts the groups back as they were */
  let was=null;function find(t){const q=t.trim().toLowerCase().split(/\s+/).filter(Boolean),G2=$$('.ogrp',SH);if(q.length&&!was)was=G2.map(g=>g.open);let n=0;$$('.oset1',SH).forEach(r=>{r.hidden=q.length>0&&!q.every(w=>r.dataset.find.includes(w)||w.length>3&&r.dataset.find.includes(w.replace(/s$/,'')));if(!r.hidden)n++});
-@@ -1192,7 +1395,7 @@ let was=null;function find(t){const q=t.trim().toLowerCase().split(/\s+/).filter
+@@ -1192,7 +1394,7 @@ let was=null;function find(t){const q=t.trim().toLowerCase().split(/\s+/).filter
  function goto1(id){view('set');const r=$(`[data-id="${id}"]`,SH),p=$('#o-set');if($('#find').value){$('#find').value='';find('')}r.closest('.ogrp').open=true;r.open=true;p.scrollTop+=r.getBoundingClientRect().top-p.getBoundingClientRect().top-12;($('input:checked',r)||$('summary',r)).focus({preventScroll:true})}
  SH.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(f.id==='o-form'){const n=$('#o-name').value.trim();if(!n)return save({n:'',t:'<b>A name is needed.</b>'});const k=BOX.t.findIndex(x=>low(x.n)===low(n));if(k>-1)return save({n,dup:BOX.t[k].n});put2(n)}
    else if(f.dataset.ren){const i=+f.dataset.ren,n=$('#o-ren').value.trim(),k=BOX.t.findIndex((x,j)=>j!==i&&low(x.n)===low(n));if(!n||k>-1){ST.ask={i,k:'name',v:n,t:n?`<b>You have a test called “${esc(BOX.t[k].n)}”.</b> Choose another.`:'<b>A name is needed.</b>'};mineList();$('#o-ren').focus()}else{BOX.t[i].n=n;ST.ask=null;keep();mineList();save();$(`[data-i="${i}"] [data-o=name]`,SH).focus();say2('Renamed.')}}});
@@ -8476,7 +8680,7 @@ index 2ddf0ddc..31fc9d7d 100644
    if(b.dataset.off){const n=$$('.ochip',SH).indexOf(b);edit(()=>{const k=b.dataset.off,d=ST.d;if(k==='set')d.set=null;else setV(k,k==='shares'&&brings(d)?String(was0(d)):over(d)[k]??SB[k].d)});($$('.ochip',SH)[Math.max(0,n-1)]||$('#o-set')).focus({preventScroll:true});say2(chipsOf(ST.d).length?many(ST.d)+' left.':'Today’s rule, nothing changed.')}
    else if(b.dataset.goto)goto1(b.dataset.goto);
    else if(a==='apply')apply();else if(a==='stop'){if(ST.run&&performance.now()-ST.run.at<700)return;/* the second press of a double one on Apply: Stop stands in its place */clearTimeout(clock);const two=ST.run?.cmp;if(ST.run)send(ST.run,'stop');ST.run=null;if(two){ST.bad='Stopped.';stat();foot();pair();return say2('Stopped.')}ST.note={h:'Stopped.',t:`It gave no result. Your changes are kept; below are still ${ST.done?'your last results':'the results of today’s rule'}.`};stat();foot();say2('Stopped.')}
-@@ -1202,7 +1405,7 @@ SH.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)r
+@@ -1202,7 +1404,7 @@ SH.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)r
    else if(a==='pair'){both();$('#o-my').focus({preventScroll:true})}
    else if(a==='repl'){const n=$('#o-name').value.trim();put2(n,BOX.t.findIndex(x=>low(x.n)===low(n)))}else if(a==='both')put2(free($('#o-name').value.trim()));
    else if(a==='open'){const u=unpack(BOX.t[i].r);if(u.gone.length){byLink(BOX.t[i].r);view('res');paint()}else{ST.d=u.d;paint();apply()}}
@@ -8485,7 +8689,7 @@ index 2ddf0ddc..31fc9d7d 100644
    else if(a==='name'||a==='del'||a==='no'){const hi=li.getBoundingClientRect().height;ST.ask=a==='no'?null:{i,k:a};mineList();if(a!=='no')$(`[data-i="${i}"]`,SH).style.minBlockSize=hi+'px';if(a==='name'){$('#o-ren').focus();$('#o-ren').select()}else $(`[data-i="${i}"] [data-o=${a==='del'?'no':'open'}]`,SH).focus({preventScroll:true})}
    else if(a==='del2'){const n=BOX.t[i].n;BOX.t.splice(i,1);ST.cmp=[];ST.bad='';ST.ask=null;keep();mineList();save();foot();$('#o-my').focus({preventScroll:true});say2(`${n} is deleted.`)}});
  /* the page behind keeps its place: what does not scroll in the sheet does not scroll the page either */
-@@ -1215,13 +1418,12 @@ addEventListener('popstate',()=>{const up=stepped(),off=OFF;OFF=false;if(up){if(
+@@ -1215,13 +1417,12 @@ addEventListener('popstate',()=>{const up=stepped(),off=OFF;OFF=false;if(up){if(
  /* the page's own buttons lead here; a change standing in the sentence comes along */
  let brought='';
  sheet=function(kind,step=true){if(step)stepIn();const p=OLD?{set:'december',ch:{}}:ofPage(Z,SET,OTHER),k=pack(p);if(chipsOf(p).length&&(!chipsOf(ST.d).length||pack(ST.d)===brought)&&k!==brought){ST.d=p;brought=k;ST.note=null}
@@ -14759,7 +14963,7 @@ index 374446f2..2dc928dd 100644
          w = want.loc[s]
          assert (None if pd.isna(w["Qualified rank"]) else int(w["Qualified rank"])) == place, s
 diff --git a/tests/test_s388_backtest_page.py b/tests/test_s388_backtest_page.py
-index e43e7010..d50393fb 100644
+index e43e7010..4e3233ef 100644
 --- a/tests/test_s388_backtest_page.py
 +++ b/tests/test_s388_backtest_page.py
 @@ -78,8 +78,14 @@ def test_the_page_is_handed_the_file_and_nothing_else(monkeypatch, tmp_path):
@@ -14840,10 +15044,10 @@ index e43e7010..d50393fb 100644
      assert done.returncode == 0, done.stderr[-800:]
      said = json.loads(done.stdout.strip().splitlines()[-1])
 -    assert said[0].startswith("Cannot tell. Behind before 2010 and since, not clearly.") and "clearly only before 2010." in said[1]
-+    assert said[0] == "No: behind before 2010 and since. In neither clearly. It may be luck." and said[1] == "No: behind before 2010 and since. Clearly only before 2010."
++    assert said[0] == "Cannot tell: a little behind before 2010 and since. Luck alone often makes a gap like this." and said[1] == "Cannot tell: a little behind before 2010 and since. Before 2010 clearly; since 2010 it may be luck."
      assert "Behind before 2010 and since: ahead in 10 or fewer of 100 each, before 2010 only just." in said[2]
 -    assert "just at the line since 2010." in said[4] and "About level before 2010 and since." in said[5]
-+    assert said[4] == "Not shown: ahead before 2010 and since. It is just at the line since 2010. It must be clear in both. “Not shown” does not mean “equal”: falls and orders can differ a lot." and said[5].startswith("No: about level before 2010 and since.")
++    assert said[4] == "Cannot tell: a little ahead before 2010 and since. It is just at the line since 2010. Before 2010 it may be luck." and said[5].startswith("Cannot tell: about level before 2010 and since.")
      assert all("before 2010" in s and "part" not in s for s in said) and "both parts" not in SCRIPT.split("const RULE", 1)[0].split("function verdict", 1)[-1]
  
  
@@ -14861,8 +15065,8 @@ index e43e7010..d50393fb 100644
      title, why = own_words(whole, f"headline({json.dumps(dict(kind='set', key='x', full=False, odds=odds, you=you, live=live))})")
 -    assert title == "Lower, on paper." and why.startswith("20.2% a year instead of 24.5% over these months. Our own test of it, from July 1999") and "Cannot tell for sure, but behind both times." in why
 -    assert own_words(whole, f"headline({json.dumps(dict(kind='set', key='x', full=True, odds=odds, you=you, live=live))})")[0] == "Cannot tell for sure, but behind both times."      # S415: "Cannot tell." over a test behind both times, once clearly, read as "may be just as good"
-+    assert title == "Lower, on paper." and why.startswith("20.2% a year instead of 24.5% over these months. Our own test of it, from July 1999") and "says: No: behind before 2010 and since. Clearly only since 2010." in why
-+    assert own_words(whole, f"headline({json.dumps(dict(kind='set', key='x', full=True, odds=odds, you=you, live=live))})")[0] == "No: behind before 2010 and since."      # S415: "Cannot tell." over a test behind both times, once clearly, read as "may be just as good"
++    assert title == "Lower, on paper." and why == "20.2% a year instead of 24.5% over these months. Our own test since July 1999, on five buying days: cannot tell, behind before 2010 and since. Since 2010 clearly; before 2010 it may be luck."
++    assert own_words(whole, f"headline({json.dumps(dict(kind='set', key='x', full=True, odds=odds, you=you, live=live))})")[0] == "Cannot tell: behind before 2010 and since."      # S415: "Cannot tell." over a test behind both times, once clearly, read as "may be just as good"
  
  
  def test_the_fall_since_1999_of_the_other_pages_is_this_pages(whole):
@@ -15956,7 +16160,7 @@ index c977285f..548946fd 100644
      assert "counted" not in s6 + str(tip)
      q = [quarter(e, 4.2, 3.2, x=900.0) for e in ENDS[:-1]] + [quarter(ENDS[-1], 9.68, 8.68, x=905.0, told=1, alt={"ex": 8.76, "x": 905.5})]
 diff --git a/tests/test_s415_second_look_h5.py b/tests/test_s415_second_look_h5.py
-index c8f2dad2..39eee230 100644
+index c8f2dad2..22e97fb4 100644
 --- a/tests/test_s415_second_look_h5.py
 +++ b/tests/test_s415_second_look_h5.py
 @@ -80,6 +80,9 @@ def test_the_number_of_shares_another_list_brings_is_told_as_a_change(whole):
@@ -15974,7 +16178,7 @@ index c8f2dad2..39eee230 100644
      f = lambda lb, ob, ls, os: dict(lb=lb, ob=ob, ls=ls, os=os, v="cannot tell")
      heads = own_words(whole, json.dumps([f(-10.6, 14, -10.2, 0), f(1.2, 93, .6, 82), f(-5.9, 20, -2.4, 24), f(-.4, 41, 1.6, 97), f(-2.1, 11, -2.7, 0)]) + ".map(f => verdict(f)[0])")
 -    assert heads == ["Cannot tell for sure, but behind both times.", "Cannot tell for sure, but ahead both times.", "Cannot tell.", "Cannot tell.", "Cannot tell."]
-+    assert heads == ["No: behind before 2010 and since.", "Not shown: ahead before 2010 and since.", "No: behind before 2010 and since.", "Not shown: behind before 2010, ahead since.", "No: behind before 2010 and since."]
++    assert heads == [f"Cannot tell: {s}." for s in ("behind before 2010 and since", "a little ahead before 2010 and since", "behind before 2010 and since", "behind before 2010, ahead since", "behind before 2010 and since")]
  
  
  # ── Back, from the sheet ──────────────────────────────────────────────────────
@@ -17023,7 +17227,7 @@ index 00000000..b96dd038
 +    assert measures.few(a[-30:], b[-30:])["turned"] is None and measures.beside(BETTER, LIVE)["few"]["turned"] is not None
 diff --git a/tests/test_s434_page.py b/tests/test_s434_page.py
 new file mode 100644
-index 00000000..ae499f1d
+index 00000000..28d421cf
 --- /dev/null
 +++ b/tests/test_s434_page.py
 @@ -0,0 +1,202 @@
@@ -17104,7 +17308,7 @@ index 00000000..ae499f1d
 +    a = answer(ALIKE)
 +    got = said(whole, a)
 +    n = a["beside"]["all"]["ahead"]
-+    assert got["head"][0] == f"Not shown: yours was ahead in {n} of 100 reshuffled pasts{', a coin toss' if 40 <= n <= 60 else ''}."
++    assert got["head"][0] == f"Cannot tell: yours was ahead in {n} of 100 reshuffled pasts{', a coin toss' if 40 <= n <= 60 else ''}."
 +    assert [q for q, _ in heads(got["folds"])] == FOLDS
 +
 +
@@ -17112,7 +17316,7 @@ index 00000000..ae499f1d
 +def test_the_word_for_how_often_it_was_ahead(whole, n, word):
 +    a = answer(ALIKE)
 +    a["beside"]["all"]["ahead"] = n
-+    assert said(whole, a)["head"][0] == f"{'No' if n <= 10 else 'Perhaps' if n >= 90 else 'Not shown'}: yours was ahead in {n} of 100 reshuffled pasts{word}."
++    assert said(whole, a)["head"][0] == f"{'No' if n <= 10 else 'Perhaps' if n >= 90 else 'Cannot tell'}: yours was ahead in {n} of 100 reshuffled pasts{word}."
 +
 +
 +def test_three_years_only_say_that_they_are_too_short(whole):
@@ -17231,7 +17435,7 @@ index 00000000..ae499f1d
 +        assert SCRIPT.count(f"const {name}=") == 1 and f"tf('{host}',{name}(" in SCRIPT and re.search(rf"inSheet\(h2?,{name}\(", SCRIPT), name
 diff --git a/tests/test_s434_parts.py b/tests/test_s434_parts.py
 new file mode 100644
-index 00000000..2ce8a4ff
+index 00000000..28abe5de
 --- /dev/null
 +++ b/tests/test_s434_parts.py
 @@ -0,0 +1,306 @@
@@ -17399,7 +17603,7 @@ index 00000000..2ce8a4ff
 +
 +# ── where the money was ───────────────────────────────────────────────────────
 +
-+@pytest.mark.parametrize("changes", [{}, {"stop": "15"}, {"place": "20", "market": "nifty_500"}, {"list": "nifty_500", "sector": "s2"}])
++@pytest.mark.parametrize("changes", [{}, {"stop": "15"}, {"place": "20", "filter": "all"}, {"sector": "s2", "shares": "10"}])
 +def test_every_day_s_money_is_in_cash_or_in_a_sector(changes):
 +    """Once more by the trades alone: what a share is worth of the account is its part when the book was made, moved by its own price over the move of the whole."""
 +    p, t = panel(), made(early="off", **changes)
@@ -17451,7 +17655,7 @@ index 00000000..2ce8a4ff
 +    run = answer(BETTER, cash=15.0)
 +    a, b = words("sectors", {"part": "sectors", "yours": LAY, "live": LAY_LIVE}, run=run)
 +    assert a == "Most in Finance and Capital goods; 15% in cash on an average day"
-+    assert "<b>On an average day 15% of yours lay in cash, of today’s rule 2%.</b>" in b and "60% in December\u00a02009".encode().decode("unicode_escape") in b
++    assert "<b>On an average day 15% of yours lay in cash, of today’s rule 2%.</b>" in b and "60% in December\u00a02009." in b
 +    cash = run["beside"]["cash"]
 +    assert f"Today’s rule with as much in cash all the time made {cash['y']:.1f}% a year" in b and "better" not in b
 +    assert "more in Finance (30%, not 20%) and less in Power (30%, not 45%)" in b and "Smaller ones together" in b and "<th scope=\"row\">2009</th><td>15%</td><td>1%</td><td>Finance 30%</td>" in b
@@ -17464,14 +17668,14 @@ index 00000000..2ce8a4ff
 +    assert "15% of the money lay in cash.</b>" in b and "ours" not in a + b and "Beside" not in b and "<h3 class=\"h4\">Month by month</h3>" in b
 +    empty = {"first": "2009-01", "cash": [100.0, 100.0, "2009-01", [100] * 12], "rows": [], "more": [], "rest": [0] * 12, "years": [[2009, 100.0, None, 0.0]]}
 +    a, b = words("sectors", {"part": "sectors", "yours": empty, "live": LAY_LIVE})
-+    assert a == "100% in cash on an average day" and "less in Power (0%, not 45%)" in b and "more in" not in b
++    assert a == "100% in cash on an average day" and "less in Power (0%, not 45%)" in b and "it had more in" not in b
 +    same = {"cash": LAY["cash"][:3], "all": {r[0]: r[1] for r in (*LAY["rows"], *LAY["more"])}, "years": [[2009, 15.2]]}
 +    assert "By sector it was all but the same as today’s rule." in words("sectors", {"part": "sectors", "yours": LAY, "live": same})[1]
 +
 +
 +def test_the_picture_of_the_money_has_a_strip_for_each():
-+    o, tip, svg = page("[O.label,O.tip(11),O.draw(350,0).svg]", f"""let O;frame=(h,o)=>{{O=o}};const D1={{set:null,ch:{{ever:'20'}}}},G1={json.dumps({**answer(BETTER), "text": "1~x", "more": {"sectors": 1}})};
-+        LATER.sectors.p(solve(D1,G1),{json.dumps({"yours": LAY, "live": LAY_LIVE})})({{}});""")
++    o, tip, svg = page("[DREW.s.label,DREW.s.tip(11),DREW.s.draw(350,0).svg]", f"""const D1={{set:null,ch:{{ever:'20'}}}},G1={json.dumps({**answer(BETTER), "text": "1~x", "more": {"sectors": 1}})};
++        LATER.sectors.p(solve(D1,G1),{json.dumps({"yours": LAY, "live": LAY_LIVE})})({{id:'s'}});""")
 +    assert "In cash 15% on average, Finance 30% on average, Capital goods 24% on average, The two others together 31% on average" in o
 +    assert tip["h"] == "Dec\u00a02009" and [r[1:3] for r in tip["r"]] == [["60%", "in cash"], ["40%", "Finance"], ["30%", "Capital goods"]]
 +    assert svg.count('class="st"') == svg.count('class="base"') == 4 and "30%, today’s rule 20%" in svg and "31%, today’s rule 49%" in svg and "NaN" not in svg
@@ -20050,7 +20254,7 @@ index 00000000..80e27b2f
 +    assert "display:inline" not in tablet and ".row.hd>.c-move" not in tablet and ".row.hd>.c-t{" not in tablet      # "this month", "traded a day": in the head, not in the rows
 diff --git a/tests/test_s447_backtest_words.py b/tests/test_s447_backtest_words.py
 new file mode 100644
-index 00000000..816cea26
+index 00000000..71b87a92
 --- /dev/null
 +++ b/tests/test_s447_backtest_words.py
 @@ -0,0 +1,108 @@
@@ -20120,9 +20324,9 @@ index 00000000..816cea26
 +def test_the_answer_comes_first():
 +    d = '{set:null,ch:{shares:"10"}}'
 +    head, why = page(f"headline(solve({d}))")
-+    assert head == "No: behind before 2010 and since." and why.startswith("Clearly only since 2010.")
-+    for case, said in (("lb:2,ob:95,ls:2,os:97,v:'passes'", "Yes, before 2010 and since: better, on paper."), ("lb:-2,ob:5,ls:-2,os:3,v:'worse'", "No: worse before 2010 and since."), ("lb:1,ob:70,ls:-1,os:30,v:''", "Not shown: ahead before 2010, behind since."),
-+                       ("lb:1,ob:70,ls:2,os:95,v:''", "Not shown: ahead before 2010 and since."), ("lb:0,ob:50,ls:0,os:50,v:''", "No: about level before 2010 and since.")):
++    assert head == "Cannot tell: behind before 2010 and since." and why == "Since 2010 clearly; before 2010 it may be luck."
++    for case, said in (("lb:2,ob:95,ls:2,os:97,v:'passes'", "Yes, before 2010 and since: better, on paper."), ("lb:-2,ob:5,ls:-2,os:3,v:'worse'", "No: worse before 2010 and since."), ("lb:1,ob:70,ls:-1,os:30,v:''", "Cannot tell: ahead before 2010, behind since."),
++                       ("lb:1,ob:70,ls:2,os:95,v:''", "Cannot tell: ahead before 2010 and since."), ("lb:0,ob:50,ls:0,os:50,v:''", "Cannot tell: about level before 2010 and since.")):
 +        assert page(f"verdict({{{case}}})")[0] == said
 +
 +

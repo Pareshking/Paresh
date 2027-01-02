@@ -21,7 +21,7 @@ Task "Is this a good or a bad time for shares?": I read the first screen twice. 
 | M11 | "My share is down 25%" | is it only mine | ok, and the picture answers when I touch a bar (good). But in the middle stands "Of ₹100 in the 750, as the index weighs them, ₹54 is the Nifty 50, ₹4 the 250 micro companies (weights of 31 December, carried on with the indices to 1 January)": nobody asked that here | take it out, or say why: "so the index follows the largest" | 2 |
 | M12 | Fold "Do fallen shares come back?" | yes or no | ok, clear answer. "70 or more" etc. fine | | |
 | M13 | Fold "The index is far ahead of its middle share. How does that end?" | | Title needs "middle share" which is explained only at the foot of the page ("Whose shares are counted"). Table good | explain "middle share" at its first use (screen 9) | 2 |
-| M14 | "From 30 September to 1 January large companies did the lifting" and the next picture | one figure for three months | The Nifty 50 "rose 11.7% since 30 September"; 300 px lower "+12.7% the index itself, the last 3 months, from 1 October". One day of difference, two figures; he thinks one is wrong. The note that explains it is in grey under the second picture | count both from the same day | 3 |
+| M14 | "From 30 September to 1 January large companies did the lifting" and the next picture | one figure for three months | The Nifty 50 "rose 11.7% since 30 September"; 300 px lower "+12.7% the index itself, the last 3 months, from 1 October". One day of difference, two figures; he thinks one is wrong. (Checked afterwards in data/nse_indices_history.parquet: both are right; 30 September 22,620.45, 1 October 22,421.95.) The note that explains it is in grey under the second picture | count both from the same day | 2 |
 | M15 | "By index, the largest led over three months, the 250 micro over twelve." | who led | 1M 3M 6M 1Y as a grid: good, simple | | |
 | M16 | "Smaller shares against large, every year" and fold "Which sizes led" | do small ones do better | Three answers: "better in 7 of 17 years" (middle share), "100 small companies beat the Nifty 100 in 8 of 14 years" (index), "2026: small index +5.6% / their middle share -11.9%", and "index rose 5.9%" two folds on. Each is explained in a note, but he asks "so did the small ones do better or not?" | one line first: "By the index yes, by the usual share no" | 2 |
 | M17 | Fold "Which sectors lead: by profit or by price?" | names of sectors | Answer: "Medicines, by price." Two words, one does not know that it means "price up, profit down". The list inside calls it "Healthcare" | "Medicine shares, by price only: their profit fell" | 2 |
@@ -108,6 +108,7 @@ Task "How did the index of small companies do against the large ones, over ten y
 | I25 | "Which index should I measure my shares against?" | name of an index | "The one of your companies' size, and over several years." ok. Picture: 2027, one trading day old, has a hatched column as high as a good whole year (about 70 of 100) | leave 2027 out until some months are over | 2 |
 | I26 | Fold "Does it help to leave when it falls below its average?" | | ok, good: 13 times against 18. Right ends of the lines "18" and "13" without a word | "18 times, staying" | 1 |
 | I27 | A white note over the page | | "Newer figures are being read. Until they are here, this is the page of 1 January." lay over two lines of text for about 20 seconds of my visit, could not be closed; 1 January IS the newest close on a Saturday, and nothing new came. (Seen once; perhaps only the test site) | not on days without trade; a cross to close | 1 |
+| I28 | "Every index", the Find box | "bank", "small cap", "sensex" | First two: good (5 and 9 rows at once). "sensex": "none: try fewer letters". Every man knows the Sensex; fewer letters will not help | "The Sensex belongs to the other exchange and is not here" | 1 |
 
 Menus: bar at the foot (Today, All, Price, Which one): "All" and "Which one" say nothing before one has been there. Links "Is it dear?", "see them", "Look up any index" (opens the fold itself: good) and back: ok.
 
@@ -192,3 +193,23 @@ Lost: about 1 minute at D1 (two statements against each other), about 30 seconds
 
 Ok as expected, good: "The sum, line by line"; "And its dividends?" (59.4% without, 60.1% with); the dots (I touched four: name, close, "no known fault"); "All 210 changed days"; "A company was split in two" (Tata Motors: 247.75 + 400.70); the table of ages; "Are dividends in?" (ITC -18.3%, with dividends -14.3%); "Stuck at the lowest allowed price" (the most useful fold for a man with small shares); "Which companies are in it?"; "Where does the history begin?"; "Which mistakes have you made?" (rare and honest); "My share is not found"; "What is not held at all?"; the two last folds.
 Menus: bar Check, Changes, Faults, Age: clear. "Two faults" in the head leads to the faults; "the first fault" leads there and back brings me to the open fold; "What the words mean: Guide" leads straight to the words, back is at the same place.
+
+## 7. FROM PAGE TO PAGE AND BACK
+
+- Market > Indices > Sectors by the links at the foot, then twice back: each time the same page at the same place (16,695 and 9,869 px), folds as I left them. Sectors > a share > back, Sectors > Portfolio > back, Backtest > Portfolio > back, Data > Guide > back, Guide search > a share: ok. Only "See it" in the Guide brings me back a little too high (G6).
+- One thing with two names on two pages: "the market" (Market begins with the Nifty 500; Guide and Data say "the market" is the Nifty Total Market); the same year +31% (Indices) and +9.7% (Market) for the profit of the 750 (I19); the deepest fall 66, 37, 41, 64, 38.7% (B12), which the Guide tells best.
+- The pages are long: 21 screens closed for Market and Backtest, 12 each for Sectors and Indices, 10 Guide, 8 Data. On Market and Backtest I gave up reading in order after about the tenth screen and used the bar.
+- Longest times lost: Indices, ten years (about 5 minutes, and I had to calculate myself); Backtest B1 and B2 (2 minutes each); Market M1/M2 (reading the first screen twice).
+
+## 8. WHAT I AM NOT SURE OF
+
+- I27 (the note "Newer figures are being read") seen once; perhaps only the test site. The same for the time a page needs to fill.
+- G3: the 37 words are my choice; a word may have another name in the Guide that I did not think of.
+- G, 469 against 468 companies: seen at 10:09 and 10:23 UTC; I did not see the change itself. The words of Market, Sectors, Indices and Backtest were compared again at 10:40: unchanged since my reading.
+- I19: I did not count the profits again; I only saw both figures on the pages.
+- B3: each of the figures has its own reason in small grey text; none of them was found wrong.
+- All times "lost" are my estimate for such a reader, not taken with a watch.
+- Backtest has 67 settings: I opened the sheet and used its search, and ran tests with the first month, the number of shares and the sentence. I did not read or run each of the 67.
+- Proved in data: D3 (dividends, not split-offs), D1 (the ten days are those of the file, page.js line 67), M14 (both right).
+
+READY. Six pages read closed and open, every fold opened, menus and searches used (Backtest settings only in part: see 8). Finds: 12 of weight 3, 60 of weight 2, 45 of weight 1. Nothing in the repo was changed.

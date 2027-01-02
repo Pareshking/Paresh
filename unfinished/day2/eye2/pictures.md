@@ -232,3 +232,59 @@ Backtest, links: all in-page links land on the part they name. The menu entry "Y
 | "Five looks back put Laurus Labs 4th." | why is it 4th | blocks of five widths and heights; "as wide as it counts, as high as the share stands above the average of all. The area together is the score"; reading line "2.2 times its own swings, +2.5 against the average of all"; "1 month 10, 3 months 30 parts" | "a lesson in sums" | five plain bars, one per span, with the rise in per cent | 2 |
 | More questions | | as expected, short first answers beside the question | | | |
 | "Twenty-six words, one line each." | a list from A to Z | three columns without an order (Passes, The paper portfolio, Momentum ...); two to five lines each, and "It does not mean:" in 25 of 26 entries | "where is Sharpe?" | from A to Z; the warning only where people do go wrong | 2 |
+
+Indices, one more: after "Is it dear?" was pressed in the table the menu showed Nifty 50 while the address still named the index chosen before (Microcap 250); sent to somebody else, the link opens another index than I see. Mend: the address follows both menus. (1)
+Portfolio, one more: the first stop of the Tab key, "Skip to the first part", leads to "who" in the middle of the top, not to the first part. Keyboard only. (1)
+
+## 820 px (a tablet), a short look at each page
+No page is wider than the screen; nothing slides sideways. The page menu is a button "≡ Market" at the top left with twelve entries in two columns; Enter, Tab, Escape work; Tab never stops under a bar (110 stops tried on two pages).
+
+| page | what is there | mend | weight |
+|---|---|---|---|
+| all twelve | the bar with the parts of the page lies at the LOWER LEFT, half the screen wide (Backtest 415 px of 820), and the page runs on at its right: the lowest two lines are cut in the middle ("...stment adviser. The ranks, the lists", "...he more it counts."), a button or a heading under it shows half | a bar over the whole width, or at the top as on the computer | 2 |
+| Dashboard | 24 screens long, everything open, no fold; the other pages keep the lesser questions in folds. The four day boxes of "What happens next" have an empty column at their left | the later questions in folds, as on Market | 2 |
+| Actions | as expected | | - |
+| Screener | the sector is cut to three or four letters in the rows of the portfolio ("Heal…", "He…", "Aut…", "Cons…", "Fina…", "Che…", "Capi…"), 12 of the first rows, with about 50 px free at the right of the price | sector on the line of the name, or "In the portfolio" as the dot alone | 2 |
+| Stock page | as at 1440: the buttons that change the drawing stand under it, "200-day average ₹297" and the note of 30 June 2017 lie on the lines; "stays with its business" touches the dotted pillar | | 2 |
+| Portfolio | month table and long drawing fit; as at 1440 | | - |
+| Market | as at 1440; the buttons for the range stand under the breadth drawing | over it | 1 |
+| Indices | "ahead" and "behind" are printed on the bars of the first row (Momentum), "behind" over the figure "−0.9" | the two words in the head of the table | 2 |
+| Sectors | the map: the square of Household goods lies on that of Finance, six names within 200 px, "Metals and mining" on "Power"; the rest as expected | | 1 |
+| Watchlist | empty: as expected. "An iPhone empties what a site has kept" also here | | - |
+| Backtest | the three-year window stands under the long picture and is easier to read than beside it at 1440 | | - |
+| Data | the ten dark day boxes look more like buttons than at 1440, above four real buttons of which the chosen one is dark too; they do nothing. The two boxes of faults are 145 px wide with nine lines each, and the right third is empty | the days as plain ticks; two halves | 2 |
+| Guide | words in two columns, still in no order; "1 month 10, 3 months 30 parts" falls into three lines under each block | | 1 |
+
+## All pages together (the same kind of thing, not the same look)
+| thing | seen | mend | weight |
+|---|---|---|---|
+| "Figures" under a drawing | every large drawing has it on Actions, Stock, Indices, Sectors, Data, Guide. Missing (counted with all folds open, 1440 px): Backtest 20 of 28 drawings, Market 14 of 33, Portfolio 8 of 18, Dashboard 6 of 17 | the button under each, or under none that says its figures itself | 2 |
+| the browser's back button | on the Screener each choice is one step back. On Dashboard (portfolio, lists), Market (average, range), Indices (menu), Backtest (rules, tax), Guide (question) a choice is no step: back leaves the page at once. In the window "Your own test" back closes the window (good) | one way; at least the switch of the portfolio and of the rules as a step | 2 |
+| black frame round a row, a column or a cell | = "this is the one read out above" on Market, Indices, Sectors, Backtest, Stock; = "live" or "past its limit" on Portfolio. No list "What the marks mean" names it (I read all twelve) | name it in the list; on Portfolio another mark | 2 |
+| blue | the market (Sectors, Stock); a share not held (Screener, Actions); "every index" (Indices); gain or loss in the year tables; behind it (Portfolio months). Orange: the portfolio, the rule, gain ahead of the market | blue the market, orange the portfolio; gain and loss by side and sign only | 2 |
+| bold | the answer (most); also "this is the wider of two", names in running text, four of 20 rupee figures (Dashboard), the "now" column | bold for the answer only | 2 |
+| price to profit | two counts: with other income (Dashboard, Stock page: 112 for Divi's) and as filed (Screener: 103); middle 37 and 31 | one count; the other one only on the Stock page | 3 |
+| place | two kinds: among 750, and among those the rule counts. Both stand without a word on Dashboard, Actions, Stock page; only a fold of the Guide says why | "7th to come in" for the second | 2 |
+| the name of a size | Midcap 150 / 150 middle-sized / Middle-sized; Smallcap 250 / 250 small; Microcap 250 / 250 micro / micro companies. "Nifty Total Market", "Total Market", "the market", "the 750" | one name each | 2 |
+| a span | "1 year" (Stock), "12 months" and "twelve months" (Market, Backtest), "1Y" (table heads), "Year" (Watchlist) | "1 year" and "1Y" only | 1 |
+| a year on an axis | '10 (Indices, Stock page) and 2010 (others); in the Backtest both, one picture after the other | 2010 | 1 |
+| a date | "1 Jan 2027" (Screener), "1 January 2027" (most), "Fri 1 January 2027" (Actions) in the same list "How old each figure is" | one form there | 1 |
+| sorting by a head | Screener and Portfolio yes, Actions "All columns", Indices, Backtest "Every purchase", Data no; they look alike | underline only the heads that sort | 2 |
+| buttons that change a drawing | above it (Dashboard, Backtest, Indices) or under it (Stock page, Market at 820) | above | 2 |
+| the arrow that opens a row | at the right end (folds) or at the left (Indices "Every index") | right | 1 |
+| "How to read it:" | before most notes; the same kind of note without these words on Market (years), Dashboard (7 drawings) | always or never | 1 |
+| names of shares | links to their page nearly everywhere; not in Portfolio's drawing, Backtest's tables, the chosen share on Sectors | links | 1 |
+| "an iPhone empties what a site has kept" | on a computer too (Watchlist, Backtest, Guide) | only on a phone | 1 |
+| tables with their own sliding | Portfolio two, Backtest one, at 1440 px; all others fit | see there | 2 |
+| what is the same everywhere and good | sign before each per cent with a real minus; short line of figures above each drawing that follows the mouse; folds with the answer in the closed line; "How old each figure is" and "What the marks mean" at the foot; every link inside a page lands on the part it names and opens its fold; no page jumps after it is drawn | | - |
+
+## Not sure of
+- The count of smaller companies was 469 at 15:40 and 468 later; probably the figures were read anew in between.
+- "Newer figures are being read" on the first visit of two stock pages, and once on the Guide "The rest of this page is still being read." lay over the words for some seconds; neither came a second time. The test machine was busy.
+- The white row of 45 px above the bar after a jump to the foot: seen once, not again. No find.
+- The Guide after back from a word: place and menu were right in the second test. No find.
+- Price to profit: I saw that the two counts differ, not which one the owner wants.
+- Whether the black frame is known to him from earlier rounds; I read no notes.
+- Dark colours of the system (dark mode) were not looked at.
+
+READY: twelve pages at 1440 px, twelve at 820 px, every drawing looked at, menus and folds opened, all links inside the pages followed.

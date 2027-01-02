@@ -10539,7 +10539,7 @@ index 33f05eae..721b2175 100644
  .both>.q{margin-block-start:var(--s3)}
  .both th,.both td{font-size:var(--f-small);padding-inline:.45rem}.both thead th{white-space:normal;vertical-align:bottom}.both thead th:first-child{white-space:nowrap}
 diff --git a/static/newlook/pages/market/page.html b/static/newlook/pages/market/page.html
-index 37dd0a1a..a1025c9c 100644
+index 37dd0a1a..8c72a921 100644
 --- a/static/newlook/pages/market/page.html
 +++ b/static/newlook/pages/market/page.html
 @@ -14,19 +14,19 @@
@@ -10565,6 +10565,15 @@ index 37dd0a1a..a1025c9c 100644
      <div class="part mp" id="changed"><h2 class="h4">What changed in a month, in a year?</h2><p class="say one"><span data-t="changedLine"></span></p>
        <div class="pic"><div data-t="changedTable"></div></div>
        <details class="rest"><summary>Index, small companies, foreign money</summary><div class="more"><p class="say"><span data-t="tenSay"></span></p><p class="say"><span data-t="smallSay"></span></p><p class="fine">Foreign money: exchange and new shares together, by trading day<span data-t="flow21from"></span>. Average of ten months: the last ten month ends, with the day itself as the tenth.</p><div class="phone-more"><p class="say" data-more data-t="flowMonthSay"></p><p class="say" data-more data-t="flowSinceMore"></p></div></div></details></div>
+@@ -42,7 +42,7 @@
+       <div class="side"><p class="say"><span class="wide" data-t="flowMonthSay"></span> <span data-t="soldBefore"></span></p></div>
+       <div class="pic two">
+         <div class="group"><h3 class="h4">Month by month since the record</h3><figure id="c-flow" class="viz"></figure></div>
+-        <div class="group"><h3 class="h4">Who bought (+) and who sold (−), net</h3>
++        <div class="group"><h3 class="h4">Who bought (+) and who sold (−), net, in ₹ lakh crore</h3>
+         <div data-t="moneyTable"></div>
+         <p class="say worth" data-t="moneyWorth"></p>
+         <p class="fine"><span data-t="indianKind"></span>Net: bought minus sold. New shares: companies’ own share sales, first listings among them. <span class="wide"><span data-t="flowSince"></span><span data-t="opposite"></span></span> Rupees of different years are added up.</p>
 @@ -52,26 +52,26 @@
  </div></section>
  <section id="shares" class="zone z3 tab-c" tabindex="-1" aria-label="The shares inside the index"><div class="wrap">
@@ -10628,7 +10637,7 @@ index 37dd0a1a..a1025c9c 100644
      <div class="part mp after-asks" id="saver"><p class="q asked" data-t="saverAsk"></p><h2 class="big2" data-t="saverHead"></h2><p class="say one" data-t="saverSay"></p><figure id="c-save" class="viz pic"></figure><div data-t="saverTable"></div><p class="sure"><b>How sure?</b> Three years: every end month since June 2002; the stretches overlap. No dividends.</p></div>
      <div class="asks" role="group" aria-label="More about saving, and about signs"><details class="ask" id="gold"><summary><b>Would gold or bonds have done better?</b> <span><span data-t="goldAnswer"></span></span></summary><div class="inside"><div class="words"><p class="say" data-t="goldYears"></p><p class="say" data-t="goldShares"></p><p class="fine" data-t="goldHigh"></p></div><div class="shown"><figure id="c-gold" class="viz"></figure><div data-t="goldTable"></div></div></div></details>
 -<details class="ask" id="signs"><summary><b>Does any sign say what comes next?</b> <span>No. None of eight told the same about the index in both halves of the years. The ninth, a calm month, tells how rough the next one is, not which way.</span></summary><div class="inside"><div class="words"><p class="say">About the Nifty 500 above its 200-day average: to 2012 the month after was better than after other months, since 2013 it was weaker.</p><p class="say">Heavy foreign buying: to mid 2021 the Nifty 500 rose in 12 of 14 months after it, against 57 of 100 after other months; since then in 10 of 18, against 62 of 100.</p><p class="say" data-t="signWeather"></p><p class="fine">A calm month: a day of −2% or worse came in 12 of 100 months after it, in 45 after the roughest. Not shown to work is not proven useless. For the 100 strongest seven readings were tried and four of them overlap: a small effect can be luck. Counted on past prices to December 2026.</p></div><div class="shown"><table class="tbl num mini txt two2 seven"><thead><tr><th scope="col" class="t">The sign</th><th scope="col" class="t" colspan="4">What it told</th></tr></thead><tbody><tr class="grp"><th scope="rowgroup" colspan="5">About the Nifty 500</th></tr><tr><th scope="row">Index above its 200-day average</th><td class="t" colspan="4">the opposite in the second half</td></tr><tr><th scope="row">50-day average above the 200-day</th><td class="t" colspan="4">the opposite in the second half</td></tr><tr><th scope="row">“Sell in May”: November to April is better</th><td class="t" colspan="4">the opposite in the second half</td></tr><tr><th scope="row">December is a good month</th><td class="t" colspan="4">gone</td></tr><tr><th scope="row">Heavy foreign buying</th><td class="t" colspan="4">the opposite in the second half</td></tr><tr><th scope="row">A very low fear index<small>the swing in the Nifty 50 that option prices expect</small></th><td class="t" colspan="4">the opposite in the second half</td></tr><tr><th scope="row">Index far ahead of its middle share</th><td class="t" colspan="4">the opposite in the second half</td></tr><tr><th scope="row">The day after a fall of 2%</th><td class="t" colspan="4">the opposite in the second half</td></tr><tr><th scope="row">A calm month</th><td class="t" colspan="4">how rough the next one is, not which way</td></tr></tbody><tbody data-t="sevenSigns"></tbody></table><p class="fine" data-t="sevenSay"></p></div></div></details></div>
-+<details class="ask" id="signs"><summary><b>Does any sign say what comes next?</b> <span>No. None of eight told the same about the index in both halves of the years. The ninth, a calm month, tells how rough the next one is, not which way.</span></summary><div class="inside"><div class="words"><p class="say">About the Nifty 500 above its 200-day average: to 2012 the month after was better than after other months, from 2013 to 2026 it was weaker.</p><p class="say">Heavy foreign buying, ₹14,700 crore or more in a month: from January 2016 to June 2021 the Nifty 500 rose in 12 of 14 months after it, against 58 of 100 after other months; from July 2021 to December 2026 in 9 of 18, against 62 of 100.</p><p class="say" data-t="signWeather"></p><p class="fine">A calm month: since 2013 a day of −2% or worse came in 12 of 100 months after the calmest quarter of months, in 45 after the roughest quarter. Not shown to work is not proven useless. For the 100 strongest seven readings were tried and four of them overlap: a small effect can be luck. Counted once, on past prices to December 2026: these nine are not counted again each day.</p></div><div class="shown"><table class="tbl num mini txt two2 seven"><thead><tr><th scope="col" class="t">The sign</th><th scope="col" class="t" colspan="4">What it told</th></tr></thead><tbody><tr class="grp"><th scope="rowgroup" colspan="5">About the Nifty 500</th></tr><tr><th scope="row">Index above its 200-day average</th><td class="t" colspan="4">the opposite in the second half</td></tr><tr><th scope="row">50-day average above the 200-day</th><td class="t" colspan="4">the opposite in the second half</td></tr><tr><th scope="row">“Sell in May”: November to April is better</th><td class="t" colspan="4">the opposite in the second half</td></tr><tr><th scope="row">December is a good month</th><td class="t" colspan="4">gone</td></tr><tr><th scope="row">Heavy foreign buying</th><td class="t" colspan="4">the opposite in the second half</td></tr><tr><th scope="row">A very low fear index<small>the swing in the Nifty 50 that option prices expect</small></th><td class="t" colspan="4">the opposite in the second half</td></tr><tr><th scope="row">Index far ahead of its middle share</th><td class="t" colspan="4">the opposite in the second half</td></tr><tr><th scope="row">The day after a fall of 2%</th><td class="t" colspan="4">the opposite in the second half</td></tr><tr><th scope="row">A calm month</th><td class="t" colspan="4">how rough the next one is, not which way</td></tr></tbody><tbody data-t="sevenSigns"></tbody></table><p class="fine" data-t="sevenSay"></p></div></div></details></div>
++<details class="ask" id="signs"><summary><b>Does any sign say what comes next?</b> <span>No. None of eight told the same about the index in both halves of the years. The ninth, a calm month, tells how rough the next one is, not which way.</span></summary><div class="inside"><div class="words"><p class="say">About the Nifty 500 above its 200-day average: to 2012 the month after was better than after other months, from 2013 to 2026 it was weaker.</p><p class="say">Heavy foreign buying, ₹14,700 crore or more in a month: from January 2016 to June 2021 the Nifty 500 rose in 12 of 14 months after it, against 58 of 100 after other months; from July 2021 to December 2026 in 9 of 18, against 62 of 100.</p><p class="say" data-t="signWeather"></p><p class="fine">A calm month: since 2013 a day of −2% or worse came in 12 of 100 months after the calmest quarter of months, in 45 after the roughest quarter. Not shown to work is not proven useless. For the 100 strongest seven readings were tried and four of them overlap: a small effect can be luck. Counted once, on past prices to December 2026: these nine are not counted again each day.</p></div><div class="shown"><table class="tbl num mini txt two2 seven"><thead><tr><th scope="col" class="t">The sign</th><th scope="col" class="t" colspan="4">In the second half of the years it told</th></tr></thead><tbody><tr class="grp"><th scope="rowgroup" colspan="5">About the Nifty 500</th></tr><tr><th scope="row">Index above its 200-day average</th><td class="t" colspan="4">the opposite</td></tr><tr><th scope="row">50-day average above the 200-day</th><td class="t" colspan="4">the opposite</td></tr><tr><th scope="row">“Sell in May”: November to April is better</th><td class="t" colspan="4">the opposite</td></tr><tr><th scope="row">December is a good month</th><td class="t" colspan="4">nothing</td></tr><tr><th scope="row">Heavy foreign buying</th><td class="t" colspan="4">the opposite</td></tr><tr><th scope="row">A very low fear index<small>the swing in the Nifty 50 that option prices expect</small></th><td class="t" colspan="4">the opposite</td></tr><tr><th scope="row">Index far ahead of its middle share</th><td class="t" colspan="4">the opposite</td></tr><tr><th scope="row">The day after a fall of 2%</th><td class="t" colspan="4">the opposite</td></tr><tr><th scope="row">A calm month</th><td class="t" colspan="4">how rough the next one is, not which way</td></tr></tbody><tbody data-t="sevenSigns"></tbody></table><p class="fine" data-t="sevenSay"></p></div></div></details></div>
      <div class="last-line"><p class="say one" data-t="lookLoss"></p></div>
      <p class="out end"><a href="indices">Which index did best, and is it dear: Indices <svg class="ic"><use href="#i-right"/></svg></a><a href="sectors">Which sectors are strong: Sectors <svg class="ic"><use href="#i-right"/></svg></a></p>
  </div></section></main>
@@ -10642,7 +10651,7 @@ index 37dd0a1a..a1025c9c 100644
  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
    <symbol id="i-care" viewBox="0 0 20 20"><path d="M10 2.6 18.4 17H1.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 7.8v4.4M10 14.2v.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
 diff --git a/static/newlook/pages/market/page.js b/static/newlook/pages/market/page.js
-index 5befda1c..c22550e8 100644
+index 5befda1c..706a9672 100644
 --- a/static/newlook/pages/market/page.js
 +++ b/static/newlook/pages/market/page.js
 @@ -13,7 +13,7 @@ const FACTS={
@@ -10654,7 +10663,7 @@ index 5befda1c..c22550e8 100644
    U:{gap:D.gap?.usual,save:D.saving?.[3]?.usual,stuck:D.stuck}};
  const S=(k,n)=>{const v=FACTS[k][n];if(!v||Array.isArray(v)&&!v.length)throw Error('no figures: '+k+' '+n);return v},S0=(k,n)=>FACTS[k]?.[n]||[];
  /* late is judged by the reader's hour, as on the Dashboard: a day's prices are due by nine the next morning, Indian time */
-@@ -31,6 +31,11 @@ const TOPDAY=(R=>{const top=R.find(r=>r[0]===D.base)?.[1];return!!D.base&&D.wait
+@@ -31,12 +31,20 @@ const TOPDAY=(R=>{const top=R.find(r=>r[0]===D.base)?.[1];return!!D.base&&D.wait
  const note=(id,t)=>{if(!t)return;const h=$('#'+id);let u=$('.under',h);if(!u){u=el('div','under');h.append(u)}u.prepend(el('p','read miss',t))};
  /* every picture is drawn on its own: when one cannot be drawn the others stand, and its place says why */
  const safe=(id,f)=>QUEUE.guard(f,e=>{const h=$('#'+id);console.warn(id,e.message);if(h)h.replaceChildren(el('p','read miss','This picture is not drawn: its figures have not arrived.'))});
@@ -10666,7 +10675,16 @@ index 5befda1c..c22550e8 100644
  /* a year is over when no weekday is left in it */
  const yearOf=s=>+s.slice(0,4),OPENYEAR=(()=>{const d=dt(END);do d.setUTCDate(d.getUTCDate()+1);while(d.getUTCDay()%6===0);return d.getUTCFullYear()===yearOf(END)?yearOf(END):0})();
  /* a year that is not over is drawn, and never counted with the others */
-@@ -49,7 +54,9 @@ const sn=(v,p=1)=>v==null?NA:(v>0?'+':'')+nf(v,p);
+ const overYears=ys=>ys.filter(y=>(y[0]??y)!==OPENYEAR);
+ const pickYear=ys=>ys.length>1&&OPENYEAR&&+END.slice(5,7)<4?ys.length-2:ys.length-1,
+   deepYear=ys=>ys.length>1&&ys.at(-1)[1]<ys.at(-2)[1]?ys.length-1:pickYear(ys);   // early in a year the last whole one, unless this one has already fallen deeper
++/* a year or a month that has only begun is no year and no month: until it has 15 trading days no answer speaks of it and no picture draws it (2 January 2027: "In January, to the 1st, it did 0.2 points worse") */
++const WHOLE=15,daysFrom=since=>{const t=IXR.filter(r=>r[0]>=since).length;if(t)return t;let n=0;for(let d=since;d<=END&&n<WHOLE;d=step(d,1))n+=isDay(d);return n},
++  begun=k=>END.startsWith(String(k))&&daysFrom(String(k).length===4?k+'-01-01':k+'-01')<WHOLE,grown=(R,k=r=>r[0])=>R.length>1&&begun(k(R.at(-1)))?R.slice(0,-1):R;
+ /* the same day some months before */
+ const back=m=>{const d=dt(END),n=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-m);d.setUTCDate(Math.min(n,new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate()));return iso(d)};
+ /* a frame made for today's figures grows when others need more room */
+@@ -49,7 +57,9 @@ const sn=(v,p=1)=>v==null?NA:(v>0?'+':'')+nf(v,p);
  /* rupees: lakh crore from one lakh crore up */
  const rs=v=>v==null?'not out':(v>0?'+':mi(v))+'\u20B9'+(Math.abs(v)>=99999?(Math.abs(v)/1e5).toFixed(2)+'\u00a0lakh\u00a0Cr':Math.round(Math.abs(v)).toLocaleString('en-IN')+'\u00a0Cr');
  const lk=v=>v==null?'not out':(v>0?'+':mi(v))+'\u20B9'+(Math.abs(v)/1e5).toFixed(2)+'\u00a0lakh\u00a0Cr';
@@ -10677,7 +10695,7 @@ index 5befda1c..c22550e8 100644
  const apart=(a,d)=>{a.sort((p,q)=>p.y-q.y);for(let k=0;k<40;k++)for(let i=1;i<a.length;i++){const o=d-(a[i].y-a[i-1].y);if(o>0){a[i-1].y-=o/2;a[i].y+=o/2}}return a};
  /* the pieces of a dated line, broken where there is no figure */
  const pieces=(R,k,x,y)=>{const out=[];let c=[];R.forEach((r,i)=>{if(r[k]==null){if(c.length>1)out.push(c);c=[]}else c.push([x(i),y(r[k])])});if(c.length>1)out.push(c);return out};
-@@ -63,7 +70,7 @@ const years=(t0,t1,x,h,w)=>{let s='';const a=new Date(t0).getUTCFullYear(),b=new
+@@ -63,7 +73,7 @@ const years=(t0,t1,x,h,w)=>{let s='';const a=new Date(t0).getUTCFullYear(),b=new
  const pct1=t=>/ or more$/.test(t)?String(t).replace(/ or more$/,'% or more'):t+'%';
  function lines(id,o){
    const R=o.rows,n=R.length,X=R.map(r=>tm(r[0])),t0=X[0],t1=X[n-1];
@@ -10686,7 +10704,7 @@ index 5befda1c..c22550e8 100644
    frame($('#'+id),{n,near:true,read:'Read the chart by date',label:o.label,tip:read,how:o.how,cap:o.cap,table:o.table,
      draw(w,g){const sm=w<560,h=sm?(o.hs||240):(o.h||330),l=sm?g+(o.ls||42):(o.l||46),r=sm?g+(o.rs??70):(o.r??112),t=o.t||14,b=28,[lo,hi]=wide(o.dom,R.flatMap(q=>o.s.map(z=>q[z.k]))),x=q=>l+(w-l-r)*(q-t0)/(t1-t0),xi=i=>x(X[i]),y=q=>t+(h-t-b)*(hi-q)/(hi-lo);let s=o.behind?o.behind(x,y,{w,h,t,b,l,r,sm,g}):'';
        o.ticks.forEach(q=>{const c=q===(o.zero??0)?'base':'grid';s+=sm?H(0,w,y(q),c)+T(g,y(q)-4,o.tf(q),'ax num'):H(l,w-r,y(q),c)+T(l-8,y(q)+5,o.tf(q),'ax num','end')});
-@@ -78,44 +85,44 @@ function lines(id,o){
+@@ -78,44 +88,44 @@ function lines(id,o){
  }
  /* ---------- upright bars, one or two for each place on x ---------- */
  function cols(id,o){
@@ -10747,7 +10765,7 @@ index 5befda1c..c22550e8 100644
    frame($('#'+id),{n,near:true,tip:read,read:'Read both pictures by date',label:o.label,how:o.how,cap:o.cap,table:o.table,
      draw(w,g){const sm=w<560,ph=sm?(o.hs||118):(o.hp||140),hd=sm?44:30,l=sm?g+38:46,r=sm?g+4:8,b=26,x=q=>l+(w-l-r)*(q-t0)/(t1-t0),[lo,hi]=wide([o.lo,o.hi||0],R.flatMap(q=>P.map(p=>q[p.k]))),y=(j,v)=>j*(ph+hd)+hd+ph*(hi-v)/(hi-lo);let s='';const h=P.length*(ph+hd)+b;
        const beside=o.beside&&P.every(p=>(p.t.length+p.now.length)*8+16<w-2*g);P.forEach((p,j)=>{const y0=j*(ph+hd);s+=T(g,y0+16,p.t,'n','start',nm)+(sm?T(beside?w-g:g,beside?y0+16:y0+34,p.now,'n',beside?'end':'start',col(p.c)):T(w-r,y0+16,p.now,'n','end',col(p.c)));
-@@ -139,16 +146,16 @@ const dates=(t0,t1,x,h,w)=>{if(t1-t0>1.6*31557600000)return years(t0,t1,x,h,w);l
+@@ -139,16 +149,16 @@ const dates=(t0,t1,x,h,w)=>{if(t1-t0>1.6*31557600000)return years(t0,t1,x,h,w);l
  /* rows, each with several small pictures beside each other (sample 3) */
  function rows(id,o){
    const R=o.rows,n=R.length;
@@ -10768,7 +10786,7 @@ index 5befda1c..c22550e8 100644
  }
  /* the first screen: n in a row, from worst to best; filled: worse than you */
  function standing(id,n,k,left,right,label){
-@@ -167,9 +174,9 @@ function today(){
+@@ -167,9 +177,9 @@ function today(){
  const SEEN=[]; // who watches the dark ground: the tabs and the slim bar
  function wait(){
    const R=held('R1','nifty_500_and_fall_from_record',[1,2],'close'),W=S('R1','waits_of_a_year_or_more'),n=R.length,X=R.map(r=>tm(r[0])),t0=X[0],t1=X[n-1],host=$('#c-wait'),isOpen=v=>v[1]===OPEN,
@@ -10780,7 +10798,7 @@ index 5befda1c..c22550e8 100644
      table:{head:['Record set on','Next record on','Months','Deepest fall'],rows:W.map(r=>[day(r[0],{y:1}),isOpen(r)?r[1]:day(r[1],{y:1}),String(r[2]),sg(r[3])])},
      draw(w,g){const sm=phone.matches,t=parseFloat(getComputedStyle(host).getPropertyValue('--sky')),h=sm?t+376:t+414,r=sm?8:0,b=28,lo=-71,x=q=>(w-r)*(q-t0)/(t1-t0),y=v=>t+(h-t-b)*v/lo,P=R.map((q,i)=>[x(X[i]),y(q[2])]),mix=k=>`fill:color-mix(in srgb,${MK} ${k}%,var(--bg))`;
        /* a fall of this wait or of the two longer ones is drawn again over the rest, stronger */
-@@ -194,28 +201,28 @@ function wait(){
+@@ -194,28 +204,28 @@ function wait(){
  function profits(){
    const less=v=>v==null?null:v-100,went=v=>Math.abs(v)<.05?'did not move':(v<0?'fell ':'rose ')+un(v);
    safe('c-profit',()=>{const R=held('N','price_profit',[1,2,3]),Z=R.at(-1);lines('c-profit',{rows:R,label:`From ${longDay(R[0][0])} ${R[0][0].slice(0,4)} to ${longDay(Z[0])} ${Z[0].slice(0,4)} the price of the Nifty Total Market ${went(less(Z[1]))}, the yearly profit behind it ${went(less(Z[2]))}.`,dom:[80,126],ticks:[80,90,100,110,120],zero:100,tf:q=>pc0(q-100),h:360,hs:260,
@@ -10819,7 +10837,7 @@ index 5befda1c..c22550e8 100644
  }
  /* ================= SHARES ================= */
  let avg='200',per='3y';
-@@ -226,9 +233,9 @@ function breadth(){
+@@ -226,9 +236,9 @@ function breadth(){
    const long=per==='all',IX=long?'Nifty 500':'Nifty Total Market',fifty=long&&new Map(S('M33','nifty_500_above_50_day'));
    let R=long?S('M18','since_2009'):S('N','by_day');if(!long){const from=back(BACK[per]),i=R.findLastIndex(r=>r[0]<=from);R=R.slice(Math.max(0,i))}if(avg==='50')R=R.map(r=>[r[0],r[1],long?(fifty.has(r[0])?fifty.get(r[0]):null):r[3]]);const last=R.at(-1)[0];R=R.filter(r=>r[1]!=null&&r[2]!=null);const late=R.at(-1)[0]<last;
    const A=S('N',long?'band500':'band')[avg],n=R.length,X=R.map(r=>tm(r[0])),t0=X[0],t1=X[n-1],V=R.map(r=>r[1]),log=per==='all',f=log?Math.log:v=>v,lo=Math.min(...V)*.985,hi=Math.max(...V)*1.015,span=hi-lo,st=log?0:[500,1000,2000,2500,5000].find(q=>span/q<=4.2)||5000,tk=log?[5000,10000,20000]:[...Array(12).keys()].map(i=>Math.ceil(lo/st)*st+i*st).filter(v=>v<=hi);
@@ -10832,7 +10850,7 @@ index 5befda1c..c22550e8 100644
      draw(w,g){const sm=w<560,h1=sm?112:150,h2=sm?140:180,hd=sm?40:26,l=sm?g+44:52,r=sm?g+46:64,y0=hd,y3=hd+h1+38,h=y3+h2+28,x=q=>l+(w-l-r)*(q-t0)/(t1-t0),ya=v=>y0+h1*(f(hi)-f(v))/(f(hi)-f(lo)),yb=v=>y3+h2*(100-v)/100;let s=bold(sm?g:l,15,IX)+bold(sm?g:l,y3-11,`Of 100 shares${long&&!sm?' of the Nifty 500':''}, above their ${avg}-day average`,'start',IN,HL);
        /* the band ends with the line: the words at its end stand on the page's own ground, readable by night */s+=box(sm?0:l,yb(A.hi),w-r-(sm?0:l),yb(A.lo)-yb(A.hi),'fill:color-mix(in srgb,var(--ink2) 20%,transparent)');
        tk.forEach(v=>s+=sm?H(0,w,ya(v))+ax(g,ya(v)-4,nf(v)):H(l,w-r,ya(v))+ax(l-8,ya(v)+5,nf(v),'end'));[0,50,100].forEach(v=>s+=sm?H(0,w,yb(v),v?'grid':'base')+(v<100?ax(g,yb(v)-4,v):''):H(l,w-r,yb(v),v?'grid':'base')+ax(l-8,yb(v)+5,v,'end'));
-@@ -244,62 +251,64 @@ const stripsOf=G=>{const n=G.filter(q=>q[1]!=='open').length,now=G.some(q=>q[1]=
+@@ -244,62 +254,64 @@ const stripsOf=G=>{const n=G.filter(q=>q[1]!=='open').length,now=G.some(q=>q[1]=
  function gaps(){
    safe('c-gap',()=>{const R=held('R5','gap_by_day',[1,2,3]),G=S('R5','five_gaps'),US=FACTS.U?.gap;lines('c-gap',{rows:R,label:'Gap between the Nifty 500 and its middle share, both measured from their one-year highs, since 2010',dom:[0,27],ticks:[0,10,20],tf:q=>String(q),h:300,hs:230,r:84,rs:58,t:26,
      behind:(x,y,z)=>G.map((q,i)=>{const a=x(tm(q[0])),e=x(q[1]==='open'?tm(R.at(-1)[0]):tm(q[1])),w=Math.max(4,e-a);return`<rect x="${a.toFixed(1)}" y="${z.t}" width="${w.toFixed(1)}" height="${z.h-z.b-z.t}" style="fill:var(--${q[5]==='caught up'?'mkt':'ink2'});opacity:.28"/>`+(q[1]!=='open'?T(a+w/2,z.t-7,i+1,'v num','middle'):'')}).join(''),
@@ -10927,7 +10945,7 @@ index 5befda1c..c22550e8 100644
    const o={n,near:true,rest:tip(ix()),tip,read:'Choose the year',label:'The middle share of the other 400 companies of the Nifty 500 minus that of the Nifty 100, in points, by year: '+PAIR.map(p=>p[0]+' '+sn(p[3])).join(', ')+'.',how:'above the line the smaller shares did better, below it worse. '+(PAIR.some(p=>p[0]===OPENYEAR)?'Hatched: the year is not over.':''),
      draw(w,g){const sm=w<560,h=sm?164:176,t=8,b=34,L=sm?g+8:g+150,E=sm?w-g-8:w-8,cw=(E-L)/n,bw=Math.min(24,cw*.66),y=v=>t+(h-t-b)*(22-v)/45,x=i=>L+cw*(i+.5),on=ix(),full=cw*2>38,at=v=>v<0?Math.max(y(0)+2,y(v))+17:Math.min(y(0)-2,y(v))-7;geo={L,cw};let s=`<defs><pattern id="hatY" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.6" height="6" style="fill:${MK}"/></pattern></defs>`;
        s+=`<rect x="${(x(on)-cw/2).toFixed(1)}" y="${t-6}" width="${cw.toFixed(1)}" height="${h-b-t+8}" rx="3" style="fill:color-mix(in srgb,var(--ink) 11%,transparent)"/>`+[10,-10].map(v=>H(sm?0:L,sm?w:E,y(v))+(sm?on>n-4&&Math.abs(y(v)-4-at(PAIR[on][3]))<17?''/* the chosen year's own figure stands there */:ax(w-g,y(v)-4,sn(v,0),'end'):ax(L-8,y(v)+5,sn(v,0),'end'))).join('')+H(sm?0:L,sm?w:E,y(0),'base');
-@@ -317,13 +326,13 @@ function yearBars(){
+@@ -317,13 +329,13 @@ function yearBars(){
    const u=$('.under',host),b=el('button','figs','Figures'),all=el('div','both');all.id='figBySize';all.hidden=!figsOpen;b.type='button';b.setAttribute('aria-expanded',figsOpen);b.setAttribute('aria-controls',all.id);b.setAttribute('aria-label','Figures behind these two pictures');
    const fill=()=>{const M=(y,s)=>{const c=BY.find(q=>q[0]===y&&q[1]===s);return c?sg(c[4]):NA},one=folded({head:['Size','Companies','Worst tenth','Middle share','Best tenth','Rose, of 100','Its index'],rows:six(yr).map(([n,q])=>q?[n,String(q[2]),sg(q[3]),sg(q[4]),sg(q[5]),String(q[6]),sg(q[7])]:[n,NA,NA,NA,NA,NA,NA])},'the chosen year by size'),
        two=folded({head:['Year','Nifty 50','Next 50','150 middle-sized','250 small','250 micro','The other 400','All 500','All 750'],rows:PAIR.map(p=>[yname(p[0]),...['Nifty 50','Next 50','150 middle-sized','250 small','250 micro'].map(k=>M(p[0],k)),sg(p[2]),M(p[0],'All 500'),M(p[0],'All 750')]).reverse()},'the middle share of every year by size');
@@ -10944,7 +10962,7 @@ index 5befda1c..c22550e8 100644
      draw(w,g){const sm=w<560,h=sm?270:340,l=sm?g+38:46,r=sm?g:4,t=14,b=26,hi=92,lo=-66,cw=(w-l-r)/100,x=i=>l+cw*i,y=v=>t+(h-t-b)*(hi-Math.min(hi,v))/(hi-lo);let s='';
        [-50,-25,0,50].forEach(v=>s+=sm?H(0,w,y(v),v?'grid':'base')+ax(g,y(v)-4,pc0(v)):H(l,w-r,y(v),v?'grid':'base')+ax(l-8,y(v)+5,pc0(v),'end'));
        Q.forEach((q,i)=>{const v=q[1];s+=box(x(i)+cw*.12,Math.min(y(0),y(v)),cw*.76,Math.max(1.5,Math.abs(y(v)-y(0))),`fill:${v<-25?MK:ML}`)});
-@@ -333,22 +342,24 @@ function mineFig(){
+@@ -333,68 +345,70 @@ function mineFig(){
  }
  function mineFigs(){
    safe('c-mine',mineFig);
@@ -10977,14 +10995,16 @@ index 5befda1c..c22550e8 100644
        return{h:2*row-14,svg:s+(U?CUR:''),top:0,bot:2*row-14,...U?{pts:K.map((k,j)=>[w/2,j*row+30+hh/2]),cur:i=>rim(g-3,i*row+26,nx*p+3,hh+1)}:{}}}})});
  }
  /* the strongest fifth of the 750 less the average of all, month by month; the grey ground: where eight months in ten lie */
-@@ -356,45 +367,45 @@ function fifth(){
-   const G=D.fifth,R=G.rows,n=R.length,now=i=>G.part&&i===n-1;
+ function fifth(){
+-  const G=D.fifth,R=G.rows,n=R.length,now=i=>G.part&&i===n-1;
++  const G=D.fifth,R=G.part?grown(G.rows):G.rows,n=R.length,part=G.part&&n===G.rows.length,now=i=>part&&i===n-1;
    cols('c-fifth',{rows:R,dom:[-5,6],ticks:[-5,0,5],tf:q=>q?sn(q,0):'0',h:300,hs:230,t:12,l:40,s:[{k:1,of:(q,i)=>now(i)?'a':'i'}],x:(r,i)=>i&&r[0].slice(5)==='01'?r[0].slice(0,4):'',
      behind:(y,z)=>box(z.sm?0:z.l,y(G.hi),z.w-z.r-(z.sm?0:z.l)+(z.sm?z.r:0),y(G.lo)-y(G.hi),'fill:color-mix(in srgb,var(--ink2) 20%,transparent)')+H(z.sm?0:z.l,z.sm?z.w:z.w-z.r,y(G.usual),'base'),
 -    tip:i=>({h:mon(R[i][0])+(now(i)?', to the '+ord(dt(END).getUTCDate()):''),r:[[now(i)?I2:IN,lead(R[i][1])+' points','against the average share','sq'],[null,`${lead(G.lo)} to ${lead(G.hi)}`,'eight months in ten']]}),
 +    tip:i=>({h:mon(R[i][0])+(now(i)?', to the '+ord(dt(END).getUTCDate()):''),r:[[now(i)?I2:IN,lead(R[i][1])+' points','the strongest fifth against the average share','sq'],[null,`${lead(G.lo)} to ${lead(G.hi)}`,'in eight months of ten']]}),
      label:`The strongest fifth of the 750 shares minus the average of all, month by month since ${mon(R[0][0])}: better in ${G.led} of ${G.of} months.`,
-     how:`above the line the strongest fifth did better than the average share. Grey: eight months in ten. The line in the grey: the middle month.${G.part?' The last bar, paler: this month so far.':''}`,
+-    how:`above the line the strongest fifth did better than the average share. Grey: eight months in ten. The line in the grey: the middle month.${G.part?' The last bar, paler: this month so far.':''}`,
++    how:`above the line the strongest fifth did better than the average share. Grey: eight months in ten. The line in the grey: the middle month.${part?' The last bar, paler: this month so far.':''}`,
      table:{head:['Month','Points against the average share'],rows:R.map((r,i)=>[mon(r[0])+(now(i)?' so far':''),lead(r[1])]).reverse()}});
  }
  /* strong shares: one group, the 100 strongest of the Nifty 500, against two yardsticks */
@@ -11035,7 +11055,7 @@ index 5befda1c..c22550e8 100644
  
  /* ================= THE WORDS. Each sentence once, with its form for up, down, level, none, one, more and not here ================= */
  const R$='\u20B9',myr=s=>MON[+s.slice(5,7)-1]+' '+s.slice(0,4),mName=s=>MON[+s.slice(5,7)-1],when=s=>s.slice(0,4)===END.slice(0,4)?longDay(s):full(s);
-@@ -411,7 +422,7 @@ function words(){
+@@ -411,7 +425,7 @@ function words(){
    const day0=longDay(END),I=D.index,B=D.breadth,then=B.then[200]||{},t50=B.then[50]||{},band=B.band.market||{},ixTo=D.to.market,ixLate=!(ixTo>=END),cLate=B.to&&B.to<END,since='since October 2021';
    const LW=WAITS.at(-1),running=LW&&LW[1]===OPEN,since0=D.base,sinceM=since0?myr(since0):'';
    put('asof',`${day(END,{wd:1})}<span class="wide"> ${END.slice(0,4)}</span>`);if(LATE){const a=$('#asof');a.classList.add('old');a.insertAdjacentHTML('afterbegin',ico('care'));put('asof',`${day(END,{wd:1})}<span class="wide"> ${END.slice(0,4)}, ${plural(LATE,'trading day')} late</span>`)}
@@ -11044,7 +11064,7 @@ index 5befda1c..c22550e8 100644
    /* the first screen */
    const longer=LW?WAITS.filter(w=>w[2]>LW[2]):[];let onRecord='';
    told('how old the last record of the Nifty 500 is',['headline'],()=>{const ago=Math.floor((dt(END)-dt(D.wait.record))/864e5/30.44+.05);
-@@ -437,41 +448,41 @@ function words(){
+@@ -437,41 +451,41 @@ function words(){
    if(!Y0){put('deepAsk','How deep are the falls of a year?');put('deepFig',NA)}
    told('how deep the Nifty 500 fell in each year',['deepSay','deepOn'],()=>{const q0=Math.abs(Y0[1])/Math.abs(us);
    put('deepAsk',deepRun&&runs?`How deep is the fall of ${Y0[0]} so far?`:`How deep was the fall of ${Y0[0]}?`);put('deepFig',sg(Y0[1]));put('deepOn',deepRun?`at its deepest, ${longDay(D.year.deepest_on)}`:'at its deepest');
@@ -11093,7 +11113,7 @@ index 5befda1c..c22550e8 100644
      put('earnSay',`Of the 750 companies, ${z[1]} in 100 earned more in the quarter to ${longDay(z[0])} than in the same quarter a year before; the middle one earned ${un(z[2],0)} ${z[2]<0?'less':'more'}.`);
      const f=EA.fifths?.rows,up=f&&f.every((v,i)=>!i||v>=f[i-1]),mv=v=>Math.abs(v)<.5?'stood still':(v<0?'lost ':'gained ')+un(v,0);put('fifthSay',!f?'':up?`The more a company’s profit grew since ${sinceM}, the better its price held: the weakest fifth ${mv(f[0])}, the strongest ${mv(f[4])}.`:`Since ${sinceM} the fifth of the companies whose profit fell most ${mv(f[0])}, the fifth whose profit grew most ${mv(f[4])}.`)}
    else{put('earnAnswer',LATER+'the results of the quarter.');put('earnSay',LATER+'how many of the companies earned more than a year before.')}
-@@ -482,25 +493,29 @@ function words(){
+@@ -482,25 +496,29 @@ function words(){
    put('dearSay',`${dLate?many('figures',D.dear.to)+' ':''}Against their own usual since April 2021, ${cheap.length?`${nm(cheap)} ${cheap.length===1&&cheap[0]==='Nifty 50'?'costs less for its':'cost less for their'} profit`:'no size costs less for its profit'}${cheap.includes('250 micro')?'; for the micro ones that count is unsure':''}.`)});
    money_();
    /* how many shares rise */
@@ -11131,7 +11151,7 @@ index 5befda1c..c22550e8 100644
      put('highsMost',`The most highs on one day ${since} were ${HL.most_highs[1]}, on ${full(HL.most_highs[0])}; the most lows ${HL.most_lows[1]}, on ${full(HL.most_lows[0])}.`)}
    else put('highsAnswer',LATER+'the count of highs and lows.');
    sizes_(day0);
-@@ -510,16 +525,16 @@ function words(){
+@@ -510,16 +528,16 @@ function words(){
    put('keptSay',`One sum, put in once: of all month-end starts since June 1999, ${w0(k1)} of 100 showed a loss after one year, ${w0(kv(3))} after three and ${w0(kv(5))} after five.`)});
    const U=D.start?.usual;if(!U)put('startAnswer',LATER+'every starting month since June 1999.');else{put('startAnswer',`The usual starter was once ${un(U.worst,0)} under water.`);put('startSay',`${U.under_20_pct} in 100 were once 20% or more under. In the usual case the last day under cost came about ${U.months} months after the start.`);put('startOf',`The usual figures: ${U.starts} starts to ${myr(U.to)}.`)}
    const T0=D.y2010;put('y2010Answer',!T0?LATER+'what became of the companies of 2010.':`${T0.rows[0]} of 100 beat the Nifty 500; ${T0.below} are below their price of then.`);
@@ -11151,7 +11171,7 @@ index 5befda1c..c22550e8 100644
    put('quickTable',tbl('',['<span class="vh">What came next</span>','After such a fall','After any day'],[row('Another 5% lower<small>within three months</small>',`${Q.more_pct} of 100<small>${Q.more[0]} of ${Q.more[1]} falls</small>`,`${Q.any_more_pct} of 100`),row('Higher<small>a year later</small>',`${Q.higher_pct} of 100<small>${Q.higher[0]} of ${Q.higher[1]} falls</small>`,`${Q.any_higher_pct} of 100`)]))});
    if(!S3){put('saverAsk','What do three years of monthly saving give?');put('saverHead',LATER+'what monthly saving gave.')}else{put('saverAsk',S3.now<0?'Three years of monthly saving, and a loss?':S3.now<S3.usual*.4?'Three years of monthly saving, almost nothing?':'What do three years of monthly saving give?');put('saverHead',`Three years of monthly saving ${S3.now<0?`lost ${un(S3.now)}`:`gave ${un(S3.now)}`}. The usual three years gave ${un(S3.usual,0)}.`);put('saverSay',`That is the ${S3.now<0?'loss on':'gain over'} the money paid in, in the Nifty 500, not a yearly return. ${S3.loss_pct} in 100 such stretches ended in a loss.`);
      put('saverTable',tbl('',['Monthly for','Now','Usual','Worst','Loss<small>of 100</small>'],[1,3,5,10].filter(y=>D.saving[y]).map(y=>{const s=D.saving[y];return row(`${y} year${y>1?'s':''}`,sg(s.now),sg(s.usual),sg(s.worst),s.loss_pct)})))}
-@@ -537,21 +552,21 @@ function words(){
+@@ -537,21 +555,21 @@ function words(){
    /* what became of a share that closed at its lowest allowed price */
    const SK=D.stuck,sp=SK?.spells;
    if(SK){put('stuckAnswer',`The next day ${SK.one_price} of 100 were free; ${SK.moved} if the share still moved that day.`);
@@ -11163,42 +11183,60 @@ index 5befda1c..c22550e8 100644
 +    put('stuckHow','To 27 December 2026 the limits are worked out from closing prices; since then they are the exchange\u2019s own.')}
    else{put('stuckAnswer',LATER+'how often it is free the next day.');put('stuckSay',LATER+'how often a share that closed at its lowest allowed price could be sold the next day.');put('stuckLasted','');put('stuckHow','')}}
    /* the seven signs about the strongest shares, and where they stand: one table with what each told. The first four are one reading (the statistician, 28 December) */
-   const N7=D.signs,cu=N7?.cut||{},of100=' of 100 or fewer',SEVEN=[['above200','Index above its 200-day average','a little',sg],['above10','Index above the average of its last ten month ends','the same again, weaker',sg],
+-  const N7=D.signs,cu=N7?.cut||{},of100=' of 100 or fewer',SEVEN=[['above200','Index above its 200-day average','a little',sg],['above10','Index above the average of its last ten month ends','the same again, weaker',sg],
 -      ['few200',`Few shares above their 200-day average: ${cu.few??40}${of100}`,'the same again, weaker',v=>nf(v)],['fewpass',`Few shares pass the filters of our Screener${cu.pass==null?'':`: ${nf(cu.pass)}${of100}`}`,'the same again, weaker',v=>nf(v)],
 -      ['foreign',`Heavy foreign buying${cu.flow==null?'':`: ${crs(cu.flow)} or more in a month`}`,'nothing',v=>sn(v/1e3,0),`${R$} thousand Cr; `],['jump',`A jump in the shares above their 50-day average: by ${cu.jump??15} of 100 since the last month end`,'nothing',v=>nf(v)],
-+      ['few200',`Few shares above their 200-day average: ${cu.few??40}${of100}`,'the same again, weaker',v=>nf(v)],['fewpass',`Few shares pass the filters of our <a href="screener">Screener</a>${cu.pass==null?'':`: ${nf(cu.pass)}${of100}`}`,'the same again, weaker',v=>nf(v)],
-+      ['foreign',`Heavy foreign buying${cu.flow==null?'':`: ${crs(cu.flow)} or more in a month`}`,'nothing',lk2,`${R$} lakh Cr; `],['jump',`A jump in the shares above their 50-day average: by ${cu.jump??15} of 100 since the last month end`,'nothing',v=>nf(v)],
-       ['rebound',`A sharp rebound: ${cu.up??5} points up this month, to within ${cu.near??3}% of the one-year high`,'nothing',sg]],
+-      ['rebound',`A sharp rebound: ${cu.up??5} points up this month, to within ${cu.near??3}% of the one-year high`,'nothing',sg]],
++  const N7=D.signs,cu=N7?.cut||{},of100=' of 100 or fewer',/* the row names a sign; what its figures are is said under it (M28: "A jump by 15 of 100: 16, 60, 37, no") */AB='how far above it: ',SEVEN=[['above200','Index above its 200-day average','a little',sg,AB],['above10','Index above the average of its last ten month ends','the same again, weaker',sg,AB],
++      ['few200',`Few shares above their 200-day average: ${cu.few??40}${of100}`,'the same again, weaker',v=>nf(v),'how many are above: '],['fewpass',`Few shares pass the filters of our <a href="screener">Screener</a>${cu.pass==null?'':`: ${nf(cu.pass)}${of100}`}`,'the same again, weaker',v=>nf(v),'how many pass: '],
++      ['foreign',`Heavy foreign buying${cu.flow==null?'':`: ${crs(cu.flow)} or more in a month`}`,'nothing',lk2,`${R$} lakh Cr: `],['jump',`A jump in the shares above their 50-day average: by ${cu.jump??15} of 100 since the last month end`,'nothing',v=>nf(v),'how many are above, not the jump: '],
++      ['rebound',`A sharp rebound: ${cu.up??5} points up this month, to within ${cu.near??3}% of the one-year high`,'nothing',sg,'how far from the high, not the rebound: ']],
      stands=(r,day)=>{const hi=r.lower>=50,k=Math.round(hi?r.lower:100-r.lower);return`${day?'on '+longDay(day):'now'} ${k>=100?(hi?'the highest':'the lowest'):`${hi?'higher':'lower'} than ${r.of==='days'?'on':'at'} ${k} of 100 ${r.of}`} since ${r.since}`};
-   put('sevenSigns',`<tr class="grp"><th scope="rowgroup" colspan="5">About the 100 strongest shares</th></tr><tr class="hd"><th scope="col" class="t">The sign</th>${['3 months ago','1 month ago','Now'].map(h=>`<th scope="col">${h}</th>`).join('')}<th scope="col" class="t told">What it told</th></tr>`+SEVEN.map(([k,n,told,f,unit=''])=>{const r=N7?.rows[k];
-     return`<tr><th scope="row">${n}<small>${r?unit+stands(r,k==='foreign'?null:r.to):'Not here yet'}</small><small class="told2">It told: ${told}</small></th>${[0,1,2].map(i=>`<td>${r&&r.was[i]!=null?f(r.was[i]):NA}${i===2&&r&&r.there!=null?`<small>${r.there?'yes':'no'}</small>`:''}</td>`).join('')}<td class="t told">${told}</td></tr>`}).join(''));
-   put('sevenSay',!N7?'':`Yes or no: whether the sign is there at the close of ${longDay(END)}. That says where it stands, not what comes next. The first four are nearly one reading, so four of them are not four votes. All are of the Nifty 500; three months ago is ${longDay(N7.on[0])}, one month ago ${longDay(N7.on[1])}.${N7.rows.foreign?` Foreign money: 21 trading days${N7.rows.foreign.to?', the last of them '+longDay(N7.rows.foreign.to):''}.`:''}`);
+-  put('sevenSigns',`<tr class="grp"><th scope="rowgroup" colspan="5">About the 100 strongest shares</th></tr><tr class="hd"><th scope="col" class="t">The sign</th>${['3 months ago','1 month ago','Now'].map(h=>`<th scope="col">${h}</th>`).join('')}<th scope="col" class="t told">What it told</th></tr>`+SEVEN.map(([k,n,told,f,unit=''])=>{const r=N7?.rows[k];
+-    return`<tr><th scope="row">${n}<small>${r?unit+stands(r,k==='foreign'?null:r.to):'Not here yet'}</small><small class="told2">It told: ${told}</small></th>${[0,1,2].map(i=>`<td>${r&&r.was[i]!=null?f(r.was[i]):NA}${i===2&&r&&r.there!=null?`<small>${r.there?'yes':'no'}</small>`:''}</td>`).join('')}<td class="t told">${told}</td></tr>`}).join(''));
+-  put('sevenSay',!N7?'':`Yes or no: whether the sign is there at the close of ${longDay(END)}. That says where it stands, not what comes next. The first four are nearly one reading, so four of them are not four votes. All are of the Nifty 500; three months ago is ${longDay(N7.on[0])}, one month ago ${longDay(N7.on[1])}.${N7.rows.foreign?` Foreign money: 21 trading days${N7.rows.foreign.to?', the last of them '+longDay(N7.rows.foreign.to):''}.`:''}`);
 -  const Z=D.weather;put('signWeather',Z?`About the 100 strongest shares: after months that ended with the index above that average they led the average share by ${lead(Z.after_above).replace('+','')} points the next month, after the others ${Math.abs(Z.after_below)<.25?'they did not':`by ${lead(Z.after_below)}`}. A little, not proven.`:'');
 -  if(D.loss)put('lookLoss',`<b>How often you look changes what you see.</b> A look at the Nifty 500 shows a loss on ${D.loss.day} of 100 days, over a year on ${D.loss.year}, over five years on ${D.loss.five}.`);
++  put('sevenSigns',`<tr class="grp"><th scope="rowgroup" colspan="5">About the 100 strongest shares</th></tr><tr class="hd"><th scope="col" class="t">The sign</th>${[...(N7?N7.on.slice(0,2).map(d=>day(d)):['3M ago','1M ago']),'Now<small>sign there?</small>'].map(h=>`<th scope="col">${h}</th>`).join('')}<th scope="col" class="t told">What it told</th></tr>`+SEVEN.map(([k,n,told,f,unit=''])=>{const r=N7?.rows[k];
++    return`<tr><th scope="row">${n}<small>${r?unit+stands(r,k==='foreign'?null:r.to):'Not here yet'}</small><small class="told2">What it told: ${told}</small></th>${[0,1,2].map(i=>`<td>${r&&r.was[i]!=null?f(r.was[i]):NA}${i===2&&r&&r.there!=null?`<small>${r.there?'yes':'no'}</small>`:''}</td>`).join('')}<td class="t told">${told}</td></tr>`}).join(''));
++  put('sevenSay',!N7?'':`A yes says that the sign is there, not what comes next. The first four are nearly one reading, so four of them are not four votes. All are of the Nifty 500.${N7.rows.foreign?` Foreign money: 21 trading days${N7.rows.foreign.to?', the last of them '+longDay(N7.rows.foreign.to):''}.`:''}`);
 +  const Z=D.weather;put('signWeather',Z?`About the 100 strongest shares: after months that ended with the index above that average they led the average share by ${lead(Z.after_above).replace('+','')} points the next month, after the others ${Math.abs(Z.after_below)<.25?'they did not':`by ${lead(Z.after_below)}`}. ${Z.after_above>Z.after_below?'A little, not proven':'No sign of anything'}.`:'');
 +  if(D.loss)put('lookLoss',`<b>How often you look changes what you see.</b> Since 1999 the Nifty 500 showed a loss on ${D.loss.day} of 100 days, over a year on ${D.loss.year}, over five years on ${D.loss.five}.`);
    put('agesline',`Prices: ${full(END)}.`);const age=(a,b)=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`;
    put('ages',`<table class="ages"><tbody>${age('Prices',full(END))+age('Indices',ixTo?full(ixTo):'Not here yet')+(F?age('Foreign money',`Trading days to ${full(F.to)}`)+age('Indian institutions',`${F.now.indian_to?`Days to ${longDay(F.now.indian_to)}, months`:'Months'} to ${myr(F.last.month)}`):'')+(EA?age('Company profits',`Quarter to ${full(EA.quarter)}`):'')+(D.gaps?age(`The ${D.gaps.of} shares`,`${D.gaps.old?`${D.gaps.old} ${D.gaps.old===1?'has':'have'} no close of ${longDay(END)}: the last one before it stands in`:`Each has a close of ${longDay(END)}`}; ${D.gaps.gap||'none'} ${D.gaps.gap===1?'misses':D.gaps.gap?'miss':'of them misses'} more than one close in ten of the last 12 months`):'')+age('Dividends','Left out of every price')+age('Short histories','Micro companies: 2021. Price to profit: April 2021. Nifty Total Market, highs and lows: October 2021. Indian institutions: January 2021. Single shares: 2010. Nifty 500: June 1999, its levels before 2012 not from the exchange')}</tbody></table>`);
  }
-@@ -561,7 +576,7 @@ function money_(){
+@@ -559,22 +577,22 @@ const I500=d=>{const a=IXR.find(r=>r[0]>=d);return a?(IXR.at(-1)[1]/a[1]-1)*100:
+ /* who bought, who sold */
+ function money_(){
    const F=D.flow;if(!F){['moneyHead','flowSince'].forEach(k=>put(k,LATER+'the figures of who bought and who sold.'));return}
-   const L=F.last,n=F.now,R=F.record,lm=mName(L.month),side=v=>v<0?'sold':'bought',sig=v=>v>0?'+\u2060':v<0?'\u2212\u2060':'',f=v=>sig(v)+lakh(v),fs=v=>sig(v)+crs(v),from=myr(R.from+'-01'),to=myr(L.month+'-01'),e=v=>(v<0?'\u2212':'+')+Math.abs(hund(v)).toLocaleString('en-IN'),nd=longDay(F.to),nm=mName(n.month),nowName=n.whole?nm:`${nm}, to the ${ord(dt(F.to).getUTCDate())}`;
+-  const L=F.last,n=F.now,R=F.record,lm=mName(L.month),side=v=>v<0?'sold':'bought',sig=v=>v>0?'+\u2060':v<0?'\u2212\u2060':'',f=v=>sig(v)+lakh(v),fs=v=>sig(v)+crs(v),from=myr(R.from+'-01'),to=myr(L.month+'-01'),e=v=>(v<0?'\u2212':'+')+Math.abs(hund(v)).toLocaleString('en-IN'),nd=longDay(F.to),nm=mName(n.month),nowName=n.whole?nm:`${nm}, to the ${ord(dt(F.to).getUTCDate())}`;
++  const L=F.last,n=F.now,R=F.record,lm=mName(L.month),side=v=>v<0?'sold':'bought',f=v=>{const t=(Math.abs(v)/1e5).toFixed(2);return(+t?v>0?'+\u2060':'\u2212\u2060':'')+t},lc=v=>Math.abs(v)<1000?crs(v):lakh(v),from=myr(R.from+'-01'),to=myr(L.month+'-01'),nd=longDay(F.to),nm=mName(n.month),nowName=n.whole?nm:`${nm}, to the ${ord(dt(F.to).getUTCDate())}`;
    const same=n.month===L.month,swapped=L.foreign*R.foreign<0&&L.indian*R.indian<0;
 -  put('moneyHead',`${R.foreign<0===R.indian<0?`Since the record both foreigners and Indian institutions ${side(R.indian)}.`:`Since the record foreigners ${side(R.foreign)} and Indian institutions ${side(R.indian)}.`} In ${lm} ${swapped?'they swapped':L.foreign*L.indian>0?`both ${side(L.indian)}`:R.foreign*R.indian>0?`foreigners ${side(L.foreign)} and Indian institutions ${side(L.indian)}`:'they did so again'}.`);
 +  put('moneyHead',`${R.foreign<0===R.indian<0?`Since the record both foreigners and Indian institutions ${side(R.indian)}.`:`Since the record foreigners ${side(R.foreign)} and Indian institutions ${side(R.indian)}.`} In ${lm} ${swapped?'they swapped':L.foreign*L.indian>0?`both ${side(L.indian)}`:R.foreign*R.indian>0?`foreigners ${side(L.foreign)} and Indian institutions ${side(L.indian)}`:'they did so again'}.${same||n.indian==null?'':` In ${nm}${n.whole?'':' so far'} ${n.foreign*n.indian>0?`both ${side(n.indian)}`:`foreigners ${side(n.foreign)} and Indian institutions ${side(n.indian)}`}${n.indian_to?', as far as counted':''}.`}`);
    put('moneySay',`From ${from} to ${to} foreign investors ${R.foreign<0?'sold':'bought'} ${crs(R.foreign)} more than they ${R.foreign<0?'bought':'sold'}. Indian institutions ${R.indian<0?'took out':'put in'} ${R$}${(Math.abs(R.indian)/1e5).toFixed(1)}\u00a0lakh\u00a0Cr.`);
-   put('flowMonthSay',`In ${lm} alone foreign investors ${side(L.foreign)} ${crs(L.foreign)}, net${F.largest&&F.times_the_next>=1.5?`, ${F.times_the_next>=2?'more than twice':'far more than'} any other month since 2016`:''}${same?'':`, and in ${nowName}${n.whole?'':','} they ${side(n.foreign)} ${crs(n.foreign)}`}.`);
+-  put('flowMonthSay',`In ${lm} alone foreign investors ${side(L.foreign)} ${crs(L.foreign)}, net${F.largest&&F.times_the_next>=1.5?`, ${F.times_the_next>=2?'more than twice':'far more than'} any other month since 2016`:''}${same?'':`, and in ${nowName}${n.whole?'':','} they ${side(n.foreign)} ${crs(n.foreign)}`}.`);
++  put('flowMonthSay',`In ${lm} alone foreign investors ${side(L.foreign)} ${crs(L.foreign)}, net${F.largest&&F.times_the_next>=1.5?`, ${F.times_the_next>=2?'more than twice':'far more than'} any other month since 2016`:''}${same?'':`, and in ${nowName}${n.whole?'':','} they ${side(n.foreign)} ${lc(n.foreign)}`}.`);
    put('soldBefore',L.indian<0&&F.sold_before?`Indian institutions sold in ${lm} for the first time since ${myr(F.sold_before+'-01')}.`:'');
-@@ -570,7 +585,7 @@ function money_(){
-   const between=F.rows.filter(r=>r[0]>L.month&&r[0]<n.month).reverse().map(r=>tr(mName(r[0]),'',{foreign:r[3],exchange:r[1],new:r[2]},'<span class="later">Not here yet</span>',1));
+-  const tr=(h,s,q,ind,u)=>row(h+(s?`<small>${s}</small>`:''),`${(u?fs:f)(q.foreign)}<small>exchange ${u?e(q.exchange):lk2(q.exchange)}, <span>new shares ${u?e(q.new):lk2(q.new)}</span></small>`,ind);
++  const tr=(h,s,q,ind)=>row(h+(s?`<small>${s}</small>`:''),`${f(q.foreign)}<small>exchange ${f(q.exchange)}, <span>new shares ${f(q.new)}</span></small>`,ind);/* one unit for every row, in the head: "+12,800" stood over "+1.52" (M9) */
+   /* a month that is over and whose Indian figure the exchange has not posted keeps its row: on 4 January December was in no line */
+-  const between=F.rows.filter(r=>r[0]>L.month&&r[0]<n.month).reverse().map(r=>tr(mName(r[0]),'',{foreign:r[3],exchange:r[1],new:r[2]},'<span class="later">Not here yet</span>',1));
++  const between=F.rows.filter(r=>r[0]>L.month&&r[0]<n.month).reverse().map(r=>tr(mName(r[0]),'',{foreign:r[3],exchange:r[1],new:r[2]},'<span class="later">Not here yet</span>'));
    put('indianKind',same||!n.indian_to?'':`<b>In ${nm} the Indian figure counts banks, insurers and mutual funds only.</b> Every other row counts all Indian institutions; that figure comes when the month is published. `);
-   put('moneyTable',tbl('money',['<span class="vh">When</span>','Foreign investors','Indian institutions'],[...same?[]:[tr(nowName,'',n,n.indian==null?'<span class="later">Not here yet</span>':fs(n.indian)+(n.indian_to?`<small>to the ${ord(dt(n.indian_to).getUTCDate())}, in part</small>`:''),1)],...between,tr(lm,'',L,f(L.indian)),tr(`12 months to ${lm}`,'',F.twelve,f(F.twelve.indian)),tr('Since the record',`${from} to ${to}`,R,f(R.indian)),row(`Since ${myr(F.indian_since.from+'-01')}<small>to ${to}</small>`,f(F.indian_since.foreign),f(F.indian_since.indian))]));
+-  put('moneyTable',tbl('money',['<span class="vh">When</span>','Foreign investors','Indian institutions'],[...same?[]:[tr(nowName,'',n,n.indian==null?'<span class="later">Not here yet</span>':fs(n.indian)+(n.indian_to?`<small>to the ${ord(dt(n.indian_to).getUTCDate())}, in part</small>`:''),1)],...between,tr(lm,'',L,f(L.indian)),tr(`12 months to ${lm}`,'',F.twelve,f(F.twelve.indian)),tr('Since the record',`${from} to ${to}`,R,f(R.indian)),row(`Since ${myr(F.indian_since.from+'-01')}<small>to ${to}</small>`,f(F.indian_since.foreign),f(F.indian_since.indian))]));
 -  const A=F.all,as=`From January 2016 to ${full(F.to)} foreign investors`;put('flowSince',`${as}: ${f(A.foreign)} (exchange ${lk2(A.exchange)}, new shares ${lk2(A.new)}).`);const op=` In the 12 months to ${lm} the two were on opposite sides in ${F.opposite}.`;put('opposite',op);
-+  const A=F.all,as=`From January 2016 to ${full(F.to)} foreign investors`;put('flowSince',`${as}: ${f(A.foreign)} (exchange ${lk2(A.exchange)}, new shares ${lk2(A.new)}).`);const op=` In ${F.opposite} of the 12 months to ${lm}, foreign and Indian investors were on opposite sides.`;put('opposite',op);
++  put('moneyTable',tbl('money',['<span class="vh">When</span>','Foreign investors','Indian institutions'],[...same?[]:[tr(nowName,'',n,n.indian==null?'<span class="later">Not here yet</span>':f(n.indian)+(n.indian_to?`<small>to the ${ord(dt(n.indian_to).getUTCDate())}, <span>in part</span></small>`:''))],...between,tr(lm,'',L,f(L.indian)),tr(`12 months to ${lm}`,'',F.twelve,f(F.twelve.indian)),tr('Since the record',`${from} to ${to}`,R,f(R.indian)),row(`Since ${myr(F.indian_since.from+'-01')}<small>to ${to}</small>`,f(F.indian_since.foreign),f(F.indian_since.indian))]));
++  const A=F.all,as=`From January 2016 to ${full(F.to)} foreign investors`;put('flowSince',`${as}: ${lk(A.foreign)} (exchange ${lk2(A.exchange)}, new shares ${lk2(A.new)}).`);const op=` In ${F.opposite} of the 12 months to ${lm}, foreign and Indian investors were on opposite sides.`;put('opposite',op);
    put('flowSinceMore',`${as} ${A.foreign<0?'took out':'put in'} ${crs(A.foreign)}, net (exchange ${lk2(A.exchange)}, new shares ${lk2(A.new)}).${op}`);put('flow21from',`; the last 21 trading days we hold begin on ${longDay(F.twenty_one.from)} and end on ${nd}`);
    /* beside the value of the companies: of every \u20B91,000 how many rupees */
    const V=F.of_value,worth=v=>Math.abs(v)<.005?'nothing':Math.abs(v)<.995?`${Math.round(Math.abs(v)*100)} paise`:R$+nf(Math.abs(v),2);put('moneyWorth',!V?'':`<b>Beside what the companies are worth now:</b> all ${V.of} together ${R$}${nf(V.worth/1e5)}\u00a0lakh\u00a0Cr. Of every ${R$}1,000 of that, foreign investors ${side(n.foreign)} ${worth(V.now)} in ${nowName}, and ${side(F.twelve.foreign)} ${worth(V.twelve)} in the 12 months to ${lm}. Their figure counts smaller companies too.`);
-@@ -582,24 +597,24 @@ const unsaid=()=>$$('h1[data-t],.big2[data-t],summary>span [data-t]').forEach(e=
+-  put('byReport',`Counted by trading day, the last one held is ${nd}; newspapers count by the day of the report, one day later, and show ${crs(F.by_report)} for ${nm}.`);
++  put('byReport',`Counted by trading day, the last one held is ${nd}; newspapers count by the day of the report, one day later, and show ${lc(F.by_report)} for ${nm}.`);
+ }
+ /* an answer for which nothing was written says so */
+ const unsaid=()=>$$('h1[data-t],.big2[data-t],summary>span [data-t]').forEach(e=>{const k=e.dataset.t;if(!$$(`[data-t="${k}"]`).some(q=>q.textContent.trim()))put(k,LATER+'the figures of this answer.')}),
+@@ -582,24 +600,24 @@ const unsaid=()=>$$('h1[data-t],.big2[data-t],summary>span [data-t]').forEach(e=
  function gap_(day0){
    const G=D.gap;if(!G){put('gapAnswer',LATER+'how such gaps ended.');return}
    const z=G.rows.at(-1),C=G.cases,over=C.filter(c=>c.to),up=over.filter(c=>c.caught_up).length,open=C.find(c=>!c.to),wide=z[3]>G.usual+3,late=G.to<END;
@@ -11230,7 +11268,7 @@ index 5befda1c..c22550e8 100644
    put('windowTable',!W[12]?'':tbl('',[`To ${full(END).replace(/\u00a0/g,' ')}`,'Nifty <br class="slim">Total <br class="slim">Market','Average share','Middle share','Beat the index<span class="slim">, of 100</span>'],[1,3,6,12].filter(m=>W[m]).map(m=>{const q=W[m];return row(`${m} month${m>1?'s':''}<small>from ${(m===12?full(q.since):longDay(q.since)).replace(/\u00a0/g,' ')}</small>`,sg(q.index_pct),sg(q.average_share_pct),sg(q.middle_share_pct),q.beat_the_index_pct==null?NA:`${q.beat_the_index_pct}<span class="wide"> of 100</span>`)})));
    /* large companies since the quarter's end */
    const Z=D.sizes,s0=Z.since,n5=s0.find(r=>r[0]==='Nifty 50'),fr=Z.from&&longDay(Z.from),known=s0.filter(r=>r[1]!=null&&r[2]!=null);
-@@ -611,11 +626,12 @@ function sizes_(day0){
+@@ -611,11 +629,12 @@ function sizes_(day0){
    else{put('largeAsk','Did the large companies earn their rise?');put('largeHead',fr?gone('index’s close',D.to.market):LATER+'the results of the quarter.');put('size1Head','Price and profit')}
    put('size1From',fr?`Since ${fr}`:'');put('size1Sure',fr?`${Z.days} trading days and one season of results.`:'Not here yet.');
    put('tenSay2',Z.ten==null?'':`Since the end of ${mName(Z.from)} ten companies made ${Z.ten>=100?'more than all':Z.ten>=52?'more than half':`${Z.ten} of 100 rupees`} of the 750’s net gain in value.`);
@@ -11245,8 +11283,15 @@ index 5befda1c..c22550e8 100644
    put('smallFell',sm.fell==null?'':`Over the last 12 months ${sm.fell} of 100 small companies fell${sm.index==null?'':`, ${sm.index>0?'though':'and'} their index ${went(sm.index)}`}.`);
    const t=Z.turns;put('ledTurns',t?`The lead changes hands: 100 small companies beat the Nifty 100 in ${t.small} of ${t.years} years since ${t.from}; neither led more than ${num(t.longest)} years running.`:'');
    /* sectors */
-@@ -633,27 +649,31 @@ function sizes_(day0){
-     put('fifthLately',`Over the 12 months to ${mm} it did ${by(W[12],1)}, over the last three of them ${by(W[3])}, in ${mm} alone ${by(W[1])}.`);
+@@ -628,32 +647,36 @@ function sizes_(day0){
+   /* the strongest fifth of the 750, month by month */
+   const F5=D.fifth,by=(v,p)=>Math.abs(v)<.05?'no better or worse':`${Math.abs(v).toFixed(1)}${p?' points':''} ${v<0?'worse':'better'}`,bw=v=>Math.abs(v)<.05?'as well as':by(v,1)+' than';if(!F5){put('fifthAnswer',LATER+'the monthly file of the strongest fifth.');put('fifthSure','')}else{
+     const z=F5.rows.at(-1),zm=MON[+z[0].slice(5)-1],W=F5.windows,mm=MON[+F5.month.slice(5)-1];
+-    put('fifthAnswer',`In ${zm}${F5.part?', to the '+ord(dt(END).getUTCDate())+',':''} it did ${bw(z[1])} the average share. Eight months in ten: ${lead(F5.lo)}\u00a0to\u00a0${lead(F5.hi)}.`);
++    put('fifthAnswer',`In ${mm} it did ${bw(W[1])} the average share, over 12 months ${by(W[12])}.`);/* the last whole month, never the one that runs (M19) */
+     put('fifthHow',`At each month end the 750 are ranked by how strongly and steadily they rose. The strongest fifth is held to the next month end, beside the average of all 750. Since ${myr(F5.rows[0][0]+'-01')} it did better in ${F5.led} of ${F5.of} months; the middle month gave ${lead(F5.usual)} points.`);
+-    put('fifthLately',`Over the 12 months to ${mm} it did ${by(W[12],1)}, over the last three of them ${by(W[3])}, in ${mm} alone ${by(W[1])}.`);
++    put('fifthLately',`Over the three months to ${mm} it did ${by(W[3],1)}. Eight months in ten bring ${lead(F5.lo)}\u00a0to\u00a0${lead(F5.hi)}.${F5.part&&!begun(z[0])?` ${zm}, to the ${ord(dt(END).getUTCDate())}: ${by(z[1],1)}.`:''}`);
      put('fifthSure',`<b>How sure?</b> Only ${num(Math.floor(F5.of/12))} years, before costs. One month in five lies outside the grey, so one month says little.${F5.late?` ${LATER}${zm===mm?'the month after '+mm:''}.`:''}`)}
    const Q=D.deep,s=Q.find(r=>r[0]==='250 small'),L=Q.find(r=>r[0]==='Nifty 100'),on=D.deep_on['250 small'];
 -  if(!s||!L)put('smallHead',LATER+'the falls of each size.');else{const wd=D.stuck?.worst_day,ns=wd?.of_100?.[s[0]],nl=wd?.of_100?.[L[0]],hard=ns!=null&&nl!=null&&wd.on.slice(0,7)===on.slice(0,7);put('smallHead',`In the fall of ${on.slice(0,4)} smaller companies fell deeper${hard&&ns>nl?', and were harder to sell':''}.`);put('smallDeep',`Small companies fell ${un(s[1],0)} to ${myr(on)}, the Nifty 100 ${un(L[1],0)}. ${ns!=null?`On ${longDay(wd.on)} ${wd.on.slice(0,4)}, ${ns} of 100 small companies closed at their lowest allowed price.`:LATER+'how many could not be sold on the worst day.'}`)}
@@ -12969,7 +13014,7 @@ index fa2e810b..e31f6f28 100644
    const fold=folds();fold();draw();LOCK=0;if(h?.kind==='sheet')write({...now(),kind:'step'});
    /* a link that names a share brings its row into sight, however far down it stands */
 diff --git a/static/newlook/pages/sectors/page.css b/static/newlook/pages/sectors/page.css
-index 7a612531..97f4ff43 100644
+index 7a612531..7dd864ee 100644
 --- a/static/newlook/pages/sectors/page.css
 +++ b/static/newlook/pages/sectors/page.css
 @@ -59,7 +59,7 @@
@@ -13001,6 +13046,15 @@ index 7a612531..97f4ff43 100644
  .fg{text-align:end;font-size:var(--f-h4);font-weight:var(--w-h2);line-height:1.1;white-space:nowrap}
  .fg small{display:block;font-size:var(--f-min);font-weight:var(--w-text);color:var(--ink2);line-height:1.15}.fg i{font-style:normal;font-size:var(--f-note);font-weight:var(--w-text);color:var(--ink2)}
  .few .nm b{font-weight:var(--w-quiet)}.few .pc{opacity:.55}
+@@ -156,7 +160,7 @@
+ /* a share on the list: a round dot; the bar is the whole list */
+ .on20{display:inline-block;inline-size:.62rem;block-size:.62rem;border-radius:50%;background:var(--yours);margin-inline-end:.4em;flex:none}
+ /* names without the dot stand under those with it */.ten:has(.on20) th[scope=row]:not(:has(.on20)){padding-inline-start:1.02rem}.ten th[scope=row]{white-space:nowrap}.ten .nl{white-space:normal}.ten td,.ten th[scope=row]{padding-block:.45rem}
+-.ivc{margin-block-start:var(--s3)}.ten+.fine{margin-block-start:.5rem}
++.mnow th[scope=row]{white-space:normal}.mnow+.fx>div:first-child{border-block-start:0}.ivc{margin-block-start:var(--s3)}.ten+.fine{margin-block-start:.5rem}
+ .sp td,.ten td,.kns td,.ixl td{white-space:nowrap}.q2{font-weight:var(--w-text)!important}.kns small,.ixl small{color:var(--ink2);font-weight:var(--w-text);font-size:var(--f-min)}
+ .se .tbl th[scope=row] small{display:block;color:var(--ink2);font-size:var(--f-min);line-height:1.2}
+ .ten th[scope=row]{line-height:1.25}.in .tbl th[scope=row] a{text-decoration-thickness:1px;text-underline-offset:.2em}
 @@ -174,7 +178,7 @@
  @media (min-width:64em){.mapb{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:var(--cgap)}.mapw{display:contents}.mapw h2{grid-area:1/1/2/3;max-inline-size:calc(100% - 20.5rem)}.mapw .choose{grid-area:1/2;align-self:end;justify-self:end;margin:0}.mapb figure{grid-area:2/1/3/3}.mapw #told{grid-area:3/1}.mapw>.say{grid-area:3/2}.mapb>.under2{grid-area:4/1/5/3}.under2{max-inline-size:46rem}.se .in{grid-auto-flow:row dense}.se .c1{grid-column:1}.se .c2{grid-column:2}}
  @media (min-width:75em){.no-pick .lead-band h1{max-inline-size:none}}
@@ -13113,7 +13167,7 @@ index 6f7c2eba..a10e7963 100644
    <symbol id="i-care" viewBox="0 0 20 20"><path d="M10 2.6 18.4 17H1.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 7.8v4.4M10 14.2v.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
    <symbol id="i-down" viewBox="0 0 20 20"><path d="M10 3v13M4.5 10.8 10 16.3l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 diff --git a/static/newlook/pages/sectors/page.js b/static/newlook/pages/sectors/page.js
-index e09e00d1..9ceae7af 100644
+index e09e00d1..87fefb77 100644
 --- a/static/newlook/pages/sectors/page.js
 +++ b/static/newlook/pages/sectors/page.js
 @@ -67,7 +67,7 @@ const wake=more=>{const fold=folds();fold();header();slimBar();tabs(more);phone.
@@ -13277,7 +13331,7 @@ index e09e00d1..9ceae7af 100644
 - const ten=`<table class="tbl num ten"><thead><tr><td></td><th scope="col">Place</th><th scope="col">${day(M1)}</th><th scope="col">3 months</th></tr></thead><tbody>${best.map(x=>`<tr><th scope="row">${mark20(x)}${shareLink(x,amp(co(x)))}</th><td>${SH[x][0]}</td><td class="q2">${SH[x][1]}</td><td class="q2">${pcs(SH[x][5])}</td></tr>`).join('')}</tbody></table><p class="fine">Place: rank among all 750 by steady rises over 1 to 12 months; 1 is the strongest.${best.some(x=>TW.has(x))?' <i class="on20"></i> On the list, on paper.':''}</p>`;
 - const year=o.yl?sect(ix?'Its index and its companies over twelve months':'Its middle company over twelve months',`<figure class="viz f-yr"></figure><p class="say ivc">${ixWords(o,ix,young,l)}</p>`,'yrs nx'):ix?`<p class="say ivc">${ixWords(o,ix,young,l)}</p>`:'';
 + b.dataset.src='S1 S2 S3';const few=o.n<10?`<p class="fine full"><b>Only ${num(o.n)} ${one?'company':'companies'}:</b> ${one?'one company is no middle':'one of them moves the middle'}, so this group is shown and not ranked.${o.yl?'':o.ln?' No line over twelve months: that takes five companies a year ago.':' No lines over time: they take five companies on their first day.'}</p>`:'';
-+ const month=facts([!o.sp[6]?['Six-month lead',NA,LEADS?'none of its companies was in the 750 six months ago':'not here yet']:o.p6==null?['Six-month lead',pt0(o.sp[6][0]),'points; a month ago there was none']:pt0(o.p6)===pt0(o.sp[6][0])?['Six-month lead',pt0(o.sp[6][0]),'points, as a month ago']:['Six-month lead',`${pt0(o.p6)} to ${pt0(o.sp[6][0])}`,'points'],o.up[1][1]&&o.up[0][1]?['Above their 200-day average',`${o.up[1][0]} of ${o.up[1][1]} to ${o.up[0][0]} of ${o.up[0][1]}`,o.up[0][1]<o.n?`(${num(o.n-o.up[0][1])} ${o.n-o.up[0][1]===1?'is':'are'} too new to have one)`:'']:null,['In the best 50 of the 750',o.b50[1]===o.b50[0]?`${o.b50[0]||'none'}`:`${o.b50[1]} to ${o.b50[0]}`,o.b50[1]===o.b50[0]?o.b50[0]?`compan${o.b50[0]===1?'y':'ies'}, as a month ago`:'of its companies, as a month ago':`compan${o.b50[0]===1?'y':'ies'}`],['Place of its middle share',`${ord(Math.round(o.mp[1]))} to ${ord(Math.round(o.mp[0]))}`,'of '+ALL.n],o.mo?['Its whole value in the month',pcs(o.mo[0]),any(o)?level(o.mo[0])?movers(o)+' added most':o.mo[0]>0?'lifted most by '+movers(o):movers(o)+' rose all the same':'none of its companies rose']:null,
++ const month=(()=>{/* two days of one thing are two columns: "+14 to +19 points" was read as a span (S5, 2 January) */const two=(t,a,b,sm='')=>`<tr><th scope="row">${t}${sm?`<small>${sm}</small>`:''}</th><td class="q2">${a}</td><td>${b}</td></tr>`,above=i=>o.up[i][1]?`${o.up[i][0]} of ${o.up[i][1]}`:NA,fresh=o.up[0][1]?o.n-o.up[0][1]:0;return`<table class="tbl num ten mnow"><thead><tr><td></td><th scope="col">${day(M1)}</th><th scope="col">Now</th></tr></thead><tbody>${two('Lead, 6M, points',o.p6==null?NA:pt0(o.p6),o.sp[6]?pt0(o.sp[6][0]):NA,o.sp[6]||!LEADS?'':'none of its companies was in the 750 six months ago')+(o.up[1][1]||o.up[0][1]?two('Above their 200-day average',above(1),above(0),fresh?`${num(fresh)} ${fresh===1?'is':'are'} too new to have one`:''):'')+two('In the best 50 of the 750',o.b50[1]||'none',o.b50[0]||'none')+two('Place of its middle share, of '+ALL.n,...[1,0].map(i=>ord(Math.round(o.mp[i]))))}</tbody></table>`})()+facts([o.mo?['Its whole value in the month',pcs(o.mo[0]),any(o)?level(o.mo[0])?movers(o)+' added most':o.mo[0]>0?'lifted most by '+movers(o):movers(o)+' rose all the same':'none of its companies rose']:null,
 +   o.py?o.py[1]<10?['Profit, a year’s sum',`${o.py[2]} of ${o.py[3]}`,'earned more; the companies in the 750 a year ago']:['Profit, a year’s sum',`${p0(o.py[0],'%')||'0%'}`,`the middle one of the ${o.py[1]} in the 750 a year ago that had a profit then; ${o.py[2]} of ${o.py[3]} earned more${k==='Financial Services'?'':'; without other income'}`]:null,priced(o,k)]);
 + const ten=`<table class="tbl num ten"><thead><tr><td></td><th scope="col">Place</th><th scope="col">${day(M1)}</th><th scope="col">3M</th></tr></thead><tbody>${best.map(x=>`<tr><th scope="row">${mark20(x)}${shareLink(x,amp(co(x)))}</th><td>${SH[x][0]}</td><td class="q2">${SH[x][1]??'new'}</td><td class="q2">${pcs(SH[x][5])}</td></tr>`).join('')}</tbody></table><p class="fine">Place: rank among all ${ALL.n} by steady rises over 1 to 12 months; 1 is the strongest.${best.some(x=>TW.has(x))?' <i class="on20"></i> In the portfolio.':''}</p>`;
 + const year=o.yl?sect(ix?'Its index and its companies over twelve months':'Its middle company over twelve months',`<figure class="viz f-yr"></figure><p class="say ivc">${ixWords(o,ix,young,l,k)}</p>`,'yrs nx'):ix?`<p class="say ivc">${ixWords(o,ix,young,l,k)}</p>`:'';
@@ -14659,6 +14713,35 @@ index 00000000..c9f70ca5
 +               thursday.assign(date=T("2026-12-25"))]).to_parquet(p, index=False)
 +    crore, to = build_index_funds.usual_day(p, ["SETF"])
 +    assert crore["SETF"] == 10 and to == T("2026-12-24")          # 10, 10 and 30; with the holiday's copy of the 30 it read 20
+diff --git a/tests/test_s369_eye_sectors.py b/tests/test_s369_eye_sectors.py
+new file mode 100644
+index 00000000..b99b303a
+--- /dev/null
++++ b/tests/test_s369_eye_sectors.py
+@@ -0,0 +1,23 @@
++"""Sectors after the eye check of 2 January 2027: people who had never seen the site read it on a phone (rows S1 to S21). Each test holds one thing that could come back."""
++from __future__ import annotations
++
++import re
++from pathlib import Path
++
++from tests.test_s388_second_reader import cut, said
++
++PAGE = Path(__file__).resolve().parents[1] / "static" / "newlook" / "pages" / "sectors"
++JS, HTML, CSS = ((PAGE / f"page.{k}").read_text(encoding="utf-8") for k in ("js", "html", "css"))
++plain = lambda html: " ".join(re.sub(r"<[^>]*>", " ", html).split())  # noqa: E731
++
++
++def test_then_and_now_are_two_columns_and_no_span():
++    """An opened sector said "Six-month lead +14 to +19 points": read as "between 14 and 19" (S5)."""
++    piece = cut("sectors", "const month=(()=>{", "+facts([") + ";const out=month;"
++    stubs = "const NA='–',M1='2026-12-01',LEADS=true,day=s=>'1 Dec',pt0=v=>(v>0?'+':'')+Math.round(v),ALL={n:750},num=n=>n===1?'one':String(n),ord=n=>n+'th';"
++    o = {"n": 67, "p6": 14.2, "sp": {"6": [19.1]}, "up": [[50, 67], [47, 67]], "b50": [13, 9], "mp": [171.0, 252.0]}
++    got = [plain(h) for h in said(piece, [{"o": o}, {"o": {**o, "n": 68, "p6": None, "sp": {}, "up": [[50, 67], [0, 0]], "b50": [0, 9]}}], stubs)]
++    assert got[0] == "1 Dec Now Lead, 6M, points +14 +19 Above their 200-day average 47 of 67 50 of 67 In the best 50 of the 750 9 13 Place of its middle share, of 750 252th 171th"
++    assert got[1] == ("1 Dec Now Lead, 6M, points none of its companies was in the 750 six months ago – – Above their 200-day average one is too new to have one – 50 of 67 "
++                      "In the best 50 of the 750 9 none Place of its middle share, of 750 252th 171th")
++    assert "'Six-month lead'" not in JS and "} to ${o.b50" not in JS
 diff --git a/tests/test_s369_late.py b/tests/test_s369_late.py
 new file mode 100644
 index 00000000..e20a569e
@@ -20117,7 +20200,7 @@ index 00000000..816cea26
 +    assert "Nifty 500" not in say[0] + re.sub("picks from the Nifty 500", "", say[1]) and "Nifty Total Market" in say[0] and "ahead of the Nifty Total Market" in say[1] and "The index beside it is the Nifty Total Market," in say[2]
 diff --git a/tests/test_s447_market_indices_sectors.py b/tests/test_s447_market_indices_sectors.py
 new file mode 100644
-index 00000000..51ae7d78
+index 00000000..f9f28fbb
 --- /dev/null
 +++ b/tests/test_s447_market_indices_sectors.py
 @@ -0,0 +1,62 @@
@@ -20168,7 +20251,7 @@ index 00000000..51ae7d78
 +def test_a_place_on_sectors_says_of_how_many():
 +    """Gland Pharma is 38th here, of all 750, and 36th on Actions, among those that pass both filters. The number comes from the figures."""
 +    js = JS["sectors"]
-+    assert "'Its ten highest places'} of ${ALL.n}</h3>" in js and "['Place of '+ALL.n," in js and "`${ord(s[0])} of ${ALL.n}`" in js and "rank among all ${ALL.n} by" in js and "'of '+ALL.n]" in js
++    assert "'Its ten highest places'} of ${ALL.n}</h3>" in js and "['Place of '+ALL.n," in js and "`${ord(s[0])} of ${ALL.n}`" in js and "rank among all ${ALL.n} by" in js and "'Place of its middle share, of '+ALL.n" in js
 +    assert "of 750`" not in js and "'of 750'" not in js
 +
 +
