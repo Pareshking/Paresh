@@ -140,6 +140,7 @@ def filled(prices: pd.DataFrame, bse_path: Path) -> tuple[pd.DataFrame, pd.DataF
     w = na.wide(prices)
     close, volume = (w[k].set_axis(pd.DatetimeIndex(w[k].index), axis=0) for k in ("close", "volume"))
     close = close.drop(index=na.copied_sessions(close, volume).index, errors="ignore")
+    del w, volume
     bse = pd.read_parquet(bse_path, columns=["date", "code", "name", "close", "shares", "isin"])
     close, cells, _ = bse_fill.fill(close, bse, history=isin_history(), current={s: i for i, s in current_isins().items()})
     return close, cells

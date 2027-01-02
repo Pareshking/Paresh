@@ -15,8 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 WF = ROOT / ".github" / "workflows"
 STEP = "Start what chains on this run, after a run the catch-up started (S300)"
 # The failure alert watches every workflow for its own reasons and has its own path for runs the bot started
-# (alert_green_scan); it is not part of a writer's chain.
-NOT_A_SUCCESSOR = {"scheduled_failure_alert.yml"}
+# (alert_green_scan); it is not part of a writer's chain. The adjusted daily bars (S338) leave the price job's file as it is: they
+# look again on a clock of their own each morning (test_a_file_left_out_of_the_chain_has_a_clock_of_its_own).
+NOT_A_SUCCESSOR = {"scheduled_failure_alert.yml", "nse_long_ohlcv.yml"}
 
 
 def _on(d):
@@ -82,6 +83,13 @@ def test_every_writer_starts_exactly_what_chains_on_it():
             assert kv == want, (writer, s)   # the long file starts only as a nightly build (S247 (e))
             on = _on(wfs[f])
             assert "workflow_dispatch" in on, (writer, f)
+
+
+def test_a_file_left_out_of_the_chain_has_a_clock_of_its_own():
+    """A price job the catch-up started is followed by no workflow_run: what is not named in its last step must look by itself."""
+    for f in NOT_A_SUCCESSOR:
+        on = _on(_workflows()[f])
+        assert on["workflow_run"]["types"] == ["completed"] and on["schedule"][0]["cron"], f
 
 
 def test_no_other_workflow_has_the_step():

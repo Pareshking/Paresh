@@ -28,6 +28,7 @@ CHAINS = {
     "daily_sync.yml": "Screener daily price sync (overnight)",          # re-rank the new store
     "r2_observed_trading_sessions.yml": "Screener daily price sync (overnight)",
     "nse_long_prices.yml": "Daily NSE Momentum Data Sync",              # tonight's session, then breadth
+    "nse_long_ohlcv.yml": "NSE long price file (backtests from 2010)",  # the rest of the day's bar on its closes (S338)
 }
 
 

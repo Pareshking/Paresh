@@ -1,5 +1,8 @@
 # Changelog
 
+## 2027-01-03
+- Behind the pages: from the session of 4 January a file with each share's open, high, low and volume of every day since 2008 stands beside the closes, adjusted as they are. Another project of the owner reads it; no page here does, and no figure changes (S338).
+
 ## 2027-01-02
 - **A fourth paper portfolio, the Nifty 500, for the new pages.** A button beside the Total Market, the Nifty 1000 and the smaller companies: its own 20 shares by the same rule and on the same days, beside the Nifty 500 itself. From the close of 30 September 2026 to 1 January 2027 it is up 6.5%, its index 7.0%. Its months of January to September 2026 are calculated from past prices and stand on a card of their own. No figure of the other three changes (S446).
 - **The Nifty 750's list now follows NSE's notices of who joins and leaves, as the Nifty 1000's does.** NSE changes its own file during the night before a change takes effect. On a review night our run could come before it, and Actions could then name one trade too few or too many. Both lists now take a change that reaches the new month's book on the review night itself. No list, rank, book or recorded month of today changes (S330).

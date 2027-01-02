@@ -78,6 +78,9 @@ published holiday. **Traded value:** the mirror's 2010-2018 files hold rupees wh
 `scripts/build_nse_long_prices.py`: every stock an index ever listed, from 2008, adjusted by the rules above, renames joined. Read by
 `src/loaders/nse_long.py`. Every factor is recomputed on every build; Saturdays also re-read every day from R2.
 
+**The rest of the day's bar** (S338, [how](archive/S338_ADJUSTED_BARS_JOB_2027-01-03.md)): `nse_long_ohlcv.yml` follows each good run of that job and puts the open, high, low and
+volume beside its published closes, for another site of the owner's. It refuses on one close that differs; then only that file stays a day old.
+
 ### Audit: how it is checked, and what fails it (S47)
 
 | When (IST) | Workflow | What |

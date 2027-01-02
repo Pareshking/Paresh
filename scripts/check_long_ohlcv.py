@@ -72,9 +72,9 @@ def problems(new: Path, site: Path, last: Path | None = None) -> list[str]:
     found = other_closes(bars, closes, report["repeats"])
     if found:
         out.append(f"the closes are not the published ones in {len(found)} names: " + "; ".join(found[:5]))
-    code, day = bars["ticker"].cat.codes.to_numpy(), bars["date"].to_numpy()
+    code, day = bars["ticker"].cat.codes.to_numpy(), bars["date"].to_numpy().astype("int64")
     names = list(bars["ticker"].cat.categories)
-    if names != sorted(names) or not ((np.diff(code) > 0) | ((np.diff(code) == 0) & (np.diff(day) > np.timedelta64(0)))).all():
+    if names != sorted(names) or not ((np.diff(code) > 0) | ((np.diff(code) == 0) & (np.diff(day) > 0))).all():
         out.append("the rows are not one a stock and day, by ticker and then by date")
     opens = bars["open"].notna().groupby(bars["date"].dt.year).mean()
     if len(short := opens[opens < OPEN_SHARE]):
