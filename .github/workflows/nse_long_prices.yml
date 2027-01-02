@@ -226,7 +226,7 @@ jobs:
             --screener refs/screener_max_history.parquet --out audit
           # BSE's table (downloaded for the build) judges the symbol changes after June 2021 by BSE's ISINs.
           python scripts/audit_raw_bars.py --pack data_cache/nse_long/nse_raw_pack.parquet --ours data_cache/nse_long/nse_long_close.parquet \
-            --actions refs/actions --out audit --bse bse/bse_daily.parquet
+            --actions refs/actions --daily-actions data_cache/nse_long/nse_actions_pack.parquet --out audit --bse bse/bse_daily.parquet
           # The days taken from BSE: every cell, every gap's verdict, and their
           # agreement with the independent references (scripts/verify_bse_fill.py).
           cp data_cache/nse_long/bse_fill_cells.csv data_cache/nse_long/bse_fill_gaps.csv audit/

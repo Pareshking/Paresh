@@ -82,4 +82,4 @@ def test_sentences_made_for_three_lists_are_true_of_four():
     assert "only the portfolios of the Total Market and the Nifty 500 have earlier months" in js["portfolio"] and "it sells by today\u2019s limits in every month" in js["portfolio"]
     assert "in each of its four portfolios" in js["watchlist"] and "The four paper portfolios" in (pages.STATIC / "pages/watchlist/page.html").read_text(encoding="utf-8")
     assert "Those of the Total Market and the Nifty 500 have" in js["guide"]
-    assert "@media (max-width:22.9em){.st tbody td:last-child{white-space:nowrap" in (pages.STATIC / "pages/screener/page.css").read_text(encoding="utf-8")
+    assert "@media (max-width:22.9em){.st tbody td:last-child:not([colspan]){white-space:nowrap" in (pages.STATIC / "pages/screener/page.css").read_text(encoding="utf-8")
