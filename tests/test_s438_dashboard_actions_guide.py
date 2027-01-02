@@ -37,7 +37,7 @@ def test_the_rule_of_the_words_is_the_rule_of_the_code():
 def test_why_a_share_left_is_told_in_the_same_order():
     from src.newlook.figures.actions import in_order
     from src.newlook.lib.record import because
-    assert in_order(because("Closed below the 200D EMA")) == "below its 200-day average and not above its 50-day one"
+    assert in_order(because("Trend Breakdown (< 200 EMA)")) == "below its 200-day average and not above its 50-day one"
     assert in_order("below 90th place, place 95") == "below 90th place, place 95"
 
 
