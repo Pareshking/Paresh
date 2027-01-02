@@ -21,8 +21,8 @@ words, before 149.
 | by more than 5 of 100 | 65 |
 | Figure goes, "not clear" with its reason; the one as filed stays | 9: Biocon, Embassy Office Parks, GMR Airports, JSW Energy, NHPC, Prime Focus, Ramky, Raymond Lifestyle, Shalby |
 | Figure comes | 2: Eveready (23.1), Symphony (39.5) |
-| Middle of all | 34.7, 34.8 |
-| Middles that move most | Media 67.8 to 54.8, Power 23.7 to 26.5, Services 29.7 to 26.6, Property 45.1 to 42.7 |
+| Middle of the 750 (Total Market) | 37.0, 37.5 |
+| Sectors whose middle moves by more than 1 of 100, as on Sectors | Construction 21.3 to 24.1, Media 67.8 to 54.8 (8 companies), Property 70.9 to 73.8, Power 28.2 to 28.7 |
 
 No rank, no portfolio and no record reads this figure.
 
