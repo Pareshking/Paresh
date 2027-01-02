@@ -58,7 +58,7 @@ def test_on_the_phone_the_years_stand_side_by_side_the_newest_first():
 def test_hatched_framed_and_ahead_or_behind_are_classes_and_never_the_only_sign():
     html, _ = table("a", 1200)
     assert len(re.findall(r'<td class="A[^"]* o"', html)) == 9 and len(re.findall(r'<td class="L[^"]* o"', html)) == 4 and len(re.findall(r'<td class="B o"', html)) == 24
-    assert len(re.findall(r'<td class="B g"', table("b", 1200)[0])) == 24 and re.search(r'<td class="B (.)"', table("x", 1200)[0]).group(1) == "o"
+    assert len(re.findall(r'<td class="B g"', table("b", 1200)[0])) == 37 and re.search(r'<td class="B (.)"', table("x", 1200)[0]).group(1) == "o"
     assert "repeating-linear-gradient" in cut_css(".mg .A:is(.o,.b,.g)") and "border-style:dashed" in CSS
 
 

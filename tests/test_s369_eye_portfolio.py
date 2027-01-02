@@ -111,3 +111,37 @@ def test_the_heading_of_the_falls_tells_the_falls():
 def test_the_deepest_fall_since_1999_is_backtests_own():
     held, got = json.loads(past_prices.TESTED.read_text(encoding="utf-8")), portfolio.on_backtest()["deep"]
     assert got["pct"] == pytest.approx(held["own"]["sets"][0]["fall"], abs=.06) and got["low"] == held["R"]["jan"]["deep"]["low"] and got["since"] < "1999-08"
+
+
+def test_the_sizes_carry_the_names_of_the_exchange():
+    """A reader looked for the Smallcap 250 and read "250 small": NSE's name always stands, a plain word at most before it."""
+    import re
+
+    old = re.compile(r"150 middle|250 (?:small|micro)\b|100 largest")
+    for f in ("static/newlook/pages/portfolio/page.js", "static/newlook/pages/portfolio/page.html", "src/newlook/figures/portfolio.py"):
+        assert not old.findall((ROOT / f).read_text(encoding="utf-8")), f
+    assert {n for n, k in portfolio.OTHERS if k.endswith("250") or k.endswith("150")} == {"Nifty Midcap 150", "Nifty Smallcap 250", "Nifty Microcap 250"}
+
+
+def test_the_months_of_the_market_are_nobodys_reckoning():
+    """Under "The market" the months to September stood hatched and "worked out", though the exchange itself keeps that index."""
+    piece = (ROOT / "static/newlook/pages/portfolio/page.js").read_text(encoding="utf-8").split("function monthly(){")[1].split("\n}\n")[0]
+    assert "ours=see!=='b'" in piece and "!ours?{...o,k:'B'}:o" in piece
+    for words in ("kinds=[['A'", "without a frame, are worked out too", "worked-out and ${num(BOTH.live)} live months", "${CHANGED}", "KIND[o.k]"):
+        before = piece.split(words)[0].rsplit("\n", 1)[-1] + piece.split(words)[1].split("\n")[0]
+        assert "ours" in before, words
+
+
+def test_each_name_in_the_picture_of_the_shares_opens_its_page():
+    js = (ROOT / "static/newlook/pages/portfolio/page.js").read_text(encoding="utf-8")
+    piece = js.split("function hold(){")[1].split("\n}\n")[0]
+    assert "data-share=" in piece and "a.href=toShare(r.k)" in piece and "': its own page'" in piece
+    assert ".toshare{position:absolute;z-index:3" in (ROOT / "static/newlook/pages/portfolio/page.css").read_text(encoding="utf-8")      # above the slider, which takes every press
+
+
+def test_the_kind_of_a_trade_stands_once_above_the_trades():
+    """Twenty rows ended in "still held", and the table was cut at 1440 px in just that column."""
+    js = (ROOT / "static/newlook/pages/portfolio/page.js").read_text(encoding="utf-8")
+    piece = js.split("tb('t-trades',")[1].split("\n")[0]
+    assert "'Kind'" not in piece and "held:'Still held'" in piece and 'colspan="8"' in piece
+    assert "[null,V(d[3]),'Momentum 50']" in js and "[I2,V(d[3])" not in js and "[I2,z(d[3])" not in js      # no sign in the key for a line that is not drawn
