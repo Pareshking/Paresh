@@ -386,11 +386,15 @@ function steps(o) {
   /* after a reload. The app names its page to the outer one before this runs, and that page's answer wipes the note off the step: then the copy in this tab counts */
   let had = o.history.state?.nl; if (!had && o.performance?.getEntriesByType('navigation')[0]?.type === 'reload') try {had = JSON.parse(sessionStorage.getItem('newlook-step'))} catch {}
   if (had?.u === shown()) put(had.s, '', location.href);
+  /* Firefox, after a reload, loads this frame anew at a step back or forward, and then at the address the frame had under another step. The frame before it wrote down where that
+     step leads (moved): one that began to load within a second and a half of it goes there (2 January 2027: Forward after a reload stayed on the page) */
+  try {const go = JSON.parse(sessionStorage.getItem('newlook-go')); sessionStorage.removeItem('newlook-go'); if (go && Math.abs(performance.timeOrigin - go.at) < 1500 && go.u !== shown()) location.replace('/~/+' + go.u)} catch {}
 }
 /* a step the outer page took, back or forward: the frame takes the address and what was kept with it, and hears of it as of a step of its own */
 function moved(e) {
   const o = outer(), n = S.steps, had = e.state?.nl; if (!o || !S.root?.isConnected) return; const to = had?.u ?? o.location.pathname + o.location.search + o.location.hash;
   if (!had && to === shown()) return void setTimeout(() => {if (S.steps === n) o.history.back()}, 60);       // an empty step, from before these pages stood here
+  try {sessionStorage.setItem('newlook-go', JSON.stringify({u: to, at: Date.now()}))} catch {}
   native(window, 'replaceState')(had?.s ?? null, '', '/~/+' + to); dispatchEvent(new PopStateEvent('popstate', {state: history.state}));
 }
 /* where the reader stands, kept with the address: the height, and what he sees there, for a page that is longer or shorter when he comes back. To bring
