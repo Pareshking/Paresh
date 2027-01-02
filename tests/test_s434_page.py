@@ -91,7 +91,7 @@ def test_three_years_only_say_that_they_are_too_short(whole):
     got = said(whole, a, {"set": None, "ch": {"ever": "20", "sectors": "3", "from": "293"}})
     assert "run once, on one past and one buying day" in got["head"][1] and got["small"] == []
     told = dict(heads(got["folds"]))
-    assert told["How sure is it?"] == "Too short to say: under five years" and told["Held for one, three or five years?"].startswith("Three years: ")
+    assert told["How sure is it?"] == "Too short to say: under five years" and told["Held for one, three or five years?"].startswith("Rolling three years: ")
     assert any("Under five years: too short" in t for t in got["notes"]) and "5 years" not in got["folds"] and "Made money, of 26 and 2 starts" in got["folds"]
 
 
