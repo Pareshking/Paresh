@@ -277,7 +277,7 @@ function slimBar(){
 addEventListener('click',e=>{if(e.target.closest?.('a[href^="#"]'))try{history.replaceState({...history.state,y:scrollY},'')}catch{}},true);
 addEventListener('popstate',e=>{const y=e.state?.y;if(y!=null)requestAnimationFrame(()=>requestAnimationFrame(()=>scrollTo({top:y,behavior:'instant'})))});
 /* a table wider than its box says so, in a line above it, at every width */
-const sideways=boxes=>boxes.forEach(t=>{const p=el('p','fine','More columns to the right: push the table sideways.'),o=new ResizeObserver(()=>requestAnimationFrame(()=>{p.hidden=t.scrollWidth<=t.clientWidth+1})/* a line that comes moves the page: in the next frame, or Safari reports a loop */);p.hidden=true;t.before(p);o.observe(t);if(t.firstElementChild)o.observe(t.firstElementChild)});
+const sideways=boxes=>boxes.forEach(t=>{const p=el('p','fine','More columns to the right: push the table sideways.'),o=new ResizeObserver(()=>{p.hidden=t.scrollWidth<=t.clientWidth+1});p.hidden=true;t.before(p);o.observe(t);if(t.firstElementChild)o.observe(t.firstElementChild)});
 /* ---------- tabs ----------
    the tab of the part being read is marked. A tab's link names its part; more: parts that belong to a tab without being its link, as [['market','.deep']] */
 function tabs(more=[]){

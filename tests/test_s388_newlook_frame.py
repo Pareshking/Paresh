@@ -507,3 +507,9 @@ def test_the_line_that_the_rest_has_not_come_goes_when_it_comes():
     assert got["old"] == ["Newer figures are being read. Until they are here, this is the page of 31 December.", "", 1, 3, ""]
     assert got["never part"] == ["The rest of this page is still being read.", "The rest has not come yet."]          # the truth is still told
     assert got["never old"][1] == "Newer figures have not come yet."
+
+
+def test_what_follows_a_change_of_width_waits_for_the_next_frame():
+    """Safari: "ResizeObserver loop completed with undelivered notifications", on Backtest, three times on 2 January. One rule in the frame, none in a page."""
+    script = (ROOT / "static" / "newlook" / "frame.js").read_text(encoding="utf-8")
+    assert "ResizeObserver: Later," in script and "super((...a) => requestAnimationFrame(() => alive(fn)(...a)))" in script
