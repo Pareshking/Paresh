@@ -86,8 +86,9 @@ def test_no_page_no_job_and_not_app_py_imports_the_new_look():
     files = [ROOT / "app.py", *(p for d in ("src", "r2", "scripts") for p in (ROOT / d).rglob("*.py"))]
     assert len(files) > 100
     for path in files:
-        # the nightly job (S393), and the monthly one, which lets the Backtest page's own reader read its new file before it is published (S457)
-        if own in path.parents or path in (ROOT / "scripts" / "newlook_night.py", ROOT / "scripts" / "backtest_page_month.py"):
+        # the nightly job (S393), the monthly one, which lets the Backtest page's own reader read its new file before it is published (S457),
+        # and the trial of the pages as plain files, which nothing starts (S394)
+        if own in path.parents or path in {ROOT / "scripts" / n for n in ("newlook_night.py", "backtest_page_month.py", "plain_pages.py")}:
             continue
         assert not {n for n in _imports(path) if n.startswith("src.newlook")}, path
         if "src.newlook" in path.read_text(encoding="utf-8"):
