@@ -351,7 +351,7 @@ its own ledger and inception:
 | Nifty 1000 | `data/track_record_1000.json` | Nov 2026, **reconstructed**: its 30 Oct book uses a membership list NSE did not publish until 16 Nov (`src/engine/nifty1000_backfill.py`) |
 | > ₹2,000 Cr (formerly Nano Cap) | `data/track_record_nano.json` | Oct 2026 |
 | Combined | `data/track_record_combined.json` | Oct 2026 |
-| Nifty 500 (S446, on no page yet) | `track_record_500.json` beside them, not on disk until its first freeze | Jan 2026, **worked out** (`backfill`) to January 2027, recorded from Feb 2027 (`systems.recorded_from`) |
+| Nifty 500 (S446, on no page yet) | `track_record_500.json` beside them, not on disk until its first freeze | Jan 2026, **worked out** (`backfill`) to December 2026, recorded from Jan 2027 (`systems.recorded_from`) |
 
 The Nifty 1000's freeze (`update_track_record.py --system 1000`) refuses a month
 while any member of its signal close has no close that day, so a book is never
