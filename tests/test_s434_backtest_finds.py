@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -23,7 +24,7 @@ const document={documentElement:any(),body:any(),fonts:{ready:new Promise(()=>{}
   NS='',QUEUE={add(){},do(h,f){f()},wait(){},now(){},later(){},to(){}},folds=()=>()=>{},change=f=>f(),header=()=>{},holds=()=>{},slimBar=()=>{},tabs=()=>{},sideways=()=>{};
 const text=svg=>[...svg.matchAll(/<text[^>]*>(.*?)<\\/text>/g)].map(m=>m[1].replace(/<[^>]+>/g,''));
 """
-WORDS = re.sub(r"^const \$=.*$", "", THEME[:THEME.index("/* ---------- chart frame")], flags=re.M)
+WORDS = re.sub(r"^const \$=.*$", "", THEME[:THEME.index("/* ---------- chart frame")], flags=re.M).replace("const put=(n,h)=>", "const SAID={},put=(n,h)=>{SAID[n]=h;put0(n,h)},put0=(n,h)=>", 1)
 SHAPES = THEME[THEME.index("const pathOf="):THEME.index("/* ---------- header ----------")]
 
 
@@ -31,7 +32,7 @@ def page(ask: str, do: str = "", whole: dict | None = None):
     """What the page's own script says to `ask`, after `do`; both stand at the end of it."""
     if NODE is None:
         pytest.skip("node is not here")
-    whole = whole or WHOLE
+    whole = backtest.in_points(whole or WHOLE)
     figures = {"DATA": backtest.make(whole)["DATA"], "OWN": whole["own"], "BUYS": whole["buys"], "LISTS": whole["lists"], "NAMES": whole["names"]}
     js = "\n".join((DOM, WORDS, SHAPES, f"const FIGURES={json.dumps(figures)};", "{", SCRIPT.rstrip().removesuffix("}"), do, f"console.log(JSON.stringify({ask}))", "}}"))
     done = subprocess.run([NODE, "-"], input=js, capture_output=True, text=True)
@@ -219,3 +220,86 @@ def test_after_tax_the_picture_says_what_a_day_shows():
     assert "the index counts as if sold that day" in say("true") and "as if sold that day" not in say("false")
     i = WHOLE["w"].index(next(d for d in WHOLE["w"] if d >= "2000-03-01"))
     assert WHOLE["tax"][0][i] == pytest.approx(WHOLE["line"][0][i], rel=1e-3) and WHOLE["tax"][2][i] < WHOLE["line"][2][i] * .96
+
+
+# ── the owner's remarks of 2 January 2027 on this page ────────────────────────
+
+HTML = (PAGE / "page.html").read_text(encoding="utf-8")
+ALL = "Object.entries(DREW).filter(([,o])=>o.n).flatMap(([k,o])=>[...(o.rest?[o.rest]:[]),...Array.from({length:o.n},(_,i)=>o.tip(i))].map(t=>[k,t.h,t.r]))"
+
+
+def test_the_selling_rule_is_below_its_200_day_average():
+    """The owner, 10:55: every page says it so; the other average is told once in the Guide. Only the setting in the own test keeps its name."""
+    others = SCRIPT[:SCRIPT.index("{id:'keepavg'")] + SCRIPT[SCRIPT.index("{id:'review',g:'now'"):SCRIPT.index("const LIVEWORDS=")]
+    assert not re.search(r"both averages|averages, of", others + HTML, re.I) and "'200','Both averages, of 200 and 50 days'" in SCRIPT
+    assert "<li>below its 200-day average</li>" in page("$('#sells').innerHTML") and f"below the 200-day average {WHOLE['J']['by']['200-day average']}" in sentences(WHOLE)["groups-s"]
+    changed = page("D.chg.map(c=>[c[0],swap(c[0]).sa??null]).filter(r=>r[1])")
+    assert dict(changed) == {"buy: no average needed": "no longer sold below an average", "sell: no average": "no longer sold below an average", "place only (no average, no high)": "no longer sold below an average",
+                             "sell 200-day off + trail 25%": "no longer sold below an average", **{f"sell: below {n}-day": f"below its {n}-day average" for n in (50, 100, 150, 250)}}
+
+
+@pytest.mark.parametrize("old", [False, True])
+def test_every_reading_says_what_it_counts(old):
+    """“+4.8 points · rule against index”, “46 months · in the Nifty 500”, “50 · none left”, “18 of 27 · times it did better”: who did, of what, over which time."""
+    told = page(ALL, "OLD=true;G=RO;whose();" if old else "")
+    words = {}
+    for k, h, r in told:
+        words.setdefault(k, set())
+        for _, value, what, *_ in r:
+            assert what or not re.match(r"[+\u2212₹]?\d", value), (k, h, value)                 # no figure without words
+            words[k].add(what)
+        words[k].add(re.sub(r"\d.*", "", h))
+    assert "the rule against the index" in words["#c-near"] and "the index below its record, when the month began" in words["#c-near"]
+    assert "the rule below its start" in words["#c-start"] and "times the rule did better" in words["#c-cal"] and "below its best lead" in words["#c-lead"]
+    assert any(w.startswith("Below the last high") for w in words["#c-fall"]) and "to the rule’s result" in words["#c-buys"]
+    assert all("% a year" in v for k, h, r in told if k == "#c-luck" for _, v, w, *_ in r if w in ("usually", "the luckiest"))
+    expect = [(h, r) for k, h, r in told if k == "#c-expect" and r]
+    assert expect[0][0] == "Held for 1 year: ahead of the Nifty 500 after tax" and expect[0][1][1][2] == ("in 100: the rules from January 2027 ahead of these" if old else "if none of the lead stays")
+
+
+def test_what_is_the_same_in_every_row_stands_once():
+    for k, rows, once in (("#c-yard", "% a year", 1), ("#c-halves", "from July 1999", 1), ("#c-blocks", "June to June", 0)):
+        svg, how = page(f"[text(DREW['{k}'].draw(358,16).svg).concat(text(DREW['{k}'].draw(800,0).svg)),DREW['{k}'].how]")
+        assert not [t for t in svg if rows in t] and how.count(rows) == once, k
+    assert re.search(r"#t-meas.*", SCRIPT)[0].count("no interest taken off") == 1 and "blocks of five years, June to June" in page("$('#blocks-h').textContent")
+
+
+def test_what_is_named_first_says_why():
+    """The start picker stood at February 2000 and a day button at October 2008, whatever the figures; now they are the worst start and the month with most cash."""
+    assert page("[$('#sy').value,$('#sm').value]") == [int(x) for x in WHOLE["R"]["jan"]["st"]["lw"][0].split("-")]
+    other = json.loads(json.dumps(WHOLE))
+    other["R"]["jan"]["st"]["lw"][0] = "2003-05"
+    for r in other["lists"]:
+        r[1] = 95.0 if r[0].startswith("2005-03") else r[1]
+    sy, row = page("[[$('#sy').value,$('#sm').value],$('#holdrow').innerHTML]", whole=other)
+    assert sy == [2003, 5] and ">March\u00a02005<" in row and "when it held most cash" in row
+    assert "No start was worse." in page("$('#istart').innerHTML") and page("DREW['#c-start'].rest.h").startswith("The worst start")
+
+
+def test_no_sentence_hangs_on_the_day_it_was_written():
+    """Right on the day they were written and wrong a month later: “January’s rules”, “the rule until December”, “over these 27 years”, a fixed 72 of 100."""
+    shown = re.sub(r"/\*.*?\*/", "", SCRIPT, flags=re.S) + HTML
+    assert not re.search(r"January’s (rule|only|ahead)|until December[,. ](?!2026)|[Oo]ver (these )?27 years|72 of 100|this year|so far this|not here yet|January’s list", shown)
+    later = json.loads(json.dumps(WHOLE))
+    later["expect"]["jan"][0], later["expect"]["made"], later["expect"]["loses_in_ten"] = [50, 52], "2027-12-31", 4
+    assert page("[SAID['ex-h'],SAID['ex-day'],/4 in 10 lose money/.test($('#exl').outerHTML)]", whole=later) == ["five", "31\u00a0December\u00a02027", True]
+
+
+def test_the_name_of_another_place_can_be_pressed():
+    from tests.test_s388_second_reader import PAGES
+    shown = re.sub(r"/\*.*?\*/", "", SCRIPT, flags=re.S) + HTML
+    bare = re.sub(r"<(a|button)\b[^>]*>.*?</\1>", "", shown, flags=re.S)
+    assert not re.search(r"“(Your own test|My tests|Result)”|[Tt]he (Guide|Dashboard)\b|\b(on|see) Portfolio", bare)
+    for name, part in set(re.findall(r'href="(portfolio|guide)#([\w-]+)"', shown)):
+        text = "".join((PAGES / name / f).read_text(encoding="utf-8") for f in ("page.html", "page.js"))
+        assert re.search(rf'id="{part}"|ask\(\'{part}\'|id:\'{part}\'', text), (name, part)
+    assert 'id="p-rec"' in (PAGES / "dashboard" / "page.html").read_text(encoding="utf-8") and 'href="./#p-rec"' in HTML
+    notes = page("notes({set:null,ch:{list:'mid150',rsidays:'20'}},null)")
+    assert any('data-goto="shares"' in n for n in notes) and any('data-goto="rsidays"' in n for n in notes)
+
+
+def test_a_word_that_opens_a_setting_wears_the_shared_look_and_no_line_in_the_colour_of_the_rule():
+    here = Path(backtest.__file__).parents[3] / "static" / "newlook" / "pages" / "backtest"
+    js, css = ((here / n).read_text(encoding="utf-8") for n in ("page.js", "page.css"))
+    assert '<button type="button" class="w press${Z[k]' in js
+    assert not [r for r in css.splitlines() if r.startswith((".w{", ".w:", ".w[")) and "--yours" in r]

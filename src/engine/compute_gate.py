@@ -23,21 +23,22 @@ import threading
 import time
 from contextlib import contextmanager
 
+from src.core import code_reload
 from src.core import startup_metrics as metrics
 from src.core.logger import logger
 
 # Re-entrant: a gated computation that calls another (nested backtests) must
 # not deadlock on its own thread.
-_GATE = threading.RLock()
-_running = 0
-_count_lock = threading.Lock()
+# It outlives an update, as what computes behind it does: this module is loaded anew then, and with a gate of its own each update's code computed
+# beside that of the updates before it (load trial, 2 Jan 2027: four grounds of the stock page at once, 4,028 MB at the most).
+_STATE: dict = code_reload.PERSISTENT.setdefault("compute_gate", {"gate": threading.RLock(), "count": threading.Lock(), "running": 0, "waiting": 0, "holder": None, "thread": None})
+_GATE, _count_lock = _STATE["gate"], _STATE["count"]
 # The Streamlit session whose computation holds the gate, so the page can tell
 # a reader "your previous settings are still computing" from "another reader's
 # backtest is". Streamlit abandons a rerun when a widget changes but cannot stop
 # a backtest mid-calculation, so with ONE reader the gate is often held by that
 # reader's own earlier settings (seen on production, 9 Oct 2026).
-_holder: str | None = None
-_thread: int | None = None          # the thread that holds it
+# _STATE["holder"]: that session; _STATE["thread"]: the thread that holds the gate.
 # A computation waiting this long for the gate says so in the log, and again
 # each time this passes, so a hung holder shows while it hangs instead of
 # only after it ends (S264 C04-033). The wait itself is unchanged.
@@ -45,12 +46,17 @@ WAIT_NOTE_S = 30.0
 
 
 def busy() -> bool:
-    return _running > 0
+    return _STATE["running"] > 0
+
+
+def waiting() -> int:
+    """How many computations wait for the gate now."""
+    return _STATE["waiting"]
 
 
 def holder() -> str | None:
     """Session id of the computation holding the gate, if it ran in a session."""
-    return _holder if _running > 0 else None
+    return _STATE["holder"] if busy() else None
 
 
 def current_session() -> str | None:
@@ -65,7 +71,7 @@ def current_session() -> str | None:
 
 def mine() -> bool:
     """Whether this thread holds the gate already: what it computes next waits for nobody."""
-    return _thread == threading.get_ident()
+    return _STATE["thread"] == threading.get_ident()
 
 
 @contextmanager
@@ -73,31 +79,34 @@ def turn(name: str = "A computation", meanwhile=None, every: float = 0.5):
     """Hold the gate for a block. `serialised` takes it for one computation; a run that starts before 2010 takes it from the
     building of its price frame on (S334), so readers who wait do not each hold a frame of 27 years while they do. `meanwhile` is
     called every `every` seconds of the waiting; it may raise to give the place up (a reader's own test: src/newlook/own_test.py)."""
-    global _running, _holder, _thread
     waited = noted = time.perf_counter()
-    while not _GATE.acquire(timeout=every if meanwhile else WAIT_NOTE_S):
-        if meanwhile:
-            meanwhile()
-            if time.perf_counter() - noted < WAIT_NOTE_S:
-                continue
-            noted = time.perf_counter()
-        logger.warning("%s has waited %.0f s for the compute gate (held by session %s).",
-                       name, time.perf_counter() - waited, _holder or "outside a session")
+    with _count_lock:
+        _STATE["waiting"] += 1
+    try:
+        while not _GATE.acquire(timeout=every if meanwhile else WAIT_NOTE_S):
+            if meanwhile:
+                meanwhile()
+                if time.perf_counter() - noted < WAIT_NOTE_S:
+                    continue
+                noted = time.perf_counter()
+            logger.warning("%s has waited %.0f s for the compute gate (held by session %s).",
+                           name, time.perf_counter() - waited, _STATE["holder"] or "outside a session")
+    finally:
+        with _count_lock:
+            _STATE["waiting"] -= 1
     try:
         waited = time.perf_counter() - waited
         if waited > 0.5:
             metrics.incr("compute_gate_waits")
             metrics.note("compute_gate_last_wait_s", round(waited, 2))
         with _count_lock:
-            _running += 1
-            outer_holder, outer_thread = _holder, _thread
-            _holder, _thread = current_session(), threading.get_ident()
+            outer = _STATE["holder"], _STATE["thread"]
+            _STATE.update(running=_STATE["running"] + 1, holder=current_session(), thread=threading.get_ident())
         try:
             yield
         finally:
             with _count_lock:
-                _running -= 1
-                _holder, _thread = outer_holder, outer_thread
+                _STATE.update(running=_STATE["running"] - 1, holder=outer[0], thread=outer[1])
     finally:
         _GATE.release()
 

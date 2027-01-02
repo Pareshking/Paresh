@@ -43,7 +43,7 @@ def test_the_last_months_end_is_told_as_not_traded(whole):
     assert whole["ord"][-1][:2] == ["2026-12", 0] and sorted(x[0] for x in whole["lists"][-1][2]) == sorted(x[0] for x in whole["lists"][-2][2])
     for old in (False, True):
         said = sentences(whole, old)
-        assert "At the end of November 2026. The end of December 2026 is not traded in this test, so its list is the one of November 2026" in said["tail"]
+        assert "At the end of November 2026. The end of December 2026 is not traded in this test, so its shares are those of November 2026" in said["tail"]
     whole["ord"][-1][1:4] = [5, 2, 3]                        # a file whose last month's end is traded says nothing
     assert "tail" not in sentences(whole) or not sentences(whole)["tail"]
 
@@ -125,7 +125,7 @@ def test_no_reader_is_told_of_a_page_he_never_saw(whole):
     for old in (False, True):
         assert not [t for t in sentences(whole, old).values() if "Our page until" in t or "Until December it did not" in t]
     assert "page until December" not in HTML
-    assert "the same rule makes 23.5% a year" in sentences(whole)["fresh"] and "in which no share had to wait, gave 24.6%" in sentences(whole)["fresh"]
+    assert "the same rule on the Nifty 500 makes 23.5% a year" in sentences(whole)["fresh"] and "gave 24.4 and 24.6%" in sentences(whole)["fresh"]
 
 
 def test_a_listed_share_has_the_name_of_the_other_pages(whole):

@@ -15,6 +15,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.core import once
 from src.core.logger import logger
 from src.newlook.lib.book_figures import to_show
 
@@ -63,6 +64,44 @@ def tested_since_1999(path: Path = TESTED) -> dict | None:
     except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
         logger.warning("%s: the fall since 1999 could not be read (%s); the Sunday job's stands.", path.name, type(exc).__name__)
         return None
+
+
+EXPECTED_LEAD = 5           # points a year before tax that we expect of the rule, a little under half of its past lead (S386, docs/archive/S386_ODDS/README.md)
+SURE = 1.645 + .842         # a lead counts as told from luck at 5 in 100, and is found so in 8 of 10 cases
+
+
+def years_to_tell(path: Path = TESTED) -> dict | None:
+    """In how many years a lead of EXPECTED_LEAD stands clear of luck in 8 of 10 cases, to the nearest five: {"lead", "years"}. The sum behind the
+    sentence of the Backtest page ("about 65 years"), from that page's own months since July 1999; None without its file."""
+    try:
+        months = pd.DataFrame([[r[1], r[3]] for r in _held(path)["months"]], columns=["rule", "index"]).astype(float)
+        lead = np.log1p(months["rule"] / 100) - np.log1p(months["index"] / 100)
+        swing = float(lead.std(ddof=1)) * 12 ** .5 * 100
+        return {"lead": EXPECTED_LEAD, "years": int(5 * round((SURE * swing / EXPECTED_LEAD) ** 2 / 5))} if len(months) > 60 else None
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+        logger.warning("%s: its months could not be read (%s); the Dashboard names no years for it.", path.name, type(exc).__name__)
+        return None
+
+
+def rule_by_weather(index: pd.Series, near: str, path: Path = TESTED) -> dict | None:
+    """The rule's lead over the Nifty 500, in points a month, after months that ended with the index above and below its 200-day average: {"long": since
+    2010, "near": since the month `near`, "near_from"}. From the months of the Backtest page's file (shares of the Nifty 500); None without it."""
+    try:
+        held = pd.DataFrame([[r[0], r[1] - r[3]] for r in _held(path)["months"]], columns=["month", "lead"])
+    except (OSError, ValueError, KeyError, TypeError, IndexError):
+        return None
+    s = index.dropna().sort_index()
+    above = (s > s.ewm(span=200, min_periods=160).mean())[159:]      # the site's average: recent days count more
+    above = above.groupby(above.index.to_period("M")).last()
+    lead = pd.Series(held["lead"].to_numpy(float), index=pd.PeriodIndex(held["month"], freq="M"))
+    before = pd.Series(above.reindex(lead.index - 1).to_numpy(), index=lead.index)
+    halves = lambda a: [lead[a:][before[a:] == w] for w in (True, False)]  # noqa: E731
+    long, late = halves("2010-01"), halves(near)
+    if min(map(len, [*long, *late])) < 12:
+        return None
+    return {"long": [to_show(x.mean()) for x in long], "near": [to_show(x.mean()) for x in late], "near_from": near}
 
 
 def in_cash(path: Path = TESTED) -> list[list]:
@@ -134,6 +173,7 @@ def results_day(path: Path = RESULTS_DAY) -> dict | None:
 def one_block(frame: pd.DataFrame) -> pd.DataFrame:
     """The same closes in one piece of memory. Joined and re-indexed frames keep a piece for every company, and the ranking of a past day
     then takes seven times as long (1.1 s against 7.5 s for 14 days of the 750, 31 December 2026); the answers are the same."""
+    once.step()
     return pd.DataFrame(frame.to_numpy("float64", copy=True), index=frame.index, columns=frame.columns)
 
 
@@ -186,6 +226,7 @@ def daily(own: pd.DataFrame, wanted, since: str, filed: bool = False) -> tuple[p
     which are daily for about the last year. `filed`: the long file's closes to its last day, as the counts of data/breadth_history.csv and the
     questions of past prices are made from them; else the last MONTHS are the site's own (`on_ours`)."""
     from src.loaders import nse_long
+    once.step()
     wanted = sorted(set(wanted) | set(own.columns))
     long = nse_long.load_columns(wanted, start=pd.Timestamp(since))
     return join(long, own, None if filed else own.index[-1] - pd.DateOffset(months=MONTHS)), None if long is None or long.empty else min(long.index[-1], own.index[-1])

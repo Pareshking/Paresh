@@ -26,6 +26,10 @@ if "UMIYA_DATA_DIR" not in _os.environ:
             _shutil.copy2(_default_cache / _name, _tmp_cache)
     _os.environ["UMIYA_DATA_DIR"] = _tmp_cache
 
+# The new look counts its pages by itself after a start, in a thread of its own (src/newlook/lib/ahead.py). A test that opens a page wants that page alone;
+# the tests of the counting take this away.
+_os.environ["NEW_LOOK_AHEAD"] = "off"
+
 # ── Network isolation ────────────────────────────────────────────────────────
 # The suite used to reach the internet. A full run fetched the constituent CSVs
 # from niftyindices.com, the market-cap archive from NSE, and -- because two
@@ -265,6 +269,16 @@ def _no_pull_from_a_commit_mid_suite(monkeypatch):
     from tests._served_revision import pin
 
     pin(monkeypatch)
+
+
+@pytest.fixture(autouse=True)
+def _nothing_at_hand_from_the_test_before():
+    """What one page leaves for the next (S440: src/newlook/lib/at_hand.py, the rankings of lib/systems.py) is named by the files; a test changes more than files."""
+    import sys
+    held = getattr(sys, "_paresh_persistent", None) or {}
+    for name in ("newlook_at_hand", "newlook_ranked"):
+        held.get(name, {}).clear()
+    yield
 
 
 # ── Markers (S138 I2, I3) ────────────────────────────────────────────────────

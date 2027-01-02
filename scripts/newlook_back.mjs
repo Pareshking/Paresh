@@ -2,7 +2,8 @@
    Market, a reload (a phone does that by itself to a page that lay in the background) and Back.
        node scripts/newlook_host.mjs 8700 http://127.0.0.1:8612 &   node scripts/newlook_back.mjs http://127.0.0.1:8700        (or the real host's address) */
 import {createRequire} from 'node:module';
-const {chromium,devices}=createRequire(import.meta.url)('playwright');(async()=>{const A=process.argv[2],b=await chromium.launch(),c=await b.newContext({...devices['Pixel 7']}),p=await c.newPage();let bad=0;
+const pw=createRequire(import.meta.url)('playwright'),B=process.env.NEWLOOK_BROWSER||'chromium';/* firefox, webkit: on GitHub (newlook_browsers.yml). Firefox knows no device of a phone: its size and a finger alone */
+(async()=>{const A=process.argv[2],b=await pw[B].launch(),c=await b.newContext(B==='firefox'?{viewport:{width:412,height:839},hasTouch:true}:{...pw.devices[B==='webkit'?'iPhone 14':'Pixel 7']}),p=await c.newPage();let bad=0;
 const t0=Date.now(),say=(...a)=>console.log(((Date.now()-t0)/1000).toFixed(1),...a);p.on('pageerror',e=>say('ERR',e.message.slice(0,200)));
 const fr=()=>p.frames().find(f=>/\/~\/\+\//.test(f.url()))||p.mainFrame();
 const where=()=>fr().evaluate(()=>({path:location.pathname.replace('/~/+','')+location.search,h:[...document.querySelectorAll('h1')].map(x=>x.innerText.replace(/\n/g,' ').slice(0,50)).filter(Boolean).join('|'),y:Math.round(scrollY)})).catch(()=>({}));

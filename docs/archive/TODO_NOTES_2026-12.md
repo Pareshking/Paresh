@@ -800,3 +800,23 @@ Documents brought in step with 2 January 2027: each row as it stood before it wa
 | S431 | **Nothing to press lies under Streamlit's own marks at the bottom right** (the user's photo, 2 Jan, 08:04: "Button hidden") | Both sheets' feet keep the corner free at 360, 390, 1024 and 1440 px; a check of all twelve pages, their sheets and their ends finds nothing to press there | Built 2 Jan (`claude/a-third`) |
 
 | S432 | **After tax, too, the last three years have their picture** (the user's photos, 2 Jan, 08:02: "One have view, other don't") | The box draws the three lines begun in December 2023, each week's worth after selling all and paying the tax; end figures equal the runs' own; the range of five buying days stays; nothing moves when the switch is pressed | Built 2 Jan (`claude/a-third`) |
+
+## Status texts moved out of TODO.md, 2 January 2027
+
+- S198: [ ] Merged (#824, #844), rehearsed (S278); S340: BSE-listed shares NSE permits, in (F97). The old asset goes after three days live and clean ([S414](S414_PULLED_FORWARD_2027-01-01.md) §4). [notes](TODO_NOTES_2026-12.md#s198)
+- S324: [ ] Merged 25 Dec (`sync_screener.fill_extras_from_nse`). Real files, 23 Dec: 468 of 468 January stocks get NSE's close. 1 Jan: every stock had a price but ELCIDIN, which NSE did not deal in; NSE's close was not needed. Left: a night that needs it. [notes](TODO_NOTES_2026-12.md#s324)
+- S193: [~] All built but A5 (no run yet; goes in `s198_measure.yml` after the freeze), F (owner, 23 Nov: "Leave F" until S198) and L's live cold start, never measured. Open: log a skipped weekly fill, its coverage by NSE listing dates. [notes](TODO_NOTES_2026-12.md#s193)
+- S264: [~] Of 622 findings in `docs/archive/S264/ALL_FINDINGS.tsv`, six are left in part; the smaller shares' export: ATH Date blank in all 405 rows, 4 of Rank (−6M) unexplained. [notes](TODO_NOTES_2026-12.md#s264)
+- S259: [~] Items 4-8 done. Open: one 52W minimum (by a dated source, before breadth history changes), one EMA warm-up, one on-or-before helper. [notes](TODO_NOTES_2026-12.md#s259)
+- S304: [~] (a), (b), B and A merged (#841, #842, #854, #857). Sectors cold 8.85 s, first `hit in 1.32s`: neither met yet. [notes](TODO_NOTES_2026-12.md#s304)
+- S111: [ ] Built (#492). 2 Dec check good; December's parity passed (068033dd). Not yet shown: caption, March reset. [notes](TODO_NOTES_2026-12.md#s111)
+- S326: [ ] 24 Dec, from a session: one stock a second served all 1,557 in 27.3 min, 0 closes different; from GitHub refused after 316 (#886). Its owner, 26 Dec: OK if it works. Full tests: 9, 10 Jan (moved 31 Dec). [notes](TODO_NOTES_2026-12.md#s326)
+- S209: [ ] Compiled (#645); Dependabot secrets work. #883 closed unmerged, its versions are in #915 (after three clean days). Open: #915 with the workflows' pins; then Production QA and boot log. [notes](TODO_NOTES_2026-12.md#s209)
+- S172: [ ] Step 1 merged (#705), its week met (107 of 107 runs green); its live log line not recorded. Next: step 2, after launch (S278). [notes](TODO_NOTES_2026-12.md#s172)
+- S171: [~] (c) merged 1 Jan. Open: mid-Jan to mid-Feb 2027, check TMPV/TMCV's Dec 2025 quarter for a one-off (leave it out only if so). [notes](TODO_NOTES_2026-12.md#s171)
+- S427: [~] Mended by both accounts, in the second merge (`tests/test_s427_a_pull_with_readers.py`): no error page, no page kept without a part, a reader stays on the page asked for ([trials](S422_SKILLS/updates_with_readers.md))
+- S368: [~] Merged 1 Jan (#922): 257 of 1,467 shares change by over 1% ([old and new](S368_HIGHS_OLD_NEW_2027-01-01.csv)); no rank, book or record uses it. `highest_close.json` written to 1 Jan. Left: seen on the live site
+- S233: [ ] Backtest 22.3 -> 17.0 s (#706). Left: re-measure after S172 step 2, then decide the shared price load, Market's 5 s, the Screener's 2.0 MB, a CI-built Backtest copy. [notes](TODO_NOTES_2026-12.md#s233)
+- S330: [~] The user's yes: 1 Jan, 20:40 IST. Merged 1 Jan; this month's lists, ranks and trades are the same with it ([how](S330_TOTAL_MARKET_NOTICES_2027-01-01.md)). Left: the night of 28 Jan
+- S331: [~] F92-F99 and [60 corrections](S331_CORRECTIONS_OLD_NEW_2026-12-27.md); Ultra Nano's NSE closes in (run 52085127940). Left: [the list](S331_NEXT_STEPS_2026-12-27.md); January: ASHIKAG and EVONILE (no BSE leg), NOVARTIND's rename, the fill's 409 against 412
+- S422: [~] Done: [figures beside outside sources](S422_OUTSIDE_CHECK_2027-01-02.md), no wrong one; both accounts' [skill rounds](S422_SKILLS/); three merges, 2 Jan (#927, #928, #929). Left: the finds, S436, the last merge

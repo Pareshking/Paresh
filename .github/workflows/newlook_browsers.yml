@@ -11,6 +11,8 @@ on:
       - 'src/newlook/**'
       - 'static/newlook/**'
       - 'scripts/newlook_check.mjs'
+      - 'scripts/newlook_back.mjs'
+      - 'scripts/newlook_host.mjs'
       - '.github/workflows/newlook_browsers.yml'
 
 permissions:
@@ -57,6 +59,10 @@ jobs:
             echo "== $NEWLOOK_BROWSER $p"
             node scripts/newlook_check.mjs http://localhost:8501 "$p" || bad=1
           done
+          case "$PAGES" in screener*)      # one Back brings one page back, inside the host's outer page (S433)
+            node scripts/newlook_host.mjs 8700 http://127.0.0.1:8501 > artifacts/host.log 2>&1 &
+            sleep 2; node scripts/newlook_back.mjs http://127.0.0.1:8700 || bad=1;;
+          esac
           exit $bad
       - name: The app's log, read when a page failed
         if: ${{ failure() }}

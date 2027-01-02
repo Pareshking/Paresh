@@ -6,22 +6,26 @@ again unless the published ranking does not fit the prices, as in app.py. A list
 """
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
-import streamlit as st
 
-from src.core import once
+from src.core import code_reload, once
 from src.core import startup_metrics as metrics
 from src.core.logger import logger
 from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_COMBINED, SYSTEM_NANO
+from src.newlook.lib import at_hand, version
 
 # The name of a list in the new pages' address and figures, in the order they are shown.
 LISTS = {"total_market": SYSTEM_750, "nifty_1000": SYSTEM_1000, "smaller_companies": SYSTEM_NANO}
 FIRST = ("total_market",)       # what a reader sees first when nothing stands ready
+RECORD = ("track_record.json", "track_record_1000.json", "track_record_nano.json", "record_books.json")       # what a list's book and record read besides version.LISTS
+# One ranking of each list for each state of the data (half a MB each): every page ranked two lists again after a start, 4 to 9 seconds each time (S440)
+_RANKED: dict[str, tuple[tuple, pd.DataFrame]] = code_reload.PERSISTENT.setdefault("newlook_ranked", {})
 FROZEN = pd.Timedelta(days=45)  # a list's first month is written into its record in the days after it: a list this young needs none yet
 
 
@@ -198,9 +202,22 @@ def prepared(ranking: pd.DataFrame, prices: pd.DataFrame, deep: pd.DataFrame, sy
     return ranking
 
 
+def state() -> tuple:
+    """A name for everything a list, its ranking, its book and its record are made from. The record's files by their state on the disk, not read: a page
+    that does not name them must not open them (scripts/newlook_night.py)."""
+    def at(name: str) -> tuple | None:
+        try:
+            s = os.stat(version.held(name))
+            return s.st_size, s.st_mtime_ns, s.st_ino
+        except OSError:
+            return None
+    return version.of("lists", ()), tuple(at(n) for n in RECORD)
+
+
 def load(system: str, benchmark: pd.Series | None) -> System | None:
     """A list as app.py's load_all_data makes it, on the site's own settings: the published ranking when its contract is the
-    one these prices ask for, else ranked here (a night's member change can come after the ranking). None without prices."""
+    one these prices ask for, else ranked here (a night's member change can come after the ranking), once for each state of the data.
+    None without prices."""
     from src.core.config import DEFAULT_LOOKBACK_WEIGHTS
     from src.engine import pipeline
     from src.engine.corporate_actions import adjust_ohlc, load_events
@@ -209,6 +226,7 @@ def load(system: str, benchmark: pd.Series | None) -> System | None:
     from src.loaders.mcap_loader import fetch_market_caps
     from src.ui.views.config_view import DEFAULT_INDICES
 
+    made_from = state()
     base = pd.DataFrame(columns=["Symbol"]) if system == SYSTEM_NANO else fetch_indices_data(list(DEFAULT_INDICES))
     members = extra.system_universe(system, base, extra.extra_members(system))
     symbols = members["Symbol"].unique().tolist()
@@ -222,6 +240,9 @@ def load(system: str, benchmark: pd.Series | None) -> System | None:
     prices, close = moved["adj_close"], moved["close"]
     pushed, any_deep = adjust_ohlc({"close": deep}, events)
     deep = pushed["close"] if any_deep else deep
+    held = _RANKED.get(system)
+    if held is not None and held[0] == made_from:
+        return System(system, held[1].copy(deep=False), deep, frames.volume, benchmark, prices)
     total = sum(DEFAULT_LOOKBACK_WEIGHTS)
     weights = tuple(w / total for w in DEFAULT_LOOKBACK_WEIGHTS)
     ranking, terms = ranking_store.fetch_snapshot(system=system)
@@ -237,7 +258,20 @@ def load(system: str, benchmark: pd.Series | None) -> System | None:
         caps = pd.concat([caps, extra.system_market_caps(more)]) if more else caps
         engine = pipeline.build_engine(prices, close, close, close, frames.volume, members, caps, corporate_actions=applied)
         ranking = pipeline.rank_with_weights(engine, weights, members, caps, close)[1]
-    return System(system, prepared(ranking, prices, deep, system), deep, frames.volume, benchmark, prices)
+    ranking = prepared(ranking, prices, deep, system)
+    if state() == made_from:            # else something new came in while it was ranked
+        _RANKED[system] = (made_from, ranking.copy(deep=False))
+    return System(system, ranking, deep, frames.volume, benchmark, prices)
+
+
+def _whole(y: Any) -> bool:
+    """Whether nothing was missing when it was asked; a list that lacked a file is read again (`unread`)."""
+    return not getattr(y, "__dict__", {}).get("unread")
+
+
+def _read(system: str, benchmark: pd.Series | None) -> System | None:
+    """The list as the page made before this one left it, with what was worked out from it, or read now."""
+    return at_hand.of(system, state, lambda: load(system, benchmark), _whole)
 
 
 def all_of(site: Any, *names: str) -> dict[str, System | None]:
@@ -248,16 +282,19 @@ def all_of(site: Any, *names: str) -> dict[str, System | None]:
 
     benchmark = site.benchmark()
     total = sum(DEFAULT_LOOKBACK_WEIGHTS)
+    # `indices`: the reader's own, told by frame.py; the count runs in a thread of its own, where st.session_state is empty and every reader's read as the site's (S440)
     ours = tuple(round(w, 6) for w in site.weights) == tuple(round(w / total, 6) for w in DEFAULT_LOOKBACK_WEIGHTS) and \
-        list(st.session_state.get("cfg_indices") or DEFAULT_INDICES) == list(DEFAULT_INDICES)
+        list(getattr(site, "indices", None) or DEFAULT_INDICES) == list(DEFAULT_INDICES)
+    now = state()
+    ours = ours and getattr(site, "state", None) in (None, now)       # app.py read its prices before new ones came: the list is read here
     out: dict[str, System | None] = {}
     for name, system in ((n, LISTS[n]) for n in names or LISTS):
-        if system == site.system and ours:      # a reader's own weights or indices never reach another reader's page
+        if system == site.system and ours and at_hand.there(system, now, _whole) is None:      # a reader's own weights or indices never reach another reader's page
             out[name] = System(system, site.ranking, site.deep_prices, site.volume, benchmark, getattr(site, "prices", None))
             continue
         for again in (True, False):
             try:
-                out[name] = once.of(("list", system), lambda system=system: load(system, benchmark))
+                out[name] = once.of(("list", system), lambda system=system: _read(system, benchmark))
                 break
             except Exception as exc:  # noqa: BLE001 - one list that cannot be read costs that list, not the page
                 if again:           # another reader's run may just have emptied src/ for new code: the second time it is there (S427)

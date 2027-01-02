@@ -665,5 +665,5 @@ def test_sectors_stands_when_the_list_cannot_be_made(files, monkeypatch, caplog)
     assert page.on_the_list(tm) == [f"C{i:03d}" for i in range(20)]
     from tests.test_s388_second_reader import cut, said
     row = "const out=" + cut("sectors", "!HELD.twenty?", "]])}<p class")
-    assert said(row, [{"HELD": {"twenty": t}, "TW": {}, "x": "A"} for t in (None,)]) == ["whether it is on the list is not here yet"]
-    assert said("const TW=new Set(HELD.twenty);" + row, [{"HELD": {"twenty": t}, "x": "A"} for t in (["A"], ["B"])]) == ["it is on the list, on paper", ""]
+    assert said(row, [{"HELD": {"twenty": t}, "TW": {}, "x": "A"} for t in (None,)]) == ["the portfolio is not here yet"]
+    assert said("const TW=new Set(HELD.twenty);" + row, [{"HELD": {"twenty": t}, "x": "A"} for t in (["A"], ["B"])]) == ["it is in the portfolio", ""]

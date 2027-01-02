@@ -110,7 +110,7 @@ def test_the_random_lists_say_to_which_day_they_were_counted():
     piece = cut("portfolio", "const read=i=>({h:NMS[i]", "\n") + "const out=read(5).h;"
     stub = "const B={live_to:'2026-11-30'},NMS=['','','','','','Since 30 September 2026'],BT=Array(6).fill('beat about 7 in 10'),R=Array(6).fill([0,0,0,0,0,0,0,0]),K=[],KEY={},YO='';"
     assert said(piece, [dict(END="2027-01-04"), dict(END="2026-11-30")], stub) == [
-        "Since 30 Sep 2026, live, to 30\u00a0Nov: beat about 7 in 10 random lists", "Since 30 Sep 2026, live: beat about 7 in 10 random lists"]
+        "Since 30 Sep 2026, live, to 30\u00a0Nov: beat about 7 in 10 random portfolios", "Since 30 Sep 2026, live: beat about 7 in 10 random portfolios"]
 
 
 # ── the evening the pages go live: Saturday 2 January 2027 ────────────────────
@@ -163,10 +163,10 @@ def test_a_change_made_by_the_new_rules_is_not_set_against_them():
 
 
 def test_a_list_that_did_not_move_did_not_rise():
-    """"An ordinary few days. The list rose 0.0%." """
-    piece = "const f1=(k,t)=>t,r1=v=>+v.toFixed(1);" + cut("dashboard", "const lf=v.listFour==null", "const list=") + cut("dashboard", "const list=lf==null", ";\n") + ";const out=list;"
+    """"An ordinary few days. The list rose 0.0%." How far it moved stands over the scale as a figure (S436); a fall of under 3% is as ordinary as the market's."""
+    piece = "const f1=(k,t)=>t,r1=v=>+v.toFixed(1),LISTS={t:{}},k='t';" + cut("dashboard", "const lf=v.listFour==null", "const tail=") + ";const out=list;"
     assert said(piece, [dict(v=dict(listFour=x, four_=-1.0)) for x in (0.02, -0.02, 0.3, -0.3)]) == [
-        "The list stood still", "The list stood still", "The list rose 0.3%", "The list fell 0.3%"]
+        "The portfolio stood still.", "The portfolio stood still.", "", "On the same scale the portfolio\u2019s fall is ordinary too."]
 
 
 def test_a_share_a_hair_inside_its_line_has_some_room_and_is_not_past_it():

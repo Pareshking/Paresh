@@ -486,9 +486,9 @@ def test_portfolio_does_not_draw_an_index_on_after_its_last_close():
 
 
 def test_portfolio_names_the_live_days_it_can_compare():
-    piece = "const num=v=>v;const out=`" + cut("portfolio", "It was ahead on ${F.last.ahead}", "${Math.abs(F.last.ahead") + "`"
-    asked = [{"F": {"last": {"ahead": 20, "of": 45, "rows": [["2026-12-31", 1, None, last]]}}} for last in (None, .5)]
-    assert said(piece, asked) == ["It was ahead on 20 of 45 live days with a close of the index", "It was ahead on 20 of 45 live days"]
+    piece = "const num=v=>v,LD=s=>s;const out=`" + cut("portfolio", "It was ahead on ${F.last.ahead}", "${Math.abs(F.last.ahead") + "`"
+    asked = [{"LIVE0": "30 September", "F": {"last": {"ahead": 20, "of": 45, "rows": [["2026-12-31", 1, None, last]]}}} for last in (None, .5)]
+    assert said(piece, asked) == ["It was ahead on 20 of the 45 days since 30 September with a close of the index", "It was ahead on 20 of the 45 days since 30 September"]
     fall = "const FO=null," + cut("portfolio", "kindOfFall=", ";\n") + ";const out=kindOfFall(f,avg)"
     assert said(fall, [{"f": {"a": -9, "b": None}, "avg": None}, {"f": {"a": -9, "b": -1}, "avg": None}, {"f": {"a": -9, "b": None}, "avg": -8}]) == ["", "mostly on its own", "with most other shares"]
 

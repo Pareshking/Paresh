@@ -78,8 +78,10 @@ def test_the_page_is_handed_the_file_and_nothing_else(monkeypatch, tmp_path):
     monkeypatch.setattr(pages, "STATIC", tmp_path)
     got = backtest.make(WHOLE)
     assert got["as_of"] == WHOLE["F"]["last"] and set(got["_with"]) == {"BUYS", "LISTS", "NAMES", "OWN"}
-    for key in ("F", "J", "R", "line", "years", "expect", "chg"):
+    for key in ("F", "J", "line", "years", "expect"):
         assert got["DATA"][key] == WHOLE[key]
+    for key in ("R", "chg"):                # their leads as the plain difference of two rates (S447)
+        assert got["DATA"][key] == backtest.in_points(WHOLE)[key]
     assert not set(backtest.OTHERS) & set(got["DATA"])
     assert got["DATA"]["about"] == {"made": WHOLE["about"]["made"][:10]}
     for line in ("BUYS", "LISTS", "NAMES", "OWN"):
@@ -120,14 +122,17 @@ def test_a_folder_can_stand_in_for_the_file(monkeypatch, tmp_path, whole):
 
 
 def test_what_to_expect_stays_as_it_was_written():
-    """docs/archive/S386_ODDS/page_text.md, 31 December 2026: the picture reads the file, the sentences stand in the page."""
-    x, words = WHOLE["expect"], re.sub(r"<[^>]+>", "", HTML)
+    """docs/archive/S386_ODDS/page_text.md, 31 December 2026: the picture and the sentences read the same file."""
+    from tests.test_s434_backtest_finds import page
+    x = WHOLE["expect"]
+    lines, years, day = page("[$('#exl').outerHTML,SAID['ex-h'],SAID['ex-day']]")
+    words = re.sub(r"<[^>]+>", "", lines)
     (a, b), (c, d) = x["middle_year"]
     (e, f), (g, h) = x["down_40_within_ten_years"]
     assert f"A year, in the middle: {a} to {b}% after tax; the index {c} to {d}%." in words
     assert f"{x['loses_in_ten']} in 10 lose money; in {x['ten_behind_in_ten']} of 10 the rules end more than 10 points behind" in words
     assert f"down 40% in {e} to {f} of 10 cases; the index in {g} to {h} of 10." in words
-    assert "Our judgement on 31 December 2026" in words and x["made"] == "2026-12-31" and "EX=D.expect" in SCRIPT
+    assert x["jan"][0] == [60, 60] and years == "six" and x["made"] == "2026-12-31" and day.replace("\u00a0", " ") == "31 December 2026" and "EX=D.expect" in SCRIPT
 
 
 # ── the sentences ─────────────────────────────────────────────────────────────
@@ -138,16 +143,16 @@ def test_no_sentence_prints_a_gap(whole):
             assert not re.search(r"undefined|null|NaN|\[object", text), (name, text)
 
 
-def test_missing_figures_say_so_and_come_back_with_the_figure(whole):
+def test_missing_figures_are_left_out_and_come_back_with_the_figure(whole):
+    """"Not here yet" stood four times for figures nobody was to count (2 January 2027): one is said plainly, the others are gone until they are there."""
     said = sentences(whole)
-    for name in ("luck-1", "yard-s", "yard-1", "tries-2"):
-        assert "not here yet" in said[name], name
+    assert not [n for n, t in said.items() if re.search(r"\byet\b", t) and n not in ("still-h", "deep", "often")]
+    assert "The rule’s own dividends are not counted." in said["yard-s"] and "fee" not in said["yard-1"] and "750" not in said["luck-1"] and "worthless" not in said["tries-2"]
     whole["J"]["div"], whole["F"]["fund"] = [[24.8, 12.0], [31.9, 17.1]], [15.5, 15.9, 14.7]
     whole["J"]["vote"]["t5"] = {"sets": 2003, "from": "2010-01", "usual": 16.1, "seldom": 22.9}
     whole["R"]["old"]["wider"] = {"n": 750, "year": [2025, -27.9], "luck": [62, "2021-11"], "luck22": 0.5}
     said = sentences(whole)
-    assert not [n for n, t in said.items() if "not here yet" in t]
-    assert "24.8% a year, the index 12.0%" in said["yard-s"] and "best of 2,000 worthless rules" in said["tries-2"] and "beat 62 of 100" in said["luck-1"]
+    assert "24.8% a year, the index 12.0%" in said["yard-s"] and "best of 2,000 worthless rules" in said["tries-2"] and "beat 62 of 100" in said["luck-1"] and "after its fee" in said["yard-1"]
 
 
 def test_two_years_keeps_the_year_before_at_a_years_end(whole):
@@ -169,11 +174,11 @@ def test_two_years_keeps_the_year_before_at_a_years_end(whole):
 def test_the_alarm_and_the_bad_starts_turn_with_their_figures(whole):
     r = whole["R"]["jan"]
     r["alarm"] = {"limit": -1.42, "now": 2.61, "runs": [["2025-05", "2026-07"]], "false": 30}
-    assert "and that lead is 2.6 points a year" in sentences(whole)["alarm"]
+    assert "and that lead is 2.8 points a year" in sentences(whole)["alarm"]
     r["alarm"]["now"] = .3
     assert "but that lead is about nil" in sentences(whole)["alarm"]
     r["alarm"]["now"] = -1.2
-    assert "but the rule is 1.2 points a year behind; it rings at 1.4" in sentences(whole)["alarm"]
+    assert "but the rule is 1.3 points a year behind; it rings at 1.6" in sentences(whole)["alarm"]
     r["alarm"]["now"] = -2.0
     assert "It rings now." in sentences(whole)["alarm"]
     for spells, words in (([6, 0], "six bad spells."), ([5, 1], "five bad spells and one single month."), ([1, 2], "one bad spell and two single months.")):
@@ -290,9 +295,9 @@ def test_a_verdict_names_the_years_it_speaks_of():
     done = subprocess.run([NODE, "-"], input=js, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr[-800:]
     said = json.loads(done.stdout.strip().splitlines()[-1])
-    assert said[0].startswith("Cannot tell. Behind before 2010 and since, not clearly.") and "clearly only before 2010." in said[1]
+    assert said[0] == "No: behind before 2010 and since. In neither clearly. It may be luck." and said[1] == "No: behind before 2010 and since. Clearly only before 2010."
     assert "Behind before 2010 and since: ahead in 10 or fewer of 100 each, before 2010 only just." in said[2]
-    assert "just at the line since 2010." in said[4] and "About level before 2010 and since." in said[5]
+    assert said[4] == "Not shown: ahead before 2010 and since. It is just at the line since 2010. It must be clear in both. “Not shown” does not mean “equal”: falls and orders can differ a lot." and said[5].startswith("No: about level before 2010 and since.")
     assert all("before 2010" in s and "part" not in s for s in said) and "both parts" not in SCRIPT.split("const RULE", 1)[0].split("function verdict", 1)[-1]
 
 
@@ -314,6 +319,7 @@ def own_words(whole: dict, ask: str, more: str = "") -> list:
         pytest.skip("node is not here")
     words = re.sub(r"^const \$=.*$", "", THEME[:THEME.index("/* ---------- chart frame")], flags=re.M)
     cut = lambda a, b: SCRIPT[SCRIPT.index(a):SCRIPT.index(b)]
+    whole = backtest.in_points(whole)
     made = backtest.make(whole)
     figures = {"DATA": made["DATA"], "OWN": whole["own"], "BUYS": whole["buys"], "LISTS": whole["lists"], "NAMES": whole["names"]}
     js = "\n".join((STUB, words, f"const FIGURES = {json.dumps(figures)};", SCRIPT[:SCRIPT.index("/* THE PICTURES.")], cut("const LINK={", "const setName="), re.search(r"^const setName=.*$", SCRIPT, flags=re.M)[0],
@@ -353,8 +359,8 @@ def test_over_months_of_the_readers_own_the_headline_speaks_of_those(whole):
     odds = dict(lb=-1, ob=30, ls=-2, os=5, v="cannot tell")
     you, live = dict(y=20.2, t=16.0), dict(y=24.5, t=20.0)
     title, why = own_words(whole, f"headline({json.dumps(dict(kind='set', key='x', full=False, odds=odds, you=you, live=live))})")
-    assert title == "Lower, on paper." and why.startswith("20.2% a year instead of 24.5% over these months. Our own test of it, from July 1999") and "Cannot tell for sure, but behind both times." in why
-    assert own_words(whole, f"headline({json.dumps(dict(kind='set', key='x', full=True, odds=odds, you=you, live=live))})")[0] == "Cannot tell for sure, but behind both times."      # S415: "Cannot tell." over a test behind both times, once clearly, read as "may be just as good"
+    assert title == "Lower, on paper." and why.startswith("20.2% a year instead of 24.5% over these months. Our own test of it, from July 1999") and "says: No: behind before 2010 and since. Clearly only since 2010." in why
+    assert own_words(whole, f"headline({json.dumps(dict(kind='set', key='x', full=True, odds=odds, you=you, live=live))})")[0] == "No: behind before 2010 and since."      # S415: "Cannot tell." over a test behind both times, once clearly, read as "may be just as good"
 
 
 def test_the_fall_since_1999_of_the_other_pages_is_this_pages(whole):
@@ -367,7 +373,7 @@ def test_the_fall_since_1999_of_the_other_pages_is_this_pages(whole):
 def test_the_page_says_why_the_fall_is_deeper_than_without_the_waiting(whole):
     said, (anyway, waits, _) = sentences(whole), whole["locked"]
     r = lambda v: f"{round(abs(v))}%"
-    assert f"would be {r(anyway['worst_fall'])}, not {r(waits['worst_fall'])}." in said["guide37"] and "The Guide’s 37% belongs to another list" in said["guide37"]
+    assert f"would be {r(anyway['worst_fall'])}, not {r(waits['worst_fall'])}." in said["guide37"] and "The Guide’s 37% belongs to the portfolio and a shorter time" in said["guide37"]
     assert "Six sales due on 31 March 2000 could be made only by 7 April, 8% to 28% lower." in said["lock-2"]
     whole["J"]["stuck"], whole["on_past_prices"] = None, None
     said = sentences(whole)
