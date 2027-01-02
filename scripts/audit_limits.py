@@ -84,9 +84,14 @@ HISTORY_LIMITS = (
 # audit_long_prices.py, summary.json: big moves (beyond 21%) the references call fake or
 # split evenly on, and level breaks where ours is the side that moved, per reference.
 LONG_FAKE_DOWN = 1
-LONG_FAKE_UP = 1
+LONG_FAKE_UP = 2
 LONG_DISPUTED_DOWN = 2
-LONG_DISPUTED_UP = 0
+LONG_DISPUTED_UP = 1
+# S426, 2 Jan 2027 (F109; docs/archive/S426_AUDIT_LIMITS_2027-01-02.md): the build that took in the 74 corrections of notes.json
+# and the demergers no source had priced (run 53238451336) passed nine of the limits here. Each new break, by name and day, is one
+# of those corrections, each with its own document; the references leave the same events in their closes, so they now stand further
+# from ours. Of the fall in the share of days within 2%, 0.967 of eod2's 0.97 points, 0.988 of source B's 0.99 and all of
+# Yahoo's 0.33 come from the corrected shares. The two new large moves: RELMEDIA 31 Jul 2009, KWALITY 15 Jun 2010 (TejHQ has it).
 # TejHQ 211 -> 216 (1 Dec 2026, runs 46562672541, 46564245514, 46571447841): five new breaks, all in stocks the file took on
 # with the Nifty 1000 on 23 Nov (MANGLMCEM 2011-07-28 and 2013-07-18, MPSLTD 2012-11-22 and
 # 2019-11-06, XPROINDIA 2012-06-28). 215 was set on ONGC 2022-11-21 being gone; it is not: its step
@@ -98,19 +103,21 @@ LONG_DISPUTED_UP = 0
 # day within 10 common days of it, so the same build counts fewer. Measured on the long file published 2 Dec
 # (12:36Z) against the release's references (2 Oct snapshots): Source B 445 -> 149, Yahoo 420 -> 176; the other four
 # and every level share unchanged. Left at 446 and 421, about 300 new breaks would have passed unseen.
-LONG_BREAKS_OURS = {"eod2": 2, "marketlens": 3, "source_b": 149, "yahoo": 176, "ss": 0}
+LONG_BREAKS_OURS = {"eod2": 7, "marketlens": 16, "source_b": 152, "yahoo": 175, "ss": 0}
 # TejHQ takes dividends out of its closes and this file does not, so a count of all its breaks rose with every company that
 # paid one (211 -> 216 above), and ONGC's, on the 5% line, came and went. S247 (a), (d), 1 Jan 2027: 195 of the 216 are a
 # dividend on NSE's own list, by name in summary.json's breaks_by_dividend (MANGLMCEM 18 Jul 2013 Rs 6 and MPSLTD 22 Nov
 # 2012 Rs 5 among them, until then unchecked). The limit is on the 21 that none explains; measured on the file of 24 Dec 2026.
-LONG_BREAKS_TEJHQ_UNEXPLAINED = 21
+# 21 -> 27 (S426, 2 Jan 2027): ASIANHOTNR, GUJNRECOKE, SFCL, VIYASH, WELCORP and ZEEMEDIA, each on the day of its correction.
+LONG_BREAKS_TEJHQ_UNEXPLAINED = 27
 # Share of common days within 2% of each reference (TejHQ and MarketLens adjust
 # differently by design: their shares are not limits).
 # SS 0.9806 -> 0.9813 (S247, 1 Jan 2027): the reference is SS's own store, renewed every Friday, in place of the copy of 1 Oct
 # 2026, against which each new split, demerger or large dividend cost up to 0.1 points at once (0.9806 on 7 Oct, 0.9792 on the
 # file of 31 Dec, nothing wrong in it). Measured on that file, store to 24 Dec, last 1,000 sessions: 1,306 stocks, 0.9813, no
 # break on our side; every other count as with the copy. On the days both hold, the store is nearer for 12 stocks, further for none.
-LONG_WITHIN_2PCT = {"yahoo": 0.8938, "eod2": 0.8774, "source_b": 0.9162, "ss": 0.9813}
+# Yahoo 0.8938 -> 0.8882, eod2 0.8774 -> 0.8659, source B 0.9162 -> 0.9038 (S426, 2 Jan 2027, above).
+LONG_WITHIN_2PCT = {"yahoo": 0.8882, "eod2": 0.8659, "source_b": 0.9038, "ss": 0.9813}
 # S264 C10-012 (2 Dec 2026): each reference must show it was compared, or its break count of 0
 # and its share proved nothing (a reference sharing no stock wrote a NaN share; one left out of
 # the run wrote no breaks). Stocks with 60+ common days and those days, per reference, in run
@@ -121,7 +128,8 @@ COMPARED_FLOOR = 0.9
 
 # audit_against_screener.py, screener_summary.json.
 SCREENER_WITHIN_2PCT = 0.9781
-SCREENER_STEPS_OURS = 265           # lasting level steps where ours is the side that moved
+# 265 -> 240 (S426, 2 Jan 2027): 260 on the file of 24 Dec; the corrections took twenty of our lone steps away.
+SCREENER_STEPS_OURS = 240           # lasting level steps where ours is the side that moved
 
 # audit_against_screener.py on the LIVE Screener store, screener_live_summary.json (S310, audit U05b-02, F28). The copy
 # above ends 2 Oct 2026, so after it nothing compared the long file with Screener but the nightly step check, which
@@ -145,6 +153,11 @@ SCREENER_LIVE_STEPS = frozenset({
     # A demerger, ex and record date 6 Oct 2026 (NSE's daily action file, "DEMERGER"): the long file prices it from
     # NSE's list (x1.0 that day), Screener's series moves x1.0867.
     "VERANDA 2026-10-06",
+    # Preference shares of Rs 70 for a share, a payout of 10%+ (F80; notes.json since S426): the long file x1.0445, Screener x0.9364.
+    "SIYSIL 2026-08-21",
+    # Locked at the lower limit for two days after its demerger of 22 Jul 2026; those days are part of its fall (owner, 26 Dec 2026;
+    # F93: holders had +0.7% once the new share traded). The long file x1.0, Screener x0.9501.
+    "TRIVENI 2026-07-23",
 })
 # Stocks and intervals compared in that run: under COMPARED_FLOOR of either, the run compared too little to say.
 SCREENER_LIVE_COMPARED = (1220, 289_631)
