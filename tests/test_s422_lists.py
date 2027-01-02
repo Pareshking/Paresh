@@ -78,7 +78,7 @@ def test_right_opens_a_row_and_left_closes_it():
                [dict(key=k, open=o, alt=a) for k, o, a in (("ArrowRight", False, 0), ("ArrowRight", True, 0), ("ArrowLeft", True, 0), ("ArrowLeft", False, 0), ("Enter", True, 0), ("Tab", False, 0),
                                                             ("ArrowLeft", True, 1), ("ArrowRight", False, 1))])
     assert got == [1, 0, 1, 0, 1, 0, 0, 0]                  # Alt with an arrow is the browser's own way back and forward
-    assert "aria-label=\"${r.n}, ${ord(r.place)}${ours(r)?', on the list':''}\"" in cut("screener", "function row(r,cs)", "\n")
+    assert "aria-label=\"${r.n}, ${ord(r.place)}${ours(r)?', in the portfolio':''}\"" in cut("screener", "function row(r,cs)", "\n")
 
 
 def test_the_note_of_a_head_can_be_reached_and_is_told():

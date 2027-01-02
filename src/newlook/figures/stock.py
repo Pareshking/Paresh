@@ -26,7 +26,7 @@ from src.engine.calendar_momentum import rolling_year
 from src.engine.metrics import drawdown
 from src.loaders import owner_kinds, price_limits, result_parts, results_days, results_told, share_counts
 from src.newlook.figures import dashboard, screener, watchlist
-from src.newlook.lib import changes, company, everybody, kept as keeping, names, night, paid, past_prices, price_to_profit, profits, record, share_past, shares, stock_past, stock_words, systems, version
+from src.newlook.lib import changes, company, everybody, kept as keeping, names, night, paid, past_prices, price_to_profit, profits, record, rule_numbers, share_past, shares, stock_past, stock_words, systems, version
 from src.newlook.lib.book_figures import iso, last_close
 from src.newlook.lib.shares import num, shown
 
@@ -192,8 +192,8 @@ def averaged(g: Ground, s: str, p: pd.Series) -> pd.Series:
 
 
 def _keeps(q: pd.DataFrame, main: set[str]) -> int | None:
-    """Of each \u20b9100 sold in the last four quarters, what the middle company's business kept: every company of the main list that is no lender."""
-    x = q[q["symbol"].isin(main) & ~q["sales_label"].astype(str).str.lower().str.startswith("revenue")].copy()
+    """Of each \u20b9100 sold in the last four quarters, what the middle company's business kept: every company of the main list whose profit does not count as filed."""
+    x = q[q["symbol"].isin(main) & ~profits.as_reported(q)].copy()
     x["core"] = profits.without_other_income(x)
     x = x.groupby("symbol").tail(4)
     g = x.groupby("symbol").agg(sales=("sales", "sum"), core=("core", "sum"), n=("sales", "count"))
@@ -885,7 +885,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
     from src.loaders.nse_classification import fetch_sector_map
     w = which(g, typed)
     s, sh, day = w["s"], g.all.shares, g.all.day
-    base = {"as_of": iso(day), "due": dashboard.calendar(day), "co": s, "typed": w.get("typed", s), "kind": w["kind"], "code": w["code"]}
+    base = {"as_of": iso(day), "due": dashboard.calendar(day), "co": s, "typed": w.get("typed", s), "kind": w["kind"], "code": w["code"], "rn": {**rule_numbers.rule_figures(day), "drawn": past_prices.DRAWN}}
     if w["kind"] == "two":
         t = next(t for t in g.all.names["two"] if t["typed"] == s)
         return base | {"two": [t["name"], stock_words.day(t["date"], True), [[c, sh.name(c), g.all.names and lab] for c, lab in zip(t["into"], t.get("lab") or t["into"])]]}
@@ -985,7 +985,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
     levels = [v for c in ("NSE_Basic_Industry", "NSE_Industry") if (v := g.fine.get(c, {}).get(s))]
     f = stock_words.SimpleNamespace(
         name=_called(g, s, w["code"]), full=sh.name(s), who=w, day=iso(day), on=bool(held), left=out, sold=g.sold.get(s, []), unread=[k for k in everybody.LISTS if k not in g.have], new=bool(new and len(p) < FRESH_DAYS), whole_life=whole, price=pr, lists=at["lists"], sector=sec,
-        d=d, pay=dividends(g, s, p) if year or (ranked and len(p)) else None, earn=e, paid=paid_, each=exact["each"] if exact is not None and isinstance(exact.get("each"), dict) else {}, check=check, fill=fill, decided=fill is not None, fails=at["fails"], hundred=hundred(q, about["lender"]),
+        d=d, pay=dividends(g, s, p) if year or (ranked and len(p)) else None, earn=e, paid=paid_, each=exact["each"] if exact is not None and isinstance(exact.get("each"), dict) else {}, check=check, fill=fill, decided=fill is not None, rn=rule_numbers.rule_figures(day), fails=at["fails"], hundred=hundred(q, about["lender"]),
         field=levels[0] if levels else None, was=w["was"], studies=g.studies, still=g.studies.get("still"), keeps=g.keeps, main=len(g.have["total_market"].ranking), limited=bool(limited), stuck=stuck, stands=stands, at_limit=_at_limit(g, w["code"], p) if len(p) else None,
         company=c, trade=trade, hours=len(g.told) > 0, state=g.fine.get("NSE_Basic_Industry", {}).get(s) == "Public Sector Bank", whose=g.whose.get(w["code"]) or g.whose.get(s), stored=g.companies is not None, many=many, parted=[at for at, _ in _parted(g, s)],
         first_check=first_check(day, FRESH_DAYS - len(p)) if len(p) < FRESH_DAYS else None, reported=rep, next_result=nxt, asked=g.asked, no_limits=not g.limits.known, worth_on=(g.worth or {}).get(s), splits_to=g.splits_to, ahead=g.ahead.get(w["code"], []), due=due, later=later, filed=filed if filed and later[0] == filed["e"] else None, missed=missed, group_too=bool(q) and not about["group"] and group_filed(g, {s, w["code"]}, day_end),
@@ -1002,7 +1002,7 @@ def page(g: Ground, typed: str) -> dict:        # noqa: C901, PLR0912, PLR0915 -
         "DATA": {s: d}, "W": {s: words}, "HUNDRED": {s: f.hundred} if f.hundred else {}, "PAID": {s: paid_} if paid_.get("t") else {}, "MONEY": {s: MONEY} if MONEY else {},
         "MIDDLE": {s: [stock_words.middle_of(sec, "company"), mid, ""]} if mid else {}, "RULES": {s: rules},
         "META": {"check": iso(check), "checks": stock_words.day(check), "ttm": stock_words.month(q[-1]["e"]) if q else None, "lists": lists, "main": at["lists"][0]["k"] if at["lists"] else None, "plan": held[0]["k"] if held else None, "twice": third, "since": g.studies.get("since"),
-                 "new_rules": bool(day >= pd.Timestamp("2026-12-30")), "limited": bool(limited)}}
+                 "new_rules": bool(day >= pd.Timestamp(rule_numbers.LATER_SIGNAL)), "limited": bool(limited)}}
 
 
 def _stuck(g: Ground, s: str, p: pd.Series) -> dict | None:

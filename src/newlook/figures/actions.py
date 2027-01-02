@@ -18,7 +18,7 @@ from src.engine import track_record
 from src.engine.rule_past import ranked_on
 from src.newlook.figures import dashboard
 from src.newlook.lib import book_figures as bf
-from src.newlook.lib import changes, limit_trades, listed, names, past_prices, record, version, yardstick
+from src.newlook.lib import changes, limit_trades, listed, names, past_prices, record, rule_numbers, version, yardstick
 from src.newlook.lib.book_figures import iso, number
 from src.newlook.lib.kept import Kept
 from src.newlook.lib.systems import System
@@ -302,5 +302,5 @@ def make(site: Any) -> dict:
     ours = {r[0] for r in every}
     was = {old: now for old, now in [*book.old_codes.items(), *book.old_names] if now in ours}      # what one of the 750 was called before
     short = names.shorts(named)
-    return {"as_of": iso(day), "F": {"as_of": iso(day), "rules": {"place": lead.rules.buffer_n, "price": round((1 - lead.rules.high_pct) * 100), "average": lead.rules.exit_ema, "need": HIGH_SESSIONS},
+    return {"as_of": iso(day), "F": {"as_of": iso(day), "rules": {"place": lead.rules.buffer_n, "price": round((1 - lead.rules.high_pct) * 100), "average": lead.rules.exit_ema, "need": HIGH_SESSIONS}, "rn": rule_numbers.rule_figures(day),
                                      "reset": [int(m) for m in live_config_at(day).get("weight_reset_months") or ()], "calendar": dashboard.calendar(day), "lists": lists, "limited": limit_trades.limited(limits, sorted(named)), "all": every, "was": was, "nick": {n: c for n, c in listed.NICK if c in ours}, "beside": other_lists(read, full) if every else {}, "past": past_checks(day), "names": {s: [n, short[s]] for s, n in sorted(named.items())}}}

@@ -15,7 +15,7 @@ import pandas as pd
 from src.core import once
 from src.core.logger import logger
 from src.newlook.figures import dashboard
-from src.newlook.lib import changes, everybody, listed, packed, past_prices, pieces, systems, version
+from src.newlook.lib import changes, everybody, listed, packed, past_prices, pieces, rule_numbers, systems, version
 from src.newlook.lib.book_figures import iso, to_show
 from src.newlook.lib.everybody import LISTS, ORDER
 from src.newlook.lib.kept import Kept
@@ -340,7 +340,7 @@ def make(site: Any, first: bool = False) -> dict:
     d = {
         "to": iso(day), "days": [iso(x) for x in days], "wk": weeks, "ix": [_num(v) for v in market_closes(index, days, sessions)], "ixto": iso(index.index[-1]), "nth": [int((sessions > x).sum()) for x in days],
         "n0": SPANS[0], "sizes": [0 if lists[k] is None else len(lists[k].ranking) for k in ORDER], "new2": young,
-        "lists": [int(lists[k] is not None and not lists[k].unread) for k in LISTS], "rules": rules, "check": iso(check), "fill": iso(fill),
+        "lists": [int(lists[k] is not None and not lists[k].unread) for k in LISTS], "rules": rules, "rn": rule_numbers.rule_figures(day), "check": iso(check), "fill": iso(fill),
         "after": iso(next_rebalance(fill + pd.Timedelta(days=1))[0]), "bought": iso(last_bought(day)), "holds": max((int(len(y.book)) for y in lists.values() if y is not None and not y.unread), default=0),
         "changed": [[r.code, iso(r.date), r.kind, changes.words(r.kind, r.factor, r.code, r.date), r.status, int(r.factor is not None and abs(r.factor - 1) < .005)] for r in news.itertuples()],
         "cal": reach, "codes": shares.code_changes, "year100": ahead_of_the_market(tm, index, day) if (sessions > index.index[-1]).sum() <= 1 else None,

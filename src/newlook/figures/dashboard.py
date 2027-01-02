@@ -19,12 +19,12 @@ from src.core.logger import logger
 from src.newlook.lib import book_figures as bf
 from src.newlook.lib import market_figures as mf
 from src.newlook.lib import share_past as sp
-from src.newlook.lib import changes, fear, names, past_prices, price_to_profit, profits, slices, studies, systems, version, yardstick
+from src.newlook.lib import changes, fear, names, past_prices, price_to_profit, profits, rule_numbers, slices, studies, systems, version, yardstick
 from src.newlook.lib.kept import Kept
 
 ROOT = Path(__file__).resolve().parents[3]
 MARKET = yardstick.MARKET
-NEW_RULES = pd.Timestamp("2026-12-30")      # the first check by the rules from January 2027
+NEW_RULES = pd.Timestamp(rule_numbers.LATER_SIGNAL)      # the first check by the rules from January 2027
 # What a page needs and the site's server does not hold: the file, its size, who would write it.
 NOT_HELD = ()              # S389: the fear index, days at a price limit and numbers of shares are written at night
 FILES = ("nse_indices_history.parquet", "nse_indices_recent.csv", "benchmark_indices.csv", "breadth_history.csv",
@@ -278,7 +278,7 @@ def make(site: Any, first: bool = False) -> dict:        # noqa: PLR0915 - the p
     growers = _growers(times, growth, tm.ranking["Symbol"].tolist())
     calendar_ = calendar(day)
     return {"as_of": bf.iso(day), "data": {
-        "as_of": bf.iso(day), "calendar": calendar_, "limit": round(TRACK_RECORD_CONFIG["sector_cap"] * 100), "lists": out,
+        "as_of": bf.iso(day), "calendar": calendar_, "limit": round(TRACK_RECORD_CONFIG["sector_cap"] * 100), "rn": rule_numbers.rule_figures(day), "lists": out,
         "index": mf.index_today(market, day), "bad": how_bad(market, broad), "index_500_to": bf.iso(broad.index[-1]) if len(broad) else None,
         "twins": twins(lists), "growers": growers,
         "depth": depth["each"], "dots": {"v": depth["values"], "rows": depth["rows"]}, "gap500": gap500,

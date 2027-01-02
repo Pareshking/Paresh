@@ -13,7 +13,7 @@ import pandas as pd
 from src.core.logger import logger
 from src.newlook.figures import dashboard
 from src.newlook.lib import book_figures as bf
-from src.newlook.lib import everybody, guide_counts, past_prices, pieces, price_to_profit, profits, systems, version
+from src.newlook.lib import everybody, guide_counts, past_prices, pieces, price_to_profit, profits, rule_numbers, systems, version
 from src.newlook.lib import market_figures as mf
 from src.newlook.lib.book_figures import iso, number, to_show
 from src.newlook.lib.kept import Kept
@@ -297,21 +297,6 @@ def two_indices(market: pd.Series, broad: pd.Series) -> dict | None:
     return {"ntm": of(market), "n500": of(broad), "from": first, "to": last, "first": iso(market.index[0])}
 
 
-def rule_figures(day: pd.Timestamp) -> dict:
-    """Every number of the rules the next check applies, and of those until December 2026."""
-    from src.core.config import DEFAULT_TRANSACTION_COST_BPS, HIGH_52W_MIN_OBSERVATIONS, STATUTORY_COST_BPS
-    from src.engine.momentum import MIN_OBSERVATIONS
-    from src.engine.rebalance_calendar import next_rebalance
-    from src.engine.track_record import LATER_SIGNAL, live_config_at
-    now, old = live_config_at(max(next_rebalance(day)[0], pd.Timestamp(LATER_SIGNAL))), live_config_at(pd.Timestamp(LATER_SIGNAL) - pd.Timedelta(days=1))
-    pc = lambda v: round(v * 100)  # noqa: E731
-    return {"n": int(now["top_n"]), "line": int(now["buffer_n"]), "high": pc(1 - now["high_pct"]), "sector": pc(now["sector_cap"]),
-            "cost": DEFAULT_TRANSACTION_COST_BPS / 100, "fixed": STATUTORY_COST_BPS / 100, "parts": [pc(w) for w in now["config_weights"]],
-            "top": pc(now["hold_cap"]), "each": pc(now["buy_size"]), "back": list(now["weight_reset_months"]), "since": LATER_SIGNAL,
-            "buy": int(now["ema_period"]), "keep": int(now["exit_ema_period"]), "old": {"line": int(old["buffer_n"])},
-            "minrank": int(MIN_OBSERVATIONS), "minhigh": int(HIGH_52W_MIN_OBSERVATIONS)}
-
-
 def make(site: Any, first: bool = False) -> dict:
     """`first`: without the other two lists, and without what of the past takes long to count."""
     from src.engine.index_universe import index_history
@@ -321,7 +306,7 @@ def make(site: Any, first: bool = False) -> dict:
 
     lists, day, _, market = everybody.of_the_day(site, "the Guide", first)
     tm, n1000, small = (lists[k] for k in everybody.LISTS)
-    rule = rule_figures(day)
+    rule = rule_numbers.rule_figures(day)
     co, off = companies(tm, rule["parts"])
     if off > 1e-6:
         logger.warning("New look: the Guide's sum of a share's place differs from the published score by up to %.6f.", off)

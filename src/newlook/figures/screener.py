@@ -17,7 +17,7 @@ import pandas as pd
 from src.core import once
 from src.core.logger import logger
 from src.loaders import result_parts
-from src.newlook.lib import everybody, listed, names, past_prices, pieces, price_to_profit, profits, shares, systems, usual_counts, version
+from src.newlook.lib import everybody, listed, names, past_prices, pieces, price_to_profit, profits, rule_numbers, shares, systems, usual_counts, version
 from src.newlook.lib.book_figures import iso, last_close
 from src.newlook.lib.kept import Kept
 from src.newlook.lib.shares import num, shown
@@ -505,8 +505,9 @@ def make(site: Any, first: bool = False) -> dict:
     young, made = wait(lists, row, px), list_made(day)
     after = {s: iso(d) for s, d in sh.nse["first"].items() if s in sh.others and made["on"] and pd.notna(d) and d > pd.Timestamp(made["on"])}
     names_ = {**all_.names, "wait": [[w[0], sh.name(w[0]), *w[1:]] for w in young], "new": after}
+    numbers = rule_numbers.rule_figures(day)
     meta = {
-        "need": 126, "ever": int(closes_beside.highest(day) is not None), "nh": [iso(d) for d in one], "fell": falling_days(px[[s for s in main if s in px.columns]]), "asof": iso(day), "live": live(lists["total_market"]), "next": iso(next_session(day)),
+        "need": numbers["minhigh"], "rn": numbers, "ever": int(closes_beside.highest(day) is not None), "nh": [iso(d) for d in one], "fell": falling_days(px[[s for s in main if s in px.columns]]), "asof": iso(day), "live": live(lists["total_market"]), "next": iso(next_session(day)),
         "check": iso(check), "decided": iso(fill) if decided else None, "sessions": [iso(d) for d in minus[-21:]], "month": iso(month), "three": iso(three), "year": iso(year_ago(px, day)), "quarter": iso(end),
         "hl": [iso(px.index[-shares.LATELY]), iso(day)], "ix": told["ix"], "weights": weights(), "steps": STEPS, "mid8": int(eight.median()) if len(eight) else None,
         "signs": shares.SIGNS, "spark": told["spark"], "study": usual_counts.asked(lists["total_market"]) if not first else None, "listed": len(sh.nse) - int(sh.nse.index.str.contains("-RE").sum()),
