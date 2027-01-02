@@ -242,7 +242,7 @@ def sold(y: systems.System, sure: bool = True) -> dict:
 
 def live_line(y: systems.System, market: pd.Series) -> list[list]:
     """The list and the market day by day since it is live; [] without the kept months: this month would be taken for the first live one."""
-    if y.unread or not any(m.get("origin") == "recorded" for m in (y.ledger.get("months") or {}).values()):
+    if getattr(y, "unread", None) or not any(m.get("origin") == "recorded" for m in (y.ledger.get("months") or {}).values()):
         logger.warning("New look: the record or its kept months are not here; the Guide does not say how the list did since it is live.")
         return []
     return bf.line(y, market, market)
