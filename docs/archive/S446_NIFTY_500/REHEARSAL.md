@@ -69,7 +69,7 @@ locked month is never rewritten, and a forced rewrite always says "worked out".
 | NSE's files changed on 29 January, no notice | `NSE's list changed after the signal night of 28 Jan 2027 with no notice on record (AXISCADES in, AADHARHFC out)` | the same | Find NSE's notice. Once the nightly reader or `data/reference/membership_accepted.json` has it, the run goes on |
 | December's evidence file is gone | `the evidence file of 2026-12 is not in ...` | the same | Read it from R2 again; never lock without it |
 
-All three stops are new. On the code before them the same three faults were let through BEFORE_RESULT.
+All three stops are new. The same rehearsal on the code before them (commit `230adfcf`) ended `FAILED`: January was locked in spite of each fault.
 
 **Not rehearsed:** storing on R2 and reading back from it (the copy has no keys, so the other lists' December evidence was not compared either), the job on
 GitHub itself, and the pages. A Nifty 500 that stops turns the night's run red (PLAN.md, 1.7); the other lists' months are saved before that.

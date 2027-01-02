@@ -134,6 +134,25 @@ def test_the_first_write_is_asked_for_by_a_person_once_and_before_the_loop():
     assert box["default"] == "" and not box["required"]
 
 
+@pytest.mark.parametrize("month,held,runs", [("2027-01", False, True), ("2027-01", True, False), ("2027-02", False, False)])
+def test_the_first_write_runs_in_january_and_never_over_a_record(tmp_path, month, held, runs):
+    """The step's own lines, with a stand-in for python and for the date."""
+    import os
+    import subprocess
+    doc = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+    run = next(s["run"] for job in doc["jobs"].values() for s in job["steps"] if "first_write_500" in s.get("if", ""))
+    (tmp_path / "bin").mkdir()
+    (tmp_path / "data").mkdir()
+    for name, line in (("python", 'echo "ran $*"'), ("date", f"echo {month}")):
+        (tmp_path / "bin" / name).write_text(f"#!/bin/sh\n{line}\n")
+        (tmp_path / "bin" / name).chmod(0o755)
+    if held:
+        (tmp_path / "data" / "track_record_500.json").write_text("{}")
+    got = subprocess.run(["bash", "-e", "-c", run], cwd=tmp_path, capture_output=True, text=True,
+                         env={**os.environ, "PATH": f"{tmp_path / 'bin'}:{os.environ['PATH']}"})
+    assert (got.returncode == 0) is runs and ("ran scripts/update_track_record.py --system 500 --force" in got.stdout) is runs
+
+
 # -- the rehearsal -------------------------------------------------------------------------------------------------------------
 
 def test_the_rehearsal_knows_the_500_everywhere():
