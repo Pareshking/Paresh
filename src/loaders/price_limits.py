@@ -33,7 +33,7 @@ import numpy as np
 import pandas as pd
 
 from src.core.logger import logger
-from src.loaders.nse_adjusted import SERIES_RANK
+from src.loaders.nse_adjusted import COPY_SHARE, SERIES_RANK
 
 ROOT = Path(__file__).resolve().parents[2]
 STATE = ROOT / "data" / "price_limits.json"
@@ -130,11 +130,32 @@ def by_close(before: float, close: float, band: float | None) -> str:
     return ""
 
 
+LEAST_ROWS = 100            # a day with fewer rows is no session, and no copy of one
+
+
+def _days(raw: pd.DataFrame) -> pd.DataFrame:
+    """For each day of the raw daily file: how many rows it has (`size`), and the part of them with the close and the volume of the day before (`mean`)."""
+    d = raw[["date", "symbol", "series", "close", "volume"]].sort_values(["symbol", "series", "date"], kind="stable")
+    days = pd.DatetimeIndex(sorted(d["date"].unique()))
+    at = pd.Series(days.get_indexer(d["date"]), index=d.index)
+    same = (d["symbol"] == d["symbol"].shift()) & (d["series"] == d["series"].shift()) & (at == at.shift() + 1) & (d["close"] == d["close"].shift()) & (d["volume"] == d["volume"].shift())
+    return same.groupby(at).agg(["mean", "size"]).set_axis(days)
+
+
 def sessions(raw: pd.DataFrame) -> pd.DatetimeIndex:
-    """The days that were sessions. The raw daily file repeats the day before on some holidays: a day on which every share's volume is that of the day
-    before is none; nor is a day with few rows."""
-    g = raw.groupby("date")["volume"].agg(["sum", "size"]).sort_index()
-    return pd.DatetimeIndex(g.index[(g["size"] >= 100) & ~((g["sum"].diff() == 0) & (g["size"].diff() == 0))])
+    """The days that were sessions: not one with few rows, and not a copy. The raw daily file repeats the day before on 73 holidays since May 2021: nine of ten
+    shares have its close and its volume (`nse_adjusted.copied_sessions` finds the same days in a wide table). Not every row has to be the same: rows the
+    exchange's file left out were added to the real days alone, and by the sum of all volumes 58 of the 73 passed for sessions until 2 January 2027
+    (S369, 12). `raw`: date, symbol, series, close, volume."""
+    g = _days(raw)
+    return pd.DatetimeIndex(g.index[(g["size"] >= LEAST_ROWS) & (g["mean"] <= COPY_SHARE)])
+
+
+def copies_in(pack: Path) -> pd.DatetimeIndex:
+    """The holidays on which the whole raw daily file repeats the day before, for a reader that takes a few shares from it."""
+    raw = pd.read_parquet(pack, columns=["date", "symbol", "series", "close", "volume"])
+    g = _days(raw.assign(date=pd.to_datetime(raw["date"]).astype("datetime64[ns]")))
+    return pd.DatetimeIndex(g.index[(g["size"] >= LEAST_ROWS) & (g["mean"] > COPY_SHARE)])
 
 
 def delivery_since(raw: pd.DataFrame) -> dict[str, tuple[str, pd.Timestamp | None]]:

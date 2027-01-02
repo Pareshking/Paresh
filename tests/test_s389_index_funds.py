@@ -36,7 +36,7 @@ def test_a_usual_day_and_the_file(tmp_path, monkeypatch):
     rows = [(d, "N", "EQ", s, 1., v * job.CRORE) for i, d in enumerate(days) for s, v in (("BIG", 12. if i % 7 else 500.), ("SMALL", .5), ("RELIANCE", 900.))]
     rows += [(days[-1], "N", "EQ", "RARE", 1., 80 * job.CRORE)]                               # one busy day is not a usual one
     pack, asked = tmp_path / "pack.parquet", tmp_path / "list.csv"
-    pd.DataFrame(rows, columns=["date", "mkt", "series", "symbol", "close", "value"]).to_parquet(pack)
+    pd.DataFrame(rows, columns=["date", "mkt", "series", "symbol", "close", "value"]).assign(volume=lambda d: d["value"]).to_parquet(pack)
     listed(("BIG", "EQUITY", "Nifty 50"), ("SMALL", "EQUITY", "Nifty 50"), ("RARE", "EQUITY", "Nifty Bank"), ("X", "EQUITY", "Nifty Of Tomorrow")).to_csv(asked, index=False)
     out, want = tmp_path / "f.json", ["--pack", str(pack), "--list", str(asked), "--out", str(tmp_path / "f.json")]
     assert job.main(want) == 1 and not out.exists()                                           # three funds: a broken list, nothing is written

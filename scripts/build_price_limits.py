@@ -166,12 +166,29 @@ def note_changes(path: Path, day: pd.Timestamp, shares: dict, was: dict, compani
     return len(rows)
 
 
-def study(path: Path, raw: pd.DataFrame, events: pd.DataFrame, long: Path | None, day: pd.Timestamp) -> None:
-    """data/at_limit_study.json, once a week: ten years of cases hardly move in a day."""
+def without_copies(history: Path, recent: Path, every: pd.DatetimeIndex, days: pd.DatetimeIndex) -> int:
+    """Takes the closes of holidays out of the two files: the days the raw daily file holds (`every`) as a copy of the day before (not in `days`). They were
+    written before 2 January 2027, when 58 such days passed for sessions. A day the raw file does not hold at all stays as it is. Returns how many rows went."""
+    gone, copies = 0, every.difference(days)
+    for path, read, write in ((history, pd.read_parquet, lambda d: d.to_parquet(history, index=False, compression="zstd")),
+                              (recent, lambda p: pd.read_csv(p, keep_default_na=False), lambda d: d.to_csv(recent, index=False, lineterminator="\n"))):
+        if path.exists():
+            e = read(path)
+            bad = pd.to_datetime(e["date"]).isin(copies).to_numpy()
+            if bad.any():
+                write(e[~bad].reset_index(drop=True))
+                gone += int(bad.sum())
+    if gone:
+        print(f"closes at a limit on holidays taken out: {gone}")
+    return gone
+
+
+def study(path: Path, raw: pd.DataFrame, events: pd.DataFrame, long: Path | None, day: pd.Timestamp, again: bool = False) -> None:
+    """data/at_limit_study.json, once a week: ten years of cases hardly move in a day. `again`: at once, as the closes it counts were mended."""
     from src.engine import limit_study
     from src.loaders import nse_identity
     try:
-        if (day - pd.Timestamp(json.loads(path.read_text(encoding="utf-8"))["to"])).days < STUDY_DAYS:
+        if not again and (day - pd.Timestamp(json.loads(path.read_text(encoding="utf-8"))["to"])).days < STUDY_DAYS:
             return
     except (OSError, ValueError, KeyError):
         pass
@@ -196,6 +213,7 @@ def main(argv: list[str] | None = None) -> int:
     if not len(days):
         print("::error::price limits: the raw daily file holds no session")
         return 1
+    mended = without_copies(history, recent, pd.DatetimeIndex(raw["date"].unique()), days)
     raw, evening = raw[raw["date"].isin(days)], None if a.no_fetch else Evening()
     if not history.exists():
         e = pl.worked_out(raw)
@@ -216,7 +234,7 @@ def main(argv: list[str] | None = None) -> int:
     limits_of = days[-1] if evening and evening.bands(days[-1]) is not None else old.get("limits_of")
     numbers_of = days[-1] if evening and evening.ranges(days[-1]) is not None else old.get("numbers_of")
     write_state(now, days[-1], shares, limits_of, numbers_of)
-    study(a.out / pl.STUDY.name, raw, pl.events(recent=recent, history=history), a.long, days[-1])
+    study(a.out / pl.STUDY.name, raw, pl.events(recent=recent, history=history), a.long, days[-1], again=bool(mended))
     print(f"PRICE_LIMITS last={days[-1]:%Y-%m-%d} recent={len(e)}")
     return 0
 
