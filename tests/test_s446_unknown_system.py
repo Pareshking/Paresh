@@ -99,3 +99,19 @@ def test_the_500s_momentum_record_is_the_monthly_file_itself():
     assert sm.path(SYSTEM_500).name == "momentum_health.csv" and SYSTEM_500 not in sm.SYSTEMS
     assert sm.path(SYSTEM_1000).name == "momentum_health_1000.csv"
     assert {"top", sm.BENCH_COLUMN} <= set(sm.read(SYSTEM_500).columns)
+
+
+def test_the_live_months_note_leaves_the_worked_out_months_out(monkeypatch):
+    # RELINFRA traded on Mondays only to January 2026: a worked-out month goes on without its close, so no page names it.
+    import pandas as pd
+
+    from src.engine import model_record as mr
+    asked = {}
+    monkeypatch.setattr(mr, "unpriced_members", lambda *a, skip=(), **k: asked.update(skip=list(skip)) or {})
+    monkeypatch.setattr(mr, "run_backtest", lambda *a, **k: {"equity_curve": pd.Series(dtype=float)}, raising=False)
+    days = pd.bdate_range("2025-06-02", "2027-01-29")
+    close = pd.DataFrame({"AAA": 100.0}, index=days)
+    monkeypatch.setattr(mr, "record_frame", lambda *a, **k: (close, {}))
+    monkeypatch.setattr(mr.former_members, "with_former_members", lambda frame, membership: frame)
+    mr.record_run_uncached(close, pd.Series(100.0, index=days), "500")
+    assert asked["skip"] == [str(m) for m in pd.period_range("2026-01", "2027-01", freq="M")]

@@ -15,7 +15,7 @@ from src.engine.corporate_actions import load_events
 from src.engine.extra_universe import SYSTEM_500, SYSTEM_750, SYSTEM_1000, SYSTEM_NANO
 from src.engine.pipeline import known_fingerprint, price_fingerprint
 from src.engine.rank_history import month_books
-from src.engine.systems import inception, last_month, membership_for, unpriced_members
+from src.engine.systems import inception, last_month, membership_for, recorded_from, unpriced_members
 from src.engine.track_record import (RECORD_CONFIG, TRACK_RECORD_CONFIG, months_to_cover,
                                     run_backtest_kwargs)
 from src.loaders import former_members, nse_prices
@@ -356,7 +356,10 @@ def record_run_uncached(adj_close: pd.DataFrame, benchmark_close: pd.Series | No
         # `months` counts completed months, which the freeze already checks; the two after them are the book held now
         # and, from its signal session (S245: the month's second-last), the next one. Without them the note never
         # named the live book's gap (S309, L5); a book whose signal session is not on file yet is skipped.
-        result["unpriced"] = unpriced_members(prices, membership, start, months + 2)
+        # A worked-out month waits for nobody, so its gaps are the freeze log's, not the page's (S446).
+        live = recorded_from(system)
+        worked_out = [str(start + k) for k in range(months + 2) if live is not None and start + k < live]
+        result["unpriced"] = unpriced_members(prices, membership, start, months + 2, skip=worked_out)
 
     # The backtest is the canonical accounting engine and already receives
     # history_start above. Keep this adapter boundary defensive as well: a
