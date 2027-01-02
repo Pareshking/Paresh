@@ -263,7 +263,7 @@ def _check_small_pages(nav: list) -> None:
         if label == "Screener":
             read = {k: len(v) for k, v in given["DATA"]["lists"].items()}
             print(f"New Screener: shares in each list: {read}")
-            if sorted(read) != ["n1000", "small", "tm"] or min(read.values()) < 300 or given["DATA"]["meta"]["nobook"]:
+            if sorted(read) != ["n1000", "n500", "small", "tm"] or min(read.values()) < 300 or given["DATA"]["meta"]["nobook"]:
                 _fail(f"the new Screener lacks a list, or a list of 20: {read}, {given['DATA']['meta']['nobook']}")
         kept = sys.modules[f"src.newlook.figures.{name}"].kept()
         if kept is None or not kept[1]:
