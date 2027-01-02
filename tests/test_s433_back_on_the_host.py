@@ -21,7 +21,7 @@ def _steps_back(case: str) -> int:
     if NODE is None:
         pytest.skip("node is not installed")
     piece = re.search(r"function beyond\(e\) \{.*?\n\}", FRAME, re.S).group(0)
-    js = f"""let back=0;const S={{root:{{isConnected:true}}}},history={{back:()=>back++}};{piece}
+    js = f"""let back=0;const S={{root:{{isConnected:true}}}},window={{history:{{back:()=>{{throw Error('asked of the frame')}}}}}},outer_={{history:{{back:()=>back++}}}};{piece.replace('outer()', 'outer_')}
 const outer=i=>beyond({{state:{{idx:i}}}}),inner=()=>{{S.steps=(S.steps??0)+1}};
 {case};setTimeout(()=>console.log(JSON.stringify(back)),150)"""
     done = subprocess.run([NODE, "-e", js], capture_output=True, text=True)
@@ -47,7 +47,21 @@ def test_the_frame_listens_to_the_outer_page_and_counts_its_own_steps():
     assert "o1?.addEventListener('popstate', beyond, o)" in FRAME
     assert re.search(r"function popped\(e\) \{\n\s+if \(S\.telling\) return; S\.steps = ", FRAME)
     host = (ROOT / "scripts/newlook_host.mjs").read_text(encoding="utf-8")
-    assert "history.pushState({idx:++idx}" in host and "width:137px;height:46px" in host
+    assert "width:137px;height:46px" in host
+
+
+def test_the_small_outer_page_keeps_the_rules_of_the_real_one():
+    """Without these the walk was green while Back did nothing on the real host: its push names the page it last knew, and its frame may not move it."""
+    host = (ROOT / "scripts/newlook_host.mjs").read_text(encoding="utf-8")
+    assert "if(m.type==='SET_QUERY_PARAM')go({search:m.queryParams})" in host and "history.pushState({idx:++idx},'',u)" in host
+    assert "go({path:'/'+m.currentPageName},true)" in host
+    sandbox = re.search(r'<iframe sandbox="([^"]*)"', host).group(1).split()
+    assert "allow-same-origin" in sandbox and not [x for x in sandbox if "navigation" in x]
+
+
+def test_the_frame_names_its_address_and_asks_the_outer_page_to_go_back():
+    assert "shown: () => outer() && shown()" in FRAME
+    assert "if (o1) history.back = () => o1.history.back();" in FRAME and "delete history.back;" in FRAME
 
 
 def test_the_stock_page_says_why_its_picture_is_orange_or_not():
