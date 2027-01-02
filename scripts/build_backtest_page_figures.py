@@ -375,7 +375,7 @@ def tries(got: dict[tuple, dict]) -> tuple[dict, dict, dict, list[dict]]:
     low = {x[0] for x in sorted(c, key=lambda x: x[2])[:-(-len(c) // 4)]}
     market = ("index below", "below 200-day market", "out below 200-day")
     j = {"mean5": four(mean("live", "a_year")), "fall5": four(-mean("live", "fall")),
-         "ch": {"n": len(c), "two": sum(x[0].startswith("grid") for x in c), "worse": sum(x[3] == "worse" for x in c), "cannot": sum(x[3] == "cannot tell" for x in c),
+         "ch": {"n": len(c), "two": sum(len(ch.settings(x[0])) > 1 for x in c), "worse": sum(x[3] == "worse" for x in c), "cannot": sum(x[3] == "cannot tell" for x in c),
                 "pass": sum(x[3] == "passes" for x in c), "ten": sum(bool(x[4]) and x[2] > 0 for x in c), "rest": [sum(not x[4] and x[2] > 0 for x in c), sum(not x[4] for x in c)],
                 "low": [sum(bool(x[5]) and x[0] in low for x in c), sum(x[5] for x in c)], "market": sum(bool(x[4]) and any(k in x[0] for k in market) for x in c),
                 "trail": sum(x[1] < 0 and x[2] < 0 for x in c), "both": sum(x[1] > 0 and x[2] > 0 for x in c)}}
