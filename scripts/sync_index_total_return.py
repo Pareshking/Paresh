@@ -168,10 +168,14 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--seed", action="store_true")
     ap.add_argument("--styles", action="store_true", help="the style indices alone")
     a = ap.parse_args(argv)
-    web = site()
+    web, failed = site(), 0
     if not a.styles:
-        universes(web, a.seed)
-    return style_indices(web, a.seed)
+        try:
+            universes(web, a.seed)
+        except (requests.RequestException, ValueError) as exc:          # the styles are another file: one fault does not hold back both
+            print(f"::warning::index with dividends: {exc}")
+            failed = 1
+    return style_indices(web, a.seed) or failed
 
 
 if __name__ == "__main__":

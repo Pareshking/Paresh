@@ -159,6 +159,18 @@ def test_one_style_that_is_refused_or_changed_keeps_what_it_has_and_the_others_g
     assert [n for n, _ in asked] == ["A"] and len(wrong) == 2                     # refused: the rest is not asked
 
 
+def test_a_fault_in_one_file_does_not_hold_back_the_other(monkeypatch):
+    done = []
+    def changed(web, seed):
+        done.append("universes")
+        raise ValueError("NSE's figure changed")
+    monkeypatch.setattr(sync, "site", lambda: None)
+    monkeypatch.setattr(sync, "universes", changed)
+    monkeypatch.setattr(sync, "style_indices", lambda web, seed: done.append("styles") or 0)
+    assert sync.main([]) == 1 and done == ["universes", "styles"]               # said as a fault, and the styles are written all the same
+    assert sync.main(["--styles"]) == 0 and done[2:] == ["styles"]
+
+
 def _text(f):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", "".join(p for p in bv.section_lead(f) if isinstance(p, str))))
 
