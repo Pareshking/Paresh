@@ -1,0 +1,1042 @@
+check,symbol,quarter,why,left_out,apart_pct
+1 basis,AHCL,2026-03,"company alone here (9.79), the group filed (11.0719)",yes,11.6
+1 basis,AHCL,2026-06,"company alone here (4.8), the group filed (8.2814)",yes,42.0
+1 basis,AHCL,2026-09,"company alone here (8.05), the group filed (17.178)",yes,53.1
+1 basis,BAJEL,2025-09,"company alone here (5.94), the group filed (3.6016)",yes,64.9
+1 basis,BAJEL,2025-12,"company alone here (1.98), the group filed (-0.4215)",yes,569.8
+1 basis,DIFFNKG,2025-12,"company alone here (9), the group filed (12.011)",yes,25.1
+1 basis,DIFFNKG,2026-03,"company alone here (12), the group filed (15.97)",yes,24.9
+1 basis,DIFFNKG,2026-06,"company alone here (10), the group filed (16.677)",yes,40.0
+1 basis,DIFFNKG,2026-09,"company alone here (15), the group filed (12.753)",yes,17.6
+1 basis,FOSECOIND,2026-03,"company alone here (24), the group filed (33.4869)",yes,28.3
+1 basis,FOSECOIND,2026-06,"company alone here (23), the group filed (36.3998)",yes,36.8
+1 basis,FOSECOIND,2026-09,"company alone here (33), the group filed (40.1881)",yes,17.9
+1 basis,GUJTHEM,2026-09,"company alone here (8.47), the group filed (-13.8433)",yes,161.2
+1 basis,HIRECT,2026-03,"company alone here (16), the group filed (-1.589)",yes,1106.9
+1 basis,HIRECT,2026-06,"company alone here (15), the group filed (6.501)",yes,130.7
+1 basis,HIRECT,2026-09,"company alone here (15), the group filed (2.87)",yes,422.6
+1 basis,MANORAMA,2026-03,"company alone here (60), the group filed (52.4589)",yes,14.4
+1 basis,PITTIENG,2025-03,"company alone here (30), the group filed (36.1371)",yes,17.0
+1 basis,PITTIENG,2025-06,"company alone here (18), the group filed (22.8824)",yes,21.3
+1 basis,PITTIENG,2025-12,"company alone here (22), the group filed (28.2175)",yes,22.0
+1 basis,PITTIENG,2026-03,"company alone here (23), the group filed (26.6134)",yes,13.6
+1 basis,RPGLIFE,2026-09,"company alone here (23), the group filed (28.22)",yes,18.5
+1 basis,SHUKRAMED,2026-09,"company alone here (16), the group filed (12.7119)",yes,25.9
+1 basis,SPECTRUM,2026-03,"company alone here (20), the group filed (26.4631)",yes,24.4
+1 basis,UGROCAP,2025-12,"company alone here (6), the group filed (46.2651)",yes,87.0
+1 basis,UGROCAP,2026-03,"company alone here (30), the group filed (51.1074)",yes,41.3
+1 basis,UGROCAP,2026-06,"company alone here (61), the group filed (67.8689)",yes,10.1
+1 basis,UGROCAP,2026-09,"company alone here (37), the group filed (50.7415)",yes,27.1
+1 basis,VEDPOWER,2026-09,"company alone here (51), the group filed (-340)",yes,115.0
+1 basis,VIKRAN,2026-06,"company alone here (17.51), the group filed (3.99)",yes,338.8
+1 basis,VIKRAN,2026-09,"company alone here (7.87), the group filed (2.75)",yes,186.2
+1 basis,VINCOFE,2025-06,"company alone here (3), the group filed (14.2344)",yes,78.9
+1 basis,VINCOFE,2026-03,"company alone here (4), the group filed (21.0123)",yes,81.0
+2 net profit,ABCAPITAL,2026-03,"apart: 1047 here, 1164.72 filed",yes,10.1
+2 net profit,ABREL,2026-03,"apart: 5 here, -110.31 filed",yes,104.5
+2 net profit,ADANIENT,2025-03,"apart: 4015 here, 1382.17 filed",yes,190.5
+2 net profit,AEGISVOPAK,2025-03,"apart: 64 here, 41.3388 filed",yes,54.8
+2 net profit,AEGISVOPAK,2025-06,"apart: 79 here, 47.7177 filed",yes,65.6
+2 net profit,AEGISVOPAK,2025-09,"apart: 100 here, 53.9392 filed",yes,85.4
+2 net profit,AEGISVOPAK,2025-12,"apart: 89 here, 61.5137 filed",yes,44.7
+2 net profit,AJMERA,2025-03,"a little apart: 24 here, 25.28 filed",no,5.1
+2 net profit,ALLCARGO,2025-03,"apart: 25 here, -3.16 filed",yes,891.1
+2 net profit,ALLCARGO,2025-06,"apart: -9 here, -98.96 filed",yes,90.9
+2 net profit,ALLCARGO,2025-09,"the filing holds more than the quarter: 9 here, -2 filed",no,550.0
+2 net profit,ALLCARGO,2025-12,"apart: 2 here, 0 filed",yes,200000000000.0
+2 net profit,AMBUJACEM,2025-03,"a little apart: 1351 here, 1282.24 filed",no,5.4
+2 net profit,AMBUJACEM,2025-06,"a little apart: 1041 here, 969.66 filed",no,7.4
+2 net profit,AMBUJACEM,2025-09,"a little apart: 2336 here, 2302.28 filed",no,1.5
+2 net profit,AMBUJACEM,2025-12,"a little apart: 403 here, 366.97 filed",no,9.8
+2 net profit,ATLANTAELE,2025-09,"the filing holds more than the quarter: 25 here, 56.2365 filed",no,55.5
+2 net profit,BAJEL,2026-03,"a little apart: 15.71 here, 14.1402 filed",no,11.1
+2 net profit,BALMLAWRIE,2025-09,"apart: 55 here, 38.4718 filed",yes,43.0
+2 net profit,BANKBARODA,2026-03,"a little apart: 5872 here, 5647.96 filed",no,4.0
+2 net profit,BETA,2025-03,"the filing holds more than the quarter: 9 here, 17.9821 filed",no,50.0
+2 net profit,BETA,2025-09,"the filing holds more than the quarter: 12 here, 23.9165 filed",no,49.8
+2 net profit,BGRENERGY,2026-06,"apart: -52 here, -223.29 filed",yes,76.7
+2 net profit,BHARATRAS,2025-09,"a little apart: 28 here, 24.44 filed",no,14.6
+2 net profit,BOSCHLTD,2025-09,"apart: 708 here, 554.5 filed",yes,27.7
+2 net profit,BOSCHLTD,2026-06,"apart: 814 here, 706.1 filed",yes,15.3
+2 net profit,COALINDIA,2025-09,"a little apart: 4167 here, 4262.64 filed",no,2.2
+2 net profit,COHANCE,2025-03,"apart: 117.15 here, 38.73 filed",yes,202.5
+2 net profit,CRAMC,2025-09,"the filing holds more than the quarter: 49 here, 109.69 filed",no,55.3
+2 net profit,DALMIASUG,2025-03,"a little apart: 199 here, 206.32 filed",no,3.5
+2 net profit,DIACABS,2025-06,"apart: 16 here, 20.1068 filed",yes,20.4
+2 net profit,DIACABS,2025-09,"apart: 24 here, 27.7278 filed",yes,13.4
+2 net profit,DIACABS,2026-03,"a little apart: 57 here, 60.6148 filed",no,6.0
+2 net profit,DVL,2025-03,"apart: -87 here, -42.1241 filed",yes,106.5
+2 net profit,EMIL,2025-03,"apart: 27 here, 31.464 filed",yes,14.2
+2 net profit,FISCHER,2026-03,"apart: -12.44 here, -7.1193 filed",yes,74.7
+2 net profit,FLUOROCHEM,2025-06,"a little apart: 182 here, 184 filed",no,1.1
+2 net profit,FLUOROCHEM,2026-03,"a little apart: 100 here, 109 filed",no,8.3
+2 net profit,GABRIEL,2025-06,"apart: 105 here, 61.972 filed",yes,69.4
+2 net profit,GABRIEL,2025-09,"apart: 107 here, 69.028 filed",yes,55.0
+2 net profit,GABRIEL,2026-03,"apart: 119 here, 66.498 filed",yes,79.0
+2 net profit,GHCL,2025-03,"a little apart: 153 here, 150.27 filed",no,1.8
+2 net profit,GHCL,2026-03,"a little apart: 120 here, 115.64 filed",no,3.8
+2 net profit,GKENERGY,2025-12,"a little apart: 59 here, 60.818 filed",no,3.0
+2 net profit,GLASSWALL,2026-09,"apart: 29 here, 45.902 filed",yes,36.8
+2 net profit,GLOBUSSPR,2025-03,"the filing holds more than the quarter: 5 here, 6.2993 filed",no,20.6
+2 net profit,GMMPFAUDLR,2025-09,"a little apart: 38 here, 39.38 filed",no,3.5
+2 net profit,GMMPFAUDLR,2025-12,"a little apart: -11 here, -8.89 filed",no,23.7
+2 net profit,GRASIM,2026-03,"a little apart: 3684 here, 3802.23 filed",no,3.1
+2 net profit,GUJENERGY,2025-06,"apart: 547 here, 327.64 filed",yes,67.0
+2 net profit,GUJENERGY,2025-09,"apart: 389 here, 279.81 filed",yes,39.0
+2 net profit,HATSUN,2025-06,"a little apart: 148 here, 135.19 filed",no,9.5
+2 net profit,HBLENGINE,2025-09,"the filing holds more than the quarter: 387 here, 530.54 filed",no,27.1
+2 net profit,HDFCBANK,2025-03,"a little apart: 19285 here, 18834.9 filed",no,2.4
+2 net profit,HEGAM,2025-09,"apart: 193 here, 143.33 filed",yes,34.7
+2 net profit,HEGAM,2026-06,"apart: 155 here, 122.34 filed",yes,26.7
+2 net profit,HEROMOTORS,2026-06,"apart: 10 here, 23.4048 filed",yes,57.3
+2 net profit,HIRECT,2025-12,"a little apart: 14 here, 12.697 filed",no,10.3
+2 net profit,HNDFDS,2025-09,"a little apart: 38 here, 35.23 filed",no,7.9
+2 net profit,HNDFDS,2025-12,"a little apart: 39 here, 36.12 filed",no,8.0
+2 net profit,IBULLSLTD,2025-03,"apart: -164 here, -51.78 filed",yes,216.7
+2 net profit,ICIL,2025-03,"apart: 21 here, 11.2021 filed",yes,87.5
+2 net profit,IMPAL,2026-06,"the filing has another unit: 22 here, 0.217 filed",no,10038.2
+2 net profit,INDIAGLYCO,2026-06,"apart: 33 here, 96.83 filed",yes,65.9
+2 net profit,INDIASHLTR,2026-03,"a little apart: 140 here, 137.588 filed",no,1.8
+2 net profit,INNOVACAP,2026-03,"a little apart: 38 here, 40.349 filed",no,5.8
+2 net profit,ISGEC,2025-03,"apart: 98 here, 77.96 filed",yes,25.7
+2 net profit,ISGEC,2025-06,"apart: 13 here, 58.63 filed",yes,77.8
+2 net profit,J&KBANK,2026-09,"the filing holds more than the quarter: 553 here, 972.62 filed",no,43.1
+2 net profit,JKLAKSHMI,2025-03,"a little apart: 175 here, 193.17 filed",no,9.4
+2 net profit,JKPAPER,2025-03,"a little apart: 67 here, 77.18 filed",no,13.2
+2 net profit,JKPAPER,2025-06,"a little apart: 84 here, 85.44 filed",no,1.7
+2 net profit,JKPAPER,2025-12,"a little apart: 24 here, 27.53 filed",no,12.8
+2 net profit,JSLL,2025-03,"apart: 25 here, 43.8498 filed",yes,43.0
+2 net profit,KAYNES,2025-09,"a little apart: 116 here, 121.413 filed",no,4.5
+2 net profit,KAYNES,2026-06,"apart: 45 here, 56.426 filed",yes,20.2
+2 net profit,KIRLOSIND,2025-06,"apart: 238 here, 95.48 filed",yes,149.3
+2 net profit,KIRLOSIND,2025-09,"a little apart: 101 here, 98.49 filed",no,2.5
+2 net profit,KIRLOSIND,2026-03,"apart: 126 here, 112.93 filed",yes,11.6
+2 net profit,KRISHNADEF,2025-03,"the filing holds more than the quarter: 7 here, 11.4115 filed",no,38.7
+2 net profit,KRISHNADEF,2025-09,"the filing holds more than the quarter: 9 here, 18.3779 filed",no,51.0
+2 net profit,KRISHNAGVK,2025-09,"a little apart: 28 here, 26.55 filed",no,5.5
+2 net profit,LLOYDSME,2025-09,"a little apart: 551 here, 567.39 filed",no,2.9
+2 net profit,MANORAMA,2025-03,"a little apart: 42 here, 40.0414 filed",no,4.9
+2 net profit,MANORAMA,2025-06,"a little apart: 51 here, 46.9448 filed",no,8.6
+2 net profit,MANORAMA,2025-09,"a little apart: 55 here, 53.2425 filed",no,3.3
+2 net profit,MANORAMA,2025-12,"a little apart: 68 here, 72.2716 filed",no,5.9
+2 net profit,MANORAMA,2026-06,"a little apart: 82 here, 78.6582 filed",no,4.2
+2 net profit,MANORAMA,2026-09,"a little apart: 88 here, 80.8088 filed",no,8.9
+2 net profit,MARATHON,2025-03,"apart: 54 here, 40.9773 filed",yes,31.8
+2 net profit,MARKSANS,2025-03,"the filing has another unit: 91 here, 9.0726 filed",no,903.0
+2 net profit,METROBRAND,2025-09,"the filing has another unit: 69 here, 0.6898 filed",no,9902.9
+2 net profit,MMFL,2025-09,"a little apart: 18 here, 16.5741 filed",no,8.6
+2 net profit,MMFL,2026-06,"a little apart: 89 here, 90.4244 filed",no,1.6
+2 net profit,MWL,2025-03,"the filing holds more than the quarter: 8 here, 16.5566 filed",no,51.7
+2 net profit,NAVNETEDUL,2026-03,"the filing has another unit: 39 here, 0.39 filed",no,9900.0
+2 net profit,NESTLEIND,2025-03,"a little apart: 885 here, 873.46 filed",no,1.3
+2 net profit,NESTLEIND,2025-06,"a little apart: 659 here, 646.59 filed",no,1.9
+2 net profit,NESTLEIND,2025-09,"a little apart: 753 here, 743.17 filed",no,1.3
+2 net profit,NESTLEIND,2025-12,"a little apart: 1018 here, 998.42 filed",no,2.0
+2 net profit,NESTLEIND,2026-06,"a little apart: 975 here, 958.68 filed",no,1.7
+2 net profit,NESTLEIND,2026-09,"a little apart: 1027 here, 1009.61 filed",no,1.7
+2 net profit,NIITMTS,2025-03,"another quarter's figure: 49 here, 22.624 filed",yes,116.6
+2 net profit,NMDC,2025-03,"a little apart: 1477 here, 1496.16 filed",no,1.3
+2 net profit,ONGC,2025-03,"a little apart: 8965 here, 8856.33 filed",no,1.2
+2 net profit,ORCHPHARMA,2025-06,"the filing holds more than the quarter: -6 here, 14.9106 filed",no,140.2
+2 net profit,ORCHPHARMA,2025-09,"the filing holds more than the quarter: -1 here, -5.7236 filed",no,82.5
+2 net profit,PARADEEP,2025-03,"a little apart: 172 here, 160.03 filed",no,7.5
+2 net profit,PARADEEP,2025-06,"apart: 317 here, 255.85 filed",yes,23.9
+2 net profit,PWL,2026-09,"apart: 162 here, 143.63 filed",yes,12.8
+2 net profit,RAJESHEXPO,2026-06,"apart: 47 here, 12.409 filed",yes,278.8
+2 net profit,RAMKY,2025-03,"apart: -12 here, -3.3 filed",yes,263.6
+2 net profit,RELTD,2026-03,"apart: 13 here, 11.104 filed",yes,17.1
+2 net profit,RGL,2026-09,"a little apart: 26 here, 23.5584 filed",no,10.4
+2 net profit,RISHABH,2025-09,"the filing holds more than the quarter: 22 here, 41.712 filed",no,47.3
+2 net profit,SAATVIKGL,2025-12,"a little apart: 97 here, 98.72 filed",no,1.7
+2 net profit,SAMBHV,2026-03,"a little apart: 56 here, 53.312 filed",no,5.0
+2 net profit,SBC,2025-09,"the filing holds more than the quarter: 8 here, 11.3659 filed",no,29.6
+2 net profit,SBC,2026-03,"apart: 6 here, 8.2154 filed",yes,27.0
+2 net profit,SFL,2025-03,"apart: 13 here, 22.18 filed",yes,41.4
+2 net profit,SIGMAADV,2025-03,"apart: 9 here, -4.7584 filed",yes,289.1
+2 net profit,SIGMAADV,2025-09,"apart: 4 here, 0.5594 filed",yes,615.1
+2 net profit,SWANDEF,2025-09,"apart: -1 here, -19.86 filed",yes,95.0
+2 net profit,SWARAJ,2025-03,"the filing holds more than the quarter: 18 here, 23.5751 filed",no,23.6
+2 net profit,SWARAJ,2025-09,"the filing holds more than the quarter: 9 here, 17.9058 filed",no,49.7
+2 net profit,SYMPHONY,2025-09,"a little apart: 17 here, 19 filed",no,10.5
+2 net profit,TIMKEN,2025-12,"a little apart: 50 here, 54.556 filed",no,8.4
+2 net profit,TIMKEN,2026-03,"a little apart: 155 here, 158.305 filed",no,2.1
+2 net profit,TIMKEN,2026-06,"a little apart: 115 here, 119.659 filed",no,3.9
+2 net profit,TIMKEN,2026-09,"a little apart: 116 here, 120.895 filed",no,4.0
+2 net profit,TITAGARH,2025-03,"apart: -124 here, 64.45 filed",yes,292.4
+2 net profit,TITAGARH,2025-12,"a little apart: 45 here, 48.15 filed",no,6.5
+2 net profit,TRUALT,2026-03,"another quarter's figure: 69 here, 60.9497 filed",yes,13.2
+2 net profit,UDS,2025-09,"the filing holds more than the quarter: 20 here, 48.794 filed",no,59.0
+2 net profit,VAML,2026-03,"apart: 4958 here, -0.013 filed",yes,38138561.5
+2 net profit,VBL,2025-09,"a little apart: 732 here, 745.192 filed",no,1.8
+2 net profit,VEDPOWER,2026-03,"apart: 133 here, 0 filed",yes,13300000000000.0
+2 net profit,VEDPOWER,2026-06,"a little apart: -449 here, -423 filed",no,6.1
+2 net profit,VENKEYS,2026-03,"a little apart: 101 here, 96.72 filed",no,4.4
+2 net profit,VIDYAWIRES,2025-09,"the filing holds more than the quarter: 10 here, 22.622 filed",no,55.8
+2 net profit,VINCOFE,2025-03,"the filing has another unit: 2 here, 15.6413 filed",no,87.2
+2 net profit,VINCOFE,2025-12,"the filing holds more than the quarter: 3 here, 19.1139 filed",no,84.3
+2 net profit,VINDHYATEL,2025-06,"a little apart: 62 here, 58.621 filed",no,5.8
+2 net profit,VINDHYATEL,2025-09,"a little apart: 62 here, 59.1231 filed",no,4.9
+2 net profit,VINDHYATEL,2026-03,"a little apart: 102 here, 103.471 filed",no,1.4
+2 net profit,VISL,2026-03,"apart: -1939 here, -0.0045 filed",yes,43088788.9
+2 net profit,VIYASH,2025-06,"apart: 37 here, 17.57 filed",yes,110.6
+2 net profit,VIYASH,2025-09,"apart: 73 here, 19.6 filed",yes,272.4
+2 net profit,VOGL,2026-03,"apart: -479 here, -49.88 filed",yes,860.3
+2 net profit,ZYDUSLIFE,2026-06,"a little apart: 1011 here, 990.2 filed",no,2.1
+3 splits,ACMESOLAR,2024-10,"our number of shares becomes 5.79 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,AEQUS,2025-01,"our number of shares becomes 1.37 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,AFCONS,2024-01,"our number of shares becomes 4.73 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,AHCL,2025-01,"our number of shares becomes 2.49 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,ALGOQUANT,2026-01,"our number of shares becomes 18 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,ALLTIME,2025-01,"our number of shares becomes 50 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,AMAGI,2025-01,"our number of shares becomes 36 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,AMAGI,2026-01,"our number of shares becomes 6.33 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,ARKADE,2024-01,"our number of shares becomes 76 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,ATHERENERG,2025-01,"our number of shares becomes 2.62e+03 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,AUGMONT,2026-07,"our number of shares becomes 10.2 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,AVANTEL,2024-01,"our number of shares becomes 15 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,AVL,2024-10,"our number of shares becomes 10 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,AYE,2025-01,"our number of shares becomes 39.1 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,AZAD,2023-10,"our number of shares becomes 35.8 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,BALUFORGE,2024-01,"our number of shares becomes 1.23 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,BANSALWIRE,2024-01,"our number of shares becomes 14 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,BHARATSE,2025-01,"our number of shares becomes 2 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,BLACKBUCK,2024-10,"our number of shares becomes 1.72e+03 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,BLIL,2025-01,"our number of shares becomes 10 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,BLUECLOUDS,2024-01,"our number of shares becomes 3.75 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,BLUECLOUDS,2025-01,"our number of shares becomes 2 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,BLUESTONE,2025-07,"our number of shares becomes 4.29 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,BONDADA,2025-01,"our number of shares becomes 5.08 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,CEIGALL,2024-01,"our number of shares becomes 2 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,CLEANMAX,2026-01,"our number of shares becomes 23.1 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,CPPLUS,2025-07,"our number of shares becomes 57.2 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,CYIENTDLM,2023-10,"our number of shares becomes 1.5 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,DECNGOLD,2026-01,"our number of shares becomes 1.26 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,DEEDEV,2024-01,"our number of shares becomes 5 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,DOLPHIN,2024-01,"our number of shares becomes 10 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,DOMS,2023-10,"our number of shares becomes 163 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,EFCIL,2024-01,"our number of shares becomes 7.29 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,EFCIL,2025-01,"our number of shares becomes 2 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,ELLEN,2025-01,"our number of shares becomes 20 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,EMMVEE,2025-10,"our number of shares becomes 64.2 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,ENTERO,2024-01,"our number of shares becomes 11.3 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,EPACKPEB,2025-01,"our number of shares becomes 20 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,EXICOM,2024-01,"our number of shares becomes 16.7 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,FRACTAL,2026-01,"our number of shares becomes 6.57 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,FRONTSP,2026-01,"our number of shares becomes 3 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,GALAPREC,2024-01,"our number of shares becomes 4 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,GKSL,2025-10,"our number of shares becomes 394 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,GLASSWALL,2026-07,"our number of shares becomes 5.79 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,GMRAIRPORT,2024-07,"our number of shares becomes 1.75 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,GRANDOAK,2025-01,"our number of shares becomes 139 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,GRAUWEIL,2024-04,"our number of shares becomes 2 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,GROWW,2025-10,"our number of shares becomes 3.38 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,GUJTHEM,2024-01,"our number of shares becomes 5 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,GUJTHEM,2025-01,"our number of shares becomes 1.5 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,GYFTR,2026-01,"our number of shares becomes 6.11 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,HONASA,2023-10,"our number of shares becomes 2.36 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,IDEAFORGE,2023-10,"our number of shares becomes 1.98 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,IGIL,2024-10,"our number of shares becomes 1.09e+03 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,INA,2025-01,"our number of shares becomes 10.6 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,INDIASHLTR,2023-10,"our number of shares becomes 2.45 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,INVPRECQ,2026-01,"our number of shares becomes 2 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,IVALUE,2025-01,"our number of shares becomes 10 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,JAINREC,2025-01,"our number of shares becomes 7.89 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,JGCHEM,2024-01,"our number of shares becomes 32.1 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,JLHL,2023-10,"our number of shares becomes 1.29 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,JNKINDIA,2024-01,"our number of shares becomes 5.04 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,JSFB,2024-01,"our number of shares becomes 1.9 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,JSWCEMENT,2025-07,"our number of shares becomes 1.38 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,JYOTICNC,2024-01,"our number of shares becomes 6.91 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,KALAMANDIR,2023-10,"our number of shares becomes 1.27 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,KALPATARU,2025-07,"our number of shares becomes 1.23 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,KAMAHOLD,2024-01,"our number of shares becomes 5 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,KHAZANCHI,2024-01,"our number of shares becomes 2.49 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,KIMS,2024-07,"our number of shares becomes 5 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,KPEL,2024-01,"our number of shares becomes 3 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,LASERPOWER,2026-07,"our number of shares becomes 220 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,LAXMIDENTL,2025-01,"our number of shares becomes 178 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,LENSKART,2025-01,"our number of shares becomes 10.1 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,LENSKART,2025-10,"our number of shares becomes 2.25 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,LOTUSDEV,2025-01,"our number of shares becomes 2.18 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,MASTERTR,2024-10,"our number of shares becomes 5.16 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,MCLOUD,2025-01,"our number of shares becomes 5 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,MEESHO,2025-10,"our number of shares becomes 57.6 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,MIDWESTLTD,2025-01,"our number of shares becomes 35 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,MIIL,2026-01,"our number of shares becomes 2 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,MOLBIO,2025-10,"our number of shares becomes 5 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,MONEYVIEW,2026-07,"our number of shares becomes 4.61 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,MUFIN,2023-10,"our number of shares becomes 3 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,NEPHROPLUS,2025-10,"our number of shares becomes 57.4 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,NORTHARC,2024-07,"our number of shares becomes 1.81 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,OLAELEC,2024-07,"our number of shares becomes 2.26 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,ORKLAINDIA,2025-10,"our number of shares becomes 10 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,OSWALPUMPS,2025-01,"our number of shares becomes 17 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,PANORAMA,2025-01,"our number of shares becomes 5.32 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,PANORAMA,2026-01,"our number of shares becomes 3.67 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,PAUSHAKLTD,2025-10,"our number of shares becomes 8 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,PIRAMALFIN,2025-10,"our number of shares becomes 0.00908 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,PNGSREVA,2026-01,"our number of shares becomes 6.52 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,POWERICA,2026-01,"our number of shares becomes 4.65 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,PRASOLCHEM,2025-10,"our number of shares becomes 33.2 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,PREMIERENE,2024-07,"our number of shares becomes 1.71 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,PWL,2025-01,"our number of shares becomes 36.4 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,PWL,2025-10,"our number of shares becomes 1.31 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,QUADFUTURE,2025-01,"our number of shares becomes 4 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,RATNAVEER,2023-10,"our number of shares becomes 1.4 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,RIR,2026-01,"our number of shares becomes 10.4 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,RPEL,2024-10,"our number of shares becomes 2 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SAATVIKGL,2025-07,"our number of shares becomes 37.6 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SAIPARENT,2026-01,"our number of shares becomes 6.18 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SAMHI,2023-10,"our number of shares becomes 2.56 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SANGHVIMOV,2024-07,"our number of shares becomes 2 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SAPPHIRE,2024-07,"our number of shares becomes 5.02 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SBFC,2023-10,"our number of shares becomes 1.2 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SBIFUNDS,2025-10,"our number of shares becomes 4.01 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SEIL,2025-01,"our number of shares becomes 10 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SENCO,2023-10,"our number of shares becomes 1.39 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SENORES,2024-01,"our number of shares becomes 3.11 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SETL,2025-01,"our number of shares becomes 12.6 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SGFIN,2024-01,"our number of shares becomes 1.33 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SGMART,2024-01,"our number of shares becomes 112 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SHADOWFAX,2025-01,"our number of shares becomes 658 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SHADOWFAX,2026-01,"our number of shares becomes 3.84 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SHANTIGOLD,2025-01,"our number of shares becomes 6 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SHILCTECH,2024-01,"our number of shares becomes 2 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SHILCTECH,2025-04,"our number of shares becomes 1.5 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SHUKRAMED,2024-01,"our number of shares becomes 6.99 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SHUKRAMED,2025-01,"our number of shares becomes 40 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SIKA,2025-01,"our number of shares becomes 5 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SOLARA,2025-04,"our number of shares becomes 1.34 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SPORTKING,2024-07,"our number of shares becomes 10 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,STYL,2025-01,"our number of shares becomes 10 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,STYLEBAAZA,2024-01,"our number of shares becomes 2 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SUNRAKSHAK,2026-01,"our number of shares becomes 6.16 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SURAKSHA,2024-10,"our number of shares becomes 75.5 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SWARA,2025-10,"our number of shares becomes 19 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SWIGGY,2024-10,"our number of shares becomes 84.2 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SYMBIOTEC,2026-07,"our number of shares becomes 5.88 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,SYSTMTXC,2025-01,"our number of shares becomes 10.5 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,TAALTECH,2026-07,"our number of shares becomes 5 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,TANFACIND,2026-01,"our number of shares becomes 2 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,TINNARUBR,2024-01,"our number of shares becomes 2 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,TRAVELFOOD,2025-07,"our number of shares becomes 34 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,UEL,2024-01,"our number of shares becomes 0.526 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,URBANCO,2025-07,"our number of shares becomes 2.93 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,UTKARSHBNK,2023-10,"our number of shares becomes 1.23 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,VBL,2024-07,"our number of shares becomes 2.5 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,VENTIVE,2024-10,"our number of shares becomes 22.4 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,VIKRAMSOLR,2025-01,"our number of shares becomes 1.22 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,VINCOFE,2024-01,"our number of shares becomes 1.5 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,WAAREERTL,2024-01,"our number of shares becomes 5 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,WAKEFIT,2025-10,"our number of shares becomes 31.6 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,WEWORK,2025-01,"our number of shares becomes 2.45 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,WPIL,2025-01,"our number of shares becomes 10 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,YATHARTH,2023-10,"our number of shares becomes 1.31 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,YATRA,2023-10,"our number of shares becomes 1.4 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+3 splits,ZAGGLE,2023-10,"our number of shares becomes 678 times as many, profit over profit per share does not: restated, the day is not in our lists",no,
+4 shares,ACLGATI,2023-09,-0.15 a share here; -3.79 crore over 13.01 crore shares is -0.29,yes,48.5
+4 shares,ACLGATI,2024-03,-0.28 a share here; -6.17 crore over 13.01 crore shares is -0.47,yes,40.9
+4 shares,ACLGATI,2024-06,-0.05 a share here; -2.17 crore over 13.01 crore shares is -0.17,yes,70.0
+4 shares,ACLGATI,2024-09,0.02 a share here; -1.3 crore over 14.7 crore shares is -0.09,yes,122.6
+4 shares,ACLGATI,2024-12,0.11 a share here; 0.64 crore over 14.7 crore shares is 0.04,yes,152.7
+4 shares,ACLGATI,2025-06,0.25 a share here; 1.22 crore over 14.7 crore shares is 0.08,yes,201.3
+4 shares,ADANIENT,2025-06,7.44 a share here; 734.41 crore over 119.1 crore shares is 6.17,yes,20.6
+4 shares,ADANIENT,2026-03,-0.81 a share here; -220.71 crore over 129.3 crore shares is -1.71,yes,52.6
+4 shares,ALGOQUANT,2023-12,0.35 a share here; 7.51 crore over 14.46 crore shares is 0.52,yes,32.6
+4 shares,ALGOQUANT,2024-03,0.3 a share here; 6.44 crore over 14.46 crore shares is 0.45,yes,32.6
+4 shares,ALGOQUANT,2024-06,0.65 a share here; 14.01 crore over 14.46 crore shares is 0.97,yes,32.9
+4 shares,ALGOQUANT,2024-09,0.57 a share here; 12.28 crore over 14.46 crore shares is 0.85,yes,32.9
+4 shares,AMBUJACEM,2025-03,4.16 a share here; 946.17 crore over 246.3 crore shares is 3.84,yes,8.3
+4 shares,AMBUJACEM,2025-06,3.53 a share here; 787.88 crore over 246.3 crore shares is 3.20,yes,10.4
+4 shares,AMBUJACEM,2025-12,0.97 a share here; 203.7 crore over 247.2 crore shares is 0.82,yes,17.7
+4 shares,ARSSBL,2024-06,4.9 a share here; 31 crore over 2.016 crore shares is 15.38,yes,68.1
+4 shares,ARSSBL,2024-09,5.3 a share here; 33 crore over 2.016 crore shares is 16.37,yes,67.6
+4 shares,ARSSBL,2024-12,3.45 a share here; 22 crore over 2.016 crore shares is 10.91,yes,68.4
+4 shares,ASHIKAG,2026-06,13.7 a share here; 101 crore over 4.472 crore shares is 22.58,yes,39.3
+4 shares,AURUM,2025-09,-1.19 a share here; -8.56 crore over 7.661 crore shares is -1.12,yes,6.5
+4 shares,AURUM,2026-03,2.31 a share here; 3.59 crore over 7.666 crore shares is 0.47,yes,393.3
+4 shares,AURUM,2026-06,6.33 a share here; 45.57 crore over 7.674 crore shares is 5.94,yes,6.6
+4 shares,BELDING,2025-12,-0.84 a share here; -1.22 crore over 0.174 crore shares is -7.01,yes,88.0
+4 shares,BLUECLOUDS,2025-12,0.25 a share here; 19 crore over 43.63 crore shares is 0.44,yes,42.6
+4 shares,BLUECLOUDS,2026-03,0.16 a share here; 12 crore over 43.63 crore shares is 0.28,yes,41.8
+4 shares,BLUECLOUDS,2026-06,0.19 a share here; 18 crore over 43.63 crore shares is 0.41,yes,53.9
+4 shares,BLUESTONE,2025-06,-2.55 a share here; -34.52 crore over 15.13 crore shares is -2.28,yes,11.8
+4 shares,BONFIG,2025-09,3.35 a share here; 63 crore over 12.53 crore shares is 5.03,yes,33.4
+4 shares,BONFIG,2026-06,3.99 a share here; 75 crore over 12.53 crore shares is 5.98,yes,33.3
+4 shares,BONFIG,2026-09,4.63 a share here; 87 crore over 12.53 crore shares is 6.94,yes,33.3
+4 shares,CCAVENUE,2025-03,1.57 a share here; 49.1 crore over 27.89 crore shares is 1.76,yes,10.8
+4 shares,CCAVENUE,2025-06,1.96 a share here; 61.25 crore over 27.89 crore shares is 2.20,yes,10.7
+4 shares,CLEANMAX,2025-12,2.62 a share here; 27.649 crore over 11.71 crore shares is 2.36,yes,10.9
+4 shares,CORDELIA,2026-06,0.31 a share here; 22.773 crore over 64.68 crore shares is 0.35,yes,12.0
+4 shares,CRYSTALCP,2026-09,3.76 a share here; 56.439 crore over 13.46 crore shares is 4.19,yes,10.3
+4 shares,DBL,2025-06,14.1 a share here; 228.974 crore over 14.62 crore shares is 15.66,yes,10.0
+4 shares,DECNGOLD,2025-03,0.88 a share here; 11.82 crore over 19.79 crore shares is 0.60,yes,47.3
+4 shares,DECNGOLD,2026-09,0.11 a share here; -0.55 crore over 20.1 crore shares is -0.03,yes,501.9
+4 shares,DIACABS,2023-12,-0.1 a share here; -5 crore over 2.697 crore shares is -1.85,yes,94.6
+4 shares,EPL,2024-03,0.7 a share here; 15 crore over 31.83 crore shares is 0.47,yes,48.5
+4 shares,FIBE,2026-09,6.64 a share here; 225 crore over 0.003856 crore shares is 58344.57,yes,100.0
+4 shares,FUSION,2025-12,1.35 a share here; 14 crore over 16.21 crore shares is 0.86,yes,56.3
+4 shares,GCSL,2026-03,2.07 a share here; 7.1864 crore over 2.416 crore shares is 2.97,yes,30.4
+4 shares,GKSL,2025-09,0.47 a share here; 2.6687 crore over 7.884 crore shares is 0.34,yes,38.9
+4 shares,GRANDOAK,2024-06,0.05 a share here; 0.02 crore over 51.89 crore shares is 0.00,yes,12872.1
+4 shares,HEXT,2024-06,4.53 a share here; 275 crore over 30.34 crore shares is 9.06,yes,50.0
+4 shares,HEXT,2024-09,4.98 a share here; 300 crore over 30.34 crore shares is 9.89,yes,49.6
+4 shares,HMAAGRO,2023-09,0.19 a share here; 6 crore over 47.51 crore shares is 0.13,yes,50.5
+4 shares,IBULLSLTD,2025-06,0.04 a share here; -2 crore over 10.04 crore shares is -0.20,yes,120.1
+4 shares,ICICIAMC,2025-03,39.19 a share here; 692 crore over 1.765 crore shares is 392.02,yes,90.0
+4 shares,ICICIAMC,2025-06,44.39 a share here; 784 crore over 1.765 crore shares is 444.14,yes,90.0
+4 shares,ICICIAMC,2025-09,47.47 a share here; 838 crore over 1.765 crore shares is 474.73,yes,90.0
+4 shares,IGLSPIRITS,2026-09,9.13 a share here; 61 crore over 0.002 crore shares is 30500.00,yes,100.0
+4 shares,INDIQUBE,2025-06,-2.01 a share here; -36.76 crore over 13.02 crore shares is -2.82,yes,28.8
+4 shares,INOXWIND,2025-06,0.64 a share here; 105.86 crore over 132.3 crore shares is 0.80,yes,20.0
+4 shares,ISGEC,2025-03,12.4 a share here; 71.11 crore over 7.353 crore shares is 9.67,yes,28.2
+4 shares,ISGEC,2025-06,0.94 a share here; 52.25 crore over 7.353 crore shares is 7.11,yes,86.8
+4 shares,JAYKAY,2023-09,0.23 a share here; 3.24 crore over 8.047 crore shares is 0.40,yes,42.9
+4 shares,JAYKAY,2024-12,0.41 a share here; 5.39 crore over 8.047 crore shares is 0.67,yes,38.8
+4 shares,JAYKAY,2026-03,13.98 a share here; 211.323 crore over 14.1 crore shares is 14.99,yes,6.7
+4 shares,JSWCEMENT,2025-06,-10.81 a share here; -1356.17 crore over 136.3 crore shares is -9.95,yes,8.7
+4 shares,KALPATARU,2025-03,0.84 a share here; 14.05 crore over 20.59 crore shares is 0.68,yes,23.1
+4 shares,LASERPOWER,2026-06,1.8 a share here; 20.7324 crore over 14.04 crore shares is 1.48,yes,21.9
+4 shares,LLOYDSENGG,2025-12,0.52 a share here; 0.4 crore over 147.4 crore shares is 0.00,yes,19064.6
+4 shares,LLOYDSENT,2025-09,0.17 a share here; -590.93 crore over 152.7 crore shares is -3.87,yes,104.4
+4 shares,LLOYDSENT,2025-12,-0.06 a share here; 113.09 crore over 152.7 crore shares is 0.74,yes,108.1
+4 shares,MMWL,2026-06,0.02 a share here; 3.58 crore over 113.3 crore shares is 0.03,yes,36.7
+4 shares,MPIMANIPAL,2026-06,3.49 a share here; 77.702 crore over 20.68 crore shares is 3.76,yes,7.1
+4 shares,NAZARA,2025-03,0.18 a share here; 15.86 crore over 35.05 crore shares is 0.45,yes,60.2
+4 shares,NAZARA,2025-06,1.85 a share here; 53.46 crore over 37.05 crore shares is 1.44,yes,28.2
+4 shares,PANORAMA,2023-09,0.14 a share here; 6.11 crore over 24.3 crore shares is 0.25,yes,44.3
+4 shares,PANORAMA,2023-12,0.16 a share here; 2.29 crore over 24.3 crore shares is 0.09,yes,69.8
+4 shares,PANORAMA,2024-06,0.15 a share here; 2.4 crore over 26.05 crore shares is 0.09,yes,62.8
+4 shares,PANORAMA,2024-12,0.09 a share here; 1.3 crore over 26.05 crore shares is 0.05,yes,80.4
+4 shares,PANORAMA,2025-06,0.21 a share here; 3.5 crore over 26.05 crore shares is 0.13,yes,56.3
+4 shares,PANORAMA,2025-09,0.08 a share here; 0.84 crore over 26.05 crore shares is 0.03,yes,148.1
+4 shares,PANORAMA,2025-12,-0.02 a share here; -1.52 crore over 26.05 crore shares is -0.06,yes,65.7
+4 shares,PIRAMALFIN,2023-12,-0.6 a share here; -1282 crore over 0.2847 crore shares is -4502.96,yes,100.0
+4 shares,PIRAMALFIN,2024-03,-0.32 a share here; -752 crore over 0.2847 crore shares is -2641.36,yes,100.0
+4 shares,PIRAMALFIN,2024-09,0.07 a share here; 163 crore over 0.2847 crore shares is 572.53,yes,100.0
+4 shares,PIRAMALFIN,2024-12,0.02 a share here; 39 crore over 0.2847 crore shares is 136.99,yes,100.0
+4 shares,PIRAMALFIN,2025-03,0.04 a share here; 102 crore over 22.67 crore shares is 4.50,yes,99.1
+4 shares,PIRAMALFIN,2025-06,0.11 a share here; 276 crore over 22.67 crore shares is 12.18,yes,99.1
+4 shares,PNGSREVA,2025-03,2.17 a share here; 5 crore over 3.17 crore shares is 1.58,yes,37.6
+4 shares,PNGSREVA,2025-06,3.41 a share here; 7 crore over 3.17 crore shares is 2.21,yes,54.4
+4 shares,PNGSREVA,2025-09,5.8 a share here; 13 crore over 3.17 crore shares is 4.10,yes,41.4
+4 shares,PNGSREVA,2025-12,10.57 a share here; 23 crore over 3.17 crore shares is 7.26,yes,45.7
+4 shares,PRISMOYO,2026-06,0.23 a share here; 353 crore over 374.3 crore shares is 0.94,yes,75.6
+4 shares,RAMKY,2025-03,-1.94 a share here; -4.648 crore over 6.92 crore shares is -0.67,yes,188.8
+4 shares,SAIPARENT,2025-06,0.38 a share here; 1 crore over 4.418 crore shares is 0.23,yes,67.9
+4 shares,SAPPHIRE,2024-09,-0.1 a share here; -6.24 crore over 31.98 crore shares is -0.20,yes,48.7
+4 shares,SGMART,2023-09,1.12 a share here; 9 crore over 11.15 crore shares is 0.81,yes,38.8
+4 shares,SIGACHI,2025-03,0.35 a share here; 13.2665 crore over 33.34 crore shares is 0.40,yes,12.0
+4 shares,SOLARA,2024-06,-3.74 a share here; -13 crore over 4.808 crore shares is -2.70,yes,38.3
+4 shares,SOLARA,2025-03,-0.58 a share here; -2.1 crore over 4.815 crore shares is -0.44,yes,33.0
+4 shares,SUNDARMFIN,2024-03,24.11 a share here; 472 crore over 11.11 crore shares is 42.48,yes,43.2
+4 shares,SUNRAKSHAK,2023-12,1.09 a share here; 2.75 crore over 3.101 crore shares is 0.89,yes,22.9
+4 shares,TIL,2023-09,-5.51 a share here; -20.35 crore over 1.021 crore shares is -19.94,yes,72.4
+4 shares,TIL,2023-12,28.38 a share here; 104.71 crore over 1.021 crore shares is 102.58,yes,72.3
+4 shares,TMCINDIA,2026-06,-0.91 a share here; -6 crore over 0.00241 crore shares is -2489.94,yes,100.0
+4 shares,TMCINDIA,2026-09,4.33 a share here; 31 crore over 0.00241 crore shares is 12864.67,yes,100.0
+4 shares,TRAVELPLUS,2026-06,0.2 a share here; 2.97 crore over 4.114 crore shares is 0.72,yes,72.3
+4 shares,TRAVELPLUS,2026-09,0.39 a share here; 5.75 crore over 4.114 crore shares is 1.40,yes,72.1
+4 shares,TV18BRDCST,2023-09,-0.17 a share here; -65 crore over 171.4 crore shares is -0.38,yes,55.2
+4 shares,TV18BRDCST,2023-12,-0.07 a share here; -56 crore over 171.4 crore shares is -0.33,yes,78.6
+4 shares,TV18BRDCST,2024-03,-0.3 a share here; -137 crore over 171.4 crore shares is -0.80,yes,62.5
+4 shares,TV18BRDCST,2024-06,-0.29 a share here; -120 crore over 171.4 crore shares is -0.70,yes,58.6
+4 shares,UEL,2023-09,-0.05 a share here; -6.5 crore over 66.34 crore shares is -0.10,yes,49.0
+4 shares,UJINPHARMA,2025-09,1.67 a share here; 12 crore over 0.5 crore shares is 24.00,yes,93.0
+4 shares,UJINPHARMA,2026-06,4.01 a share here; 27 crore over 0.5 crore shares is 54.00,yes,92.6
+4 shares,UJINPHARMA,2026-09,4.39 a share here; 28.382 crore over 0.5 crore shares is 56.76,yes,92.3
+4 shares,UPL,2025-06,-1.12 a share here; -88 crore over 84.44 crore shares is -1.04,yes,7.5
+4 shares,VHLTD,2024-12,1.01 a share here; 7.29 crore over 11.46 crore shares is 0.64,yes,58.7
+4 shares,VIYASH,2025-06,1.27 a share here; 14.31 crore over 25.03 crore shares is 0.57,yes,122.1
+4 shares,VIYASH,2025-09,2.18 a share here; 14.74 crore over 25.17 crore shares is 0.59,yes,272.2
+4 shares,WPIL,2023-12,35.3 a share here; 535 crore over 9.767 crore shares is 54.78,yes,35.6
+4 shares,WPIL,2025-03,0.18 a share here; -24 crore over 9.767 crore shares is -2.46,yes,107.3
+4 shares,WPIL,2026-06,3.47 a share here; 59 crore over 9.767 crore shares is 6.04,yes,42.6
+4 shares,ZETWERK,2026-06,-4.9 a share here; -733 crore over 11.38 crore shares is -64.39,yes,92.4
+4 shares,ZETWERK,2026-09,-0.68 a share here; -102.818 crore over 11.38 crore shares is -9.03,yes,92.5
+5 missing,ABB,2023-09,"4 of 13 missing, before it was listed or after it ended",no,
+5 missing,ABLBL,2023-09,"7 of 13 missing, 4 of them in between",no,
+5 missing,ACLGATI,2025-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,AEGISVOPAK,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,AEQUS,2023-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,AEROPLANE,2023-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,AGARWALEYE,2023-09,"5 of 13 missing, 4 of them in between",no,
+5 missing,AGI,2023-09,"4 of 13 missing, before it was listed or after it ended",no,
+5 missing,AGL,2023-09,"10 of 13 missing, 3 of them in between",no,
+5 missing,AHCL,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,AJAXENGG,2023-09,"1 of 13 missing, before it was listed or after it ended",no,
+5 missing,ALLTIME,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,AMAGI,2023-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,ANJALILAB,2023-09,"12 of 13 missing, before it was listed or after it ended",no,
+5 missing,ANTHEM,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,ANUP,2023-12,"2 of 13 missing, 2 of them in between",no,
+5 missing,AONESTEELS,2023-09,"7 of 13 missing, 4 of them in between",no,
+5 missing,APOLLOPIPE,2023-09,"2 of 13 missing, before it was listed or after it ended",no,
+5 missing,APPLCONTNR,2023-09,"12 of 13 missing, before it was listed or after it ended",no,
+5 missing,ARCIL,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,ARDEE,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,ARIS,2023-09,"2 of 13 missing, before it was listed or after it ended",no,
+5 missing,ARMEE,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,ARSSBL,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,ASHIKAG,2023-09,"6 of 13 missing, before it was listed or after it ended",no,
+5 missing,ASIANHOTNR,2023-09,"6 of 13 missing, before it was listed or after it ended",no,
+5 missing,ATHERENERG,2023-09,"2 of 13 missing, before it was listed or after it ended",no,
+5 missing,ATLANTAELE,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,AUGMONT,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,AWFIS,2023-09,"3 of 13 missing, 3 of them in between",no,
+5 missing,AYE,2023-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,BAGMANE,2023-09,"11 of 13 missing, 4 of them in between",no,
+5 missing,BASF,2023-09,"1 of 13 missing, before it was listed or after it ended",no,
+5 missing,BELDING,2023-09,"6 of 13 missing, 1 of them in between",no,
+5 missing,BELRISE,2023-09,"2 of 13 missing, before it was listed or after it ended",no,
+5 missing,BETA,2023-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,BFUTILITIE,2025-03,"5 of 13 missing, 2 of them in between",no,
+5 missing,BHARATCOAL,2023-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,BLEL,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,BLSPOLY,2023-09,"10 of 13 missing, 2 of them in between",no,
+5 missing,BLUESTONE,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,BLUSPRING,2023-09,"7 of 13 missing, 3 of them in between",no,
+5 missing,BONDADA,2023-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,BONFIG,2023-09,"10 of 13 missing, 2 of them in between",no,
+5 missing,BRIGHOTEL,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,BUILDPRO,2023-09,"4 of 13 missing, before it was listed or after it ended",no,
+5 missing,CANHLIFE,2023-09,"4 of 13 missing, before it was listed or after it ended",no,
+5 missing,CAPILLARY,2023-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,CAPITALSFB,2023-09,"1 of 13 missing, 1 of them in between",no,
+5 missing,CARLINDIA,2023-09,"11 of 13 missing, 3 of them in between",no,
+5 missing,CARRARO,2023-09,"1 of 13 missing, before it was listed or after it ended",no,
+5 missing,CIGNITITEC,2026-03,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,CLEANMAX,2023-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,CMLL,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,CMPDI,2023-09,"6 of 13 missing, before it was listed or after it ended",no,
+5 missing,CMRGREEN,2023-09,"6 of 13 missing, before it was listed or after it ended",no,
+5 missing,CORDELIA,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,CORONA,2023-09,"4 of 13 missing, before it was listed or after it ended",no,
+5 missing,CPPLUS,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,CRAMC,2023-09,"4 of 13 missing, before it was listed or after it ended",no,
+5 missing,CRIZAC,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,CRYSTALCP,2023-09,"10 of 13 missing, 2 of them in between",no,
+5 missing,CUPID,2023-09,"1 of 13 missing, before it was listed or after it ended",no,
+5 missing,DEEPA,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,DHANI,2025-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,DHANUKA,2025-06,"3 of 13 missing, 3 of them in between",no,
+5 missing,DHOOTTRANS,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,DIAMONDYD,2023-09,"10 of 13 missing, 2 of them in between",no,
+5 missing,DIFFNKG,2023-09,"2 of 13 missing, before it was listed or after it ended",no,
+5 missing,EBGNG,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,EDELALTS,2023-09,"10 of 13 missing, 2 of them in between",no,
+5 missing,ELEVATE,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,ELLEN,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,EMMVEE,2023-09,"4 of 13 missing, before it was listed or after it ended",no,
+5 missing,ENRIN,2023-09,"7 of 13 missing, 5 of them in between",no,
+5 missing,EPACKPEB,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,ESDS,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,EUROPRATIK,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,FIBE,2023-09,"11 of 13 missing, 3 of them in between",no,
+5 missing,FIRSTCRY,2023-09,"4 of 13 missing, 4 of them in between",no,
+5 missing,FISCHER,2023-12,"1 of 13 missing, 1 of them in between",no,
+5 missing,FRACTAL,2023-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,FUSIONCX,2023-09,"10 of 13 missing, 2 of them in between",no,
+5 missing,GAJA,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,GCSL,2023-09,"1 of 13 missing, before it was listed or after it ended",no,
+5 missing,GKENERGY,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,GKSL,2023-09,"4 of 13 missing, before it was listed or after it ended",no,
+5 missing,GLASSWALL,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,GRANDOAK,2024-03,"1 of 13 missing, 1 of them in between",no,
+5 missing,GROWW,2023-09,"4 of 13 missing, before it was listed or after it ended",no,
+5 missing,GSPCROP,2023-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,GSPL,2026-03,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,GSPLTRANS,2023-09,"11 of 13 missing, 3 of them in between",no,
+5 missing,GUJVICTORY,2023-09,"12 of 13 missing, before it was listed or after it ended",no,
+5 missing,GYFTR,2025-06,"1 of 13 missing, 1 of them in between",no,
+5 missing,HDBFS,2023-09,"2 of 13 missing, before it was listed or after it ended",no,
+5 missing,HDFIRE,2023-09,"10 of 13 missing, 2 of them in between",no,
+5 missing,HEGRAPHITE,2023-09,"10 of 13 missing, 2 of them in between",no,
+5 missing,HEROMOTORS,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,HEXT,2023-09,"1 of 13 missing, before it was listed or after it ended",no,
+5 missing,HORIZONIND,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,HOTELPOLO,2023-09,"12 of 13 missing, before it was listed or after it ended",no,
+5 missing,HYUNDAI,2023-09,"3 of 13 missing, 3 of them in between",no,
+5 missing,ICICIAMC,2023-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,IDFC,2024-09,"9 of 13 missing, before it was listed or after it ended",no,
+5 missing,IGIL,2023-09,"3 of 13 missing, 2 of them in between",no,
+5 missing,IGLSPIRITS,2023-09,"10 of 13 missing, 2 of them in between",no,
+5 missing,IKS,2023-09,"1 of 13 missing, before it was listed or after it ended",no,
+5 missing,INA,2023-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,INCRDFIN,2023-09,"11 of 13 missing, 3 of them in between",no,
+5 missing,INDIQUBE,2023-09,"7 of 13 missing, 4 of them in between",no,
+5 missing,INDOMIM,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,INTEGRIS,2023-09,"9 of 13 missing, 2 of them in between",no,
+5 missing,ITCHOTELS,2023-09,"6 of 13 missing, 3 of them in between",no,
+5 missing,IVALUE,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,JAINREC,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,JBCHEPHARM,2026-06,"2 of 13 missing, before it was listed or after it ended",no,
+5 missing,JKSHAH,2023-09,"10 of 13 missing, 2 of them in between",no,
+5 missing,JNPR,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,JPASSOCIAT,2026-03,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,JPL,2023-09,"9 of 13 missing, 1 of them in between",no,
+5 missing,JSLL,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,JSWCEMENT,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,JUBLCPL,2023-09,"5 of 13 missing, 4 of them in between",no,
+5 missing,KALPATARU,2023-09,"2 of 13 missing, before it was listed or after it ended",no,
+5 missing,KANOHAR,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,KARAMTARA,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,KHAZANCHI,2023-09,"2 of 13 missing, 1 of them in between",no,
+5 missing,KIRLPNU,2023-09,"4 of 13 missing, 1 of them in between",no,
+5 missing,KISSHT,2023-09,"6 of 13 missing, before it was listed or after it ended",no,
+5 missing,KMEW,2023-09,"1 of 13 missing, before it was listed or after it ended",no,
+5 missing,KNACK,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,KRISHNADEF,2023-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,KSHINTL,2023-09,"4 of 13 missing, before it was listed or after it ended",no,
+5 missing,KSL,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,KUSUMGAR,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,KWIL,2023-09,"7 of 13 missing, before it was listed or after it ended",no,
+5 missing,LALBABA,2023-09,"12 of 13 missing, before it was listed or after it ended",no,
+5 missing,LALITHAA,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,LASERPOWER,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,LAXMIDENTL,2023-09,"1 of 13 missing, before it was listed or after it ended",no,
+5 missing,LCCPROJECT,2023-09,"9 of 13 missing, 2 of them in between",no,
+5 missing,LCL,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,LEAPIND,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,LENSKART,2023-09,"4 of 13 missing, before it was listed or after it ended",no,
+5 missing,LGEINDIA,2023-09,"5 of 13 missing, 1 of them in between",no,
+5 missing,LLOYDSENGG,2024-03,"3 of 13 missing, 3 of them in between",no,
+5 missing,LOTUSDEV,2023-09,"5 of 13 missing, 2 of them in between",no,
+5 missing,LUMINO,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,MAHACOAL,2023-09,"11 of 13 missing, 3 of them in between",no,
+5 missing,MANIPALHOS,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,MARSONS,2023-09,"1 of 13 missing, before it was listed or after it ended",no,
+5 missing,MBEL,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,MEDIASSIST,2023-09,"1 of 13 missing, before it was listed or after it ended",no,
+5 missing,MEESHO,2023-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,MIDWESTLTD,2023-09,"4 of 13 missing, before it was listed or after it ended",no,
+5 missing,MILEGEARS,2023-09,"9 of 13 missing, 2 of them in between",no,
+5 missing,MILKYMIST,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,MKJEWELS,2023-09,"10 of 13 missing, 2 of them in between",no,
+5 missing,MOIL,2023-09,"10 of 13 missing, 2 of them in between",no,
+5 missing,MOLBIO,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,MONEYVIEW,2023-09,"10 of 13 missing, 2 of them in between",no,
+5 missing,MPIMANIPAL,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,MVELECTRO,2023-09,"9 of 13 missing, 2 of them in between",no,
+5 missing,NEPHROPLUS,2023-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,NIVABUPA,2023-09,"5 of 13 missing, 5 of them in between",no,
+5 missing,NTPCGREEN,2023-09,"1 of 13 missing, before it was listed or after it ended",no,
+5 missing,OMNI,2023-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,ONESOURCE,2023-09,"5 of 13 missing, 5 of them in between",no,
+5 missing,ORIENTCABL,2023-09,"11 of 13 missing, before it was listed or after it ended",no,
+5 missing,ORISSAMINE,2026-09,"1 of 13 missing, before it was listed or after it ended",no,
+5 missing,ORKLAINDIA,2023-09,"4 of 13 missing, before it was listed or after it ended",no,
+5 missing,OSWALPUMPS,2023-09,"2 of 13 missing, before it was listed or after it ended",no,
+5 missing,PACEDIGITK,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,PARASHLTH,2023-09,"10 of 13 missing, 2 of them in between",no,
+5 missing,PARKHOSPS,2023-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,PASHUPATI,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,PATANJALI,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,PEL,2025-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,PERNIASPOP,2023-09,"9 of 13 missing, 2 of them in between",no,
+5 missing,PINELABS,2023-09,"4 of 13 missing, before it was listed or after it ended",no,
+5 missing,PIRAMALFIN,2023-09,"2 of 13 missing, 1 of them in between",no,
+5 missing,PNGSREVA,2023-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,POWERICA,2023-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,PRABHA,2023-09,"5 of 13 missing, 4 of them in between",no,
+5 missing,PRASOLCHEM,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,PRISMOYO,2023-09,"11 of 13 missing, 3 of them in between",no,
+5 missing,PWL,2023-09,"4 of 13 missing, before it was listed or after it ended",no,
+5 missing,QPOWER,2023-09,"1 of 13 missing, before it was listed or after it ended",no,
+5 missing,QUADFUTURE,2023-09,"1 of 13 missing, before it was listed or after it ended",no,
+5 missing,RAMBHAJO,2023-09,"6 of 13 missing, before it was listed or after it ended",no,
+5 missing,RAYMONDLSL,2023-09,"4 of 13 missing, 4 of them in between",no,
+5 missing,RAYMONDREL,2023-09,"7 of 13 missing, 4 of them in between",no,
+5 missing,RENTOMOJO,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,RPTECH,2023-09,"2 of 13 missing, 2 of them in between",no,
+5 missing,RSL,2023-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,RUBICON,2023-09,"4 of 13 missing, before it was listed or after it ended",no,
+5 missing,RUBYMILLS,2023-09,"10 of 13 missing, before it was listed or after it ended",no,
+5 missing,RUNWALENTR,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,SAATVIKGL,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,SAILIFE,2023-09,"5 of 13 missing, 4 of them in between",no,
+5 missing,SAIPARENT,2023-09,"7 of 13 missing, before it was listed or after it ended",no,
+5 missing,SAMBHV,2023-09,"2 of 13 missing, before it was listed or after it ended",no,
+5 missing,SANGHIIND,2026-03,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,SANGHVIMOV,2024-03,"1 of 13 missing, 1 of them in between",no,
+5 missing,SANOFICONR,2023-09,"3 of 13 missing, 3 of them in between",no,
+5 missing,SANSTAR,2023-09,"7 of 13 missing, 4 of them in between",no,
+5 missing,SBIFUNDS,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,SDE,2023-09,"12 of 13 missing, before it was listed or after it ended",no,
+5 missing,SEDEMAC,2023-09,"6 of 13 missing, before it was listed or after it ended",no,
+5 missing,SENORES,2023-09,"1 of 13 missing, before it was listed or after it ended",no,
+5 missing,SETL,2023-09,"1 of 13 missing, before it was listed or after it ended",no,
+5 missing,SFCTECH,2023-09,"9 of 13 missing, 2 of them in between",no,
+5 missing,SHADOWFAX,2023-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,SHANTIGOLD,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,SHIPROCKET,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,SHREEJISPG,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,SHRINGARMS,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,SILLVERTON,2023-09,"12 of 13 missing, before it was listed or after it ended",no,
+5 missing,SKFINDUS,2023-09,"6 of 13 missing, before it was listed or after it ended",no,
+5 missing,SKYWAYS,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,SMARTWORKS,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,SMT,2023-09,"10 of 13 missing, 2 of them in between",no,
+5 missing,SPECTRUM,2023-09,"2 of 13 missing, before it was listed or after it ended",no,
+5 missing,SPLPETRO,2023-09,"7 of 13 missing, before it was listed or after it ended",no,
+5 missing,SSRETAIL,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,STALLION,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,STEAMHOUSE,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,STEELXIND,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,STLNETWORK,2023-09,"4 of 13 missing, 1 of them in between",no,
+5 missing,STOVEKRAFT,2023-09,"10 of 13 missing, 2 of them in between",no,
+5 missing,STUDDS,2023-09,"4 of 13 missing, before it was listed or after it ended",no,
+5 missing,STYL,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,SUDEEPPHRM,2023-09,"4 of 13 missing, before it was listed or after it ended",no,
+5 missing,SUPREET,2023-09,"12 of 13 missing, before it was listed or after it ended",no,
+5 missing,SVATANTRA,2023-09,"11 of 13 missing, 3 of them in between",no,
+5 missing,SWANDEF,2023-09,"1 of 13 missing, before it was listed or after it ended",no,
+5 missing,SWARA,2023-09,"10 of 13 missing, 2 of them in between",no,
+5 missing,SWARAJ,2023-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,SWIGGY,2023-09,"4 of 13 missing, 4 of them in between",no,
+5 missing,SYMBIOTEC,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,TARSONS,2023-09,"1 of 13 missing, before it was listed or after it ended",no,
+5 missing,TATACAP,2023-09,"4 of 13 missing, before it was listed or after it ended",no,
+5 missing,TATAMETALI,2023-12,"12 of 13 missing, before it was listed or after it ended",no,
+5 missing,TCNSBRANDS,2024-09,"9 of 13 missing, before it was listed or after it ended",no,
+5 missing,TECHNOCRAF,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,TEMPSENS,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,TENNIND,2023-09,"4 of 13 missing, before it was listed or after it ended",no,
+5 missing,THELEELA,2023-09,"6 of 13 missing, 3 of them in between",no,
+5 missing,TINPLATE,2023-12,"12 of 13 missing, before it was listed or after it ended",no,
+5 missing,TMCINDIA,2023-09,"10 of 13 missing, 2 of them in between",no,
+5 missing,TMCV,2023-09,"9 of 13 missing, 5 of them in between",no,
+5 missing,TONBO,2023-09,"9 of 13 missing, 2 of them in between",no,
+5 missing,TRANSRAILL,2023-12,"1 of 13 missing, 1 of them in between",no,
+5 missing,TRAVELFOOD,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,TRAVELPLUS,2023-09,"10 of 13 missing, 2 of them in between",no,
+5 missing,TRIVENIPT,2023-09,"13 of 13 missing, 6 of them in between",no,
+5 missing,TRUALT,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,TURTLEMINT,2023-09,"6 of 13 missing, before it was listed or after it ended",no,
+5 missing,TV18BRDCST,2024-09,"9 of 13 missing, before it was listed or after it ended",no,
+5 missing,UJINPHARMA,2023-09,"10 of 13 missing, 2 of them in between",no,
+5 missing,UJJIVAN,2024-03,"11 of 13 missing, before it was listed or after it ended",no,
+5 missing,UNIMECH,2023-09,"1 of 13 missing, before it was listed or after it ended",no,
+5 missing,URBANCO,2023-09,"4 of 13 missing, before it was listed or after it ended",no,
+5 missing,UTLSOLAR,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,VAML,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,VARMORA,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,VEDPOWER,2023-09,"7 of 13 missing, 4 of them in between",no,
+5 missing,VENTIVE,2023-09,"1 of 13 missing, before it was listed or after it ended",no,
+5 missing,VERITASFIN,2023-09,"11 of 13 missing, before it was listed or after it ended",no,
+5 missing,VIDYAWIRES,2023-09,"4 of 13 missing, before it was listed or after it ended",no,
+5 missing,VIKRAMSOLR,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,VIKRAN,2023-09,"3 of 13 missing, before it was listed or after it ended",no,
+5 missing,VISL,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,VMM,2023-09,"1 of 13 missing, before it was listed or after it ended",no,
+5 missing,VOEPL,2023-09,"6 of 13 missing, before it was listed or after it ended",no,
+5 missing,VOGL,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,WAKEFIT,2023-09,"5 of 13 missing, before it was listed or after it ended",no,
+5 missing,WEWORK,2023-09,"4 of 13 missing, before it was listed or after it ended",no,
+5 missing,XTRANET,2023-09,"8 of 13 missing, 1 of them in between",no,
+5 missing,ZETWERK,2023-09,"10 of 13 missing, 2 of them in between",no,
+5 nought,ANDREWYU,2025-09,0 a share on a profit of -0.02 crore,no,
+5 nought,AQYLON,2024-06,0 a share on a profit of 0.06 crore,no,
+5 nought,AQYLON,2025-03,0 a share on a profit of 0.12 crore,no,
+5 nought,DEVYANI,2024-09,0 a share on a profit of -4.92 crore,no,
+5 nought,DEVYANI,2024-12,0 a share on a profit of -7.64 crore,no,
+5 nought,DEVYANI,2026-09,0 a share on a profit of 3.46 crore,no,
+5 nought,EASEMYTRIP,2025-06,0 a share on a profit of 0.44 crore,no,
+5 nought,EASEMYTRIP,2026-09,0 a share on a profit of -0.57 crore,no,
+5 nought,EPACK,2026-03,0 a share on a profit of 0 crore,no,
+5 nought,FISCHER,2023-09,0 a share on a profit of 0 crore,no,
+5 nought,FISCHER,2024-06,0 a share on a profit of -0.12 crore,no,
+5 nought,GNRL,2024-09,0 a share on a profit of -0.46 crore,no,
+5 nought,GRANDOAK,2023-09,0 a share on a profit of 0 crore,no,
+5 nought,GRANDOAK,2023-12,0 a share on a profit of 0 crore,no,
+5 nought,GRANDOAK,2025-03,0 a share on a profit of -0.09 crore,no,
+5 nought,GRANDOAK,2025-06,0 a share on a profit of -0.04 crore,no,
+5 nought,GRANDOAK,2025-12,0 a share on a profit of 0.06 crore,no,
+5 nought,GRANDOAK,2026-03,0 a share on a profit of 0.01 crore,no,
+5 nought,HORIZONIND,2026-03,0 a share on a profit of 1 crore,no,
+5 nought,INDOKEM,2024-09,0 a share on a profit of -0.01 crore,no,
+5 nought,JKSHAH,2025-09,0 a share on a profit of 0 crore,no,
+5 nought,JKSHAH,2026-06,0 a share on a profit of 0 crore,no,
+5 nought,LANDMARK,2024-09,0 a share on a profit of 0 crore,no,
+5 nought,MMWL,2025-03,0 a share on a profit of -0.48 crore,no,
+5 nought,RTNPOWER,2024-09,0 a share on a profit of -1 crore,no,
+5 nought,UEL,2025-09,0 a share on a profit of 0.1 crore,no,
+5 nought,WELSPUNLIV,2025-12,0 a share on a profit of 3 crore,no,
+5 twice,ADANIPOWER,2024-03,"1.42 a share, as in the quarter before",no,
+5 twice,AGIIL,2026-03,"2.14 a share, as in the quarter before",no,
+5 twice,AKUMS,2024-12,"4.14 a share, as in the quarter before",no,
+5 twice,ALGOQUANT,2025-03,"0.04 a share, as in the quarter before",no,
+5 twice,ALIVUS,2023-12,"9.69 a share, as in the quarter before",no,
+5 twice,APTUS,2026-06,"5.21 a share, as in the quarter before",no,
+5 twice,AQYLON,2023-12,"-0.15 a share, as in the quarter before",no,
+5 twice,ASKAUTOLTD,2025-12,"4.05 a share, as in the quarter before",no,
+5 twice,BAJAJHFL,2024-12,"0.66 a share, as in the quarter before",no,
+5 twice,BAJAJHFL,2025-06,"0.7 a share, as in the quarter before",no,
+5 twice,BAJAJHFL,2026-03,"0.8 a share, as in the quarter before",no,
+5 twice,BBOX,2024-03,"2.43 a share, as in the quarter before",no,
+5 twice,BEPL,2024-03,"1.62 a share, as in the quarter before",no,
+5 twice,BFUTILITIE,2024-03,"9.9 a share, as in the quarter before",no,
+5 twice,BHARATSE,2025-12,"1.58 a share, as in the quarter before",no,
+5 twice,BNAGROCHEM,2026-06,"0.03 a share, as in the quarter before",no,
+5 twice,CARYSIL,2024-09,"5.91 a share, as in the quarter before",no,
+5 twice,CONFIPET,2025-09,"0.61 a share, as in the quarter before",no,
+5 twice,CUB,2024-12,"2.89 a share, as in the quarter before",no,
+5 twice,DCBBANK,2023-12,"4.06 a share, as in the quarter before",no,
+5 twice,DEN,2026-03,"0.8 a share, as in the quarter before",no,
+5 twice,DEVYANI,2024-12,"0 a share, as in the quarter before",no,
+5 twice,DEVYANI,2026-03,"-0.08 a share, as in the quarter before",no,
+5 twice,DLINKINDIA,2026-06,"7.78 a share, as in the quarter before",no,
+5 twice,EASEMYTRIP,2023-12,"0.13 a share, as in the quarter before",no,
+5 twice,FCL,2025-12,"0.23 a share, as in the quarter before",no,
+5 twice,FDC,2025-12,"1.74 a share, as in the quarter before",no,
+5 twice,FEDFINA,2023-12,"1.77 a share, as in the quarter before",no,
+5 twice,FINCABLES,2025-09,"10.63 a share, as in the quarter before",no,
+5 twice,FINPIPE,2026-09,"1.85 a share, as in the quarter before",no,
+5 twice,FSL,2025-03,"2.27 a share, as in the quarter before",no,
+5 twice,GOLDIAM,2024-09,"1.55 a share, as in the quarter before",no,
+5 twice,GRANDOAK,2023-12,"0 a share, as in the quarter before",no,
+5 twice,GRANDOAK,2025-06,"0 a share, as in the quarter before",no,
+5 twice,GRANDOAK,2026-03,"0 a share, as in the quarter before",no,
+5 twice,GRMOVER,2026-03,"1.04 a share, as in the quarter before",no,
+5 twice,HEMIPROP,2024-09,"-0.07 a share, as in the quarter before",no,
+5 twice,HFCL,2024-12,"0.51 a share, as in the quarter before",no,
+5 twice,HUHTAMAKI,2024-12,"1.55 a share, as in the quarter before",no,
+5 twice,ICICIBANK,2024-06,"16.62 a share, as in the quarter before",no,
+5 twice,ICIL,2025-09,"1.97 a share, as in the quarter before",no,
+5 twice,IDFCFIRSTB,2024-03,"1.04 a share, as in the quarter before",no,
+5 twice,IEX,2024-06,"1.08 a share, as in the quarter before",no,
+5 twice,INDOKEM,2025-12,"0.15 a share, as in the quarter before",no,
+5 twice,IRB,2024-03,"0.16 a share, as in the quarter before",no,
+5 twice,IRB,2026-06,"0.25 a share, as in the quarter before",no,
+5 twice,IRCTC,2024-09,"3.85 a share, as in the quarter before",no,
+5 twice,IREDA,2023-12,"1.25 a share, as in the quarter before",no,
+5 twice,ITCHOTELS,2025-09,"0.64 a share, as in the quarter before",no,
+5 twice,ITI,2026-09,"-0.33 a share, as in the quarter before",no,
+5 twice,JAYBARMARU,2025-12,"1.7 a share, as in the quarter before",no,
+5 twice,JIOFIN,2024-06,"0.49 a share, as in the quarter before",no,
+5 twice,JMFINANCIL,2025-03,"2.19 a share, as in the quarter before",no,
+5 twice,JSWDULUX,2025-03,"2.38 a share, as in the quarter before",no,
+5 twice,KAPSTON,2024-03,"0.18 a share, as in the quarter before",no,
+5 twice,KAPSTON,2025-06,"0.4 a share, as in the quarter before",no,
+5 twice,KAPSTON,2026-03,"0.49 a share, as in the quarter before",no,
+5 twice,KMEW,2025-09,"1.04 a share, as in the quarter before",no,
+5 twice,KNACK,2025-09,"2.06 a share, as in the quarter before",no,
+5 twice,LAOPALA,2024-06,"2.13 a share, as in the quarter before",no,
+5 twice,MARKSANS,2023-12,"1.84 a share, as in the quarter before",no,
+5 twice,MBAPL,2024-03,"0.03 a share, as in the quarter before",no,
+5 twice,MBECL,2024-09,"-10.41 a share, as in the quarter before",no,
+5 twice,MCLOUD,2026-03,"0.5 a share, as in the quarter before",no,
+5 twice,MEESHO,2026-09,"-0.29 a share, as in the quarter before",no,
+5 twice,METROBRAND,2025-03,"3.48 a share, as in the quarter before",no,
+5 twice,MIDHANI,2025-09,"0.69 a share, as in the quarter before",no,
+5 twice,MMWL,2023-12,"0.01 a share, as in the quarter before",no,
+5 twice,MMWL,2024-09,"0.01 a share, as in the quarter before",no,
+5 twice,MMWL,2024-12,"0.01 a share, as in the quarter before",no,
+5 twice,MMWL,2025-09,"0.01 a share, as in the quarter before",no,
+5 twice,MMWL,2025-12,"0.01 a share, as in the quarter before",no,
+5 twice,MMWL,2026-03,"0.01 a share, as in the quarter before",no,
+5 twice,MOTHERSON,2024-12,"0.83 a share, as in the quarter before",no,
+5 twice,MPIMANIPAL,2026-09,"3.49 a share, as in the quarter before",no,
+5 twice,MWL,2024-12,"0.27 a share, as in the quarter before",no,
+5 twice,NLCINDIA,2025-12,"4.8 a share, as in the quarter before",no,
+5 twice,ONEPOINT,2024-12,"0.33 a share, as in the quarter before",no,
+5 twice,ONEPOINT,2025-03,"0.33 a share, as in the quarter before",no,
+5 twice,PARACABLES,2025-06,"0.61 a share, as in the quarter before",no,
+5 twice,POONAWALLA,2025-06,"0.8 a share, as in the quarter before",no,
+5 twice,PRABHA,2026-09,"0.02 a share, as in the quarter before",no,
+5 twice,PRAJIND,2026-06,"0.63 a share, as in the quarter before",no,
+5 twice,PRAKASH,2024-09,"5.05 a share, as in the quarter before",no,
+5 twice,PROTEAN,2025-09,"5.88 a share, as in the quarter before",no,
+5 twice,RACLGEAR,2024-12,"6.07 a share, as in the quarter before",no,
+5 twice,RHETAN,2023-12,"0.01 a share, as in the quarter before",no,
+5 twice,RHETAN,2024-03,"0.01 a share, as in the quarter before",no,
+5 twice,RHETAN,2024-06,"0.01 a share, as in the quarter before",no,
+5 twice,RHETAN,2025-06,"0.01 a share, as in the quarter before",no,
+5 twice,RHETAN,2026-09,"0.04 a share, as in the quarter before",no,
+5 twice,SBC,2024-09,"0.11 a share, as in the quarter before",no,
+5 twice,SBC,2025-03,"0.08 a share, as in the quarter before",no,
+5 twice,SCI,2024-09,"6.26 a share, as in the quarter before",no,
+5 twice,SCI,2026-03,"8.69 a share, as in the quarter before",no,
+5 twice,SERVOTECH,2026-09,"0.41 a share, as in the quarter before",no,
+5 twice,SETL,2026-09,"1.32 a share, as in the quarter before",no,
+5 twice,SHRINGARMS,2026-06,"3.53 a share, as in the quarter before",no,
+5 twice,SHUKRAMED,2024-09,"0.01 a share, as in the quarter before",no,
+5 twice,SINDHUTRAD,2026-03,"0.09 a share, as in the quarter before",no,
+5 twice,SKYGOLD,2023-12,"0.68 a share, as in the quarter before",no,
+5 twice,SOUTHBANK,2025-03,"1.31 a share, as in the quarter before",no,
+5 twice,STEELCAS,2026-09,"2.34 a share, as in the quarter before",no,
+5 twice,SUBEXLTD,2025-12,"0.05 a share, as in the quarter before",no,
+5 twice,SUBEXLTD,2026-09,"0.25 a share, as in the quarter before",no,
+5 twice,SWANDEF,2024-12,"-10.13 a share, as in the quarter before",no,
+5 twice,SWARAJ,2025-09,"4.07 a share, as in the quarter before",no,
+5 twice,SYNCOMF,2023-12,"0.07 a share, as in the quarter before",no,
+5 twice,SYNCOMF,2024-06,"0.08 a share, as in the quarter before",no,
+5 twice,TATACAP,2024-12,"2.67 a share, as in the quarter before",no,
+5 twice,TFCILTD,2024-09,"0.55 a share, as in the quarter before",no,
+5 twice,TFCILTD,2026-03,"0.69 a share, as in the quarter before",no,
+5 twice,TRIDENT,2024-12,"0.16 a share, as in the quarter before",no,
+5 twice,UNIONBANK,2025-09,"5.8 a share, as in the quarter before",no,
+5 twice,UNITEDPOLY,2023-12,"0.08 a share, as in the quarter before",no,
+5 twice,UNITEDPOLY,2024-12,"0.22 a share, as in the quarter before",no,
+5 twice,USHAMART,2025-06,"3.31 a share, as in the quarter before",no,
+5 twice,VAIBHAVGBL,2024-09,"1.67 a share, as in the quarter before",no,
+5 twice,YESBANK,2023-12,"0.08 a share, as in the quarter before",no,
+5 twice,YESBANK,2024-06,"0.16 a share, as in the quarter before",no,
+5 twice,YESBANK,2026-06,"0.34 a share, as in the quarter before",no,
+5 twice,ZENSARTECH,2025-09,"8.01 a share, as in the quarter before",no,
+5 year's end,ABB,Dec 2025,"years ended Dec 2024, Dec 2025",no,
+5 year's end,ACCELYA,Jun 2026,"years ended Jun 2024, Jun 2025, Jun 2026",no,
+5 year's end,BLUSPRING,Dec 2024,years ended Dec 2024,no,
+5 year's end,BONFIG,Dec 2025,"years ended Dec 2023, Dec 2024, Dec 2025",no,
+5 year's end,CASTROLIND,Dec 2025,"years ended Dec 2023, Dec 2024, Dec 2025",no,
+5 year's end,CIEINDIA,Dec 2025,"years ended Dec 2023, Dec 2024, Dec 2025",no,
+5 year's end,COCKERILL,Dec 2025,"years ended Dec 2024, Dec 2025",no,
+5 year's end,CRISIL,Dec 2025,"years ended Dec 2023, Dec 2024, Dec 2025",no,
+5 year's end,ELANTAS,Dec 2025,"years ended Dec 2023, Dec 2024, Dec 2025",no,
+5 year's end,ENRIN,Sep 2026,"years ended Feb 2025, Sep 2025, Sep 2026",no,
+5 year's end,FOSECOIND,Dec 2025,"years ended Dec 2023, Dec 2024, Dec 2025",no,
+5 year's end,GILLETTE,Jun 2024,years ended Jun 2024,no,
+5 year's end,HEXT,Dec 2025,"years ended Dec 2023, Dec 2024, Dec 2025",no,
+5 year's end,HUHTAMAKI,Dec 2025,"years ended Dec 2023, Dec 2024, Dec 2025",no,
+5 year's end,IGIL,Dec 2024,"years ended Dec 2023, Dec 2024",no,
+5 year's end,KENNAMET,Jun 2026,"years ended Jun 2024, Jun 2025, Jun 2026",no,
+5 year's end,KSB,Dec 2025,"years ended Dec 2023, Dec 2024, Dec 2025",no,
+5 year's end,PGHH,Jun 2024,years ended Jun 2024,no,
+5 year's end,PGHL,Jun 2024,years ended Jun 2024,no,
+5 year's end,RAIN,Dec 2025,"years ended Dec 2023, Dec 2024, Dec 2025",no,
+5 year's end,RSYSTEMS,Dec 2025,"years ended Dec 2023, Dec 2024, Dec 2025",no,
+5 year's end,SANOFI,Dec 2025,"years ended Dec 2023, Dec 2024, Dec 2025",no,
+5 year's end,SANOFICONR,Dec 2025,"years ended Dec 2024, Dec 2025",no,
+5 year's end,SCHAEFFLER,Dec 2025,"years ended Dec 2023, Dec 2024, Dec 2025",no,
+5 year's end,SIEMENS,Sep 2025,"years ended Sep 2024, Sep 2025",no,
+5 year's end,VBL,Dec 2025,"years ended Dec 2023, Dec 2024, Dec 2025",no,
+5 year's end,VESUVIUS,Dec 2025,"years ended Dec 2023, Dec 2024, Dec 2025",no,
+6 read before a split,BOSCHLTD,2026-12,read 25 Nov 2026: every quarter stands in the shares before it,no,
+6 read before a split,CHOICEIN,2026-12,read 25 Nov 2026: every quarter stands in the shares before it,no,
+6 read before a split,INTERARCH,2026-11,read 25 Nov 2026: every quarter stands in the shares before it,no,
+6 read before a split,SBCL,2026-12,read 25 Nov 2026: every quarter stands in the shares before it,no,
+6 read before a split,SPAL,2026-12,read 25 Nov 2026: every quarter stands in the shares before it,no,
+6 read before a split,TECHM,2026-11,read 25 Nov 2026: every quarter stands in the shares before it,no,
+7 the year,AARTIPHARM,2026-03,"four quarters 187, the year 175 crore",no,6.9
+7 the year,AEGISVOPAK,2025-03,"four quarters 150, the year 225 crore",yes,33.3
+7 the year,ALGOQUANT,2025-03,"four quarters 28.46, the year 33 crore",yes,13.8
+7 the year,ALLCARGO,2025-03,"four quarters 37, the year 65 crore",yes,43.1
+7 the year,ALLCARGO,2026-03,"four quarters 22, the year 8 crore",yes,175.0
+7 the year,ASHIKAG,2026-03,"four quarters 51, the year 59 crore",yes,13.6
+7 the year,AURUM,2026-03,"four quarters 0.72, the year -12 crore",yes,106.0
+7 the year,BAJAJHIND,2025-03,"four quarters -25, the year -780 crore",yes,96.8
+7 the year,BOSCHLTD,2026-03,"four quarters 2927, the year 2773 crore",no,5.6
+7 the year,CANBK,2026-03,"four quarters 17878, the year 19712 crore",no,9.3
+7 the year,DALMIASUG,2025-03,"four quarters 379, the year 366 crore",no,3.6
+7 the year,DIACABS,2026-03,"four quarters 147, the year 158 crore",no,7.0
+7 the year,EMBDL,2025-03,"four quarters 183, the year 194 crore",no,5.7
+7 the year,FISCHER,2026-03,"four quarters 25.5, the year 31 crore",yes,17.7
+7 the year,FREDUN,2026-03,"four quarters 38, the year 33 crore",yes,15.2
+7 the year,GABRIEL,2026-03,"four quarters 386, the year 252 crore",yes,53.2
+7 the year,GODIGIT,2026-03,"four quarters 634, the year 544 crore",yes,16.5
+7 the year,GRANDOAK,2026-03,"four quarters 4.89, the year 0 crore",yes,489000000000.0
+7 the year,GUJENERGY,2025-03,"four quarters 1149, the year 3979 crore",yes,71.1
+7 the year,GUJENERGY,2026-03,"four quarters 1355, the year 1678 crore",yes,19.2
+7 the year,HATSUN,2026-03,"four quarters 370, the year 356 crore",no,3.9
+7 the year,HEGAM,2026-03,"four quarters 391, the year 341 crore",yes,14.7
+7 the year,HNDFDS,2025-03,"four quarters 111, the year 115 crore",no,3.5
+7 the year,IBULLSLTD,2025-03,"four quarters -185, the year -273 crore",yes,32.2
+7 the year,INDSWFTLAB,2025-03,"four quarters 218, the year 250 crore",yes,12.8
+7 the year,ISGEC,2025-03,"four quarters 284, the year 204 crore",yes,39.2
+7 the year,ISGEC,2026-03,"four quarters 238, the year 154 crore",yes,54.5
+7 the year,MAZDOCK,2026-03,"four quarters 2755, the year 2578 crore",no,6.9
+7 the year,NAZARA,2025-03,"four quarters 58, the year 51 crore",yes,13.7
+7 the year,NIVABUPA,2026-03,"four quarters 203, the year 131 crore",yes,55.0
+7 the year,ONIXSOLAR,2025-03,"four quarters 7.09, the year 1 crore",yes,609.0
+7 the year,ONIXSOLAR,2026-03,"four quarters 40.29, the year 30 crore",yes,34.3
+7 the year,ORCHPHARMA,2025-03,"four quarters 99, the year 135 crore",yes,26.7
+7 the year,ORCHPHARMA,2026-03,"four quarters 6, the year 10 crore",yes,40.0
+7 the year,PARADEEP,2025-03,"four quarters 641, the year 662 crore",no,3.2
+7 the year,PITTIENG,2026-03,"four quarters 103, the year 98 crore",no,5.1
+7 the year,POWERICA,2026-03,"four quarters 278, the year 267 crore",no,4.1
+7 the year,QPOWER,2025-03,"four quarters 96, the year 100 crore",no,4.0
+7 the year,RELTD,2026-03,"four quarters 82, the year 71 crore",yes,15.5
+7 the year,SBC,2025-03,"four quarters 18, the year 13 crore",yes,38.5
+7 the year,SBC,2026-03,"four quarters 28, the year 25 crore",yes,12.0
+7 the year,SFL,2025-03,"four quarters 97, the year 90 crore",no,7.8
+7 the year,SHANTIGOLD,2025-03,"four quarters 45, the year 54 crore",yes,16.7
+7 the year,SHANTIGOLD,2026-03,"four quarters 161, the year 140 crore",yes,15.0
+7 the year,STARHEALTH,2026-03,"four quarters 757, the year 557 crore",yes,35.9
+7 the year,SWANDEF,2026-03,"four quarters -207, the year -226 crore",no,8.4
+7 the year,TITAGARH,2026-03,"four quarters 167, the year 123 crore",yes,35.8
+7 the year,TRUALT,2026-03,"four quarters 105, the year 97 crore",no,8.2
+7 the year,VINCOFE,2026-03,"four quarters 28, the year 14 crore",yes,100.0
+7 the year,VIYASH,2025-03,"four quarters 67, the year 16 crore",yes,318.8
+7 the year,WINDMACHIN,2026-03,"four quarters -1.75, the year 1 crore",yes,275.0
+8 another company,5PAISA,2026-04,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,ABFRL,2025-05,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,AJMERA,2024-08,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,ALGOQUANT,2025-01,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,ALLCARGO,2025-10,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,ALLCARGO,2025-11,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,ANTELOPUS,2025-07,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,ARSSBL,2025-01,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,ASHIKAG,2026-07,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,ASIANHOTNR,2026-01,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,ASTERDM,2026-07,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,AURUM,2025-04,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,BAJAJHIND,2026-01,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,BELDING,2026-01,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,BLUECLOUDS,2026-07,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,BLUESTONE,2025-01,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,BNAGROCHEM,2025-01,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,BOROLTD,2023-12,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,CCAVENUE,2024-09,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,COHANCE,2025-04,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,DALMIASUG,2025-10,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,DBREALTY,2025-07,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,DIACABS,2023-10,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,DIACABS,2024-01,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,EMBDL,2025-01,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,FISCHER,2023-10,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,FUSION,2025-04,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,GCSL,2025-07,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,GENUSPOWER,2026-02,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,GUJENERGY,2026-07,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,HEGAM,2026-07,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,HEGAM,2026-09,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,HEXT,2024-10,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,HINDUNILVR,2025-12,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,HUBTOWN,2024-10,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,IBULLSLTD,2025-10,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,ICICIAMC,2025-10,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,IDEA,2025-04,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,INDIAGLYCO,2026-09,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,INDIQUBE,2025-07,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,INOXGREEN,2026-07,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,ITC,2025-01,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,JAYKAY,2025-01,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,JUNIPER,2024-01,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,KESORAMIND,2025-03,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,MBECL,2025-01,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,NITCO,2025-04,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,PFOCUS,2025-07,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,PIRAMALFIN,2025-01,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,QUESS,2025-04,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,RAYMOND,2024-07,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,RAYMOND,2025-05,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,RBLBANK,2026-04,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,RML,2025-04,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,SANOFI,2024-06,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,SENORES,2024-10,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,SIEMENS,2025-04,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,SIGMAADV,2026-01,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,SKFINDIA,2025-10,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,STAR,2024-12,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,STLTECH,2025-04,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,SUNDROP,2025-01,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,TIL,2024-01,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,TMPV,2025-10,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,TRIVENI,2026-07,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,UEL,2024-05,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,UEL,2025-04,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,UEL,2025-10,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,VEDL,2026-04,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,VHLTD,2024-10,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,VHLTD,2025-01,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
+8 another company,VIYASH,2025-10,"a part split off, or 1.5 times the shares without a split: no change is counted across this day",no,
