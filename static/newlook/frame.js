@@ -312,12 +312,19 @@ function clicked(e) {
 function again(hash) {if (location.search !== S.search && S.drawn) {S.search = location.search; S.drawn = ''; S.body.innerHTML = S.html; draw()} if (!hash) jump({top: 0}); else land()}
 /* Back and Forward, before the app's own listener hears of them */
 function popped(e) {
-  if (S.telling) return;
+  if (S.telling) return; S.steps = (S.steps ?? 0) + 1;
   const u = here(), page = pageOf(u), key = keyOf(u);
   if (!S.set.pages[page] || u.searchParams.has('look')) {e.stopImmediatePropagation(); location.reload(); return}
   if (key !== S.key) {bar(); show(page, key); return}
   /* a page that keeps steps of its own (the Screener's filters: a key in each) reads the address itself */
   bar(); e.stopImmediatePropagation(); if (location.search !== S.search && history.state?.key == null) again(u.hash); S.life?.pops.forEach(f => f(e));
+}
+/* The host's outer page adds a step of its own to the browser's history for each page, a moment after ours: one Back undid that step alone, and the
+   reader saw nothing move (S433, measured on the real host, 2 Jan 2027). So a step back that moved only the outer page goes on to the page before.
+   Forward is known by the outer page's own count of its steps, and left alone */
+function beyond(e) {
+  const i = e.state?.idx, was = S.idx ?? -1, n = S.steps; S.idx = i; if (i > was && was >= 0) return;
+  setTimeout(() => {if (S.steps === n && S.root?.isConnected) history.back()}, 60);
 }
 const soon = e => {const a = link(e), u = a && new URL(a.href), p = u && inside(u) && pageOf(u); if (p && S.set.pages[p]) parts(p).catch(() => {})};
 
@@ -340,7 +347,7 @@ function frame(c) {
     const o1 = outer(); if (o1?.location.hash && !location.hash && o1.location.pathname === location.pathname.slice(4)) history.replaceState(history.state, '', location.pathname + location.search + o1.location.hash);
     S.own = history.scrollRestoration; alone();
     into = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = intoView; S.ears = new AbortController(); const o = {signal: S.ears.signal};
-    addEventListener('click', clicked, o); addEventListener('popstate', popped, {...o, capture: true}); let rest; addEventListener('scroll', () => {if (S.stay && S.put && Math.abs(scrollY - S.put[0]) > 2 && document.documentElement.scrollHeight === S.put[1]) S.hands = true; clearTimeout(rest); rest = setTimeout(() => {if (S.drawn && S.drawn === S.key && !S.stay) mark()}, 150)}, {...o, passive: true});     // a reload brings the reader back to where he rested
+    addEventListener('click', clicked, o); addEventListener('popstate', popped, {...o, capture: true}); o1?.addEventListener('popstate', beyond, o); let rest; addEventListener('scroll', () => {if (S.stay && S.put && Math.abs(scrollY - S.put[0]) > 2 && document.documentElement.scrollHeight === S.put[1]) S.hands = true; clearTimeout(rest); rest = setTimeout(() => {if (S.drawn && S.drawn === S.key && !S.stay) mark()}, 150)}, {...o, passive: true});     // a reload brings the reader back to where he rested
     for (const t of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(t, () => {S.hands = true; S.hold = false}, {...o, passive: true});
     for (const t of ['pointerover', 'touchstart', 'focusin']) addEventListener(t, soon, {...o, passive: true});
     addEventListener('change', () => setTimeout(names, 400), {...o, passive: true});       // another list is another set of tables: they want their names too
