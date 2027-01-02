@@ -100,6 +100,12 @@ def record_figures(text: str, record: dict) -> tuple[int, list[str]]:
     return compared, wrong
 
 
+def record_months(text: str) -> list[str]:
+    """The months of the record's own table, as it stands. The figures behind a picture above it have the worked-out years before 2026 too."""
+    table = re.search(r"^Month or quarter\t[^\n]*\n((?:[^\n]*\t[^\n]*\n?)+)", text, re.M)
+    return [f"{m.group(1)} {m.group(2)}" for m in re.finditer(rf"^({'|'.join(MONTHS)}) (20\d\d)\t", table.group(1), re.M)] if table else []
+
+
 def day_of(header: str) -> str:
     """2026-12-30 from a new page's header, "Prices to the close of Wed 30 Dec 2026" or "Tested on prices to 31 December 2026"; "" when it states none."""
     found = re.search(rf"(\d{{1,2}})\s({'|'.join(m[:3] for m in MONTHS)})[a-z]*\s(20\d\d)", header)
@@ -272,7 +278,7 @@ def judge_dates(dates: dict[str, str], floor: str, today: date) -> list[str]:
     shown = sorted({d for d in dates.values() if d})
     if not shown:
         return own
-    bad = own + [f"the pages disagree on the date of the prices: {dates}"] if len(shown) > 1 else []
+    bad = own + ([f"the pages disagree on the date of the prices: {dates}"] if len(shown) > 1 else [])
     if floor and shown[0] < floor:
         bad.append(f"the prices are of {shown[0]}, older than the site's market caps of {floor}")
     if (today - date.fromisoformat(shown[0])).days > MAX_AGE_DAYS:
@@ -382,11 +388,9 @@ def portfolio_main() -> int:
             try:
                 seen, bad = open_page(page, URL + "portfolio", True)
                 text = seen.pop("text", "")
-                months = [f"{m.group(1)} {m.group(2)}"
-                          for m in re.finditer(rf"^({'|'.join(MONTHS)}) (20\d\d)\t", text, re.M)]
-                earlier = [m for m in months if int(m.split()[1]) < int(year)]
-                if first not in months or earlier:
-                    bad.append(f"the record's months do not start at {first}: {earlier or months[-3:]}")
+                months = record_months(text)
+                if months[:1] != [first]:
+                    bad.append(f"the record's months do not start at {first}: {months[:3] or 'no such table'}")
                 if size[0] <= 600 and seen.get("wide", 0) > 24:
                     bad.append(f"horizontal overflow {seen['wide']}px")
                 page.screenshot(path=str(_shot(f"{name}.png")), full_page=True)
