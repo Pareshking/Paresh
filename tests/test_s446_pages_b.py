@@ -2,6 +2,7 @@
 no share to any page and changes no figure of the other three. Made-up shares."""
 from __future__ import annotations
 
+import importlib
 import json
 import re
 import subprocess
@@ -118,3 +119,10 @@ def test_the_months_of_the_nifty_500_name_its_index_once():
 
 def test_the_dashboard_leads_to_the_purchases_only_where_they_are():
     assert "$('#to-trades').hidden=!!LISTS[cur].sys" in _page("dashboard")
+
+
+@pytest.mark.parametrize("page", ["dashboard", "portfolio", "actions", "screener", "stock", "watchlist", "data", "guide"])
+def test_the_record_of_the_nifty_500_stands_in_every_name_before_it_exists(page):
+    """Its file comes with the first freeze of February. A page that reads it and does not name it is left out of the night's figures, and keeps the old ones."""
+    files = importlib.import_module(f"src.newlook.figures.{page}").FILES
+    assert {"track_record_1000.json", "track_record_500.json"} <= set(files)
