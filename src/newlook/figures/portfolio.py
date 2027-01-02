@@ -324,12 +324,12 @@ def exposures(y: System, history: dict) -> pd.DataFrame:
     from src.engine.model_record import record_cap
     tb = y.record["tradebook"]
     labels, earlier = record_cap(sorted(set(tb["Symbol"].astype(str))), y.system)
-    return bx.merge(bx.exposure(tb, labels, history, before=earlier, sessions=y.series.prices.index), bx.load())
+    ex = bx.merge(bx.exposure(tb, labels, history, before=earlier, sessions=y.series.prices.index), bx.load())
+    return ex if not (later := bf.later_evenings(y)) else ex[~pd.to_datetime(ex["date"]).isin(later)]         # one list a check: a sale that waited (S390) is no list of its own
 
 
 def made_of(y: System, ex: pd.DataFrame, held: list[dict], history: dict) -> dict:
     """{lists: their days, size: [Nifty 100, Midcap 150, Smallcap 250, Microcap 250] of each and of today, sectors: [sector, part in each, today]}."""
-    ex = ex[~pd.to_datetime(ex["date"]).isin(bf.later_evenings(y))]         # one list a check: a sale that waited (S390) is no list of its own
     by = lambda kind: ex[ex["kind"] == kind].pivot_table(index="date", columns="name", values="weight").sort_index().fillna(0.0)  # noqa: E731
     size, sector = by("size"), by("industry")
     kind = {"nifty_50": "Large", "nifty_next_50": "Large", **{index: k for k, index in SIZE_INDEX.items()}}

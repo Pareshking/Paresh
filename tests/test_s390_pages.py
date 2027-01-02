@@ -137,9 +137,13 @@ def test_the_line_on_the_rule_comes_with_its_first_check():
     assert config.BUY_AFTER_SALE_FROM == "2027-02"
 
 
-def test_the_list_by_kinds_has_one_row_a_check(on):
+def test_the_list_by_kinds_has_one_row_a_check(monkeypatch, on):
+    from src.engine import book_exposure as bx, model_record
+    monkeypatch.setattr(model_record, "record_cap", lambda symbols, system: ({}, None))
+    monkeypatch.setattr(bx, "load", pd.DataFrame)
+    monkeypatch.setattr(bx, "merge", lambda mine, kept: mine)
+    monkeypatch.setattr(bx, "exposure", lambda tb, *a, **k: pd.DataFrame([{"date": d, "kind": "size"} for d in sorted(tb["Period Start"].unique())]))
     y = on("2027-02-11")
-    at = [d for d, _ in bf.periods(y)]
-    ex = pd.DataFrame([{"date": d, "kind": k, "name": "Other", "weight": 1.0} for d in at for k in ("size", "industry")])
-    out = portfolio.made_of(y, ex, [{"s": "A", "x": "Other", "i": "Other", "w": 100.0}], {})
-    assert bf.iso(OPEN) in {bf.iso(d) for d in at} and bf.iso(OPEN) not in out["lists"] and out["lists"][-1] == "2027-01-29"
+    y.series.prices = y.deep
+    got = list(portfolio.exposures(y, {})["date"])
+    assert OPEN in [d for d, _ in bf.periods(y)] and OPEN not in got and got[-1] == FEB
