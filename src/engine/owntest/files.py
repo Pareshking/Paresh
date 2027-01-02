@@ -28,7 +28,7 @@ from src.loaders import benchmark_store, nse_early, nse_indices, nse_long, own_t
 EARLY, EARLY_VALUE = nse_early.CLOSE_FILE, nse_early.VALUE_FILE
 FROM_BENCHMARKS = {"nifty_500": "nifty500", "nifty_50": "nifty50"}
 # under data/: the lists, the sectors, the indices' closes, the sessions, the companies' names and the page's last day. A file left out here is found by tests/test_s456_own_test_prices.py
-DATA = ("backtest_page.json", "benchmarks.csv", "indices/ind_nanocap_list.csv", "indices/ind_nifty1000_list.csv", "indices/ind_niftytotalmarket_list.csv", "membership_history.json",
+DATA = ("backtest_page.json", benchmark_store.FILE.name, "indices/ind_nanocap_list.csv", "indices/ind_nifty1000_list.csv", "indices/ind_niftytotalmarket_list.csv", "membership_history.json",
         "nse_indices_history.parquet", "nse_indices_recent.csv", "nse_tv_classification.csv", "nse_tv_classification_changes.csv", "reference/early_lists.json", "reference/historical_industries.csv",
         "reference/nse/equity_l.csv", "reference/nse/holidays.csv", "reference/nse/isin_history.csv", "reference/nse/special_sessions.csv", "reference/nse/symbolchange.csv",
         "reference/nse_index_replaced.csv", "reference/nse_index_withheld.csv")

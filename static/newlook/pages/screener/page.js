@@ -204,7 +204,7 @@ const orderWords=()=>S.w&&S.sort==='place'?`${S.dir>0?'strongest':'weakest'} fir
 function headline(){
   /* its size is chosen for a box of a fixed height; after that the box may grow, for who sets the letters wider apart */$('#h1').classList.add('fit');
   const n=FIT.length,p=phrase(n),o=word('order',orderWords(),S.sort!=='place'||S.dir<0),e=$('#h1'),set=s=>e.innerHTML=s.replace(/<i class="wa"><\/i><\/span><\/(span|em)>([,.])/g,'<i class="wa"></i><i class="pt">$2</i></span></$1>'),/* these two lead to the words about the lists at the foot: no arrow, which stands only where a choice opens */lists=t=>`<span class="w" role="link" tabindex="0" data-do="lists">${t}</span>`,count=`<em class="mk w" role="link" tabindex="0" data-do="lists"><u>${nk(n)}</u></em>`;let h;
-  /* the number says which list: it opens what the three lists are */
+  /* the number says which list: it opens what the lists are */
   if(!wished())h=`All ${count} ${L.k==='small'?lists('smaller companies'):word('size','shares')}, ${o}.`;
   else h=`${n?count:'No'} ${p.join(', ').replace(/, ((?:<[^>]+>)*that )/,' $1')}${n>1?', '+o:''}.`;
   const full=()=>e.scrollHeight>e.clientHeight+3;set(h);for(const c of ['a','b','c','d']){e.dataset.fit=c;if(!full())break}
@@ -457,7 +457,7 @@ const UNKNOWN='We do not know this name. Try the company’s name or its NSE cod
 /* a share without a place: the reason, in full */
 const whyNot=k=>{const w=NM.NO.get(k);if(!w)return'';
   if(w.gone)return`not traded now: its last close was that of ${longDay(w.gone)}\u00a0${w.gone.slice(0,4)}.`;
-  if(w.wait!=null)return w.wait?`no place yet. It has ${w.wait} ${pl(w.wait,'close','closes')}; a place needs ${RN.minrank}${w.on?`: on ${longDay(w.on)}`:''}.`:'in one of our three groups of companies, but we have no price of it yet.';
+  if(w.wait!=null)return w.wait?`no place yet. It has ${w.wait} ${pl(w.wait,'close','closes')}; a place needs ${RN.minrank}${w.on?`: on ${longDay(w.on)}`:''}.`:'in one of our four groups of companies, but we have no price of it yet.';
   return w.on?`listed on ${longDay(w.on)}, after we last chose the smaller companies.`:`listed, but in none of our groups of companies. It is no member of the index, and ${M.madeon?`it was not among the smaller companies chosen on ${longDay(M.madeon)}`:'it is not among our smaller companies'}.`};
 /* `ASK`: the typed word belongs to two companies, so Enter alone opens neither */
 let HITS=[],cur=-1,ASK=false,SAYS=0;
@@ -551,7 +551,7 @@ $('#c-map').addEventListener('click',e=>{if(e.target.closest('.rd b'))toCard();e
 $('#c-map').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.scrub')){e.preventDefault();toCard()}});
 const mapWords=()=>{
   const n=FIT.length,w=wished(),b1=L.rows.filter(r=>r.place<=100),drawn=L.rows.filter(MAP[S.map].set).length,not=L.N-drawn,out=L.k==='n1000',is=r=>/^(Small|Micro)/.test(r.size)||out&&r.i5===5,sm=a=>a.filter(is).length,all=`of all ${nk(L.N)}`;let h,s;
-  if(S.map==='size'){h=w?n?has('place')&&+S.f.place[0]<=100?`${nk(n)} ${pl(n,'fits','fit')}; the middle one is worth ${crore(mid(FIT.map(r=>r.value)))}.`:`${nk(n)} ${pl(n,'fits','fit')}, ${FIT.filter(r=>r.place<=100).length} among the strongest 100.`:'Nothing fits this choice.':L.mixed?`${(d=>Math.abs(d)<=8?'Size makes little difference':d>0?'More small companies than usual':'Fewer small companies than usual')(sm(b1)-Math.round(sm(L.rows)/L.N*100))}: ${sm(b1)} of the strongest 100 are in the Smallcap 250${out?', the Microcap 250 or the 250 outside the 750':' or the Microcap 250'}; ${all}, ${Math.round(sm(L.rows)/L.N*100)} in 100.`:`The middle one of the strongest 100 is worth ${crore(mid(b1.map(r=>r.value)))}; ${all}, ${crore(mid(L.rows.map(r=>r.value)))}.`;s=`One dot is one share, by what the company is worth and its place among all ${nk(L.N)}.`}
+  if(S.map==='size'){h=w?n?has('place')&&+S.f.place[0]<=100?`${nk(n)} ${pl(n,'fits','fit')}; the middle one is worth ${crore(mid(FIT.map(r=>r.value)))}.`:`${nk(n)} ${pl(n,'fits','fit')}, ${FIT.filter(r=>r.place<=100).length} among the strongest 100.`:'Nothing fits this choice.':L.mixed?`${(d=>Math.abs(d)<=8?'Size makes little difference':d>0?'More small companies than usual':'Fewer small companies than usual')(sm(b1)-Math.round(sm(L.rows)/L.N*100))}: ${sm(b1)} of the strongest 100 are in the Smallcap 250${out?', the Microcap 250 or the 250 outside the 750':L.k==='n500'?'':' or the Microcap 250'}; ${all}, ${Math.round(sm(L.rows)/L.N*100)} in 100.`:`The middle one of the strongest 100 is worth ${crore(mid(b1.map(r=>r.value)))}; ${all}, ${crore(mid(L.rows.map(r=>r.value)))}.`;s=`One dot is one share, by what the company is worth and its place among all ${nk(L.N)}.`}
   else if(S.map==='price'){const a=mid(L.rows.map(r=>r.times)),q=mid((w?FIT:b1).map(r=>r.times)),of=L.out?'of the 750':'of all';const G3=[r=>val(r,'profit')<0,r=>val(r,'profit')>=0&&val(r,'profit')<=50,r=>val(r,'profit')>50].map(f=>mid(L.rows.filter(r=>r.times!=null&&r.profit!=null&&f(r)).map(r=>r.times))),like=Math.max(...G3)-Math.min(...G3)<=2;h=w&&!n?'Nothing fits this choice.':w?q==null?'None of these has such a figure.':`The middle one of these costs ${tms(q)} times its profit as filed; ${of}, ${tms(a)}.`:like?`Profit up or down, the middle company${L.out?' of the 750':''} costs about ${Math.round(mid(G3)/5)*5} times.`:`The middle company${L.out?' of the 750':''} costs ${tms(a)} times its profit.`;s=`Price over a year’s profit as filed, and how the last quarter’s profit grew. ${w||L.out?'':`In the strongest 100 the middle one costs ${tms(q)} times. `}${L.out?'Counted for the 750 only: ':''}${nk(not-L.out)} ${L.out?'of them ':''}not drawn: a loss, a one-off, too few results, many new shares, or a part split off.`}
   else{const g=a=>a.filter(r=>r.sales!=null&&r.profit!=null&&val(r,'sales')>=20&&val(r,'profit')>=20).length,bf=a=>a.filter(MAP.grow.set).length,b=bf(FIT);h=w?n?b?`${g(FIT)} of ${nk(b)} ${pl(b,'company','companies')} had at least 20% more sales and 20% more profit; of all, ${Math.round(g(L.rows)/bf(L.rows)*100)} in 100.`:'None of these has both figures.':'Nothing fits this choice.':`${nk(g(L.rows))} of ${nk(b)} sold and earned 20% more.`;s=`${M.qlong} against the same months of ${M.q0}. ${nk(not)} shares are not drawn: a loss, or no result.`}
   $('#h-map').textContent=h;$('#mapsay').textContent=s;
@@ -602,7 +602,7 @@ function folds1(){
    <p class="sure"><b>What came after?</b> Shares with a new low did about one point worse than the average share in the month after; about half of them rose all the same. After a new high the difference is too small to tell. Counted once, on the 750, over the 61 months from November 2021 to November 2026.</p>
    ${freshBtns(h.length,l.length)}</div>`);
   const w100=n=>`<span class="w100" aria-hidden="true">${Array.from({length:100},(_,i)=>`<i${i<n?'':' class="o"'}></i>`).join('')}</span>`;
-  /* these counts are made on the 750; the other two lists say so in the closed line already */
+  /* these counts are made on the 750; the other lists say so in the closed line already */
   const off=L.k==='tm'?'':' Counted on the 750, not on these companies.';
   $('#f-worth').hidden=!!S.w||!st;if(st)put('worth0',`Of the strongest 100, ${st.rose[0]} in 100 rose the next month; of all shares, ${st.rose[1]}. After a month ${st.still[0]} of the 100 are still there, after a year ${st.still[3]}.${off}`);
   if(st)put('worth1',`<div class="four">${['1M','3M','6M','1Y'].map((t,i)=>`<div>${w100(st.still[i])}<b>${st.still[i]}</b><small>after ${t}</small></div>`).join('')}</div>
@@ -638,7 +638,7 @@ const ZC={};function zs(l=L){return ZC[l.k]??=periods()[l.k].map(p=>new Map(DATA
 function orderBy(w,l=L){const z=zs(l),a=l.rows.map((r,i)=>{let s=0,t=0;w.forEach((q,k)=>{const v=z[k].get(r.s);if(v!=null){s+=v*q;t+=q}});return[r,t?s/t:null]});return a.sort((x,y)=>x[1]==null?1:y[1]==null?-1:y[1]-x[1]||(x[0].s<y[0].s?-1:1))}
 const same=(a,b)=>a.every((v,i)=>v===b[i]);
 /* who came by the old address of Configuration (S366) is told where its other parts went */
-const OLDCF=/configuration$/.test(location.pathname)?'<p class="fine full"><b>Looking for Configuration?</b> Its rules, limits and ready sets are on the <a href="backtest#rule">Backtest</a>; when the files were last read, on <a href="data">Data</a>; what each of the three portfolios is, in the <a href="guide">Guide</a>.</p>':'';
+const OLDCF=/configuration$/.test(location.pathname)?'<p class="fine full"><b>Looking for Configuration?</b> Its rules, limits and ready sets are on the <a href="backtest#rule">Backtest</a>; when the files were last read, on <a href="data">Data</a>; what each of the four portfolios is, in the <a href="guide">Guide</a>.</p>':'';
 function own(){
   put('order0',`With all five periods equal, ${M.equal[L.k]===0?`the strongest ${RULE.buy} would be the same`:M.equal[L.k]===1?`one of the strongest ${RULE.buy} would be another`:`${M.equal[L.k]} of the strongest ${RULE.buy} would be others`}. Nothing you choose here changes the paper portfolios.`);
   /* the site's own order needs nothing more, so the fold never opens empty; for any other the five periods are read first (months) */
@@ -823,7 +823,7 @@ document.addEventListener('click',e=>{
 /* a kept wish opens in the order it was kept in */
 /* where a share stands that no longer fits the kept choice: it may have left the list, or all of them */
 const goneNow=s=>{const t=ROWS['~names'],two=t?.two.find(q=>q.typed===s),as=BASE.has(s)?[]:two?two.into:t?.oc[s]?[t.oc[s]]:[],p=listOf(KEPT.st.list).by.get(s)?.place,o=NM?.NO.get(s);
-  return`<li>${BASE.get(s)?.n||o?.n||two?.name||BASE.get(as[0])?.n||s}: ${p?'now '+ord(p):BASE.has(s)?'no longer among these companies':o?.gone?'not traded now':as.length?'now traded as '+and(as):'now in none of our three groups'}</li>`};
+  return`<li>${BASE.get(s)?.n||o?.n||two?.name||BASE.get(as[0])?.n||s}: ${p?'now '+ord(p):BASE.has(s)?'no longer among these companies':o?.gone?'not traded now':as.length?'now traded as '+and(as):'now in none of our four groups'}</li>`};
 const inOrder=()=>{const w=KEPT.w||null;if(String(w)===String(S.w))return;if(KEPT.st.list!==S.list)setList(KEPT.st.list);TRY=[...(w||SITE())];useOrder(w);MAPPED=MAPPED?'x':MAPPED;own()};
 const apply=st=>{if(st.list!==S.list)setList(st.list);S.f=JSON.parse(JSON.stringify(st.f));S.sort='place';S.dir=1};
 const land=id=>{const d=document.getElementById(id);if(!d)return;if(d.tagName==='DETAILS')d.open=true;d.scrollIntoView({block:'start',behavior:d.tagName==='DETAILS'?'instant':'auto'});($('summary',d)||d).focus({preventScroll:true});
