@@ -182,7 +182,7 @@ def read(site: Any, page: str, first: bool = False) -> Everybody:
     for s, end in ends(beside).items():
         if s not in shares.others and (s not in last or end[0] > last[s][0]):
             last[s] = end
-    waiting = {r.code: [r.kind, iso(r.date)] for r in changed.itertuples() if r.status == "waiting"}
+    waiting = {r.code: [r.kind, iso(r.date), *([ended] if (ended := changes.ENDED.get((r.code, iso(r.date)))) else [])] for r in changed.itertuples() if r.status == "waiting"}
     names = shares.table([[*g, waiting.get(g[0], 0)] for g in shares.gone(last)])
     if not first and all(lists.values()):
         disk_memo.get("newlook_names", _version(), lambda: names, slot="names")

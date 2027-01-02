@@ -34,7 +34,7 @@ LATELY = 45                     # days of "what was changed lately"
 FAILED = .1                     # a company that is gone had failed if it ended below this part of its high
 VISIBLE = .5                    # points by which the exchange's change and ours must part to be a changed day
 TERMS = {"rights": "new shares offered to holders", "demerger": "a part split off", "dividend": "a very large dividend"}
-OLD_DAY = ("WIPRO", "2013-04-09")   # a split-off of the years before our list of changes begins, not taken out yet; it leaves the page when it is
+WORTH = {("DALMIASUG", "2025-10-31"): .09}      # a split-off still in the long file, in percent of the price: one share of Dalmia Bharat Refractories for 48 (S426)
 
 
 def _version() -> str:
@@ -159,8 +159,9 @@ def changed_days(changed: pd.DataFrame, ours: pd.DataFrame, theirs: pd.DataFrame
     return out, {s: v for s, v in beside.items() if s not in known}
 
 
-def lately(changed: pd.DataFrame, days: list[list], ours: pd.DataFrame, theirs: pd.DataFrame, day: pd.Timestamp, group: dict[str, int]) -> list[list]:
-    """[day, code, what, the exchange's change, ours, ok, check, waiting or due, factor, list or -1] of the last 45 days and those still to come."""
+def lately(changed: pd.DataFrame, days: list[list], ours: pd.DataFrame, theirs: pd.DataFrame, day: pd.Timestamp, group: dict[str, int], gone: dict[str, str]) -> list[list]:
+    """[day, code, what, the exchange's change, ours, ok, check, waiting, none or due, factor, list or -1] of the last 45 days and those still to come. none: the
+    share has had no price since, so there is nothing to check; the day of its last one stands last. `gone`: {code: that day}."""
     out = []
     for r in changed[changed["date"] > day - pd.Timedelta(days=LATELY)].itertuples():
         f = None if r.factor is None or r.factor != r.factor else round(float(r.factor), 6)
@@ -172,8 +173,25 @@ def lately(changed: pd.DataFrame, days: list[list], ours: pd.DataFrame, theirs: 
                 if pr is None or own is None or abs(exact - pr) < .11 and abs(ours_ - own) < .11:
                     pr, own = number(exact), number(ours_)
         status = r.status if r.status != "ok" or pr is not None and own is not None else "waiting"
-        out.append([iso(r.date), r.code, changes.words(r.kind, r.factor, r.code, r.date) or TERMS.get(r.kind, r.kind), pr, own, status, f, group.get(r.code, -1)])
+        since = gone.get(r.code) if status == "waiting" and r.date <= day else None
+        status, tail = ("none", [since]) if since and since < iso(r.date) else (status, [])
+        out.append([iso(r.date), r.code, changes.words(r.kind, r.factor, r.code, r.date) or TERMS.get(r.kind, r.kind), pr, own, status, f, group.get(r.code, -1), *tail])
     return out
+
+
+def at_the_lowest(low: dict[str, list[int] | None], closes: pd.DataFrame, shares: Any) -> list[list]:
+    """[code, name, days running at its lowest price allowed, on how many of them no other price all day, the change over these days in %]; longest first."""
+    out = []
+    for s, v in low.items():
+        if v:
+            p = closes[s].dropna()
+            out.append([s, shares.name(s), v[0], v[2], number((p.iloc[-1] / p.iloc[-1 - v[0]] - 1) * 100) if len(p) > v[0] else None])
+    return sorted(out, key=lambda q: (-q[2], -q[3], q[1]))
+
+
+def left_in(still: list[tuple[str, str]] | None, shares: Any) -> list[list] | None:
+    """[code, name, day, what it was worth in % where that is known] of every split-off the long file still shows as a fall; None when the file does not say."""
+    return None if still is None else [[s, shares.name(s) if shares.today(s) else s, d, WORTH.get((s, d))] for s, d in still]
 
 
 def strips(ours: pd.DataFrame, theirs: pd.DataFrame, days: list[list], sessions: pd.DatetimeIndex) -> dict[str, list]:
@@ -294,8 +312,7 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
     lists, day, sessions, shares, changed, printed = all_.lists, all_.day, all_.sessions, all_.shares, all_.changed, all_.printed
     limits = price_limits.AtLimit(day, sessions)
     low = {s: watchlist.at_lowest(limits, shares.new_code.get(s, s)) for s in all_.ranked.columns} if limits.known else {}
-    # [code, name, days running at its lowest price allowed, how many of them at one price all day, how many of the last at one price]
-    stuck = sorted(([s, shares.name(s), v[0], v[2], v[1]] for s, v in low.items() if v), key=lambda q: (-q[4], -q[2], q[1])) if limits.known else None
+    stuck = at_the_lowest(low, all_.ranked, shares) if limits.known else None
     tm = lists["total_market"]
     group: dict[str, int] = {}
     co, place = [], {}
@@ -318,7 +335,7 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
     # the exchange's own file beside our closes, the highs and the year behind the places
     cmp_ = pd.to_numeric(ranking.set_index("Symbol")["CMP"], errors="coerce")
     events = steps_marked(app_pack.resolve(LOG_PATH))
-    exchange = nse_long.load_columns([*group, *(e["symbol"] for e in events or ()), *(shares.today(e["symbol"]) or "" for e in events or ()), OLD_DAY[0]])
+    exchange = nse_long.load_columns([*group, *(e["symbol"] for e in events or ()), *(shares.today(e["symbol"]) or "" for e in events or ())])
     exchange = pd.DataFrame(index=sessions[:0]) if exchange is None else exchange[:day].astype(float)
     beside_it = closes_beside.lately(day).reindex(columns=list(group)).dropna(axis=1, how="all")         # NSE's closes of the last days of the shares that file leaves out
     since_1997 = closes_beside.highest(day)
@@ -386,11 +403,11 @@ def make(site: Any, first: bool = False) -> dict:       # noqa: PLR0915 - the pa
     today = {e["symbol"]: shares.today(e["symbol"]) or e["symbol"] for e in events or ()} | {t["typed"]: t["into"][0] for t in all_.names["two"]}
     d |= {
         "ses": [iso(x) for x in sessions[sessions >= ours.index[0]]], "co": co, "same": data_checks.equal_closes(cmp_[[s for s in cmp_.index if s in here]], last_day.to_frame(day).T if len(last_day) else exchange, day),
-        "ch": days, "share_days": int(ours[SINCE:].notna().sum().sum()), "rows": lately(changed, days, ours, theirs, day, group), "checked": str(log.get("checked") or "")[:10] or None,
+        "ch": days, "share_days": int(ours[SINCE:].notna().sum().sum()), "rows": lately(changed, days, ours, theirs, day, group, {g[0]: g[2] for g in all_.names["gone"]}), "checked": str(log.get("checked") or "")[:10] or None,
         "events": None if events is None else data_checks.steps_taken_out(events, exchange, today), "rule_now": log.get("rule_now"), "since97": int(since_1997 is not None), "examples": examples(days, ranking, all_.names["two"], day),
         "faults": {"div": sorted(counted, key=lambda c: group[c[0]]), "high": list(high), "tally": tally, "two": list(two),
                    "apart": [round(min(apart_by)), round(max(apart_by))] if two else None}, "held": [s for s in ranking["Symbol"] if s in held],
-        "shown": {s: high[s] for s in ("SUZLON", "ITC") if s in high} or dict(list(high.items())[:1]), "older": [*OLD_DAY, data_checks.still_a_fall(exchange, *OLD_DAY)],
+        "shown": {s: high[s] for s in ("SUZLON", "ITC") if s in high} or dict(list(high.items())[:1]), "left_in": left_in(nse_long.demergers_left(), shares),
         "files": file_rows(), "lists": {"n": len(read["codes"]), "at": read["at"], "failed": read["failed"], "out": [c for c in read["codes"] if c not in group]},
         "pay": {"n": sum(group[s] == 0 for s in paid_of), "over3": int(sum(v > 3 for v in part)), "to": iso(reach),
                 "one": next(([s, *paid_of[s][:3]] for s in ("ITC", *ranking["Symbol"]) if s in paid_of and paid_of[s][1] is not None), None)},
