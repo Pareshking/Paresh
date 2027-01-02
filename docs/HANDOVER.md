@@ -7,7 +7,7 @@ The full text up to 24 Dec 2026, with every closed approval, its evidence and th
 [`archive/HANDOVER_2026-12-24.md`](archive/HANDOVER_2026-12-24.md). Search it for an S-number or a finding ID (such as C09-006); do not read
 it whole. Earlier ones are in git at `c16bb2b`.
 
-_Last updated: 2 Jan 2027, 06:45 IST. **A new session starts at "Start here"**; the state further down is of 25 Dec._
+_Last updated: 2 Jan 2027, 07:30 IST. **A new session starts at "Start here"**; the state further down is of 25 Dec._
 
 **Everything pending, in one list:** [`PENDING_ALL.md`](PENDING_ALL.md) (temporary; user, 24 Dec 2026). It gathers every open TODO row, audit lead,
 issue and scheduled check. Strike a line there when it closes.
@@ -15,19 +15,19 @@ issue and scheduled check. Strike a line there when it closes.
 **By date and status:** a private Claude Doc, "Paresh task tracker", kept by the coordinating session (user, 28 Dec 2026: "i am worried that
 we may miss many"). Tell that session when an item opens, closes or moves. It checks the list against every session, branch, issue and scheduled task each Monday.
 
-## Start here (2 Jan 2027, 06:45 IST)
+## Start here (2 Jan 2027, 07:30 IST)
 
 For a session that takes over from "Paresh's six PRs" (user, 31 Dec: "if this chat window had a problem and I start new one it should not start everything from 0").
 
 1. **The twelve new pages are on `main` since 1 Jan, 19:58 IST, behind `NEW_LOOK`, which is off** (S388; #917, #918, #919). The same evening: night jobs and the 750's list by NSE's notices (#922), today's pages corrected (#923), the ranking
    stored again after a lock (#924, main `8394ea2d`). What stands and how it was checked: [`archive/S388_BUILD/README.md`](archive/S388_BUILD/README.md). Way back: the switch to `off`; a whole merge by
-   `archive/S388_BUILD/step_24_release.md`, section 4 (main before each: `f0f382d1`/`a1d33885`, `73b02943`, `406c7009`, `33323074`, `3026965b`, `a6cea5f7`).
+   `archive/S388_BUILD/step_24_release.md`, section 4 (main before each: `f0f382d1`/`a1d33885`, `73b02943`, `406c7009`, `33323074`, `3026965b`, `a6cea5f7`, `12a6c8a5`).
 2. **Now: 24 hours for both accounts, and one more day if needed** (S422; user, 2 Jan: "I will see finished version made using all the skills required even it takes one more day"). [The plan, part by part](archive/S422_24_HOURS_2027-01-02.md).
-   Work stands on `claude/a-mend` (A) and `claude/s415-mends` (B); each takes the other's in. Two merges, both with the switch off: the first on the morning of 2 January (both accounts' mends, Genus Power's price), the second when every part is done.
+   Work stands on `claude/a-mend` (A) and `claude/s415-mends` (B); each takes the other's in. Two merges, both with the switch off: **the first is done** (#927, main `e9af7b7f`, 2 Jan, 06:56; before it `12a6c8a5`), the second the same morning.
    **The user is shown nothing unfinished:** one message when all is ready, with the steps: `NEW_LOOK = "owner"` as the very first line of Streamlit's Secrets (the user's hand), a look on a computer and a phone, finds mended, then `"on"`
    (Sunday evening, or Tuesday 5 January if the work ends on Sunday night). The questions for the user go in that message as one table (S421).
    **Done so far:** the audit's finds mended; each account's code read by the other (7 and 17 finds, mended); the [figures beside NSE, BSE, NSDL and the filings](archive/S422_OUTSIDE_CHECK_2027-01-02.md), no wrong one; security step 1 (S424); all [skill rounds](archive/S422_SKILLS/).
-   **In the second merge with the user's yes (2 Jan, 06:43 IST):** about 60 older price corrections (S426, `claude/a-corrections`); they move no rank, month or book, only Backtest and all-time highs.
+   **In the second merge:** about 60 older price corrections (S426; the user's yes, 2 Jan, 06:43 IST; no rank, month or book moves; after it one price build by hand), S427, S428. **A test app on the real host:** S429.
    **Not in it:** parts 3, 4 and 6 of `claude/vibrant-shannon-i0iq0d` (user, 1 Jan: old and new figures first), new versions of Streamlit and numpy (#915).
 3. **Two accounts work here by one timetable to Monday 4 January** (S408; user, 1 Jan): [issue #914](https://github.com/Pareshking/Paresh/issues/914)'s first post is the board: who does what, both five-hour
    limits, what has a fixed time. Helpers' branches pushed as backups (user, 1 Jan), not merged: `claude/a-eyes`, `a-days` (S401), `a-filings` (S398), `a-owners` (S400), `a-sandbox` (how another day is played).

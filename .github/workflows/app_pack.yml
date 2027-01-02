@@ -28,7 +28,11 @@ on:
     types: [completed]
   push:
     branches: [main]
+    # Any change of the code: the night's figures are found by the code that made them, so after a merge those held are of
+    # no use and each page's first reader would wait while the site makes them itself (S428, 2 Jan 2027: 21 s on a copy).
     paths:
+      - "src/**"
+      - "requirements.txt"
       - "src/loaders/app_pack.py"
       - "scripts/app_pack.py"
       - ".github/workflows/app_pack.yml"

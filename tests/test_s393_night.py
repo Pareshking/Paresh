@@ -620,6 +620,14 @@ def test_the_job_runs_after_the_pack_and_cannot_hold_or_fail_it():
     assert late["env"]["R2_STREAMLIT_READER_ENABLED"] == "1" and "newlook" not in json.dumps(pack)
 
 
+def test_the_job_runs_again_after_a_merge_that_changes_the_code():
+    """S428: the night's figures are named by the code that made them (kept.code: src/, and the tools' versions). After the merge of 2 Jan 2027,
+    01:26 UTC, those held were of older code and nothing made new ones before the next night."""
+    w = yaml.safe_load((ROOT / ".github" / "workflows" / "app_pack.yml").read_text(encoding="utf-8"))
+    push = (w.get("on") or w[True])["push"]
+    assert push["branches"] == ["main"] and {"src/**", "requirements.txt"} <= set(push["paths"])
+
+
 def test_every_page_there_is_has_its_place_in_the_job():
     assert {*script.PAGES, script.STOCK} == {*pages.built()} - {"backtest"}
 
